@@ -68,8 +68,13 @@ is plain files and the CLI is human-friendly.
 ## Milestones
 
 Each milestone has one short plan document, written when it becomes active.
-Work proceeds in small, committed increments. There are no waves or gates; a
-milestone closes when its acceptance list passes and STATUS.md says so.
+Work proceeds in small, committed increments; a milestone closes when its
+acceptance list passes and STATUS.md says so. Since V3 (owner direction,
+2026-11-09), detailed plans use **stages → waves → sessions**: stages run in
+order, each stage holds waves that run in order, and each wave holds sessions
+that subagents run in parallel in separate worktrees. There are no gates
+beyond each stage's done-when list and the named owner checkpoints. See
+[m2-v3.md](m2-v3.md#how-this-plan-is-organised-stages-waves-sessions).
 
 | #      | Milestone                 | Outcome                                                                                                                                                                                | Status       |
 | ------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |

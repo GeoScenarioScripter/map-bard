@@ -21,8 +21,9 @@ scored both V2 variants 86/100 on 2026-11-09; hardware frame probes meet
 the 16.7 ms target, and both final live sweeps have zero findings after
 fixing idle recovery. V2 closed on 2026-11-09: the authorized push passed
 all eight jobs in [CI run 42571212244](https://github.com/GeoScenarioScripter/map-bard/actions/runs/42571212244),
-including exact matches for all 126 committed Linux goldens. Next is the
-V3 execution plan and three.js integration spike. Release versions have
+including exact matches for all 126 committed Linux goldens. V3 is
+active: its execution plan is [m2-v3.md](m2-v3.md) (stages → waves →
+sessions); Stage 1 (plan and spikes) is under way. Release versions have
 not been applied and 0.3.0 has not been published.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 

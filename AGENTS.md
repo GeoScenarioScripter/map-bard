@@ -6,7 +6,8 @@ Repository instructions for coding agents. Updated 2026-10-21.
 
 1. [docs/STATUS.md](docs/STATUS.md): current state, known issues, recent log.
 2. [docs/ROADMAP.md](docs/ROADMAP.md): product, principles, milestones.
-3. The active milestone plan, currently [docs/m2-visual.md](docs/m2-visual.md).
+3. The active milestone plan, currently [docs/m2-v3.md](docs/m2-v3.md) (M2 slice
+   V3; V1 and V2 history in [docs/m2-visual.md](docs/m2-visual.md)).
 4. [docs/visual-engine.md](docs/visual-engine.md) before touching rendering,
    the player, themes or techniques.
 
@@ -86,6 +87,8 @@ hand-edit `dist/`, `out/` or vendor files.
   **Push only when the user asks.** Never commit secrets or `.env` files.
 - Each session, add one line to the STATUS.md log: date, what changed, checks
   run, next step. Update "What works today" and "Known issues" when they change.
+  In a parallel wave, sessions write an "as built" note in the plan instead,
+  and the lead adds one log line when it merges the wave.
 - For visual or player changes, build the example and check it in a real
   browser or with Playwright screenshots, and say which you did. File
   generation alone is not a browser check.

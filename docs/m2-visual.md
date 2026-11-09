@@ -8,7 +8,8 @@ and steps 5.0–5.3 are complete. Step 5.4 review fixes and step 5.5 release
 preparation are implemented. Owner V2 scores are 86/100 for both variants,
 hardware performance meets the target, and both final live sweeps pass.
 The owner-requested push passed all eight CI jobs, including exact matches
-for all 126 committed Linux goldens. V3's detailed plan and integration spike are next.
+for all 126 committed Linux goldens. V3's execution plan is
+[m2-v3.md](m2-v3.md).
 Release versions remain unapplied and unpublished. Part of the
 [roadmap](ROADMAP.md). The design reference is
 [visual-engine.md](visual-engine.md) (architecture, motion model, technique
@@ -1627,7 +1628,8 @@ story does not ship that tier. Final verification is recorded in STATUS.md.
 ## Later slices (outline)
 
 - **V3 — three.js tier:** in-house custom-layer adapter, flow particles along
-  the river, glTF models from the starter pack, lighting; `tier-three.js`.
+  the river, glTF models, lighting; `tier-three.js`. Its execution plan is
+  [m2-v3.md](m2-v3.md) (planned 2026-11-09).
 - **V4 — comparison and charts:** swipe, synced maps, small multiples, inline
   charts linked to features; Potomac reaches ≥ 85.
 

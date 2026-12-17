@@ -1,10 +1,10 @@
 {
   "lockVersion": "0.2.0",
   "projectId": "gallery-three",
-  "revision": 2,
+  "revision": 1,
   "inputs": {
     "manifestSha256": "sha256:8e40a9b6bd0f0928cee31b493ff2ca106a11377de42d22163f5138a9c914a5bb",
-    "storySha256": "sha256:2eee71f25fd7a65e6831ebce0dfd7674843e06f95acaad018d4f872ba95aa788",
+    "storySha256": "sha256:edc0c93aa08db0804d0e82ec163338e1afb3f855155a04d722c1c8f13c5c097c",
     "resources": [
       {
         "id": "banks",
@@ -24,11 +24,11 @@
       },
       {
         "id": "sites",
-        "sha256": "sha256:c226f88156fdde686746a2d2cb2cc1f404c8c30390a63a5fa0d9ede91b4f49b4"
+        "sha256": "sha256:75b7930bb4060ee00de88c6bac97c7c36b6e0df7cb2227a6afa4f9e5c5a56dac"
       },
       {
         "id": "track",
-        "sha256": "sha256:b902beaefef91e700486678238dadc169309b5c739a583ab48f825c51270b504"
+        "sha256": "sha256:623fe0c89dfed16ce21df1ad2d7db7e1a7ba9e38f1358399dcbd2bd5916eafb7"
       },
       {
         "id": "turbine",
@@ -203,9 +203,9 @@
       ],
       "extent": [
         -0.0008,
-        0,
+        0.0014,
         0.0008,
-        0
+        0.0014
       ],
       "crs": "EPSG:4326",
       "attributeStats": {
@@ -229,46 +229,12 @@
       "attributes": [],
       "extent": [
         -0.004,
-        -0.002,
+        -0.0006,
         0.004,
-        0.0017
+        0.0031
       ],
       "crs": "EPSG:4326",
       "attributeStats": {}
     }
-  },
-  "lastCompileInputs": {
-    "manifestSha256": "sha256:8e40a9b6bd0f0928cee31b493ff2ca106a11377de42d22163f5138a9c914a5bb",
-    "storySha256": "sha256:f74aa67375e882582b061387f97223f6d2fadb7a64b02b0bd711f4416a16326d",
-    "resources": [
-      {
-        "id": "banks",
-        "sha256": "sha256:42554d8b14b89ced4fd73409f0ac82ab00955ae9cafb889a534b20669f302e4e"
-      },
-      {
-        "id": "high",
-        "sha256": "sha256:b5eb28a4adcc7bda35e8b338842d75e2a61f229148942ba3f16164d730f520ae"
-      },
-      {
-        "id": "low",
-        "sha256": "sha256:93256f2a8d0cecd052544a17c65808771c473c5b2fa199b1639564b8ddbaf52b"
-      },
-      {
-        "id": "river",
-        "sha256": "sha256:aab7d676e5d8eeac2c20131ba9abfbddfa973018060cce0f36b147593bdf773f"
-      },
-      {
-        "id": "sites",
-        "sha256": "sha256:c226f88156fdde686746a2d2cb2cc1f404c8c30390a63a5fa0d9ede91b4f49b4"
-      },
-      {
-        "id": "track",
-        "sha256": "sha256:b902beaefef91e700486678238dadc169309b5c739a583ab48f825c51270b504"
-      },
-      {
-        "id": "turbine",
-        "sha256": "sha256:b450fdaca84f4d2213d1ced5f360144d022c41acc95f928da7c45e1a063461cf"
-      }
-    ]
   }
 }

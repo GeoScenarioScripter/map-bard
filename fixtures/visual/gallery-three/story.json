@@ -150,7 +150,7 @@
       "title": "Two towers at true scale",
       "narration": "The west turbine has a 75 m hub and a 90 m rotor. To the east, the hub rises to 115 m and the blades sweep a 150 m circle. Both designs are synthetic.",
       "camera": {
-        "center": [0, 0.001],
+        "center": [0, 0.0024],
         "zoom": 17.1,
         "pitch": 56
       },
@@ -187,7 +187,7 @@
         {
           "id": "hub-east",
           "text": "East · 115 m",
-          "at": [0.0008, 0],
+          "at": [0.0008, 0.0014],
           "target": {
             "kind": "features",
             "sourceId": "sites",

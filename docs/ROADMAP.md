@@ -4,8 +4,8 @@ Updated 2026-12-17. Current state lives in [STATUS.md](STATUS.md).
 M1 is complete; M2 is active, with the [execution plan](m2-visual.md). Its
 first slice, V1, closed on 2026-10-23. V2 closed on 2026-11-09 (86/100
 for both Potomac variants, all eight CI jobs passing). V3's three spikes
-are complete. [Owner review](m2-v3.md#owner-review) precedes the
-[Stage 2 foundation](m2-v3.md#stage-2--foundation). The prepared 0.3.0 release awaits
+are complete. The owner [approved the decisions](m2-v3.md#owner-review) and the
+[Stage 2 foundation](m2-v3.md#stage-2--foundation) is active. The prepared 0.3.0 release awaits
 the owner's release request. The visual
 direction is [the visual engine plan](visual-engine.md). Earlier stage/wave/gate
 plans are archived in [archive/2026-10-20-process-reset/](archive/2026-10-20-process-reset/README.md).

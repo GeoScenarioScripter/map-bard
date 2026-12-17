@@ -23,8 +23,8 @@ fixing idle recovery. V2 closed on 2026-11-09: the authorized push passed
 all eight jobs in [CI run 42571212244](https://github.com/GeoScenarioScripter/map-bard/actions/runs/42571212244),
 including exact matches for all 126 committed Linux goldens. V3 is
 active: its execution plan is [m2-v3.md](m2-v3.md) (stages → waves →
-sessions). Stage 1 spikes are complete. [Owner review](m2-v3.md#owner-review)
-is pending before [Stage 2](m2-v3/stage-2.md). Release versions have
+sessions). Stage 1 spikes are complete. The owner [approved the decisions](m2-v3.md#owner-review)
+and [Stage 2](m2-v3/stage-2.md) is active. Release versions have
 not been applied and 0.3.0 has not been published.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 

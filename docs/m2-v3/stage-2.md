@@ -1,9 +1,10 @@
 # V3 Stage 2 — Foundation delivery plan
 
-**Planning revision 2026-12-17 · No implementation started.** Read the
+**Active since 2026-12-17.** Read the
 [V3 decisions](../m2-v3.md#owner-review) and [spike results](../m2-v3.md#12-results-2026-11-09)
-first. The owner checkpoint is still open. The choices below are the
-proposed implementation of those recommendations.
+first. The owner approved the decision table and recommendations on
+2026-12-17. Work starts from `392b330` on `codex/v3-foundation` to preserve
+the overlapping dependency edits on local main.
 
 ## Deliverable
 

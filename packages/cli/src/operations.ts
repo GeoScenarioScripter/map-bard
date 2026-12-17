@@ -1,6 +1,6 @@
 import { cp, lstat, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-import { promisify } from 'node:util';
+import { isDeepStrictEqual, promisify } from 'node:util';
 import { gzip } from 'node:zlib';
 import { basename, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -615,7 +615,35 @@ export async function build(
 ): Promise<Outcome> {
   const prepared = await prepare(root, offline, refresh);
   if (!prepared.compiled || !prepared.loaded) return { diagnostics: prepared.diagnostics };
+  const modelBytes: { id: string; bytes: Uint8Array }[] = [];
+  for (const { id, sha256 } of prepared.compiled.models ?? []) {
+    const matches = prepared.loaded.models?.filter((m) => m.resource.id === id) ?? [];
+    const match = matches[0];
+    if (
+      matches.length !== 1 ||
+      !match ||
+      match.sha256 !== sha256 ||
+      modelBytes.some((m) => m.id === id)
+    ) {
+      return {
+        diagnostics: [
+          {
+            ...issue(
+              'INPUT_STALE',
+              'project',
+              ['resources', 'models'],
+              'Compiled model inputs differ from the registered files.',
+              'Reload the project and rebuild.',
+            ),
+            ids: { assetId: id },
+          },
+        ],
+      };
+    }
+    modelBytes.push({ id, bytes: match.bytes });
+  }
   const publication = renderCompiled(prepared.compiled, {
+    ...(modelBytes.length ? { modelBytes } : {}),
     currentInput: prepared.loaded.input,
     dataBytes: prepared.loaded.dataBytes,
     assets: prepared.loaded.resolvedAssets,
@@ -683,37 +711,82 @@ export async function build(
     ].sort(),
     compilerVersion: prepared.compiled.compilerVersion,
   };
-  await saveJson(join(staging, 'verification.json'), verification);
   const backup = `${out}.previous-${randomUUID()}`;
   let backedUp = false;
+  let installed = false;
+  let sizes: SizeReport;
+  let failure: Diagnostic[] | undefined;
   try {
+    await saveJson(join(staging, 'verification.json'), verification);
+    sizes = await measurePublication(staging, written.value.written);
+    // An unused registration still participates in the input snapshot. Verify the
+    // whole project again after staging, even for a read-only visual check.
+    if (prepared.loaded.models?.length) {
+      const current = await loadProjectV2(root);
+      if (!current.ok) failure = current.diagnostics;
+      else if (!isDeepStrictEqual(current.value.input, prepared.compiled.input)) {
+        const changed = prepared.loaded.models.find(
+          (model) =>
+            !current.value.models?.some(
+              (m) => m.resource.id === model.resource.id && m.sha256 === model.sha256,
+            ),
+        );
+        failure = [
+          {
+            ...issue(
+              'INPUT_STALE',
+              'project',
+              ['mapbard.lock.json'],
+              'The project changed during publication.',
+              'Review the edits and rebuild.',
+            ),
+            ids: changed ? { assetId: changed.resource.id } : {},
+          },
+        ];
+      }
+      if (failure) throw Error('Project changed during staging');
+    }
     if (existingOutput) {
       await stat(join(out, 'verification.json'));
       await rename(out, backup);
       backedUp = true;
     }
     await rename(staging, out);
+    installed = true;
+    if (record) {
+      const recorded = await recordProjectCompilation(root, prepared.compiled);
+      if (!recorded.ok) {
+        failure = recorded.diagnostics;
+        throw Error('Could not record compilation');
+      }
+    }
   } catch (error) {
-    let restored = true;
-    if (backedUp)
-      restored = await rename(backup, out).then(
-        () => true,
-        () => false,
-      );
-    await rm(staging, { recursive: true, force: true });
-    return {
-      diagnostics: [
+    const diagnostics = failure ?? [
+      issue(
+        'ASSET_COLLISION',
+        'export',
+        [out],
+        String(error),
+        'Check write access and choose a generated output directory.',
+      ),
+    ];
+    try {
+      // Undo only our new publication. Never delete a backup on a failed restore.
+      if (installed) await rename(out, staging);
+      if (backedUp) await rename(backup, out);
+      await rm(staging, { recursive: true, force: true });
+    } catch (rollback) {
+      diagnostics.push(
         issue(
           'ASSET_COLLISION',
           'export',
           [out],
-          `${String(error)}${restored ? '' : ` Previous output remains at ${backup}.`}`,
-          restored
-            ? 'Choose a generated output directory.'
-            : `Restore the previous output from ${backup}.`,
+          `Could not complete rollback: ${String(rollback)}`,
+          `Check ${out} and ${staging}. ${backedUp ? 'Recover prior output from ' + backup + ' if necessary.' : 'Remove the failed generated output.'}`,
         ),
-      ],
-    };
+      );
+    }
+    return { diagnostics };
   }
   const cleanupDiagnostics: Diagnostic[] = [];
   if (backedUp) {
@@ -732,8 +805,6 @@ export async function build(
       );
     }
   }
-  if (record) await recordProjectCompilation(root, prepared.compiled);
-  const sizes = await measurePublication(out, written.value.written);
   return {
     result: {
       directory: out,

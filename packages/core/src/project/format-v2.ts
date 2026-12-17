@@ -1,6 +1,6 @@
 import { readLocalModel, modelShapeError } from './model-input.js';
 import { createHash, randomUUID } from 'node:crypto';
-import { readFile, realpath, writeFile, rename, rm, lstat } from 'node:fs/promises';
+import { readFile, realpath, open, rename, rm, lstat } from 'node:fs/promises';
 import { extname } from 'node:path';
 import {
   CompiledSchema,
@@ -400,7 +400,7 @@ export async function prepareResourceRegistration(
   return prepareLock(root, encoder.encode(manifest));
 }
 
-async function writeLock(root: string, lock: LockV2): Promise<Result<LockV2>> {
+async function writeLock(root: string, lock: LockV2, expected?: Buffer): Promise<Result<LockV2>> {
   const target = `${root}/mapbard.lock.json`;
   const stage = `${root}/.mapbard-lock-${randomUUID()}`;
   let created = false;
@@ -416,8 +416,23 @@ async function writeLock(root: string, lock: LockV2): Promise<Result<LockV2>> {
         'Lockfile is linked or not a file.',
         'Use a regular project lockfile.',
       );
-    await writeFile(stage, `${JSON.stringify(lock, null, 2)}\n`, { flag: 'wx' });
+    const file = await open(stage, 'wx');
     created = true;
+    try {
+      await file.writeFile(`${JSON.stringify(lock, null, 2)}\n`);
+    } finally {
+      await file.close();
+    }
+    if (expected && !(await readFile(target)).equals(expected)) {
+      await rm(stage, { force: true });
+      return problem(
+        'INPUT_STALE',
+        'project',
+        ['mapbard.lock.json'],
+        'Lockfile changed while recording compilation.',
+        'Reload and compile the current project.',
+      );
+    }
     await rename(stage, target);
     return { ok: true, value: lock, diagnostics: [] };
   } catch (error) {
@@ -679,9 +694,35 @@ export async function recordProjectCompilation(
       'Compile the freshly loaded project before recording its inputs.',
     );
   const projectRoot = loaded.value.root;
-  const lock = LockV2Schema.parse(
-    JSON.parse(await readFile(await existingProjectFile(projectRoot, 'mapbard.lock.json'), 'utf8')),
-  );
+  let original: Buffer;
+  let lock: LockV2;
+  try {
+    original = await readFile(await existingProjectFile(projectRoot, 'mapbard.lock.json'));
+    lock = LockV2Schema.parse(JSON.parse(original.toString('utf8')));
+  } catch {
+    return problem(
+      'INPUT_STALE',
+      'project',
+      ['mapbard.lock.json'],
+      'Lockfile disappeared or changed during compilation.',
+      'Refresh the lock and rebuild.',
+    );
+  }
+  const { projectId, revision, manifestSha256, narrativeSha256, resources } = compiled.input;
+  if (
+    lock.projectId !== projectId ||
+    lock.revision !== revision ||
+    canonical(lock.inputs) !==
+      canonical({ manifestSha256, storySha256: narrativeSha256, resources })
+  ) {
+    return problem(
+      'INPUT_STALE',
+      'project',
+      ['mapbard.lock.json'],
+      'Lock revision or inputs changed during compilation.',
+      'Rebuild against the new revision.',
+    );
+  }
   const updated = { ...lock, lastCompileInputs: lock.inputs };
-  return writeLock(projectRoot, updated);
+  return writeLock(projectRoot, updated, original);
 }

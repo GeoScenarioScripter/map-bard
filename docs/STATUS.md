@@ -1,6 +1,6 @@
 # MapBard — Status
 
-**Updated 2026-11-09. [M2 — Visual Engine](visual-engine.md) is active; its
+**Updated 2026-12-17. [M2 — Visual Engine](visual-engine.md) is active; its
 execution plan is [m2-visual.md](m2-visual.md). Waves 1–4 are complete;
 V1 closed on 2026-10-23: the owner
 [scored](m2-scoring.md#owners-scores-and-named-defects) both Potomac
@@ -23,7 +23,8 @@ fixing idle recovery. V2 closed on 2026-11-09: the authorized push passed
 all eight jobs in [CI run 42571212244](https://github.com/GeoScenarioScripter/map-bard/actions/runs/42571212244),
 including exact matches for all 126 committed Linux goldens. V3 is
 active: its execution plan is [m2-v3.md](m2-v3.md) (stages → waves →
-sessions); Stage 1 (plan and spikes) is under way. Release versions have
+sessions); Stage 1 spikes are complete and await owner confirmation of the
+[V3 decisions](m2-v3.md#decisions-for-v3) and [decision table](m2-v3.md#decision-table). Release versions have
 not been applied and 0.3.0 has not been published.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
@@ -220,6 +221,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
+
+- 2026-12-17: Fetched origin and checked that main already contains origin/main at `01a6345`. Reviewed the V3 plan and current schema (compiled 0.4.0). No build or tests for this status update. Next, confirm the Stage 1 decisions and table, then start Wave 2.1's compiled 0.5.0 contract.
 
 - 2026-11-09: V3 Stage 1. Wrote [m2-v3.md](m2-v3.md) (stages → waves → sessions) and ran Wave 1.2 as three parallel subagent spikes on throwaway branches: A three.js adapter (resetState before draw required, per-scene origin < 0.04 px, tier 161.6 KB gzip, 0 offline requests, 0 SwiftShader noise, idle still fires while looping), B flow particles (GPU path lookup, exact per-reach density and morph, terrain needs a 50 m elevation profile and depth bias), C glTF assets (embedded GLB and inline meshopt work offline, true scale within 0.32 px, theme lighting needs colour management off; Quaternius no longer CC0; turbine database usable, terms to confirm). Lead reran all frame timings alone (hw p99 ≤ 11.1 ms except CPU-spun rotors 15.3 ms) and inspected key captures; results and decision table recorded. No package code changed, so no build, tests or lint; nothing on a physical phone. Next: owner confirms the (owner) decisions and the decision table, then Stage 2.
 

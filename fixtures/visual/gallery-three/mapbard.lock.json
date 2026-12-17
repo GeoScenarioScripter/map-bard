@@ -1,0 +1,240 @@
+{
+  "lockVersion": "0.2.0",
+  "projectId": "gallery-three",
+  "revision": 1,
+  "inputs": {
+    "manifestSha256": "sha256:8e40a9b6bd0f0928cee31b493ff2ca106a11377de42d22163f5138a9c914a5bb",
+    "storySha256": "sha256:edc0c93aa08db0804d0e82ec163338e1afb3f855155a04d722c1c8f13c5c097c",
+    "resources": [
+      {
+        "id": "banks",
+        "sha256": "sha256:dd09a0d291acf57fb94b4d39f8e4ee66582385e0413ec8c64d5d4616b8ab3c49"
+      },
+      {
+        "id": "high",
+        "sha256": "sha256:b5eb28a4adcc7bda35e8b338842d75e2a61f229148942ba3f16164d730f520ae"
+      },
+      {
+        "id": "low",
+        "sha256": "sha256:93256f2a8d0cecd052544a17c65808771c473c5b2fa199b1639564b8ddbaf52b"
+      },
+      {
+        "id": "river",
+        "sha256": "sha256:aab7d676e5d8eeac2c20131ba9abfbddfa973018060cce0f36b147593bdf773f"
+      },
+      {
+        "id": "sites",
+        "sha256": "sha256:75b7930bb4060ee00de88c6bac97c7c36b6e0df7cb2227a6afa4f9e5c5a56dac"
+      },
+      {
+        "id": "track",
+        "sha256": "sha256:623fe0c89dfed16ce21df1ad2d7db7e1a7ba9e38f1358399dcbd2bd5916eafb7"
+      },
+      {
+        "id": "turbine",
+        "sha256": "sha256:b450fdaca84f4d2213d1ced5f360144d022c41acc95f928da7c45e1a063461cf"
+      }
+    ]
+  },
+  "modelProfiles": {
+    "turbine": {
+      "bytes": 5764,
+      "triangles": 188,
+      "bounds": {
+        "min": [
+          -50.453125,
+          0,
+          -7.50009764
+        ],
+        "max": [
+          50.453125,
+          137.9980469,
+          6.19999981
+        ]
+      },
+      "namedNodes": [
+        {
+          "index": 0,
+          "name": "turbine"
+        },
+        {
+          "index": 1,
+          "name": "tower"
+        },
+        {
+          "index": 2,
+          "name": "nacelle"
+        },
+        {
+          "index": 3,
+          "name": "rotor"
+        },
+        {
+          "index": 4,
+          "name": "hub"
+        },
+        {
+          "index": 5,
+          "name": "blades"
+        }
+      ],
+      "textures": [],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization"
+      ],
+      "extensionsRequired": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization"
+      ]
+    }
+  },
+  "profiles": {
+    "river": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [],
+      "extent": [
+        -0.178,
+        -0.119,
+        0.162,
+        0.13
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {}
+    },
+    "banks": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [],
+      "extent": [
+        -0.181066,
+        -0.123496,
+        0.18046,
+        0.148751
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {}
+    },
+    "high": {
+      "geometryType": "point",
+      "featureCount": 3,
+      "attributes": [
+        {
+          "name": "discharge",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            90,
+            120,
+            100
+          ]
+        }
+      ],
+      "extent": [
+        -0.115,
+        -0.034,
+        0.093,
+        0.116
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "discharge": {
+          "present": 3,
+          "missing": 0,
+          "min": 90,
+          "max": 120
+        }
+      }
+    },
+    "low": {
+      "geometryType": "point",
+      "featureCount": 3,
+      "attributes": [
+        {
+          "name": "discharge",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            18,
+            24,
+            20
+          ]
+        }
+      ],
+      "extent": [
+        -0.115,
+        -0.034,
+        0.093,
+        0.116
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "discharge": {
+          "present": 3,
+          "missing": 0,
+          "min": 18,
+          "max": 24
+        }
+      }
+    },
+    "sites": {
+      "geometryType": "point",
+      "featureCount": 2,
+      "attributes": [
+        {
+          "name": "hub",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            75,
+            115
+          ]
+        },
+        {
+          "name": "diameter",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            90,
+            150
+          ]
+        }
+      ],
+      "extent": [
+        -0.0008,
+        0.0014,
+        0.0008,
+        0.0014
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "hub": {
+          "present": 2,
+          "missing": 0,
+          "min": 75,
+          "max": 115
+        },
+        "diameter": {
+          "present": 2,
+          "missing": 0,
+          "min": 90,
+          "max": 150
+        }
+      }
+    },
+    "track": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [],
+      "extent": [
+        -0.004,
+        -0.0006,
+        0.004,
+        0.0031
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {}
+    }
+  }
+}

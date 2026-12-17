@@ -1,0 +1,170 @@
+{
+  "formatVersion": "0.2.0",
+  "id": "gallery-three",
+  "title": "Water and wind",
+  "intent": "A synthetic gallery comparing particle density and physical dimensions. All sites, readings and shapes are illustrative.",
+  "theme": {
+    "preset": "night"
+  },
+  "basemap": {
+    "provider": "openfreemap",
+    "style": "dark",
+    "labels": "minimal",
+    "terrain": {
+      "provider": "mapterhorn",
+      "exaggeration": 1
+    }
+  },
+  "resources": {
+    "data": [
+      {
+        "id": "river",
+        "kind": "geojson",
+        "path": "data/river.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [],
+        "attribution": {
+          "label": "MapBard synthetic channel",
+          "license": "CC0-1.0"
+        },
+        "name": "Channel"
+      },
+      {
+        "id": "banks",
+        "kind": "geojson",
+        "path": "data/banks.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [],
+        "attribution": {
+          "label": "MapBard synthetic riverbanks",
+          "license": "CC0-1.0"
+        },
+        "name": "Riverbanks"
+      },
+      {
+        "id": "high",
+        "kind": "geojson",
+        "path": "data/high.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [
+          {
+            "name": "discharge",
+            "observedType": "number",
+            "inferredLevel": "ratio",
+            "role": "quantity",
+            "level": "ratio",
+            "unit": "m^3/s",
+            "label": "daily mean discharge"
+          }
+        ],
+        "attribution": {
+          "label": "MapBard synthetic day one gauges",
+          "license": "CC0-1.0"
+        },
+        "name": "Day one gauges"
+      },
+      {
+        "id": "low",
+        "kind": "geojson",
+        "path": "data/low.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [
+          {
+            "name": "discharge",
+            "observedType": "number",
+            "inferredLevel": "ratio",
+            "role": "quantity",
+            "level": "ratio",
+            "unit": "m^3/s",
+            "label": "daily mean discharge"
+          }
+        ],
+        "attribution": {
+          "label": "MapBard synthetic day two gauges",
+          "license": "CC0-1.0"
+        },
+        "name": "Day two gauges"
+      },
+      {
+        "id": "sites",
+        "kind": "geojson",
+        "path": "data/sites.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [
+          {
+            "name": "hub",
+            "observedType": "number",
+            "inferredLevel": "ratio",
+            "role": "quantity",
+            "level": "ratio",
+            "unit": "m",
+            "label": "Hub height"
+          },
+          {
+            "name": "diameter",
+            "observedType": "number",
+            "inferredLevel": "ratio",
+            "role": "quantity",
+            "level": "ratio",
+            "unit": "m",
+            "label": "Rotor diameter"
+          }
+        ],
+        "attribution": {
+          "label": "MapBard synthetic turbine sites",
+          "license": "CC0-1.0"
+        },
+        "name": "Turbine sites"
+      },
+      {
+        "id": "track",
+        "kind": "geojson",
+        "path": "data/track.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [],
+        "attribution": {
+          "label": "MapBard synthetic access road",
+          "license": "CC0-1.0"
+        },
+        "name": "Access road"
+      }
+    ],
+    "media": [],
+    "models": [
+      {
+        "id": "turbine",
+        "kind": "glb",
+        "path": "assets/turbine.glb",
+        "attribution": {
+          "label": "Wind turbine by MapBard",
+          "license": "CC0-1.0",
+          "url": "https://github.com/GeoScenarioScripter/map-bard"
+        }
+      }
+    ]
+  }
+}

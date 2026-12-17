@@ -1,0 +1,201 @@
+{
+  "formatVersion": "0.2.0",
+  "scenes": [
+    {
+      "id": "high",
+      "title": "A river in three reaches",
+      "narration": "On day one, the middle gauge has the highest flow. Each stretch of this fictional river takes its daily mean from the nearest gauge along the channel.",
+      "camera": {
+        "center": [0, 0],
+        "zoom": 10,
+        "pitch": 22
+      },
+      "transitionIn": "cut",
+      "layers": [
+        {
+          "id": "banks",
+          "sourceId": "banks",
+          "technique": "line",
+          "constant": {
+            "opacity": 0.24
+          }
+        },
+        {
+          "id": "channel",
+          "technique": "line",
+          "sourceId": "river",
+          "constant": {
+            "opacity": 0.87
+          }
+        },
+        {
+          "id": "gauges",
+          "sourceId": "high",
+          "technique": "point",
+          "constant": {
+            "radius": 5
+          }
+        },
+        {
+          "id": "flow",
+          "sourceId": "river",
+          "technique": "flow-particles",
+          "particles": {
+            "path": ["river/channel"],
+            "density": {
+              "sourceId": "high",
+              "attribute": "discharge",
+              "reaches": "nearest-gauge"
+            },
+            "spacingAtMaxPx": 13,
+            "speed": "medium"
+          }
+        }
+      ],
+      "annotations": [
+        {
+          "id": "middle-high",
+          "at": [0.016, 0.023],
+          "text": "Day one · 120 m³/s",
+          "target": {
+            "kind": "features",
+            "sourceId": "high",
+            "featureIds": ["middle"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "low",
+      "title": "A fifth of the flow",
+      "narration": "Each daily mean on day two is 80% lower. Scroll to thin the dots along the same synthetic river, with the density scale held fixed.",
+      "camera": {
+        "center": [0, 0],
+        "zoom": 10,
+        "pitch": 22
+      },
+      "transitionIn": "cut",
+      "layers": [
+        {
+          "id": "banks",
+          "sourceId": "banks",
+          "technique": "line",
+          "constant": {
+            "opacity": 0.24
+          }
+        },
+        {
+          "id": "channel",
+          "technique": "line",
+          "sourceId": "river",
+          "constant": {
+            "opacity": 0.87
+          }
+        },
+        {
+          "id": "gauges",
+          "sourceId": "low",
+          "technique": "point",
+          "constant": {
+            "radius": 5
+          }
+        },
+        {
+          "id": "flow",
+          "sourceId": "river",
+          "technique": "flow-particles",
+          "particles": {
+            "path": ["river/channel"],
+            "density": {
+              "sourceId": "low",
+              "attribute": "discharge",
+              "reaches": "nearest-gauge"
+            },
+            "spacingAtMaxPx": 13,
+            "speed": "medium"
+          },
+          "transition": {
+            "from": {
+              "sceneId": "high"
+            }
+          }
+        }
+      ],
+      "annotations": [
+        {
+          "id": "middle-low",
+          "at": [0.016, 0.023],
+          "text": "Day two · 24 m³/s",
+          "target": {
+            "kind": "features",
+            "sourceId": "low",
+            "featureIds": ["middle"]
+          }
+        }
+      ],
+      "motion": {
+        "scrollLength": 2,
+        "layers": [
+          {
+            "layerId": "flow",
+            "property": "morph",
+            "mode": "scrub",
+            "range": [0, 1]
+          }
+        ]
+      }
+    },
+    {
+      "id": "models",
+      "title": "Two towers at true scale",
+      "narration": "The west turbine has a 75 m hub and a 90 m rotor. To the east, the hub rises to 115 m and the blades sweep a 150 m circle. Both designs are synthetic.",
+      "camera": {
+        "center": [0, 0.0024],
+        "zoom": 17.1,
+        "pitch": 56
+      },
+      "transitionIn": "cut",
+      "layers": [
+        {
+          "id": "road",
+          "sourceId": "track",
+          "technique": "line",
+          "constant": {
+            "opacity": 0.45
+          }
+        },
+        {
+          "id": "turbines",
+          "sourceId": "sites",
+          "technique": "model",
+          "model": {
+            "assetId": "turbine",
+            "headingDegrees": 163,
+            "parts": {
+              "tower": {
+                "heightAttribute": "hub"
+              },
+              "rotor": {
+                "diameterAttribute": "diameter",
+                "spinAxis": "z"
+              }
+            }
+          }
+        }
+      ],
+      "annotations": [
+        {
+          "id": "hub-east",
+          "text": "East · 115 m",
+          "at": [0.0008, 0.0014],
+          "target": {
+            "kind": "features",
+            "sourceId": "sites",
+            "featureIds": ["east"]
+          }
+        }
+      ]
+    }
+  ],
+  "sharedScales": []
+}

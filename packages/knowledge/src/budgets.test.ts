@@ -77,6 +77,27 @@ describe('size budgets', () => {
     ]);
   });
 
+  it('charges model bytes as data and gives only the three tier its own default budget', () => {
+    for (const path of ['vendor/tier-three.js', 'vendor\\tier-three.js', 'tier-three.js']) {
+      for (const gzipBytes of [204800, 204801]) {
+        const file = { path, gzipBytes, bytes: gzipBytes * 2 };
+        const report = sizeReport([
+          file,
+          { path: 'compiled-models.js', bytes: 800, gzipBytes: 400 },
+        ]);
+        expect(report.totals.data).toEqual({ bytes: 800, gzipBytes: 400 });
+        expect(report.budgets.tiers).toEqual([
+          { path, gzipBytes, limit: 204800, ok: gzipBytes === 204800 },
+        ]);
+        expect(budgetDiagnostics(report)).toHaveLength(gzipBytes === 204800 ? 0 : 1);
+        expect(
+          sizeReport([file], { coreGzip: 1, allTiersGzip: 500000, tierGzip: 220000 }).budgets
+            .tiers[0]!.limit,
+        ).toBe(220000);
+      }
+    }
+  });
+
   it('counts the budget limit itself as within budget', () => {
     const report = sizeReport([{ path: 'player.js', bytes: 1, gzipBytes: SIZE_BUDGETS.coreGzip }]);
     expect(report.budgets.core.ok).toBe(true);

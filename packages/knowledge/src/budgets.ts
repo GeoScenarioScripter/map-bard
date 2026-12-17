@@ -12,6 +12,7 @@ export const SIZE_BUDGETS = {
   coreGzip: 450 * 1024,
   allTiersGzip: 1200 * 1024,
   tierGzip: 400 * 1024,
+  tierLimits: { 'vendor/tier-three.js': 200 * 1024, 'tier-three.js': 200 * 1024 },
 } as const;
 
 /** core and tier count against a budget; the rest is reported only. */
@@ -30,7 +31,8 @@ export function sizeKind(path: string): SizeKind {
   )
     return 'core';
   if (/^(vendor\/)?tier-[^/]+\.js$/.test(file)) return 'tier';
-  if (file === 'compiled-data.js' || file.startsWith('data/')) return 'data';
+  if (file === 'compiled-data.js' || file === 'compiled-models.js' || file.startsWith('data/'))
+    return 'data';
   if (file.startsWith('media/')) return 'media';
   if (file.startsWith('fonts/')) return 'font';
   if (file.endsWith('.css')) return 'style';
@@ -51,7 +53,12 @@ export type SizeReport = {
 /** Sum the measured files by kind and compare core and all-tier JavaScript with the budgets. */
 export function sizeReport(
   files: readonly SizedFile[],
-  budgets: { coreGzip: number; allTiersGzip: number; tierGzip: number } = SIZE_BUDGETS,
+  budgets: {
+    coreGzip: number;
+    allTiersGzip: number;
+    tierGzip: number;
+    tierLimits?: Readonly<Record<string, number>>;
+  } = SIZE_BUDGETS,
 ): SizeReport {
   const kinds: SizeKind[] = ['core', 'tier', 'data', 'media', 'style', 'font', 'other'];
   const totals = Object.fromEntries(
@@ -78,12 +85,10 @@ export function sizeReport(
       },
       tiers: sized
         .filter((file) => file.kind === 'tier')
-        .map((file) => ({
-          path: file.path,
-          gzipBytes: file.gzipBytes,
-          limit: budgets.tierGzip,
-          ok: file.gzipBytes <= budgets.tierGzip,
-        })),
+        .map(({ path, gzipBytes }) => {
+          const limit = budgets.tierLimits?.[path.replaceAll('\\', '/')] ?? budgets.tierGzip;
+          return { path, gzipBytes, limit, ok: gzipBytes <= limit };
+        }),
     },
   };
 }

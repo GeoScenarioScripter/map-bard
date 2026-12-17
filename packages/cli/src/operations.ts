@@ -204,21 +204,6 @@ export async function add(
         ),
       ],
     };
-  if (
-    (license !== undefined || url !== undefined) &&
-    !files.some((f) => extname(f).toLowerCase() === '.glb')
-  )
-    return {
-      diagnostics: [
-        issue(
-          'VALUE_INVALID',
-          'project',
-          [license !== undefined ? '--license' : '--url'],
-          'Model credit flags require at least one GLB.',
-          'Remove model-only flags or include the model file.',
-        ),
-      ],
-    };
   const registration = new Registration(root);
   const added: string[] = [];
   const diagnostics: Diagnostic[] = [];

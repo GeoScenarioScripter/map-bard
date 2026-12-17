@@ -200,10 +200,14 @@ describe('model registration', () => {
       (await add(root, [source], undefined, 'Example', 'id', 'CC0-1.0', credit[5])).diagnostics[0]
         ?.code,
     ).toBe('VALUE_INVALID');
-    expect(
-      (await add(root, ['file.csv'], undefined, 'Example', undefined, 'CC0-1.0')).diagnostics[0]
-        ?.code,
-    ).toBe('VALUE_INVALID');
+    expect(await cli(root, 'add', 'file.csv', '--license', 'CC0-1.0')).toMatchObject({
+      code: 2,
+      diagnostics: [{ code: 'VALUE_INVALID', path: ['--license'] }],
+    });
+    expect(await cli(root, 'add', 'file.csv', '--url', credit[5]!)).toMatchObject({
+      code: 2,
+      diagnostics: [{ code: 'VALUE_INVALID', path: ['--url'] }],
+    });
     expect(await snapshot(root)).toEqual(before);
     expect(await readdir(root)).not.toContain('assets');
     const csv = join(root, 'rows.csv');

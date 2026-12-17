@@ -306,6 +306,28 @@ export async function run(argv: string[] = process.argv): Promise<number> {
         command: Command,
       ) => {
         const options = command.optsWithGlobals() as Global;
+        if (
+          (local.license !== undefined || local.url !== undefined) &&
+          !files.some((file) => extname(file).toLowerCase() === '.glb')
+        ) {
+          emit(
+            'add',
+            {
+              diagnostics: [
+                issue(
+                  'VALUE_INVALID',
+                  'project',
+                  [local.license !== undefined ? '--license' : '--url'],
+                  'Model credit flags require at least one GLB.',
+                  'Remove model-only flags or include the model file.',
+                ),
+              ],
+            },
+            options,
+          );
+          code = 2;
+          return;
+        }
         await execute('add', options, () =>
           add(
             rootOf(options),

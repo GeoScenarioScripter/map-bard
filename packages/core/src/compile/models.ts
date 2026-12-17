@@ -1,39 +1,40 @@
-import type { V3Technique } from '@mapbard/schema';
-import { pendingTechnique, type TechniqueCompiler } from './techniques.js';
+import type { CompiledModelLayer, Diagnostic, V3Technique } from '@mapbard/schema';
+import { moduleIssue, rawGeometry, requireContext } from './change.js';
+import type { TechniqueCompiler } from './techniques.js';
 import { matchesFilter } from './data.js';
 
-export const MODELS_READY: readonly V3Technique[] = [];
+export const MODELS_READY: readonly V3Technique[] = ['model'];
 export const compileModel: TechniqueCompiler = (input) => {
   const options = input.layer.model;
-  if (!options) return pendingTechnique(input);
+  if (!options)
+    return {
+      diagnostics: [
+        moduleIssue(
+          input,
+          'CAPABILITY_UNSUPPORTED',
+          [...input.path, 'model'],
+          'Missing model options.',
+          'Specify the registered assetId.',
+        ),
+      ],
+    };
+  const context = requireContext(input);
+  context.capability('object.model', [...input.path, 'technique']);
   const { assetId } = options;
   const error = (
-    code:
-      | 'REFERENCE_MISSING'
-      | 'REFERENCE_AMBIGUOUS'
-      | 'MEASUREMENT_INCOMPATIBLE'
-      | 'VALUE_INVALID',
+    code: Diagnostic['code'],
     field: string[],
     message: string,
+    remedy = 'Register a local model and bind unique named parts to positive lengths in metres.',
   ) => ({
     diagnostics: [
-      {
-        code,
-        severity: 'error' as const,
-        artifact: 'narrative' as const,
-        path: [...input.path, 'model', ...field],
-        ids: { ...input.ids, assetId },
-        message,
-        remedy: 'Register a local model and bind unique named parts to positive lengths in metres.',
-      },
+      moduleIssue(input, code, [...input.path, 'model', ...field], message, remedy, { assetId }),
     ],
   });
   const asset = input.project.models?.find((m) => m.resource.id === assetId);
   if (!asset) return error('REFERENCE_MISSING', ['assetId'], 'The model is not registered.');
-  const eligible = input.features.filter((feature) =>
-    matchesFilter(feature, input.context?.filter),
-  );
-  const attributes: string[] = [];
+  const eligible = input.features.filter((feature) => matchesFilter(feature, context.filter));
+  const parts: CompiledModelLayer['parts'] = [];
   for (const [name, part] of Object.entries(options.parts ?? {})) {
     const matches = asset.profile.namedNodes.filter((node) => node.name === name);
     if (matches.length !== 1)
@@ -57,23 +58,100 @@ export const compileModel: TechniqueCompiler = (input) => {
         ['parts', name],
         'Use a numeric ratio quantity in metres.',
       );
-    attributes.push(attr);
+    parts.push({
+      nodeIndex: matches[0]!.index,
+      name,
+      attribute: attr,
+      dimension: 'heightAttribute' in part ? 'height' : 'diameter',
+      ...(part.spinAxis && { spinAxis: part.spinAxis }),
+    });
   }
-  let drawable = false;
+  const featureIds: string[] = [];
+  let skipped: Diagnostic | undefined;
   for (const feature of eligible) {
+    const geometry = rawGeometry(context, input.resource.id, feature.index);
+    const ids = { assetId, featureId: feature.id };
+    if (
+      !geometry ||
+      typeof geometry !== 'object' ||
+      !('type' in geometry) ||
+      geometry.type !== 'Point'
+    )
+      return {
+        diagnostics: [
+          moduleIssue(
+            input,
+            'CAPABILITY_UNSUPPORTED',
+            ['features', feature.index, 'geometry'],
+            'Each model instance requires one Point.',
+            'Split multipart features into individual points with unique IDs.',
+            ids,
+            'data',
+          ),
+        ],
+      };
     let complete = true;
-    for (const name of attributes) {
-      const value = Object.hasOwn(feature.properties, name) ? feature.properties[name] : undefined;
+    for (const { attribute } of parts) {
+      const value = Object.hasOwn(feature.properties, attribute)
+        ? feature.properties[attribute]
+        : undefined;
+      const path = ['features', feature.index, 'properties', attribute];
       if (value == null) {
         complete = false;
-        continue;
+        skipped ??= moduleIssue(
+          input,
+          'MEASUREMENT_REQUIRED',
+          path,
+          'A model point lacks a part dimension.',
+          'Supply all measured lengths in metres or filter out incomplete points.',
+          ids,
+          'data',
+        );
+      } else if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+        return {
+          diagnostics: [
+            moduleIssue(
+              input,
+              'VALUE_INVALID',
+              path,
+              'Physical lengths must be finite and positive.',
+              'Use a positive measured length in metres.',
+              ids,
+              'data',
+            ),
+          ],
+        };
       }
-      if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0)
-        return error('VALUE_INVALID', ['parts'], 'Physical lengths must be finite and positive.');
     }
-    if (complete) drawable = true;
+    if (complete) featureIds.push(feature.id);
   }
-  if (!drawable)
-    return error('VALUE_INVALID', [], 'No eligible model point has all required lengths.');
-  return pendingTechnique({ ...input, ids: { ...input.ids, assetId } });
+  if (!featureIds.length && !skipped)
+    return error(
+      'VALUE_INVALID',
+      [],
+      'No eligible model points.',
+      'Check the point source and the layer filter.',
+    );
+  const diagnostics: Diagnostic[] = [];
+  if (skipped) {
+    const missing = eligible.length - featureIds.length;
+    skipped.severity = featureIds.length ? 'warning' : 'error';
+    skipped.message = `Skipped ${missing} of ${eligible.length} model points because part dimensions were missing.`;
+    skipped.counts = { missing, total: eligible.length };
+    diagnostics.push(skipped);
+    if (!featureIds.length) return { diagnostics };
+  }
+  const key = input.resource.featureId;
+  return {
+    diagnostics,
+    layer: {
+      model: {
+        assetId,
+        headingDegrees: options.headingDegrees ?? 0,
+        parts,
+        featureIds,
+        ...(key.method === 'property' && { featureIdProperty: key.property }),
+      },
+    },
+  };
 };

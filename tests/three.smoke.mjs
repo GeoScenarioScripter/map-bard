@@ -26,7 +26,6 @@ import { FLAT_DEM } from './browser.mjs';
 const repository = fileURLToPath(new URL('../', import.meta.url));
 const foundation = join(repository, 'fixtures/v3-foundation');
 const run = promisify(execFile);
-const registered = process.env.MAPBARD_TEST_REGISTERED === '1';
 const onlyTerrain = process.argv.includes('--terrain');
 const captures = process.env.MAPBARD_TEST_CAPTURES;
 const style = 'https://example.org/style.json';
@@ -46,32 +45,20 @@ async function publish(
   const root = join(scratch, name + '-inputs');
   await cp(join(foundation, 'project'), root, { recursive: true });
   const stem = packed ? 'panel-meshopt' : 'panel';
-  let model;
-  if (kind !== 'particles') {
-    model = {
-      ...(await json(join(foundation, stem + '.json'))),
-      bytes: await readFile(join(foundation, stem + '.glb')),
-    };
-    if (registered) {
-      const manifest = await json(join(root, 'mapbard.json'));
-      manifest.resources.models = [model.resource];
-      await copyFile(join(foundation, stem + '.glb'), join(root, model.resource.path));
-      await writeFile(join(root, 'mapbard.json'), JSON.stringify(manifest));
-      ok(await refreshProjectLock(root));
-    }
+  const expected = kind === 'particles' ? undefined : await json(join(foundation, stem + '.json'));
+  if (expected) {
+    const manifest = await json(join(root, 'mapbard.json'));
+    manifest.resources.models = [expected.resource];
+    await copyFile(join(foundation, stem + '.glb'), join(root, expected.resource.path));
+    await writeFile(join(root, 'mapbard.json'), JSON.stringify(manifest));
+    ok(await refreshProjectLock(root));
   }
   const loaded = ok(await loadProjectV2(root));
   const base = ok(compileProject(loaded, STAGE1_CAPABILITIES));
-  if (model) {
-    if (registered) {
-      const actual = loaded.models[0];
-      assert.equal(actual.sha256, model.sha256);
-      assert.deepEqual(actual.profile, model.profile);
-      model = actual;
-    } else {
-      base.input.resources.push({ id: model.resource.id, sha256: model.sha256 });
-      base.input.resources.sort((a, b) => a.id.localeCompare(b.id));
-    }
+  const model = loaded.models?.[0];
+  if (expected) {
+    assert.equal(model?.sha256, expected.sha256);
+    assert.deepEqual(model.profile, expected.profile);
   }
   const story = buildFixture(base, { kind, model, deckFirst });
   if (terrain || kind === 'mixed') {
@@ -88,7 +75,7 @@ async function publish(
   }
   const bundle = ok(
     renderCompiled(story, {
-      currentInput: registered ? loaded.input : story.input,
+      currentInput: loaded.input,
       dataBytes: loaded.dataBytes,
       assets: loaded.resolvedAssets,
       ...(model ? { modelBytes: [{ id: model.resource.id, bytes: model.bytes }] } : {}),
@@ -593,13 +580,7 @@ async function deckStory(browser, viewport, scratch, project, scene) {
 test('V3 publication, decoding and lifecycle on SwiftShader', { timeout: 300000 }, async (t) => {
   const scratch = await mkdtemp(join(tmpdir(), 'mapbard-three-'));
   const browser = await launchBrowser();
-  t.diagnostic(
-    'Chromium ' +
-      browser.version() +
-      ' using ' +
-      (registered ? 'registered' : 'fixture') +
-      ' bytes',
-  );
+  t.diagnostic('Chromium ' + browser.version() + ' using registered bytes');
   try {
     if (captures) await mkdir(resolve(captures), { recursive: true });
     await run(process.execPath, [

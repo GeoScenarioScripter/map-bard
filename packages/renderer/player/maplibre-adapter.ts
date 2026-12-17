@@ -14,7 +14,7 @@ import {
   stateKey,
   type StyleSpec,
 } from './resolved-style.js';
-import { tierFactory, type TierLayers, type TierName } from './tiers.js';
+import { tierFactory, type TierLayers, type TierName, type TierContext } from './tiers.js';
 import type { Stagger } from '@mapbard/schema';
 import type {
   CompiledLayer,
@@ -132,16 +132,28 @@ export function createMapLibreAdapter(
   libre: MapLibreConstructors,
   options: {
     frame?: () => CameraFrame;
+    models?: TierContext['models'];
+    onError?: TierContext['onError'];
     /** Client rects of screen UI callout labels must avoid: card area, rail, map controls. */
     obstacles?: () => Rect[];
   } = {},
-): MapAdapter & { refit(): void; whenDrawn(): Promise<void>; dispose(): void } {
+): MapAdapter & { refit(): void; invalidate(): void; whenDrawn(): Promise<void>; dispose(): void } {
   // Layers of another backend go to their tier, created once for the whole story.
   const tiers = new Map<TierName, TierLayers>();
   for (const scene of story.scenes)
     for (const layer of scene.layers)
       if (layer.backend !== 'maplibre' && !tiers.has(layer.backend))
-        tiers.set(layer.backend, tierFactory(layer.backend)({ story, data, map }));
+        tiers.set(
+          layer.backend,
+          tierFactory(layer.backend)({
+            story,
+            data,
+            map,
+            MercatorCoordinate: libre.MercatorCoordinate,
+            models: options.models,
+            onError: options.onError,
+          }),
+        );
   const tierOf = new Map<string, TierLayers>();
   const altitude = libre.MercatorCoordinate
     ? createAltitudeProjector(map, libre.MercatorCoordinate)
@@ -430,7 +442,12 @@ export function createMapLibreAdapter(
     };
   }
 
-  const adapter: MapAdapter & { refit(): void; whenDrawn(): Promise<void>; dispose(): void } = {
+  const adapter: MapAdapter & {
+    refit(): void;
+    invalidate(): void;
+    whenDrawn(): Promise<void>;
+    dispose(): void;
+  } = {
     setCamera(next, transition) {
       camera = next;
       const target = cameraTarget(next);
@@ -558,6 +575,9 @@ export function createMapLibreAdapter(
     },
     projectAltitude(at, height) {
       return altitude ? altitude.project(at, height) : adapter.project(at);
+    },
+    invalidate() {
+      for (const tier of tiers.values()) tier.invalidate?.();
     },
     async whenDrawn() {
       await Promise.all([...tiers.values()].map((tier) => tier.whenDrawn()));

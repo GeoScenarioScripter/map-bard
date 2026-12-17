@@ -62,7 +62,7 @@ export function compiledTiers(compiled: Compiled): CompiledBundle['tiers'] {
   const backends = new Set(
     compiled.scenes.flatMap((scene) => scene.layers.map((layer) => layer.backend)),
   );
-  return backends.has('deck') ? ['deck'] : [];
+  return (['deck', 'three'] as const).filter((tier) => backends.has(tier));
 }
 
 /** Families the publication must ship in `fonts/`. */
@@ -153,6 +153,27 @@ function html(compiled: Compiled): string {
         `<li>${escapeHtml(resource.name ?? resource.id)}: ${escapeHtml(resource.credit ?? '')}${resource.qualification ? ` — ${escapeHtml(resource.qualification)}` : ''}</li>`,
     )
     .join('');
+  const modelCredits = (compiled.models ?? [])
+    .map(({ id, attribution }) => {
+      const { url, label, creator, license, qualification, accessedAt } = attribution;
+      const details = [creator, license, qualification, accessedAt]
+        .filter(Boolean)
+        .map((s) => escapeHtml(s!))
+        .join(' — ');
+      return (
+        '<li>' +
+        escapeHtml(id) +
+        ': <a href="' +
+        escapeHtml(url) +
+        '">' +
+        escapeHtml(label) +
+        '</a> — ' +
+        details +
+        '</li>'
+      );
+    })
+    .join('');
+  const modelScript = compiled.models ? '<script src="compiled-models.js"></script>' : '';
   // Tier scripts register with the player, so they load after it and before the app starts.
   const tierScripts = compiledTiers(compiled)
     .map((tier) => `<script src="vendor/tier-${tier}.js"></script>`)
@@ -162,8 +183,8 @@ function html(compiled: Compiled): string {
 <title>${escapeHtml(compiled.title)}</title><link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"></head>
 <body><div id="map" aria-label="Story map"></div><div id="mb-rail" class="mb-rail"><aside id="legends" class="mb-legend-host" hidden></aside><aside id="controls" class="mb-controls" hidden></aside><aside id="media" class="mb-compiled-media"></aside></div><button id="mb-motion-toggle" class="mb-motion-toggle" type="button" aria-pressed="false" hidden>Pause animation</button>
 <main id="story"><header class="mb-intro"><div class="mb-intro-panel"><h1>${escapeHtml(compiled.title)}</h1><p>${escapeHtml(compiled.intent)}</p><p class="mb-scroll-hint">Scroll to explore the story</p></div></header>
-${scenes}<footer class="mb-outro"><div class="mb-intro-panel"><p>Made with MapBard.</p>${credits ? `<h2>Sources and qualifications</h2><ul>${credits}</ul>` : ''}</div></footer></main>
-<script src="vendor/maplibre-gl.js"></script><script src="vendor/maplibre-gl-worker.js"></script><script src="compiled-data.js"></script><script src="player.js"></script>${tierScripts}<script src="compiled-app.js"></script></body></html>\n`;
+${scenes}<footer class="mb-outro"><div class="mb-intro-panel"><p>Made with MapBard.</p>${credits || modelCredits ? `<h2>Sources and qualifications</h2><ul>${credits}${modelCredits}</ul>` : ''}</div></footer></main>
+<script src="vendor/maplibre-gl.js"></script><script src="vendor/maplibre-gl-worker.js"></script><script src="compiled-data.js"></script>${modelScript}<script src="player.js"></script>${tierScripts}<script src="compiled-app.js"></script></body></html>\n`;
 }
 
 const app = `(() => {
@@ -174,6 +195,7 @@ const app = `(() => {
   const root = document.documentElement;
   root.dataset.mbState = 'loading';
   const showError = (error) => {
+    if(root.dataset.mbState === 'error') return;
     root.dataset.mbState = 'error';
     const panel = document.createElement('p');
     panel.setAttribute('role', 'alert');
@@ -280,7 +302,7 @@ const app = `(() => {
             .map((element) => element.getBoundingClientRect())
             .filter((box) => box.width > 0 && box.height > 0),
         ];
-        const adapter = api.createMapLibreAdapter(payload.story, payload.data, map, maplibregl, { frame, obstacles });
+        const adapter = api.createMapLibreAdapter(payload.story, payload.data, map, maplibregl, { frame, obstacles, models:window.MAPBARD_MODELS, onError:showError });
         const view = api.createDomView({ scenes, media: document.querySelector('#media'), controls: document.querySelector('#controls'), legends: document.querySelector('#legends') });
         // Looping motion always gets a visible pause control (WCAG 2.2.2).
         const toggle = document.querySelector('#mb-motion-toggle');
@@ -311,7 +333,7 @@ const app = `(() => {
         };
         // Capture pages opt in before load; only they may hold a scene at a chosen progress.
         if (window.MAPBARD_CAPTURE === true) {
-          story.seek = (sceneId, p) => { tracker.pin(sceneId, p); player.seek(sceneId, p); };
+          story.seek = (sceneId, p) => { tracker.pin(sceneId, p); player.seek(sceneId, p); adapter.invalidate(); };
           story.release = () => tracker.release();
         }
         window.MapBardStory = Object.freeze(story);
@@ -335,6 +357,90 @@ const app = `(() => {
     addEventListener('pagehide', () => { clearTimeout(timer); if (cleanup) cleanup(); map.remove(); }, { once: true });
   } catch (error) { showError(error); }
 })();\n`;
+
+type Layer = Compiled['scenes'][number]['layers'][number];
+
+function matches(properties: Record<string, unknown>, filter: Layer['filter']) {
+  if (!filter) return true;
+  const { attribute, op, value } = filter;
+  const raw = properties[attribute];
+  if (!Object.hasOwn(properties, attribute) || typeof raw !== typeof value) return false;
+  const actual = raw as typeof value;
+  switch (op) {
+    case '==':
+      return actual === value;
+    case '!=':
+      return actual !== value;
+    case '<':
+      return actual < value;
+    case '>':
+      return actual > value;
+    case '<=':
+      return actual <= value;
+    case '>=':
+      return actual >= value;
+  }
+}
+
+// IDs may select a subset, but never an absent, repeated or out-of-order feature.
+// The declared key is authoritative, even for names inherited by ordinary objects.
+function validModelFeatures(features: unknown[], layer: Layer): boolean {
+  const { featureIds, featureIdProperty, parts } = layer.model!;
+  const wanted = new Set(featureIds);
+  const seen = new Set<string>();
+  let index = 0;
+  for (const entry of features) {
+    if (
+      !entry ||
+      typeof entry !== 'object' ||
+      !('type' in entry) ||
+      entry.type !== 'Feature' ||
+      !('properties' in entry) ||
+      !entry.properties ||
+      typeof entry.properties !== 'object' ||
+      Array.isArray(entry.properties)
+    )
+      return false;
+    const props = entry.properties as Record<string, unknown>;
+    const raw =
+      featureIdProperty === undefined
+        ? 'id' in entry
+          ? entry.id
+          : undefined
+        : Object.hasOwn(props, featureIdProperty)
+          ? props[featureIdProperty]
+          : undefined;
+    if (typeof raw !== 'string' && !Number.isSafeInteger(raw)) return false;
+    const id = String(raw);
+    if (seen.has(id)) return false;
+    seen.add(id);
+    if (!wanted.has(id)) continue;
+    if (featureIds[index++] !== id || !matches(props, layer.filter)) return false;
+    const point = 'geometry' in entry ? entry.geometry : undefined;
+    if (
+      !point ||
+      typeof point !== 'object' ||
+      !('type' in point) ||
+      point.type !== 'Point' ||
+      !('coordinates' in point) ||
+      !Array.isArray(point.coordinates) ||
+      point.coordinates.length < 2 ||
+      !point.coordinates.every(Number.isFinite)
+    )
+      return false;
+    for (const { attribute } of parts) {
+      const value = props[attribute];
+      if (
+        !Object.hasOwn(props, attribute) ||
+        typeof value !== 'number' ||
+        !Number.isFinite(value) ||
+        value <= 0
+      )
+        return false;
+    }
+  }
+  return index === wanted.size;
+}
 
 /** Pure publication generation. The caller supplies a fresh input snapshot and exact data bytes. */
 export function renderCompiled(
@@ -438,6 +544,71 @@ export function renderCompiled(
       );
     else data.set(source.id, source.data);
   }
+  compiled.models?.forEach(({ id, attribution }, index) => {
+    if (attribution.license !== 'CC0-1.0')
+      diagnostics.push(
+        issue(
+          'CAPABILITY_UNSUPPORTED',
+          ['models', index, 'attribution', 'license'],
+          'Model licence is not approved for publication.',
+          'Use a verified CC0-1.0 model.',
+          { assetId: id },
+        ),
+      );
+  });
+  const table = new Map(compiled.models?.map((row) => [row.id, row]));
+  const buffers = new Map<string, Uint8Array>();
+  function stale(assetId: string) {
+    diagnostics.push(
+      issue(
+        'INPUT_STALE',
+        ['modelBytes'],
+        'Model byte membership or digest differs from the compilation.',
+        'Reload the model and supply each referenced model exactly once.',
+        { assetId },
+      ),
+    );
+  }
+  for (const { id, bytes } of publication.modelBytes ?? []) {
+    const row = table.get(id);
+    if (
+      !row ||
+      buffers.has(id) ||
+      row.profile.bytes !== bytes.byteLength ||
+      row.sha256 !== sha256(bytes)
+    )
+      stale(id);
+    buffers.set(id, bytes);
+  }
+  for (const { id, sha256: digest } of table.values()) {
+    if (
+      !buffers.has(id) ||
+      !publication.currentInput.resources.some((row) => row.id === id && row.sha256 === digest)
+    )
+      stale(id);
+  }
+  compiled.scenes.forEach((scene, i) =>
+    scene.layers.forEach((layer, j) => {
+      if (!layer.model) return;
+      const source = data.get(layer.sourceId) as { features: unknown[] } | undefined;
+      if (source && !validModelFeatures(source.features, layer)) {
+        diagnostics.push(
+          issue(
+            'VALUE_INVALID',
+            ['scenes', i, 'layers', j, 'model', 'featureIds'],
+            'Model feature IDs are not eligible points in source order.',
+            'Check the source ID field, point geometry, layer filter and metre attributes, then recompile.',
+            {
+              sceneId: scene.id,
+              layerId: layer.authoredLayerId,
+              assetId: layer.model.assetId,
+              sourceId: layer.sourceId,
+            },
+          ),
+        );
+      }
+    }),
+  );
   const localMedia = compiled.resources.filter((item) => item.kind !== 'data' && item.bundlePath);
   if (
     publication.assets.length !== localMedia.length ||
@@ -531,7 +702,15 @@ export function renderCompiled(
     );
   if (diagnostics.length) return { ok: false, diagnostics };
   const payload = Object.fromEntries(data);
+  const models = compiled.models?.map(({ id, sha256 }) => ({
+    id,
+    sha256,
+    base64: Buffer.from(buffers.get(id)!).toString('base64'),
+  }));
   const files = {
+    ...(models
+      ? { 'compiled-models.js': 'window.MAPBARD_MODELS = ' + safeJson(models) + ';\n' }
+      : {}),
     'index.html': html(compiled),
     'compiled-data.js': `window.MAPBARD_COMPILED = ${safeJson({ story: compiled, data: payload })};\n`,
     'compiled-app.js': app,
@@ -541,6 +720,7 @@ export function renderCompiled(
     ok: true,
     value: {
       files,
+      ...(models ? { modelIds: models.map((m) => m.id) } : {}),
       mediaCopies: publication.assets,
       fonts: bundledFonts(compiled),
       tiers: compiledTiers(compiled),

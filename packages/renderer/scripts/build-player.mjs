@@ -17,4 +17,10 @@ const result = await build({
 });
 const imports = Object.values(result.metafile.outputs).flatMap((output) => output.imports);
 if (imports.length) throw new Error(`Unexpected browser imports: ${JSON.stringify(imports)}`);
+if (
+  Object.keys(result.metafile.inputs).some((name) =>
+    /(?:^|\/)(?:three|meshoptimizer)\/|meshopt_decoder/.test(name.replaceAll('\\', '/')),
+  )
+)
+  throw new Error('Core player must not bundle three.js or meshopt');
 console.log(`Built self-contained compiled player: ${outfile}`);

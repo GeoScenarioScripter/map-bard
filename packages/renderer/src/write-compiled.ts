@@ -112,14 +112,16 @@ export async function writeCompiledBundle(
   }
   const destinations = [
     ...fixedPaths,
+    ...(bundle.modelIds ? ['compiled-models.js'] : []),
     ...tiers.map((item) => item[1]),
     ...fonts.map((item) => item[1]),
     ...bundle.mediaCopies.map((item) => item.bundlePath),
   ];
   const pageFiles = ['index.html', 'compiled-data.js', 'compiled-app.js', 'theme.css'];
+  if (bundle.modelIds) pageFiles.push('compiled-models.js');
   if (
     Object.keys(bundle.files).length !== pageFiles.length ||
-    !pageFiles.every((path) => path in bundle.files)
+    !pageFiles.every((path) => Object.hasOwn(bundle.files, path))
   )
     diagnostics.push(
       issue(

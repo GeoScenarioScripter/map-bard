@@ -15,6 +15,7 @@ import {
   type Object3D,
 } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { projectModels } from './model-bounds.js';
 import type { DrawFactory } from './three-tier.js';
 import type { Location } from './elevation.js';
 
@@ -195,6 +196,7 @@ export const models: DrawFactory = async ({ layer, data, origin, load, sample, s
     mesh: InstancedMesh<Mesh['geometry'], MeshLambertMaterial>;
     source: Mesh;
     chain: Joint[];
+    spins: Spin[];
     alpha: number;
     blend: boolean;
   }[] = [];
@@ -226,7 +228,7 @@ export const models: DrawFactory = async ({ layer, data, origin, load, sample, s
     // are identities and would place every object at the scene origin.
     mesh.count = 0;
     group.add(mesh);
-    meshes.push({ mesh, source, chain, alpha: base.opacity, blend: base.transparent });
+    meshes.push({ mesh, source, chain, spins, alpha: base.opacity, blend: base.transparent });
   });
   const positions = points.map(
     ({ geometry }): Location => [geometry.coordinates[0], geometry.coordinates[1]],
@@ -262,6 +264,18 @@ export const models: DrawFactory = async ({ layer, data, origin, load, sample, s
 
   return {
     group,
+    modelBounds(projection, width, height) {
+      return projectModels(
+        layer.runtimeId,
+        model.featureIds,
+        meshes,
+        pixels,
+        phase.value,
+        projection,
+        width,
+        height,
+      );
+    },
     update({ opacity, phase: turn }) {
       phase.value = turn * 2 * Math.PI;
       for (const { mesh, alpha, blend } of meshes) {

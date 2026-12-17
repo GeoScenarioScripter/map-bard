@@ -24,6 +24,8 @@ export interface PlacementField {
   panels: readonly Box[];
   /** Every other drawn point symbol near the callouts. */
   symbols: readonly Circle[];
+  /** The anchor may sit on the model, but labels must clear its entire silhouette. */
+  models?: readonly Box[];
 }
 
 export interface CalloutPlacement {
@@ -296,6 +298,7 @@ export function placeCallouts(
     { left: 0, top: 0, right: field.viewport.width, bottom: field.viewport.height },
     -CLEARANCE.edge,
   );
+  const models = field.models?.map((box) => inflate(box, CLEARANCE.symbol));
   const panels = field.panels.map((panel) => inflate(panel, CLEARANCE.panel));
   const visible = ordered.filter((request) => isOnScreen(request.anchor, field.viewport));
   const targets = visible.flatMap((request) =>
@@ -321,6 +324,7 @@ export function placeCallouts(
       charge(total, HARD, overlap(box, panel));
       charge(total, SOFT, segmentCrossesBox(leader.from, leader.to, panel) ? 1 : 0);
     }
+    if (models) for (const model of models) charge(total, SOFT, overlap(box, model));
     for (const circle of targets) charge(total, HARD, circleOverlap(circle, box));
     for (const circle of symbolsNear(box)) charge(total, SOFT, circleOverlap(circle, box));
     return total;

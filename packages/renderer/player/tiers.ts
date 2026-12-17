@@ -1,6 +1,6 @@
 import type { LayerBackend } from '@mapbard/schema';
 import type { Map as MapLibreMap } from 'maplibre-gl';
-import type { CompiledStory, MapAdapter } from './types.js';
+import type { CompiledStory, MapAdapter, ModelBounds } from './types.js';
 
 /** The layer half of the map adapter, which a renderer tier implements for its own layers. */
 export type TierLayers = Pick<
@@ -14,6 +14,8 @@ export type TierLayers = Pick<
 > & {
   /** Resolves once the tier's layers have drawn a frame, so captures never catch shaders compiling. */
   whenDrawn(): Promise<void>;
+  /** On demand only, for label placement and QA. */
+  modelBounds?(): ModelBounds[];
   invalidate?(): void;
   dispose(): void;
 };

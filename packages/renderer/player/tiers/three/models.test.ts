@@ -107,6 +107,52 @@ describe('true-scale models', () => {
     }
     draw.dispose();
   });
+  it('projects scale, spindle motion and terrain into CSS pixels on demand', async () => {
+    const { input, terrain } = fixture();
+    // Project east and up at two CSS pixels per physical metre.
+    input.layer.model!.headingDegrees = 0;
+    input.layer.runtimeId = 'farm';
+    const draw = await models(input);
+    const projection = new Matrix4().set(
+      0.01,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.01,
+      -0.95,
+      0,
+      0.01,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+    );
+    const boxes = () => draw.modelBounds!(projection, 400, 400);
+    expect(boxes()).toEqual([]);
+    terrain([0, 0]);
+    const [west, east] = boxes();
+    expect(west).toMatchObject({ layerId: 'farm', featureId: '1' });
+    expect(west!.height).toBeCloseTo((65 + 70.5 / 2) * 2);
+    expect(east!.height).toBeCloseTo((117 + 158 / 2) * 2);
+    terrain([10, 20]);
+    expect(boxes()[0]!.y).toBeCloseTo(west!.y - 20);
+    const state = { visible: true, baseOpacity: 1, factor: 1, morph: 1, phase: 0.25 };
+    draw.update({ ...state, opacity: 1 });
+    expect(boxes()[0]!.width).toBeCloseTo((70.5 / 2 + 2) * 2);
+    draw.update({ ...state, opacity: 0 });
+    expect(boxes()).toEqual([]);
+    draw.update({ ...state, opacity: 1 });
+    projection.elements[12] = 4;
+    expect(boxes()).toEqual([]);
+    projection.elements[12] = 0;
+    projection.elements[15] = -1;
+    expect(boxes()).toEqual([]);
+    draw.dispose();
+  });
   it('animates around the joint without uploading matrices per tick and only disposes owned resources', async () => {
     const { input, terrain, blade, material } = fixture();
     const draw = await models(input);

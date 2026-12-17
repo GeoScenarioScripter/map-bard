@@ -401,6 +401,8 @@ export function createMapLibreAdapter(
     return drawn;
   }
 
+  const modelBounds = () => tiers.get('three')?.modelBounds?.() ?? [];
+
   /**
    * Every drawn point of the scene's point layers; placement keeps labels off them. A column
    * is its base, middle and top, each as wide as its projected footprint, so labels keep off
@@ -612,6 +614,7 @@ export function createMapLibreAdapter(
     showCallouts(scene) {
       overlay ??= createCalloutOverlay(map.getContainer(), adapter, {
         panels: options.obstacles,
+        models: modelBounds,
       });
       return overlay.show(scene.callouts, sceneSymbols(scene), heightAt(scene));
     },
@@ -625,7 +628,7 @@ export function createMapLibreAdapter(
           !hiddenLayers.has(layer.runtimeId) &&
           (bound.get(layer.runtimeId)?.motion.opacity ?? 1) > 0.05,
       );
-      return drawnPoints(shown).flatMap((item) => {
+      const points = drawnPoints(shown).flatMap((item) => {
         const radius = item.radius(radiusOverride.get(item.runtimeId));
         const base = { layerId: item.runtimeId, ...adapter.project(item.at), radius };
         const height = item.height?.() ?? 0;
@@ -634,6 +637,7 @@ export function createMapLibreAdapter(
           ? [base, { layerId: item.runtimeId, ...adapter.projectAltitude(item.at, height), radius }]
           : [base];
       });
+      return points.concat(modelBounds());
     },
     setLayerProperty(runtimeLayerId, property, value) {
       const tier = tierOf.get(runtimeLayerId);

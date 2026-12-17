@@ -67,6 +67,13 @@ describe('callout placement geometry', () => {
 });
 
 describe('placeCallouts', () => {
+  it('keeps a label off a projected model without hiding its own ground anchor', () => {
+    const model = { left: 490, right: 700, top: 100, bottom: 316 };
+    const [placed] = placeShownCallouts([request('tower', 500, 300)], { ...open, models: [model] });
+    expect(placed).toMatchObject({ hidden: false, collisions: 0, position: 'left-0' });
+    expect(overlap(placed!.box, model)).toBe(0);
+  });
+
   it('puts a lone label beside its target', () => {
     const [placement] = placeCallouts([request('a', 500, 300)], open);
     expect(placement).toMatchObject({ id: 'a', position: 'right-0', collisions: 0, hidden: false });

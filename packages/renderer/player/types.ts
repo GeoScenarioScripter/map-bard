@@ -12,6 +12,9 @@ export type CompiledLayer = CompiledScene['layers'][number];
 export type CompiledControl = CompiledScene['controls'][number];
 export type CompiledResource = Compiled['resources'][number];
 export type CompiledAnnotation = CompiledScene['annotations'][number];
+export type SymbolCircle = { layerId: string; x: number; y: number; radius: number };
+/** CSS rectangle centred at x,y. Radius encloses it for circle-only clients. */
+export type ModelBounds = SymbolCircle & { featureId: string; width: number; height: number };
 export interface MarkerHandle {
   remove(): void;
 }
@@ -53,11 +56,8 @@ export interface MapAdapter {
   ): void;
   /** Fade one callout of the shown scene; 0 hides it from readers and placement. */
   setCalloutOpacity(calloutId: string, value: number): void;
-  /**
-   * Every shown point symbol as a screen circle (map container pixels), for visual QA. A 3D
-   * symbol (a column) is two circles, its base and its top, so QA geometry stays 2D.
-   */
-  drawnSymbols(): { layerId: string; x: number; y: number; radius: number }[];
+  /** Map CSS pixels. Columns report a base and top circle. Each model reports its projected bounds. */
+  drawnSymbols(): (SymbolCircle | ModelBounds)[];
 }
 
 export interface SceneView {

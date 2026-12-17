@@ -43,6 +43,7 @@ export function customLayer(
     camera = new Camera();
   let renderer: WebGLRenderer | undefined;
   let disposed = false;
+  let drawn = false;
   const layer: CustomLayerInterface = {
     id,
     type: 'custom',
@@ -67,6 +68,7 @@ export function customLayer(
         renderer.resetState();
         renderer.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
         renderer.render(scene, camera);
+        drawn = true;
         hooks.drew();
       } catch (error) {
         hooks.error(Error('Three layer render failed: ' + String(error)));
@@ -90,6 +92,7 @@ export function customLayer(
   map.addLayer(layer, before?.id);
   return {
     scene,
+    projection: () => (drawn && !disposed ? camera.projectionMatrix : undefined),
     dispose() {
       if (disposed) return;
       if (map.getLayer(id)) map.removeLayer(id);

@@ -534,6 +534,21 @@ async function productionDraw(browser, viewport, directory, name, t) {
       worst = Math.max(worst, compare(reference, image));
       if (i) return;
       const flow = name === 'particles';
+      if (!flow) {
+        // Only the west point is visible. The static panel spans one metre
+        // east-west at the camera centre on the equator. Pitch leaves that
+        // base length intact. Reference desktop zoom has no layout offset.
+        const symbols = await page.evaluate(() => globalThis.MapBardStory.symbols());
+        assert.equal(symbols.length, 2);
+        const expected = (512 * 2 ** 21) / (2 * Math.PI * 6371008.8);
+        for (const box of symbols) {
+          assert.equal(box.featureId, 'west');
+          assert.ok(box.height > 0 && box.width > 0);
+          if (viewport.width === 1440)
+            assert.ok(Math.abs(box.width - expected) < 0.5, JSON.stringify({ box, expected }));
+          else assert.ok(box.width < expected, JSON.stringify({ box, expected }));
+        }
+      }
       const legend = page.locator(flow ? '.mb-legend--particles' : '.mb-legend--model');
       assert.match(await legend.first().textContent(), /illustrative/i);
       assert.equal(await page.locator('.mb-outro a').count(), flow ? 0 : 1);

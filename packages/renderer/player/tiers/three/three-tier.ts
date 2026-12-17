@@ -1,4 +1,6 @@
-import type { Group } from 'three';
+import type { ResolvedTheme } from '@mapbard/schema';
+import type { Map as LibreMap } from 'maplibre-gl';
+import type { Group, Scene } from 'three';
 import type { TierFactory } from '../../tiers.js';
 import type { CompiledLayer } from '../../types.js';
 import { modelCache } from './assets.js';
@@ -21,6 +23,8 @@ type Draw = {
 export type DrawFactory = (options: {
   layer: CompiledLayer;
   data: unknown;
+  theme: ResolvedTheme;
+  map: Pick<LibreMap, 'getZoom' | 'getCanvas' | 'getTerrain'>;
   origin: ReturnType<typeof originTransform>;
   sample: ReturnType<typeof elevationQueue>['subscribe'];
   load: ReturnType<typeof modelCache>;
@@ -32,6 +36,7 @@ type Binding = { abort: AbortController; layer: CompiledLayer; draw?: Draw; stat
 export function createThreeTier(factories: {
   models: DrawFactory;
   particles: DrawFactory;
+  addLights?: (scene: Scene, light: ResolvedTheme['light']) => void;
 }): TierFactory {
   return ({ map, story, data, models, MercatorCoordinate, onError }) => {
     if (!MercatorCoordinate) throw Error('Three requires MercatorCoordinate');
@@ -88,11 +93,14 @@ export function createThreeTier(factories: {
         if (!scene || !Object.hasOwn(data, layer.sourceId))
           throw Error('Missing scene or source for ' + id);
         const origin = originTransform(MercatorCoordinate, scene.camera.center);
-        adapter ??= customLayer(map, origin, {
-          drew: ready.drew,
-          removed,
-          error: ready.fail,
-        });
+        if (!adapter) {
+          adapter = customLayer(map, origin, {
+            drew: ready.drew,
+            removed,
+            error: ready.fail,
+          });
+          factories.addLights?.(adapter.scene, story.theme.light);
+        }
         const b: Binding = {
           layer,
           abort: new AbortController(),
@@ -109,13 +117,15 @@ export function createThreeTier(factories: {
         ready.active(true);
         const factory = layer.model ? factories.models : factories.particles;
         // The factory may throw before returning a promise. Both paths use the
-        // same reporter, including a production draw that isn't supported yet.
+        // same reporter.
         void Promise.resolve()
           .then(() => {
             if (signal.aborted) return;
             return factory({
               layer,
               data: data[layer.sourceId],
+              theme: story.theme,
+              map,
               origin,
               sample: terrain.subscribe,
               load,

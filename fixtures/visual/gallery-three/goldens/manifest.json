@@ -1,0 +1,46 @@
+{
+  "manifestVersion": 1,
+  "mapbard": "0.2.1",
+  "chromium": "156.0.8078.4",
+  "platform": "linux",
+  "viewports": [
+    {
+      "id": "desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "threshold": 0.1,
+  "maxDiffRatio": 0.0005,
+  "noise": {
+    "runs": 5,
+    "maxDiffRatio": 0,
+    "factor": 3,
+    "minimum": 0.0005
+  },
+  "captures": [
+    "high-p0-desktop.png",
+    "high-p0-phone.png",
+    "high-p100-desktop.png",
+    "high-p100-phone.png",
+    "high-p50-desktop.png",
+    "high-p50-phone.png",
+    "low-p0-desktop.png",
+    "low-p0-phone.png",
+    "low-p100-desktop.png",
+    "low-p100-phone.png",
+    "low-p50-desktop.png",
+    "low-p50-phone.png",
+    "models-p0-desktop.png",
+    "models-p0-phone.png",
+    "models-p100-desktop.png",
+    "models-p100-phone.png",
+    "models-p50-desktop.png",
+    "models-p50-phone.png"
+  ]
+}

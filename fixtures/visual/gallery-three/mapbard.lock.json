@@ -1,9 +1,9 @@
 {
   "lockVersion": "0.2.0",
   "projectId": "gallery-three",
-  "revision": 1,
+  "revision": 2,
   "inputs": {
-    "manifestSha256": "sha256:8e40a9b6bd0f0928cee31b493ff2ca106a11377de42d22163f5138a9c914a5bb",
+    "manifestSha256": "sha256:2f8d7c144d8fa6e0aba75df66cebe61b73615b2380c9f2f784bc3e35ab7d8a25",
     "storySha256": "sha256:edc0c93aa08db0804d0e82ec163338e1afb3f855155a04d722c1c8f13c5c097c",
     "resources": [
       {

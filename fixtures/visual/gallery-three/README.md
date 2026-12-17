@@ -21,6 +21,8 @@ turbine project or local geography is intended.
   [MapBard turbine](../../../examples/assets/README.md). The west
   hub height and rotor diameter are 75 m and 90 m. The east pair is
   115 m and 150 m. Both turbines face 163° clockwise from north.
+  The night preset uses a light intensity of 0.28 to keep the shaded
+  blades visible against the dark ground on small screens.
   The blades rotate about the local Z axis. Rotation illustrates the
   mechanism and carries no wind measurement. Screenshot captures pin
   the phase so the blades stay still.

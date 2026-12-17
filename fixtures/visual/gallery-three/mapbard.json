@@ -4,7 +4,8 @@
   "title": "Water and wind",
   "intent": "A synthetic gallery comparing particle density and physical dimensions. All sites, readings and shapes are illustrative.",
   "theme": {
-    "preset": "night"
+    "preset": "night",
+    "light": { "intensity": 0.28 }
   },
   "basemap": {
     "provider": "openfreemap",

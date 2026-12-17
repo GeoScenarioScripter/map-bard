@@ -14,7 +14,7 @@ const context = () =>
   ({
     map: { triggerRepaint: vi.fn() },
     data: { points: {} },
-    story: { scenes: [{ id: 's', camera: { center: [0, 0] } }] },
+    story: { theme: { light: {} }, scenes: [{ id: 's', camera: { center: [0, 0] } }] },
     MercatorCoordinate: {},
     onError: vi.fn(),
   }) as unknown as TierContext;
@@ -32,10 +32,14 @@ describe('three binding lifetime', () => {
     const west = output(),
       east = output();
     const factory: DrawFactory = ({ layer }) => (layer.runtimeId === 'model1' ? west : east);
-    const tier = createThreeTier({ particles: factory, models: factory })(context());
+    const addLights = vi.fn();
+    const ctx = context();
+    const tier = createThreeTier({ particles: factory, models: factory, addLights })(ctx);
     tier.bindLayer(layer);
     expect(() => tier.bindLayer(layer)).toThrow(/Cannot bind/);
     tier.bindLayer({ ...layer, runtimeId: 'model2' });
+    expect(addLights).toHaveBeenCalledTimes(1);
+    expect(addLights).toHaveBeenCalledWith(expect.any(Group), ctx.story.theme.light);
     expect(customLayer).toHaveBeenCalledTimes(1);
     tier.setControl('model1', 'visibility', false);
     tier.setControl('model1', 'opacity', 0.5);

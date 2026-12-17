@@ -25,6 +25,49 @@ function legendFor(scale: ResolvedScale, geometry: 'point' | 'line' | 'polygon' 
 }
 
 describe('legends per technique', () => {
+  it('escapes particle and model keys, discloses illustrative spin and deduplicates repeated bindings', () => {
+    const scene = story.scenes[0]!;
+    const base = { ...scene.layers[0]!, scaleId: undefined };
+    const particles = {
+      ...base,
+      particles: {
+        domain: [0, 4] as [0, number],
+        referenceZoom: 8,
+        unit: 'm',
+        speed: 'medium' as const,
+        spacingAtMaxPx: 12,
+        legend: 'Density <flow>',
+      },
+    };
+    const model = {
+      ...base,
+      model: {
+        assetId: 'asset',
+        featureIds: ['p1'],
+        headingDegrees: 0,
+        parts: [
+          {
+            nodeIndex: 1,
+            name: 'wheel',
+            dimension: 'diameter' as const,
+            attribute: 'd',
+            spinAxis: 'z' as const,
+          },
+        ],
+      },
+    };
+    const asset = { id: 'asset', attribution: { label: 'Wheel & axle' } } as NonNullable<
+      CompiledStory['models']
+    >[number];
+    const html = legendMarkup(
+      { ...scene, layers: [particles, model, model] },
+      { ...story, models: [asset] },
+    );
+    expect(html).toContain('Density &lt;flow&gt;');
+    expect(html).toContain('Wheel &amp; axle');
+    expect(html.match(/mb-legend--model/g)).toHaveLength(1);
+    expect(html).toContain('Diameter in metres. Rotation is illustrative.');
+  });
   it('draws numeric colour as a class ramp of compiled labels, shaped like the layer', () => {
     const scale = story.scales[0]!;
     const points = legendFor(scale);

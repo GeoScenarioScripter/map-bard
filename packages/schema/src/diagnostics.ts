@@ -30,6 +30,8 @@ export const DiagnosticSchema = z
       'TEXT_OVERFLOW_LIKELY',
       'ENCODING_AREA_DISTORTED',
       'DEPTH_UNSEEN',
+      'PARTICLE_SATURATION',
+      'PARTICLE_PATH_DETAIL',
       // Visual checks (`mapbard check --visual`) and size budgets.
       'VISUAL_OCCLUSION',
       'VISUAL_RUNTIME',

@@ -27,6 +27,7 @@ export {
   hiddenContrastRule,
   inconsistentScaleRule,
   paletteContrastRule,
+  particleRule,
   rawIdentifierRule,
   textOverflowRule,
   type CriticFeature,

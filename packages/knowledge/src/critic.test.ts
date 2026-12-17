@@ -7,6 +7,8 @@ import {
   hiddenContrastRule,
   inconsistentScaleRule,
   paletteContrastRule,
+  particleRule,
+  depthUnseenRule,
   rawIdentifierRule,
   textOverflowRule,
   type CriticFeature,
@@ -27,6 +29,55 @@ const features = (a = clean.a, b = clean.b) => ({ 'period-a': sites(a), 'period-
 const story = () => structuredClone(fixture);
 
 describe('critic', () => {
+  it('checks particle spacing and path detail at opposite ends of a flight', () => {
+    const compiled = story();
+    const scene = compiled.scenes[0]!;
+    const layer = scene.layers[0]!;
+    layer.particles = {
+      domain: [0, 4],
+      unit: 'm',
+      referenceZoom: 8,
+      speed: 'medium',
+      legend: 'Density',
+      spacingAtMaxPx: 8,
+    };
+    scene.camera.zoom = 8;
+    scene.motion.camera.final.zoom = 11;
+    for (const key of scene.motion.camera.keyframes) key.zoom = 9;
+    expect(particleRule(compiled)).toEqual([]);
+    scene.camera.zoom = 7;
+    scene.motion.camera.final.zoom = 12;
+    expect(particleRule(compiled)).toMatchObject([
+      {
+        code: 'PARTICLE_SATURATION',
+        ids: { layerId: layer.authoredLayerId },
+        path: ['scenes', 0, 'layers', 0, 'particles', 'spacingAtMaxPx'],
+      },
+      { code: 'PARTICLE_PATH_DETAIL', path: ['scenes', 0, 'camera'] },
+    ]);
+    layer.particles.domain[1] = 0;
+    expect(particleRule(compiled)).toEqual([]);
+  });
+
+  it('warns about a top-down view of a model with measured height', () => {
+    const compiled = story();
+    const scene = compiled.scenes[0]!;
+    const layer = scene.layers[0]!;
+    layer.technique = 'model';
+    layer.model = { assetId: 'tower', headingDegrees: 0, featureIds: ['p1'], parts: [] };
+    scene.camera.pitch = scene.motion.camera.final.pitch = 0;
+    for (const key of scene.motion.camera.keyframes) key.pitch = 0;
+    expect(depthUnseenRule(compiled)).toEqual([]);
+    layer.model.parts.push({
+      nodeIndex: 1,
+      name: 'tower',
+      attribute: 'height',
+      dimension: 'height',
+    });
+    expect(depthUnseenRule(compiled)).toMatchObject([{ code: 'DEPTH_UNSEEN' }]);
+    scene.camera.pitch = 45;
+    expect(depthUnseenRule(compiled)).toEqual([]);
+  });
   it('passes the frozen fixture except for its pale first class', () => {
     expect(critique({ compiled: fixture, features: features() }).map((d) => d.code)).toEqual([
       'PALETTE_CONTRAST_LOW',

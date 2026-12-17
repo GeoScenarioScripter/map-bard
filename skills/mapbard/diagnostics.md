@@ -30,6 +30,8 @@ The critic reads the compiled story the way a reader would. Its findings are war
 | `PALETTE_CONTRAST_LOW`     | A mark colour is below 3:1 against the basemap land or water colour. Use darker (or, on a dark theme, lighter) colours                                      |
 | `TEXT_OVERFLOW_LIKELY`     | Narration would scroll inside the phone sheet. Tighten it or split the scene, keeping every value, date and qualification                                   |
 | `DEPTH_UNSEEN`             | A height encoding has no pitched camera state. Pitch the camera or choose the size form for a flat view                                                     |
+| `PARTICLE_SATURATION` | Dots may merge at the widest zoom. Increase `spacingAtMaxPx` for the full comparison. |
+| `PARTICLE_PATH_DETAIL` | Above zoom 11 verify the line against the basemap or use more detailed geometry. |
 | `ENCODING_AREA_DISTORTED`  | Web Mercator hexbin ground areas vary by over 10% across the latitude span. Narrow the region or split it into scenes                                       |
 
 ## Visual checks (`check --visual`)

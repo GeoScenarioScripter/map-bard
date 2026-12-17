@@ -401,6 +401,8 @@ export function textOverflowRule(compiled: Compiled): Diagnostic[] {
 /** Whether a compiled layer draws heights: columns, extrusions, change columns, extruded hexbins. */
 export function drawsHeight(layer: Layer): boolean {
   return (
+    (layer.technique === 'model' &&
+      !!layer.model?.parts.some((part) => part.dimension === 'height')) ||
     layer.technique === 'column' ||
     layer.technique === 'extrusion' ||
     (layer.technique === 'change' && layer.change?.form === 'height') ||
@@ -482,6 +484,50 @@ export function areaDistortedRule(compiled: Compiled): Diagnostic[] {
   return findings;
 }
 
+/** Check the entire camera flight, including its most crowded and closest views. */
+export function particleRule(compiled: Compiled): Diagnostic[] {
+  const findings: Diagnostic[] = [];
+  compiled.scenes.forEach((scene, index) => {
+    const camera = scene.motion.camera;
+    const zooms = [
+      scene.camera.zoom,
+      camera.final.zoom,
+      ...camera.keyframes.map((frame) => frame.zoom),
+    ];
+    const low = Math.min(...zooms);
+    const high = Math.max(...zooms);
+    scene.layers.forEach(({ particles, authoredLayerId }, layerIndex) => {
+      if (!particles || particles.domain[1] === 0) return;
+      const ids = { sceneId: scene.id, layerId: authoredLayerId };
+      const diameter = 4 + Math.min(1, Math.max(0, (low - 8) / 1.4));
+      const spacing = particles.spacingAtMaxPx * 2 ** (low - particles.referenceZoom);
+      if (spacing < 2 * diameter)
+        findings.push(
+          warning(
+            'PARTICLE_SATURATION',
+            'narrative',
+            ['scenes', index, 'layers', layerIndex, 'particles', 'spacingAtMaxPx'],
+            'At the widest view, particles at maximum density may merge into a solid line.',
+            'Increase spacingAtMaxPx across linked layers or zoom in until dots are two diameters apart.',
+            ids,
+          ),
+        );
+      if (high > 11)
+        findings.push(
+          warning(
+            'PARTICLE_PATH_DETAIL',
+            'narrative',
+            ['scenes', index, 'camera'],
+            'Above zoom 11 a generalised flow path can visibly diverge from its mapped channel.',
+            'Verify the line against the basemap, use a more detailed path or zoom out.',
+            ids,
+          ),
+        );
+    });
+  });
+  return findings;
+}
+
 /** Run every static critic rule, in a fixed order. */
 export function critique(input: CriticInput): Diagnostic[] {
   return [
@@ -493,5 +539,6 @@ export function critique(input: CriticInput): Diagnostic[] {
     ...textOverflowRule(input.compiled),
     ...depthUnseenRule(input.compiled),
     ...areaDistortedRule(input.compiled),
+    ...particleRule(input.compiled),
   ];
 }

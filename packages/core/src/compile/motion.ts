@@ -96,6 +96,7 @@ export type MotionInput = {
   };
   sceneIndex: number;
   authored?: AuthoredMotion;
+  particleCycles?: ReadonlyMap<string, number>;
   /** Compiled layers of this scene. */
   layers: readonly MotionLayer[];
   controls: readonly { runtimeLayerId: string; property: string }[];
@@ -822,6 +823,12 @@ function resolveLayerTrack(
   }
   const type = track.type ?? (track.property === 'phase' ? 'ambient' : 'data');
   const kind = defaults(type);
+  if (
+    track.property === 'phase' &&
+    type === 'ambient' &&
+    input.authored?.story?.ambient?.durationMs === undefined
+  )
+    kind.durationMs = input.particleCycles?.get(layer.runtimeId) ?? kind.durationMs;
   // A trip's clock follows scroll at an even pace unless the author times it.
   const mode = track.mode ?? (track.property === 'trail' ? 'scrub' : kind.mode);
   const easing = resolveEasing(

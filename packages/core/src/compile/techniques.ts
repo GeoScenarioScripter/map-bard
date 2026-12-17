@@ -69,6 +69,8 @@ export type TechniqueOutput = {
   scaleValues?: unknown[];
   /** Checks that need every resolved scale; they run before callouts are placed. */
   afterScales?: (scales: readonly ResolvedScale[]) => Diagnostic[];
+  /** Duration at the reference zoom, overridden by explicit motion timing. */
+  particleCycleMs?: number;
   /** Tracks the layer gets unless the author animates the same property. */
   defaultTracks?: Omit<LayerTrack, 'runtimeLayerId'>[];
 };

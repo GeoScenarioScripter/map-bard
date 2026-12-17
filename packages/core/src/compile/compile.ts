@@ -625,6 +625,7 @@ export function compileProject(
     );
     const layers: Compiled['scenes'][number]['layers'] = [];
     const defaultTracks: LayerTrack[] = [];
+    const particleCycles = new Map<string, number>();
     for (const [layerIndex, layer] of scene.layers.entries()) {
       const at = ['scenes', sceneIndex, 'layers', layerIndex];
       const ids = { sceneId: scene.id, layerId: layer.id, sourceId: layer.dataSourceId };
@@ -891,6 +892,7 @@ export function compileProject(
         moduleScales.push(...(v2.scales ?? []));
         if (v2.scaleValues) extraScaleValues.set(key(scene.id, layer.id), v2.scaleValues);
         if (v2.afterScales) scaleChecks.push(v2.afterScales);
+        if (v2.particleCycleMs !== undefined) particleCycles.set(id, v2.particleCycleMs);
         for (const track of v2.defaultTracks ?? [])
           defaultTracks.push({ ...track, runtimeLayerId: id });
         if (v2.callouts?.length)
@@ -1192,6 +1194,7 @@ export function compileProject(
       annotations,
       controls,
       motion: resolveSceneMotion({
+        particleCycles,
         scene,
         sceneIndex,
         ...(project.authoredMotion ? { authored: project.authoredMotion } : {}),

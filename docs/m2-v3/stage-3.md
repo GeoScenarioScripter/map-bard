@@ -20,6 +20,42 @@ the package suite, lint and installed tarballs, and checks the production
 draws alongside the [F1–F9 controls](stage-2.md#stage-exit-matrix).
 Compare existing Linux goldens without updating them.
 
+## Wave 3.1 as built
+
+2026-12-17. Integrated code at `ac4ce6c`, including session tips
+`25f5523`, `5bb6986` and `49156c8`. The three.js tier is 171,679
+bytes gzip against a limit of 204,800. Core is 416,804 bytes on Potomac.
+`capabilities` lists both techniques, the three backend and phase.
+Both themes in both modes compiled identically to Stage 2. Unused
+assets remain absent from the payload. The failure tests now break a
+real model or path reference and verify that the previous build and
+compilation record survive.
+
+- Windows, Node 24.12.0 and pnpm 9.15.0. Frozen offline install, recursive
+  build, lint, tarball smoke, first-slice publication and turbine verifier
+  passed. All 460 package and 15 root tests passed. All three Playwright
+  tests passed across the suite and a targeted rerun.
+- Retained the F1–F9 controls. In addition, tests build authored stories
+  with the installed workspace CLI and check the actual production draws
+  for movement and deterministic seeks. All 30 production and 30 probe
+  captures matched across five opens at desktop and phone sizes for
+  particles, raw models and meshopt models. Offline pages made zero
+  remote requests. Mixed tiers, stub terrain, unavailable styles,
+  cancellation, stalled draw and corrupt texture cases passed.
+- Earlier runs caught obsolete expectations of pending support, a test
+  referencing the wrong layer ID, a matcher unavailable in Vitest 2,
+  and a phone probe with its red texel behind the arc. The mixed test
+  now frames both meshes one zoom level closer. A new phone intro check
+  initially selected both bookend cards. After selecting just the title
+  panel, `node --test-name-pattern="V3 publication" tests/three.smoke.mjs`
+  passed. The pause control now clears the phone title card. Inspected
+  desktop and phone screenshots, including the mixed layers and intro.
+- Linux, Playwright 1.64.1 Noble, Chromium 156.0.8078.4, no external
+  network. Existing five-project offline and unavailable runs produced
+  252 captures, 568 flight samples and zero visual findings. All 126
+  offline goldens matched exactly. Reports and screenshots are local
+  under `out/review/31/`. No existing golden changed.
+
 ## Wave 3.2 briefs
 
 Use separate fresh worktrees. Both sessions build with the pinned

@@ -25,20 +25,24 @@ including exact matches for all 126 committed Linux goldens. V3 is
 active: its execution plan is [m2-v3.md](m2-v3.md) (stages → waves →
 sessions). Stage 1 spikes are complete. The owner [approved the decisions](m2-v3.md#owner-review)
 and [Stage 2](m2-v3/stage-2.md#wave-22-as-built) passed on the local
-integration branch. Stage 3 techniques are next. Release versions have
+integration branch. [Wave 3.1](m2-v3/stage-3.md#wave-31-as-built) passed locally.
+Gallery, model bounds and frame checks follow in 3.2. Release versions have
 not been applied and 0.3.0 has not been published.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
 
-- V3 on `codex/v3-foundation` registers self-contained local CC0-1.0 GLBs
+- V3 on `codex/v3-techniques` registers self-contained local CC0-1.0 GLBs
   through `mapbard add` with `--attribution`, `--license` and `--url`.
   The 0.2.0 lock records hashes and model profiles. Compilation checks
   freshness, references and budgets. Unused models add no GLB payload,
-  credit or tier. Compiled 0.5.0 fixtures exercise the optional three.js
-  IIFE, embedded model script, credits, terrain queue and readiness
-  through a test draw. Authored particles and models still report
-  `CAPABILITY_UNSUPPORTED` and stay out of CLI discovery until Stage 3.
+  credit or tier. Both `flow-particles` and `model` compile and draw through
+  the optional three.js IIFE. The CLI lists both along with `motion.phase`.
+  Particles encode gauge readings through density and share slots across
+  comparisons. Instanced models use physical dimensions in metres, theme
+  lighting and optional rotating parts. Both support Mercator terrain,
+  deterministic capture, legends and critic warnings. The procedural CC0
+  [turbine](../examples/assets/README.md) includes rebuild instructions.
 
 - `@mapbard/schema`: strict Zod contracts for project 0.1, GeoNarrative 0.1,
   design, compiled spec and diagnostics.
@@ -237,6 +241,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
+
+- 2026-12-17: V3 Wave 3.1 integrated at `ac4ce6c` on `codex/v3-techniques`. Three parallel sessions delivered flow particles, models with lighting and a reproducible CC0 turbine. Frozen install, build, all 478 tests including a corrected Playwright rerun, lint, tarball smoke, four Potomac comparisons and 252 Linux captures passed with 126 exact golden matches. Next, Wave 3.2 gallery, model QA and frame probes.
 
 - 2026-12-17: V3 Wave 2.2 integrated at `d5a63eb` on `codex/v3-foundation`. Added local model registration and locking, guarded publication and the optional three.js runtime. Frozen install, build, 454 tests including Playwright, lint, package smoke, F1–F9, four compiler comparisons and 252 Linux captures (126 exact offline matches) passed. Next, Stage 3.1 techniques and example assets.
 

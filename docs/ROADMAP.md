@@ -6,7 +6,8 @@ first slice, V1, closed on 2026-10-23. V2 closed on 2026-11-09 (86/100
 for both Potomac variants, all eight CI jobs passing). V3's three spikes
 are complete. The owner [approved the decisions](m2-v3.md#owner-review).
 The [Stage 2 foundation](m2-v3/stage-2.md#wave-22-as-built) passed locally.
-[Stage 3 techniques](m2-v3.md#stage-3--techniques) are next. The prepared 0.3.0 release awaits
+[Stage 3 techniques](m2-v3.md#stage-3--techniques) are active. Wave 3.1
+passed locally. Gallery and performance checks follow in 3.2. The prepared 0.3.0 release awaits
 the owner's release request. The visual
 direction is [the visual engine plan](visual-engine.md). Earlier stage/wave/gate
 plans are archived in [archive/2026-10-20-process-reset/](archive/2026-10-20-process-reset/README.md).

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { calloutFindings, circleDepth, occlusionFindings, overlapArea } from './occlusion.js';
+import {
+  symbolFindings,
+  calloutFindings,
+  circleDepth,
+  occlusionFindings,
+  overlapArea,
+} from './occlusion.js';
 
 const rect = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
 const viewport = { width: 1000, height: 800 };
@@ -30,6 +36,20 @@ describe('visual QA occlusion geometry', () => {
       { kind: 'target-offscreen', target: 'away', outside: 1 },
       { kind: 'target-offscreen', target: 'edge', outside: 0.5 },
       { kind: 'panel-overlap', panels: ['card', 'legend'], area: 5000 },
+    ]);
+  });
+
+  it('checks a model rectangle against panels, controls and labels', () => {
+    const symbols = [{ id: 'farm#west', x: 50, y: 110, r: 101, bounds: rect(40, 10, 20, 200) }];
+    const controls = [{ id: 'scale', rect: rect(40, 170, 20, 40) }];
+    const panels = [{ id: 'near', rect: rect(61, 10, 300, 200) }];
+    const callouts = [
+      { id: 'clear', rect: rect(0, 50, 39, 40), halos: [] },
+      { id: 'corner', rect: rect(59, 7, 30, 10), halos: [] },
+    ];
+    expect(symbolFindings({ viewport, symbols, panels, controls, callouts })).toEqual([
+      { kind: 'symbol-occluded', symbol: 'farm#west', by: 'scale', covered: 0.2 },
+      { kind: 'callout-covers-symbol', symbol: 'farm#west', callout: 'corner', depth: 1 },
     ]);
   });
 

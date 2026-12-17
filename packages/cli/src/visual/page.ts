@@ -8,7 +8,15 @@ type Story = {
   seek(sceneId: string, p: number): void;
   whenIdle(): Promise<void>;
   progress(): { sceneId: string; p: number } | undefined;
-  symbols?(): { layerId: string; x: number; y: number; radius: number }[];
+  symbols?(): {
+    layerId: string;
+    x: number;
+    y: number;
+    radius: number;
+    width?: number;
+    height?: number;
+    featureId?: string;
+  }[];
 };
 
 export type PageGeometry = {
@@ -101,9 +109,23 @@ export function collectRects(): PageGeometry {
   // Shown point symbols that no callout points at (a callout's halo already rings the others).
   const halos = callouts.flatMap((callout) => callout.halos);
   const symbols = (story.symbols ? story.symbols() : [])
-    .filter((symbol) => !halos.some((halo) => Math.hypot(halo.x - symbol.x, halo.y - symbol.y) < 2))
+    // A halo covers only the anchor of a model, never the full object.
+    .filter(
+      (symbol) =>
+        symbol.width !== undefined ||
+        !halos.some((halo) => Math.hypot(halo.x - symbol.x, halo.y - symbol.y) < 2),
+    )
     .map((symbol, index) => ({
-      id: `${symbol.layerId}#${index}`,
+      id: `${symbol.layerId}#${symbol.featureId ?? index}`,
+      ...(symbol.width !== undefined &&
+        symbol.height !== undefined && {
+          bounds: {
+            x: symbol.x - symbol.width / 2,
+            y: symbol.y - symbol.height / 2,
+            width: symbol.width,
+            height: symbol.height,
+          },
+        }),
       x: symbol.x,
       y: symbol.y,
       r: symbol.radius,

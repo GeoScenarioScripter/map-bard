@@ -4,7 +4,7 @@ export type Rect = { x: number; y: number; width: number; height: number };
 export type Circle = { x: number; y: number; r: number };
 export type Named = { id: string; rect: Rect };
 export type Callout = { id: string; rect: Rect; halos: Circle[] };
-export type SymbolCircle = Circle & { id: string };
+export type SymbolCircle = Circle & { id: string; bounds?: Rect };
 export type Viewport = { width: number; height: number };
 
 export type Finding =
@@ -156,7 +156,7 @@ export function calloutFindings({
 }
 
 /**
- * Point symbols without a callout (screen circles from MapBardStory.symbols). The screen edge
+ * Symbol circles and projected model rectangles from MapBardStory.symbols. The screen edge
  * may cut them, as any map edge does, but panels, map controls and callout labels must not hide
  * them.
  */
@@ -164,11 +164,13 @@ export function symbolFindings({
   viewport,
   symbols,
   panels,
+  occluders,
   controls = [],
   callouts = [],
 }: {
   viewport: Viewport;
   symbols: SymbolCircle[];
+  occluders?: Named[];
   panels: Named[];
   controls?: Named[];
   callouts?: Callout[];
@@ -176,7 +178,7 @@ export function symbolFindings({
   const findings: Finding[] = [];
   const screen = screenOf(viewport);
   for (const symbol of symbols) {
-    const box = {
+    const box = symbol.bounds ?? {
       x: symbol.x - symbol.r,
       y: symbol.y - symbol.r,
       width: 2 * symbol.r,
@@ -184,7 +186,8 @@ export function symbolFindings({
     };
     const onScreen = overlapArea(box, screen);
     if (onScreen <= 0) continue;
-    for (const cover of [...panels, ...controls]) {
+    const covers = symbol.bounds && occluders ? occluders : [...panels, ...controls];
+    for (const cover of covers) {
       const covered = overlapArea(box, cover.rect) / onScreen;
       if (covered >= TARGET_COVER_RATIO)
         findings.push({
@@ -195,7 +198,15 @@ export function symbolFindings({
         });
     }
     for (const callout of callouts) {
-      const depth = circleDepth(symbol, callout.rect);
+      const label = callout.rect;
+      const depth = symbol.bounds
+        ? Math.min(
+            box.x + box.width - label.x,
+            label.x + label.width - box.x,
+            box.y + box.height - label.y,
+            label.y + label.height - box.y,
+          )
+        : circleDepth(symbol, label);
       if (depth > CALLOUT_TOLERANCE)
         findings.push({
           kind: 'callout-covers-symbol',

@@ -1,0 +1,185 @@
+# V3 Stage 2 — Foundation delivery plan
+
+**Planning revision 2026-12-17 · No implementation started.** Read the
+[V3 decisions](../m2-v3.md#owner-review) and [spike results](../m2-v3.md#12-results-2026-11-09)
+first. The owner checkpoint is still open. The choices below are the
+proposed implementation of those recommendations.
+
+## Deliverable
+
+A project can register and lock a local model. An application supplying
+a validated compiled fixture can publish it offline. A browser test can
+exercise the real tier, decoder, projection, clock and terrain with a
+test draw. The public CLI continues to reject authored V3 draws until
+Stage 3. No change to the two existing Potomac examples beyond their
+compiled version. No package release or new golden images in this stage.
+
+| Order | Who and branch                                | Deliverable                                                    | What consumes it                             |
+| ----- | --------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------- |
+| 1     | Lead                                          | Freeze baseline inputs and results at the approved main commit | Both wave reviews                            |
+| 2     | [2.1A](2.1a-contract.md) · `v3/2.1a-contract` | Public types, validation, dispatch stubs, pin, test specimens  | Both 2.2 sessions                            |
+| 3     | Lead                                          | Merge 2.1 and run the regression checks below                  | Record one common start commit for 2.2       |
+| 4a    | [2.2A](2.2a-runtime.md) · `v3/2.2a-runtime`   | Publication, browser tier, renderer tests and budgets          | Integration and Stage 3 draw modules         |
+| 4b    | [2.2B](2.2b-assets.md) · `v3/2.2b-assets`     | Local GLB reader, registration, freshness, assembly and CLI    | Integration and Stage 3 compiler modules     |
+| 5     | Lead                                          | Merge both branches, connect the two halves, run acceptance    | Stage 3.1 may branch from the verified merge |
+
+Rows 4a and 4b run concurrently. One worktree per session. Each session
+commits focused changes with tests and appends its result to **its own
+brief**. Only the lead edits the parent plan and STATUS log at merge.
+A shared type change goes back through the lead, with both sessions
+updated from the same commit. Do not add a private copy of a contract.
+
+## Before 2.1A
+
+1. Record owner decisions and inspect `git status --short --branch`,
+   `git rev-parse HEAD` and `git worktree list`. The original checkout
+   has uncommitted three.js 0.180.0 work in the renderer manifest and
+   lockfile, an untracked probe and spike worktrees. Base all work on the
+   committed tree. Leave that checkout intact. If its edits still overlap
+   the pin, integrate on a clean lead branch, record its SHA and defer
+   updating local main until the edits have been reconciled. Never stage
+   the probe or merge a spike branch.
+2. Use Node 20+ and pnpm 9.15.0. On a clean checkout run the baseline
+   with a frozen install. Record versions and OS. Use the same fixtures,
+   lock revisions, browser build and network modes before and after.
+   The [CI workflow](../../.github/workflows/ci.yml) uses Linux for
+   visual comparisons. Check the platform on each golden manifest.
+3. In separate temporary copies of `examples/projects/potomac` and
+   `potomac-night`, run `loadProjectV2` and `compileProject` from
+   `@mapbard/core` with `STAGE1_CAPABILITIES` from `@mapbard/knowledge`.
+   Save the parsed outputs for both `offline: true` and `false` outside
+   tracked files. No network is needed to compile. Save hashes of
+   authored files and locks, the capabilities JSON, tier filenames and
+   compressed byte counts. A pre-existing failure belongs in the record.
+4. Give the 2.1A session the base SHA. After review, give **both** 2.2
+   sessions the 2.1 merge SHA and the same read-only fixtures. The spike
+   sources are reference material accessible with `git show`. Do not
+   depend on files under another worktree, untracked binaries or credentials.
+
+## Integration design
+
+```text
+mapbard.json + story.json + local GLBs
+  → 2.2B read, hash, profile and compare to lock
+  → LoadedProject.models (all registered)
+  → compiler selects referenced IDs from resolved layers
+  → Compiled.models (metadata) + PublicationInputs.modelBytes (binary)
+  → 2.2A renderCompiled checks membership and hashes, produces text
+  → writeCompiledBundle stages files, CLI checks freshness and swaps output
+  → optional model data script → player → optional tier scripts → app
+```
+
+The [contract brief](2.1a-contract.md#shared-fixtures) defines the test
+inputs. Tests must exercise three distinct paths.
+
+- **Public CLI.** Copy a valid ordinary story, register a model and run
+  lock, check and build. Unused assets affect the input snapshot and
+  never the shipped tier, credits or payload. Add the authored V3 layer
+  in a separate copy, refresh the lock and expect the pending capability
+  diagnostic. Confirm no partial output and no advertised V3 capability.
+- **Compiled publication.** The lead adds `tests/v3-foundation.test.mjs`
+  to the explicit root list in `scripts/test.mjs`. Load the registered
+  fixture with the public core API. Use the test builder to assemble a
+  compiled story from the same inputs and actual hashes. Feed the
+  resulting story and matching bytes through public renderer functions.
+  Check actual files, hashes, credits and errors. No private cross-package
+  imports or general-purpose compiler override. The root package currently
+  has no direct schema dependency, so run `parseCompiled` assertions in
+  a renderer test using that same builder.
+- **Browser.** 2.2A runs the production IIFE registration and rejection
+  cases separately from the probe build described in the runtime brief.
+  The lead repeats probe runs with the bytes loaded by 2.2B. A successful
+  probe alone cannot establish support for an authored technique.
+
+## Regression checks after each merge
+
+Run from the integrated checkout. The first command uses the committed
+lockfile after the intentional dependency update. Use `corepack pnpm` if
+needed to get the pinned version.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm -r build
+pnpm test
+pnpm lint
+pnpm test:pack
+node packages/cli/dist/bin.js --json capabilities
+```
+
+`pnpm test` includes browser smoke. `test:pack` installs tarballs into
+a temporary consumer and may require registry access. Keep ordinary
+tests offline. Fail the comparison if the capabilities result gains
+any unsupported name. Compare the four Potomac outputs structurally
+after checking the old version is 0.4.0 and the new one is 0.5.0 and
+omitting only `compiledVersion`. Include input snapshots, scale values,
+camera tracks, layer backends, diagnostics and network declarations.
+
+Run the following on each Potomac project, substituting its path for
+`examples/projects/potomac`. Use temporary project copies for mutating
+builds. Keep the original goldens alongside each copy.
+
+```sh
+node packages/cli/dist/bin.js --project examples/projects/potomac --json build --offline
+node packages/cli/dist/bin.js --project examples/projects/potomac --json check --visual --network offline
+node packages/cli/dist/bin.js --project examples/projects/potomac --json check --visual --network unavailable
+```
+
+Require exit 0, no unexpected warnings or errors and matching committed
+Linux goldens for offline runs. Cross-platform skips are unverified.
+Inspect both contact sheets, especially gauge visibility, controls and
+phone framing. Never use `--update` to pass this stage. After 2.2, also
+run offline and unavailable checks on `examples/projects/migration-flows`,
+`fixtures/visual/gallery-maplibre` and `fixtures/visual/gallery-deck`.
+Record the actual capture counts. Keep screenshots and JSON reports out
+of authored inputs.
+
+## Stage exit matrix
+
+Run the browser rows at 1440×900 and 390×844 with SwiftShader from
+`file://`. Use a fresh page per case. Check script order, actual file
+list, request log, console and page errors. Explicitly expected errors
+in negative tests must be asserted. For successful offline rows require
+zero HTTP(S) requests. A phone viewport is emulation.
+
+| ID  | Input or action                                                               | Expected evidence after 2.2                                                                                                                                 |
+| --- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F1  | Original stories, then one unused registered GLB                              | No three script, payload or model footer. Legacy lock is stable without registration. Registered bytes affect the snapshot.                                 |
+| F2  | Migration arcs and deck gallery trips                                         | Only deck is loaded. Existing legends, animation, captures and charges to the deck budget are unchanged.                                                    |
+| F3  | Particle fixture with probe                                                   | Only three is loaded. No model payload. Camera and probe move together. Pausing freezes phase. Repeating the same seek after playback gives the same image. |
+| F4  | Two model bindings to the same ID, raw and meshopt cases                      | One model row, one payload copy, one credit, one decode per digest per active tier, two independent bindings. Texture is visible.                           |
+| F5  | Flat mixed story, reverse the order of first use                              | Each optional script loads once in deck-then-three order. A label remains over the probe. Both layers survive scene switches.                               |
+| F6  | Stub DEM, then abort all declared providers                                   | Elevation refresh settles. Fallback displays its notice, keeps local layers and releases old listeners. No undeclared hosts.                                |
+| F7  | Missing, duplicate, extra or mutated bytes, then a source edit during staging | Correct diagnostic and asset ID. Previous publication stays byte-identical. No compile record for the failed input.                                         |
+| F8  | Broken decode, stalled repaint, dispose while pending                         | Prompt visible failure or cancellation as appropriate. No false ready result, no dangling wait and no stale draw after rebinding.                           |
+| F9  | Installed tarballs outside workspace                                          | Renderer export resolves to the bundled three IIFE. A plain CLI publication excludes it. Test scripts and raw GLBs are absent from the package.             |
+
+For F7 test byte membership directly at the publication boundary.
+Use a registered but unused GLB in a normal CLI build for the staging
+race. It participates in the lock even though its bytes are omitted.
+Use a synthetic style containing a label for F5. The empty offline style
+cannot establish label order. Reach a real rendered frame before comparing
+pixels. For F3 and F4 compare five fresh pinned captures on one platform
+at the existing pixel threshold 0.1 and minimum tolerance 0.0005.
+Require a moving F3 control frame to differ inside the probe region.
+Stage 3 owns technique-specific accuracy and load tests.
+
+## Review record
+
+Each item is pending until there is evidence. Copy this table into the
+lead's as-built note per merge. Record the first failing stage and the
+exact rerun when a test is retried. Return failures to the owning session
+and rerun affected checks and the complete merge suite.
+
+| Evidence                                                           | Wave 2.1      | Wave 2.2 |
+| ------------------------------------------------------------------ | ------------- | -------- |
+| Base, session commits, integrated SHA, OS and tool versions        | Pending       | Pending  |
+| Frozen install, build, tests, lint, package smoke                  | Pending       | Pending  |
+| Four compiled comparisons, discovery JSON and both Potomac reviews | Pending       | Pending  |
+| Tier gzip bytes, core bytes, network counts and golden results     | Pending       | Pending  |
+| F1–F9, including negative controls and capture locations           | Due after 2.2 | Pending  |
+| Remaining failures, skipped checks and next branch point           | Pending       | Pending  |
+
+For the Stage 3 handoff list the two compiler stubs, two draw factories,
+fixture paths and active limitations. Keep the turbine dataset, gallery
+baselines, hardware performance sign-off and release work in their
+existing later stages.

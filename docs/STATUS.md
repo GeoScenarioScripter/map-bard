@@ -24,7 +24,7 @@ all eight jobs in [CI run 42571212244](https://github.com/GeoScenarioScripter/ma
 including exact matches for all 126 committed Linux goldens. V3 is
 active: its execution plan is [m2-v3.md](m2-v3.md) (stages → waves →
 sessions). Stage 1 spikes are complete. [Owner review](m2-v3.md#owner-review)
-is pending before [Stage 2](m2-v3.md#stage-2--foundation). Release versions have
+is pending before [Stage 2](m2-v3/stage-2.md). Release versions have
 not been applied and 0.3.0 has not been published.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
@@ -221,6 +221,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
+
+- 2026-12-17: Detailed [Stage 2](m2-v3/stage-2.md) in three session briefs and a lead plan covering fixtures, failure recovery and nine acceptance cases. Checked source references, links, examples and formatting. Planning only. Next, record owner decisions and capture the pre-2.1 baseline.
 
 - 2026-12-17: Refined the V3 owner decisions, 2.1 contracts, 2.2 file ownership and browser acceptance matrix. Checked against schema, compiler, renderer, CLI and spike sources. Documentation checks only. Next, confirm the recommendations and technical table before 2.1A.
 

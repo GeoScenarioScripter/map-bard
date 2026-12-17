@@ -222,6 +222,12 @@ describe('particle compilation', () => {
     expect(compile().ok).toBe(true);
     delete b.transition;
     b.particles!.spacingAtMaxPx = 0.008;
-    expect(compile().diagnostics.some((d) => d.code === 'BUDGET_EXCEEDED')).toBe(true);
+    expect(compile().diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'BUDGET_EXCEEDED',
+        ids: expect.objectContaining({ sceneId: 'second', layerId: b.id }),
+        path: ['scenes', 1, 'layers', 0, 'particles', 'spacingAtMaxPx'],
+      }),
+    );
   });
 });

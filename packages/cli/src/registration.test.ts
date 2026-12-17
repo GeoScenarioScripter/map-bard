@@ -134,7 +134,7 @@ describe('model registration', () => {
       ).toMatchObject([{ ids: { assetId: 'big' }, severity: 'warning' }]);
     }
   });
-  it('registers and locks an unused model, omits payload and credits, and diagnoses authored draws', async () => {
+  it('registers and locks an unused model, only emits its payload and credits when drawn', async () => {
     const root = await setup();
     const lockPath = join(root, 'mapbard.lock.json');
     const before = await json(lockPath);
@@ -163,14 +163,15 @@ describe('model registration', () => {
     expect(html).not.toMatch(/tier-three|compiled-models|Synthetic panel/);
     expect((await json(lockPath)).lastCompileInputs).toEqual(lock.inputs);
     await cp(join(fixture, 'story-models.json'), join(root, 'story.json'));
-    const blocked = await cli(root, 'build', '--offline', '--out', 'public');
-    expect(blocked.code).toBe(1);
-    expect(blocked.diagnostics[0]).toMatchObject({
-      code: 'CAPABILITY_UNSUPPORTED',
-      ids: { assetId: 'panel', layerId: 'panel' },
-    });
-    expect(await readFile(join(root, 'public/index.html'), 'utf8')).toEqual(html);
-    expect((await json(lockPath)).lastCompileInputs).toEqual(lock.inputs);
+    const drawn = await cli(root, 'build', '--offline', '--out', 'public');
+    expect(drawn.code).toBe(0);
+    const publication = await readFile(join(root, 'public/index.html'), 'utf8');
+    expect(publication).toContain('vendor/tier-three.js');
+    expect(publication).toContain('compiled-models.js');
+    expect(publication.split('Synthetic panel')).toHaveLength(2);
+    const refreshed = await json(lockPath);
+    expect(refreshed.lastCompileInputs).toEqual(refreshed.inputs);
+    expect(refreshed.inputs).not.toEqual(lock.inputs);
   });
 
   it('rejects bad credits or options before copying and accepts case-insensitive GLB files in mixed batches', async () => {

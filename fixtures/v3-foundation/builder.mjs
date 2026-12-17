@@ -1,4 +1,4 @@
-// Test-only compiled probes. The production compiler continues to reject V3 draws.
+// Test-only compiled probes. Keep these independent of the authored V3 compiler.
 function layer(sceneId, id, sourceId) {
   return {
     sceneId,

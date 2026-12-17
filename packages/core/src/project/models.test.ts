@@ -83,7 +83,7 @@ describe('format 0.2 model registration', () => {
       const loaded = unwrap(await loadProjectV2(root));
       return compileProject(loaded, STAGE1_CAPABILITIES).diagnostics[0]?.code;
     };
-    expect(await code()).toBe('CAPABILITY_UNSUPPORTED');
+    expect(await code()).toBeUndefined();
     const file = await readFile(glb);
     const end = 20 + file.readUInt32LE(12);
     const doc = JSON.parse(file.toString('utf8', 20, end));

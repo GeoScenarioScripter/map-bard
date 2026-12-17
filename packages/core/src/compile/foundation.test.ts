@@ -55,16 +55,11 @@ describe('V3 preflight', () => {
       const loaded = unwrap(await loadProjectV2(scratch));
       expect(loaded.narrative.scenes[0]!.layers[0]!.particles?.path).toEqual(['path/channel']);
       const result = compileProject(loaded, STAGE1_CAPABILITIES);
-      expect(result.ok).toBe(false);
-      expect(result.diagnostics).toEqual(
-        [0, 1].map((i) =>
-          expect.objectContaining({
-            code: 'CAPABILITY_UNSUPPORTED',
-            ids: expect.objectContaining({ layerId: 'flow' }),
-            path: ['scenes', i, 'layers', 0, 'technique'],
-          }),
-        ),
-      );
+      const compiled = unwrap(result);
+      const [firstScene, next] = compiled.scenes;
+      expect(firstScene!.layers[0]!.backend).toBe('three');
+      expect(next!.layers[0]!.particles?.fromRuntimeId).toBe(firstScene!.layers[0]!.runtimeId);
+      expect(next!.motion.layers.map((t) => t.property).sort()).toEqual(['morph', 'phase']);
       const second = loaded.narrative.scenes[1]!.layers[0]!;
       second.transition!.from.sceneId = 'second';
       expect(
@@ -101,13 +96,15 @@ describe('V3 preflight', () => {
     expect(errors()[0]?.code).toBe('REFERENCE_MISSING');
     const model = data('panel');
     registration(project, model);
-    expect(errors()).toEqual([
-      expect.objectContaining({
-        code: 'CAPABILITY_UNSUPPORTED',
-        path: ['scenes', 0, 'layers', 1, 'technique'],
-        ids: expect.objectContaining({ layerId: 'panel' }),
-      }),
-    ]);
+    const compiled = unwrap(compileProject(project, STAGE1_CAPABILITIES));
+    expect(compiled.models).toMatchObject([{ id: 'panel' }]);
+    expect(compiled.scenes[0]!.layers[1]!.model).toMatchObject({
+      assetId: 'panel',
+      featureIds: ['west', 'east'],
+    });
+    expect(compiled.scenes[0]!.motion.layers).toContainEqual(
+      expect.objectContaining({ property: 'phase', mode: 'loop' }),
+    );
     const height = project.project.resources.data.find((r) => r.id === 'points')!.attributes[0]!;
     height.unit = 'ft';
     expect(errors()[0]?.code).toBe('MEASUREMENT_INCOMPATIBLE');

@@ -214,7 +214,9 @@ describe('CLI binary', () => {
       'phase',
       'motion.phase',
     ])
-      expect(compilerReady(name)).toBe(false);
+      expect(compilerReady(name)).toBe(true);
+    expect(result.techniqueBackends).toMatchObject({ model: 'three', 'flow-particles': 'three' });
+    expect(result.motion.layerTracks).toContain('phase');
     expect(result.techniqueBackends).toEqual(
       Object.fromEntries(
         Object.entries(TECHNIQUE_BACKENDS).filter(([name]) => compilerReady(name)),

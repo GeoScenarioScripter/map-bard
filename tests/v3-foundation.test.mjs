@@ -3,7 +3,7 @@ import { Buffer } from 'node:buffer';
 import process from 'node:process';
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
-import { copyFile, cp, mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
+import { writeFile, copyFile, cp, mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
@@ -106,10 +106,23 @@ describe('V3 foundation through public package APIs', () => {
   }, 30000);
 
   it.each(['particles', 'models'])(
-    'keeps authored %s unavailable and preserves the last publication',
+    'builds authored %s and preserves the last publication on a broken reference',
     async (technique) => {
-      const { root } = await registered('panel');
-      await command(root, 'build', '--offline', '--out', 'site');
+      const { root, model } = await registered('panel');
+      const file = join(root, 'story.json');
+      await copyFile(join(fixture, 'story-' + technique + '.json'), file);
+      await command(root, 'lock');
+      await command(root, 'check');
+      const result = await command(root, 'build', '--offline', '--out', 'site');
+      expect(result.files.filter((path) => path.includes('tier-'))).toEqual([
+        'vendor/tier-three.js',
+      ]);
+      expect(result.files.includes('compiled-models.js')).toBe(technique === 'models');
+      expect(result.verification.requiredNetwork).toEqual([]);
+      const html = await readFile(join(root, 'site', 'index.html'), 'utf8');
+      expect(html.split(model.resource.attribution.url).length - 1).toBe(
+        technique === 'models' ? 1 : 0,
+      );
       const previous = async () => {
         const dir = join(root, 'site');
         const hashes = new Map();
@@ -124,15 +137,25 @@ describe('V3 foundation through public package APIs', () => {
         JSON.parse(await readFile(join(root, 'mapbard.lock.json'), 'utf8')).lastCompileInputs;
       const inputs = await recorded();
       expect(inputs).toBeDefined();
-      await copyFile(join(fixture, 'story-' + technique + '.json'), join(root, 'story.json'));
+      const story = JSON.parse(await readFile(file, 'utf8'));
+      const layer = story.scenes[0].layers[0];
+      if (technique === 'models') layer.model.assetId = 'missing';
+      else layer.particles.path = ['path/missing'];
+      await writeFile(file, JSON.stringify(story));
       await command(root, 'lock');
       for (const args of [['check'], ['build', '--offline', '--out', 'site']]) {
         const response = await invoke(root, args, 1);
         expect(response.diagnostics).toContainEqual(
           expect.objectContaining({
-            code: 'CAPABILITY_UNSUPPORTED',
+            code: 'REFERENCE_MISSING',
             severity: 'error',
-            path: ['scenes', 0, 'layers', 0, 'technique'],
+            path: [
+              'scenes',
+              0,
+              'layers',
+              0,
+              ...(technique === 'models' ? ['model', 'assetId'] : ['particles', 'path', 0]),
+            ],
             ids: expect.objectContaining({ layerId: technique === 'models' ? 'panel' : 'flow' }),
           }),
         );

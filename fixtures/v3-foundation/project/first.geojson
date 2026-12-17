@@ -1,0 +1,33 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "id": "west",
+      "type": "Feature",
+      "properties": {
+        "reading": 4
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.01,
+          0
+        ]
+      }
+    },
+    {
+      "id": "east",
+      "type": "Feature",
+      "properties": {
+        "reading": 2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.01,
+          0
+        ]
+      }
+    }
+  ]
+}

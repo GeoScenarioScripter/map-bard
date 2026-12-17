@@ -1,0 +1,23 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "id": "channel",
+      "type": "Feature",
+      "properties": {},
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.01,
+            0
+          ],
+          [
+            0.01,
+            0
+          ]
+        ]
+      }
+    }
+  ]
+}

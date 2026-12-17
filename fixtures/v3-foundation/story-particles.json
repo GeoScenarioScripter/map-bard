@@ -1,0 +1,65 @@
+{
+  "formatVersion": "0.2.0",
+  "sharedScales": [],
+  "scenes": [
+    {
+      "id": "first",
+      "title": "Synthetic period 1",
+      "narration": "Test data only.",
+      "annotations": [],
+      "layers": [
+        {
+          "id": "flow",
+          "technique": "flow-particles",
+          "sourceId": "path",
+          "particles": {
+            "path": ["path/channel"],
+            "density": {
+              "sourceId": "first",
+              "attribute": "reading",
+              "reaches": "nearest-gauge"
+            },
+            "spacingAtMaxPx": 14.56,
+            "speed": "medium"
+          }
+        }
+      ],
+      "camera": {
+        "center": [0, 0],
+        "zoom": 12
+      }
+    },
+    {
+      "id": "second",
+      "title": "Synthetic period 2",
+      "narration": "Test data only.",
+      "annotations": [],
+      "layers": [
+        {
+          "id": "flow",
+          "technique": "flow-particles",
+          "sourceId": "path",
+          "particles": {
+            "path": ["path/channel"],
+            "density": {
+              "sourceId": "second",
+              "attribute": "reading",
+              "reaches": "nearest-gauge"
+            },
+            "spacingAtMaxPx": 14.56,
+            "speed": "medium"
+          },
+          "transition": {
+            "from": {
+              "sceneId": "first"
+            }
+          }
+        }
+      ],
+      "camera": {
+        "center": [0, 0],
+        "zoom": 13
+      }
+    }
+  ]
+}

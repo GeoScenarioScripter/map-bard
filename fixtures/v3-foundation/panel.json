@@ -1,0 +1,46 @@
+{
+  "resource": {
+    "id": "panel",
+    "kind": "glb",
+    "path": "panel.glb",
+    "attribution": {
+      "label": "Synthetic textured triangle",
+      "license": "CC0-1.0",
+      "url": "https://example.org/synthetic-panel"
+    }
+  },
+  "sha256": "sha256:474f31a998d829f3e0863f2161e62ffa4b271d51acf1819af24d0299770e050a",
+  "profile": {
+    "bytes": 1064,
+    "triangles": 1,
+    "bounds": {
+      "min": [
+        0,
+        0,
+        0
+      ],
+      "max": [
+        1,
+        1,
+        0
+      ]
+    },
+    "namedNodes": [
+      {
+        "index": 0,
+        "name": "panel"
+      }
+    ],
+    "textures": [
+      {
+        "image": 0,
+        "mimeType": "image/png",
+        "width": 2,
+        "height": 2,
+        "bytes": 86
+      }
+    ],
+    "extensionsUsed": [],
+    "extensionsRequired": []
+  }
+}

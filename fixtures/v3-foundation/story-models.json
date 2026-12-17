@@ -1,0 +1,58 @@
+{
+  "formatVersion": "0.2.0",
+  "sharedScales": [],
+  "scenes": [
+    {
+      "id": "first",
+      "title": "Synthetic period 1",
+      "narration": "Test data only.",
+      "annotations": [],
+      "layers": [
+        {
+          "id": "panel",
+          "sourceId": "points",
+          "technique": "model",
+          "model": {
+            "assetId": "panel",
+            "parts": {
+              "panel": {
+                "heightAttribute": "height",
+                "spinAxis": "z"
+              }
+            }
+          }
+        }
+      ],
+      "camera": {
+        "center": [0, 0],
+        "zoom": 12
+      }
+    },
+    {
+      "id": "second",
+      "title": "Synthetic period 2",
+      "narration": "Test data only.",
+      "annotations": [],
+      "layers": [
+        {
+          "id": "panel",
+          "sourceId": "points",
+          "technique": "model",
+          "model": {
+            "assetId": "panel",
+            "parts": {
+              "panel": {
+                "heightAttribute": "height",
+                "spinAxis": "z"
+              }
+            }
+          }
+        }
+      ],
+      "camera": {
+        "center": [0, 0],
+        "zoom": 13
+      }
+    }
+  ]
+}

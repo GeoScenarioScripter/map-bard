@@ -196,21 +196,24 @@ checkout for integration and its ignored `out/review/` for evidence.
   unavailable run intercepted two style requests. See
   `baseline/linux/<project>-<mode>/.mapbard-visual/captures/`.
 
-### Merge evidence
+### Wave 2.1 as built
 
-Each item is pending until there is evidence. Copy this table into the
-lead's as-built note per merge. Record the first failing stage and the
-exact rerun when a test is retried. Return failures to the owning session
-and rerun affected checks and the complete merge suite.
+Merged `v3/2.1a-contract` through `46f30c6` as `d8c0a53` on the clean
+integration branch. [2.1A](2.1a-contract.md#as-built) records the
+implementation commits, dependency licences, guard and fixture digests.
 
-| Evidence                                                           | Wave 2.1      | Wave 2.2 |
-| ------------------------------------------------------------------ | ------------- | -------- |
-| Base, session commits, integrated SHA, OS and tool versions        | Pending       | Pending  |
-| Frozen install, build, tests, lint, package smoke                  | Pending       | Pending  |
-| Four compiled comparisons, discovery JSON and both Potomac reviews | Pending       | Pending  |
-| Tier gzip bytes, core bytes, network counts and golden results     | Pending       | Pending  |
-| F1–F9, including negative controls and capture locations           | Due after 2.2 | Pending  |
-| Remaining failures, skipped checks and next branch point           | Pending       | Pending  |
+| Evidence | Result |
+| --- | --- |
+| Base and environment | `9e3a72f` plus the lead baseline note `ef9f26a`. Same Windows and Linux toolchains as the baseline. |
+| Regression | Frozen install, recursive build, 394 tests (383 package, 10 root, one browser), lint and installed-tarball smoke passed. |
+| Compatibility | Four public compiler results matched after verifying and removing only `compiledVersion` (0.4.0 → 0.5.0). The authored inputs, locks, golden manifests and CLI discovery JSON matched exactly. |
+| Publication | Both themes in both modes shipped core only, 416,351 bytes gzip. Three network declarations online and zero offline. Only the expected offline provider warning. |
+| Visual | 24 desktop and phone captures and 134 sweep samples per theme and mode. Zero findings, 48 exact offline Linux comparisons with zero requests, two blocked style requests per unavailable run. Contact sheets inspected under `out/review/21/linux/`. |
+| Handoff | No outstanding merge failures. Both 2.2 sessions start from the same verified tree. F1–F9 follow the next merge. |
+
+### Wave 2.2 as built
+
+Pending the runtime, ingestion and integration checks.
 
 For the Stage 3 handoff list the two compiler stubs, two draw factories,
 fixture paths and active limitations. Keep the turbine dataset, gallery

@@ -24,11 +24,15 @@ all eight jobs in [CI run 42571212244](https://github.com/GeoScenarioScripter/ma
 including exact matches for all 126 committed Linux goldens. V3 is
 active: its execution plan is [m2-v3.md](m2-v3.md) (stages → waves →
 sessions). Stage 1 spikes are complete. The owner [approved the decisions](m2-v3.md#owner-review)
-and [Stage 2](m2-v3/stage-2.md) is active. Release versions have
+and [Wave 2.1](m2-v3/stage-2.md#wave-21-as-built) passed. Wave 2.2 is active. Release versions have
 not been applied and 0.3.0 has not been published.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
+
+- V3 on `codex/v3-foundation` accepts the new 0.2 layer syntax. The CLI
+  omits pending techniques from discovery and diagnoses authored draws.
+  Model registration is guarded until Wave 2.2B.
 
 - `@mapbard/schema`: strict Zod contracts for project 0.1, GeoNarrative 0.1,
   design, compiled spec and diagnostics.
@@ -50,7 +54,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   token-driven (generated `theme.css`, bundled OFL Inter and Source Serif 4);
   layouts `sidecar`, `overlay-cards` and `full-bleed` with a phone bottom
   sheet, camera padding and responsive zoom; theme-tinted OpenFreeMap and
-  VersaTiles styles, hillshade, sky and globe projection. Compiled spec 0.4.0:
+  VersaTiles styles, hillshade, sky and globe projection. Compiled spec 0.5.0 on the V3 integration branch:
   scroll progress over each card's rest phase drives camera, layer and callout
   tracks (scrub, play, loop, step; staggered features through feature state;
   reduced motion; a pause control for loops). Callouts (label, leader, halo)
@@ -221,6 +225,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
+
+- 2026-12-17: V3 Wave 2.1 merged at `d8c0a53` on `codex/v3-foundation`. Compiled 0.5.0, model and particle contracts, phase tracks and synthetic fixtures. Frozen install, build, 394 tests, lint, package smoke, four compiler comparisons and 96 Linux captures passed (48 exact offline matches). Next, run 2.2A and 2.2B in parallel.
 
 - 2026-12-17: Detailed [Stage 2](m2-v3/stage-2.md) in three session briefs and a lead plan covering fixtures, failure recovery and nine acceptance cases. Checked source references, links, examples and formatting. Planning only. Next, record owner decisions and capture the pre-2.1 baseline.
 

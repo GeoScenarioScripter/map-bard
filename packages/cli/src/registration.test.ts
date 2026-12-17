@@ -78,6 +78,62 @@ async function snapshot(root: string) {
 }
 
 describe('model registration', () => {
+  it('shares hand-edited credit diagnostics with add even when the entire attribution is missing', async () => {
+    const root = await setup();
+    const path = join(root, 'mapbard.json');
+    const manifest = await json(path);
+    manifest.resources.models = [
+      { id: 'panel', kind: 'glb', path: 'assets/panel.glb', extra: true },
+    ];
+    await writeFile(path, JSON.stringify(manifest));
+    const before = await snapshot(root);
+    for (const args of [['add', panel, ...credit], ['lock'], ['check']]) {
+      const response = await cli(root, ...args);
+      expect(response.code).toBe(1);
+      expect(response.diagnostics).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            code: 'ASSET_LICENSE_MISSING',
+            path: ['resources', 'models', 0, 'attribution', 'license'],
+            ids: { assetId: 'panel' },
+          }),
+          expect.objectContaining({ code: 'FIELD_UNKNOWN' }),
+        ]),
+      );
+    }
+    expect(await snapshot(root)).toEqual(before);
+  });
+
+  it('reports a per-file budget warning once through refresh, load and compile', async () => {
+    const root = await setup();
+    const source = join(root, 'big.glb');
+    // Extend BIN without changing any accessor. No real geometry needs allocating.
+    const bytes = await readFile(panel);
+    const offset = 20 + bytes.readUInt32LE(12);
+    const doc = JSON.parse(bytes.toString('utf8', 20, offset));
+    const bin = Buffer.alloc(2 ** 21);
+    bytes.copy(bin, 0, offset + 8);
+    doc.buffers[0].byteLength = bin.length;
+    const raw = Buffer.from(JSON.stringify(doc));
+    const padded = Buffer.concat([raw, Buffer.alloc((4 - (raw.length % 4)) % 4, 32)]);
+    const out = Buffer.concat([
+      bytes.subarray(0, 20),
+      padded,
+      bytes.subarray(offset, offset + 8),
+      bin,
+    ]);
+    out.writeUInt32LE(out.length, 8);
+    out.writeUInt32LE(padded.length, 12);
+    out.writeUInt32LE(bin.length, 20 + padded.length);
+    await writeFile(source, out);
+    for (const args of [['add', source, ...credit], ['check'], ['build', '--offline']]) {
+      const response = await cli(root, ...args);
+      expect(response.code).toBe(0);
+      expect(
+        response.diagnostics.filter((d: { code: string }) => d.code === 'ASSET_BUDGET_EXCEEDED'),
+      ).toMatchObject([{ ids: { assetId: 'big' }, severity: 'warning' }]);
+    }
+  });
   it('registers and locks an unused model, omits payload and credits, and diagnoses authored draws', async () => {
     const root = await setup();
     const lockPath = join(root, 'mapbard.lock.json');

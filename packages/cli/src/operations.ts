@@ -10,6 +10,7 @@ import {
   ingestDataFile,
   loadProjectV2,
   readLocalModel,
+  parseProjectManifestV2,
   migrateProject,
   refreshProjectLock,
   recordProjectCompilation,
@@ -23,13 +24,7 @@ import {
   type SizeReport,
 } from '@mapbard/knowledge';
 import { renderCompiled, writeCompiledBundle } from '@mapbard/renderer';
-import {
-  ProjectV2Schema,
-  type Diagnostic,
-  type ProjectV2,
-  type StoryV2,
-  type ModelResource,
-} from '@mapbard/schema';
+import { type Diagnostic, type ProjectV2, type StoryV2, type ModelResource } from '@mapbard/schema';
 import { Registration } from './registration.js';
 
 export const issue = (
@@ -169,20 +164,9 @@ export async function add(
   let manifest: ProjectV2;
   try {
     original = await readFile(manifestPath);
-    const parsed = ProjectV2Schema.safeParse(JSON.parse(original.toString('utf8')));
-    if (!parsed.success)
-      return {
-        diagnostics: parsed.error.issues.map((d) =>
-          issue(
-            'VALUE_INVALID',
-            'project',
-            d.path,
-            d.message,
-            'Correct mapbard.json before adding resources.',
-          ),
-        ),
-      };
-    manifest = parsed.data;
+    const parsed = parseProjectManifestV2(JSON.parse(original.toString('utf8')));
+    if (!parsed.ok) return { diagnostics: parsed.diagnostics };
+    manifest = parsed.value;
   } catch {
     return {
       diagnostics: [

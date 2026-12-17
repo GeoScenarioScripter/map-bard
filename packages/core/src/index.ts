@@ -11,6 +11,7 @@ export {
   loadProjectV2,
   refreshProjectLock,
   prepareResourceRegistration,
+  parseProjectManifestV2,
   recordProjectCompilation,
 } from './project/format-v2.js';
 export { readLocalModel } from './project/model-input.js';

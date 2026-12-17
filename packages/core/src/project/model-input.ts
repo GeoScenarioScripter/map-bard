@@ -20,11 +20,11 @@ export function modelShapeError(issue: Diagnostic, raw: unknown): Diagnostic {
   const row = (raw as { resources?: { models?: unknown[] } })?.resources?.models?.[index];
   if (!row || typeof row !== 'object') return issue;
   const ids = 'id' in row && typeof row.id === 'string' && row.id ? { assetId: row.id } : {};
-  if (key === 'attribution' && field === 'license')
+  if (key === 'attribution' && (field === 'license' || field === undefined))
     return failure(
       'ASSET_LICENSE_MISSING',
       'project',
-      issue.path,
+      ['resources', 'models', index, 'attribution', 'license'],
       'A model needs an SPDX licence.',
       'Supply a verified CC0-1.0 licence.',
       ids,

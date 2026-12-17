@@ -15,6 +15,7 @@ import {
   type Compiled,
   type ParticleSource,
 } from '@mapbard/schema';
+import { collectCompiledModels } from '../assets/budgets.js';
 import { compileProject } from './compile.js';
 import { loadProjectV2, refreshProjectLock } from '../project/format-v2.js';
 import { buildFixture } from '../../../../fixtures/v3-foundation/builder.mjs';
@@ -152,6 +153,7 @@ describe('compiled 0.5.0 fixtures', () => {
       expect(gltf.accessors[2].count / 3).toBe(model.profile.triangles);
       expect(gltf.extensionsRequired ?? []).toEqual(model.profile.extensionsRequired);
       const story = await fixture('mixed', stem);
+      expect(unwrap(collectCompiledModels([model], story.scenes))).toEqual(story.models);
       expect(unwrap(parseCompiled(story))).toEqual(story);
       expect(story.scenes[0]!.layers.filter((l) => l.model)).toHaveLength(2);
       expect(CompiledSchema.safeParse({ ...story, models: undefined }).success).toBe(false);

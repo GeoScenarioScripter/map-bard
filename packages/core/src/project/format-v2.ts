@@ -75,6 +75,22 @@ function shapeError(
   };
 }
 
+/** Parse a V2 manifest for CLI registration and ordinary reads with the same model diagnostics. */
+export function parseProjectManifestV2(raw: unknown): Result<ProjectV2> {
+  if (!raw || typeof raw !== 'object' || !('formatVersion' in raw) || raw.formatVersion !== '0.2.0')
+    return problem(
+      'VERSION_UNSUPPORTED',
+      'project',
+      ['formatVersion'],
+      'Project format version is unsupported.',
+      'Use format 0.2 or migrate an older project explicitly.',
+    );
+  const parsed = ProjectV2Schema.safeParse(raw);
+  if (parsed.success) return { ok: true, value: parsed.data, diagnostics: [] };
+  const invalid = shapeError('project', parsed.error.issues);
+  return { ok: false, diagnostics: invalid.diagnostics.map((d) => modelShapeError(d, raw)) };
+}
+
 type Inputs = {
   root: string;
   manifest: ProjectV2;
@@ -130,19 +146,8 @@ async function readInputs(root: string, proposed?: Uint8Array): Promise<Result<I
       'Repair mapbard.json and story.json.',
     );
   }
-  if (
-    !manifestRaw ||
-    typeof manifestRaw !== 'object' ||
-    !('formatVersion' in manifestRaw) ||
-    manifestRaw.formatVersion !== '0.2.0'
-  )
-    return problem(
-      'VERSION_UNSUPPORTED',
-      'project',
-      ['formatVersion'],
-      'Project format version is unsupported.',
-      'Use format 0.2 or migrate an older project explicitly.',
-    );
+  const manifestParse = parseProjectManifestV2(manifestRaw);
+  if (!manifestParse.ok) return manifestParse;
   if (
     !storyRaw ||
     typeof storyRaw !== 'object' ||
@@ -156,17 +161,9 @@ async function readInputs(root: string, proposed?: Uint8Array): Promise<Result<I
       'Story format version is unsupported.',
       'Use a story.json with formatVersion 0.2.0.',
     );
-  const manifestParse = ProjectV2Schema.safeParse(manifestRaw);
-  if (!manifestParse.success) {
-    const invalid = shapeError('project', manifestParse.error.issues);
-    return {
-      ok: false,
-      diagnostics: invalid.diagnostics.map((d) => modelShapeError(d, manifestRaw)),
-    };
-  }
   const storyParse = StoryV2Schema.safeParse(storyRaw);
   if (!storyParse.success) return shapeError('narrative', storyParse.error.issues);
-  const manifest = manifestParse.data;
+  const manifest = manifestParse.value;
   const story = storyParse.data;
   const declarations = manifest.resources.models ?? [];
   try {

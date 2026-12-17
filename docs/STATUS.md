@@ -24,15 +24,21 @@ all eight jobs in [CI run 42571212244](https://github.com/GeoScenarioScripter/ma
 including exact matches for all 126 committed Linux goldens. V3 is
 active: its execution plan is [m2-v3.md](m2-v3.md) (stages → waves →
 sessions). Stage 1 spikes are complete. The owner [approved the decisions](m2-v3.md#owner-review)
-and [Wave 2.1](m2-v3/stage-2.md#wave-21-as-built) passed. Wave 2.2 is active. Release versions have
+and [Stage 2](m2-v3/stage-2.md#wave-22-as-built) passed on the local
+integration branch. Stage 3 techniques are next. Release versions have
 not been applied and 0.3.0 has not been published.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
 
-- V3 on `codex/v3-foundation` accepts the new 0.2 layer syntax. The CLI
-  omits pending techniques from discovery and diagnoses authored draws.
-  Model registration is guarded until Wave 2.2B.
+- V3 on `codex/v3-foundation` registers self-contained local CC0-1.0 GLBs
+  through `mapbard add` with `--attribution`, `--license` and `--url`.
+  The 0.2.0 lock records hashes and model profiles. Compilation checks
+  freshness, references and budgets. Unused models add no GLB payload,
+  credit or tier. Compiled 0.5.0 fixtures exercise the optional three.js
+  IIFE, embedded model script, credits, terrain queue and readiness
+  through a test draw. Authored particles and models still report
+  `CAPABILITY_UNSUPPORTED` and stay out of CLI discovery until Stage 3.
 
 - `@mapbard/schema`: strict Zod contracts for project 0.1, GeoNarrative 0.1,
   design, compiled spec and diagnostics.
@@ -163,6 +169,12 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Known issues
 
+- The V3 GLB reader validates metadata and byte ranges. The browser checks
+  actual decoding. Both 4,100-point stub terrain runs settled within
+  the 10 s deadline, but individual SwiftShader callbacks reached 24.1 ms.
+  Hardware frame timing and live terrain checks for V3 are still due.
+  Main retains the uncommitted dependency edits from before Stage 2.
+
 - Visual quality was below the bar (<60/100) before M2. The defects are listed in
   [visual-engine.md](visual-engine.md#why-the-current-output) (M2). Fixed
   in Wave 1: raw legend IDs, caret units, and the encoding that hid the 2025
@@ -225,6 +237,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
+
+- 2026-12-17: V3 Wave 2.2 integrated at `d5a63eb` on `codex/v3-foundation`. Added local model registration and locking, guarded publication and the optional three.js runtime. Frozen install, build, 454 tests including Playwright, lint, package smoke, F1–F9, four compiler comparisons and 252 Linux captures (126 exact offline matches) passed. Next, Stage 3.1 techniques and example assets.
 
 - 2026-12-17: V3 Wave 2.1 merged at `d8c0a53` on `codex/v3-foundation`. Compiled 0.5.0, model and particle contracts, phase tracks and synthetic fixtures. Frozen install, build, 394 tests, lint, package smoke, four compiler comparisons and 96 Linux captures passed (48 exact offline matches). Next, run 2.2A and 2.2B in parallel.
 

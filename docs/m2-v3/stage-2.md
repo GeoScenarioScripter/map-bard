@@ -1,6 +1,6 @@
 # V3 Stage 2 — Foundation delivery plan
 
-**Active since 2026-12-17.** Read the
+**Complete locally, 2026-12-17.** Read the
 [V3 decisions](../m2-v3.md#owner-review) and [spike results](../m2-v3.md#12-results-2026-11-09)
 first. The owner approved the decision table and recommendations on
 2026-12-17. Work starts from `392b330` on `codex/v3-foundation` to preserve
@@ -222,9 +222,74 @@ implementation commits, dependency licences, guard and fixture digests.
 
 ### Wave 2.2 as built
 
-Pending the runtime, ingestion and integration checks.
+Both sessions branched at `d8c0a53` and incorporated the shared
+feature ID amendment `fd6af81`. The lead merged [2.2B](2.2b-assets.md#as-built)
+at `ee3619c` as `d73c5c1` and [2.2A](2.2a-runtime.md#as-built) at
+`4e1089c` as `60137b6`. The integrated code and tests are at `d5a63eb`
+on `codex/v3-foundation`. Local main and the spike worktrees are unchanged.
 
-For the Stage 3 handoff list the two compiler stubs, two draw factories,
-fixture paths and active limitations. Keep the turbine dataset, gallery
-baselines, hardware performance sign-off and release work in their
-existing later stages.
+| Evidence | Result |
+| --- | --- |
+| Environment | Same toolchains, fixture revisions, viewports, browser and network modes as the baseline. Phone results are emulated. |
+| Regression | Frozen install, recursive build, lint and installed package smoke passed. All 454 tests passed on Windows, including 437 package tests, 15 root integration tests and two browser tests. No limits or goldens changed. |
+| Compatibility | All four compiler results again matched the original except for 0.4.0 → 0.5.0. The CLI discovery JSON and authored input hashes matched exactly. Only the expected offline provider warning appeared on the Potomac builds. |
+| JavaScript | Gzip level 9 in bytes. Potomac core 416,457, deck 246,352, three 167,836. Combined 830,645. Each is within budget. |
+| Linux verification | Five projects, 252 captures and 568 flight samples across offline and unavailable modes. Zero visual findings. All 126 offline comparisons exact, zero remote requests offline and two blocked style requests per unavailable run. All four Potomac contact sheets matched their baseline hashes. See `linux/<project>-<mode>/.mapbard-visual/captures/`. |
+| Remaining checks | No unresolved Stage 2 failures. Hardware performance, live terrain, the technique gallery, dataset terms and owner scoring belong to later stages. No push, CI run or release. |
+
+#### Stage exit evidence
+
+The lead used the registered GLBs in the browser suite. The test now
+always loads them with the public core API. The tests use the recorded
+model digests from the project snapshot. The CLI-to-publication tests live in
+`tests/v3-foundation.test.mjs`. Local reports, logs and screenshots are
+under `out/review/22/` in the integration worktree.
+
+| Case | Observed |
+| --- | --- |
+| F1 | Both Potomac locks survived an unchanged refresh byte for byte. Adding the panel changed the snapshot. Both themes, before and after registration, kept identical HTML with no model credit, payload or tier. Desktop and phone opened from local files with no errors or HTTP requests. See `f1/`. |
+| F2 | The migration and deck gallery examples loaded deck alone. Arc and trip legends were visible. The budget remained 409,600 bytes. |
+| F3 | Particle probes moved with the camera, stopped on pause and with reduced motion, and returned to the pinned frame. Projection error remained under 0.001 CSS px including resize and DPR 2. No model payload. |
+| F4 | Two independent bindings per scene shared one credit, payload and decode for each raw or meshopt case. Both textures were visible. F3 and F4 produced 30 pinned screenshots with zero measured difference across five fresh pages per case and viewport. See `probe/`. |
+| F5 | Both first-use orders loaded deck then three once each. A visible label stayed above the mesh. The deck group and three layer survived scene changes. |
+| F6 | Stub elevation refreshed. Aborting styles left a visible fallback notice and local probe. The phone pause button cleared attribution. Terrain queue tests verified listener cleanup. |
+| F7 | Missing, extra, duplicate and mutated byte slices reported `INPUT_STALE` with the model ID. Injected staging changes and recording failures preserved prior output hashes and compile history. Authored V3 attempts failed at the technique path without replacing the ordinary publication. |
+| F8 | The production tier rejected pending draws. Tests covered corrupt texture decoding, a stalled repaint and disposal while work was pending. Failures reached the alert or cancellation path without a false ready signal. |
+| F9 | Installed tarballs resolved the three IIFE including notices, excluded test probes and GLBs and omitted three from plain and deck-only builds. |
+
+The pre-merge registration control failed as expected at `add` on 2.1.
+The same case and four other integration tests passed in the merged
+`corepack pnpm test` run. The session notes document the earlier
+change-symbol timeouts under load and the initial mixed-layer ordering
+failure. The complete merge suite passed on its first run with browser
+captures scheduled separately from the package tests.
+
+#### Terrain measurement
+
+The original 32-query, 2 ms redraw loop missed the deadline in the
+branch probe. The integrated queue yields after 96 queries or 5 ms per
+animation frame and requests repaints at profile boundaries. With no
+other test running, `node tests/three.smoke.mjs --terrain` measured
+4,100 stub DEM points including idle refinement in SwiftShader.
+
+| Viewport | Elapsed | Sampling callbacks | Cumulative callback time | Longest callback |
+| --- | ---: | ---: | ---: | ---: |
+| Desktop | 7.82 s | 406 | 2,243.8 ms | 17.6 ms |
+| Phone | 6.24 s | 319 | 1,652.3 ms | 24.1 ms |
+
+Both runs settled within 10 seconds. The queue checks the time after
+each query. The longest callbacks exceeded the scheduling target.
+These measurements do not establish hardware frame rate.
+
+#### Stage 3 handoff
+
+Use `d5a63eb` plus this review record as the common code base.
+Replace the pending compilers in `packages/core/src/compile/particles.ts`
+and `models.ts` and the respective factories under
+`packages/renderer/player/tiers/three/`. Enable each readiness list only
+when its authored technique works. Keep the synthetic inputs in
+`fixtures/v3-foundation/` for comparison with real draws and replace
+pending-draw expectations as the techniques land. The GLB reader checks
+metadata and byte ranges. Compressed geometry and pixel decoding remain
+runtime checks. The final write checks detect intervening edits up to
+replacement and do not provide a global writer lock.

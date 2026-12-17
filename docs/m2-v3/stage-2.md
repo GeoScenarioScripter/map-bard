@@ -166,6 +166,38 @@ Stage 3 owns technique-specific accuracy and load tests.
 
 ## Review record
 
+### Baseline for both waves
+
+The implementation base is `9e3a72f`, the approval-only change on
+`392b330`. Local main retains the three.js 0.180.0 edits, untracked
+probe and spike worktrees. Use the attached `codex/v3-foundation`
+checkout for integration and its ignored `out/review/` for evidence.
+
+- Windows 10.0.26300, Node 24.12.0, Corepack pnpm 9.15.0.
+  Frozen install, recursive build, all 380 tests including Chromium smoke,
+  lint and installed tarball smoke passed. The global pnpm shim initially
+  stalled fetching its pinned version. Corepack and the local package
+  cache worked. The first snapshot attempt preceded CLI build completion.
+  All four snapshots were taken again after the build.
+- The two unmodified examples were copied for every build. The atlas
+  and night locks have revisions 22 and 9. Each compiled as 0.4.0 in
+  both modes with three declared URLs online and none offline. Both
+  offline builds issued the expected provider removal warning. No
+  optional tier shipped. Core JS measured 416,313 bytes gzip.
+- `baseline/` holds the CLI capabilities JSON, SHA-256 lists for each
+  manifest, story, lock and golden manifest, and the complete public
+  compiler results and build reports by theme and mode.
+- Visual runs use the built packages and copied fixtures with the
+  Playwright 1.64.1 Noble image, Linux Node 24.21.0 and SwiftShader
+  Chromium 156.0.8078.4. The container has no network access. Both
+  themes passed offline and with tiles unavailable. Each run captured
+  24 images and 134 flight samples with zero visual findings. All 48
+  offline comparisons were exact, with no remote requests. Each
+  unavailable run intercepted two style requests. See
+  `baseline/linux/<project>-<mode>/.mapbard-visual/captures/`.
+
+### Merge evidence
+
 Each item is pending until there is evidence. Copy this table into the
 lead's as-built note per merge. Record the first failing stage and the
 exact rerun when a test is retried. Return failures to the owning session

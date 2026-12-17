@@ -33,15 +33,13 @@ export function legendMarkup(scene: CompiledScene, story: CompiledStory): string
     layer.change ? [changeLegend(layer.change, story.theme.colors)] : [],
   );
   const three = new Set<string>();
+  const models = new Map<string, Set<string>>();
   for (const { particles, model } of scene.layers) {
     if (particles)
       three.add(
         `<section class="mb-legend mb-legend--particles" aria-label="Flow legend"><ul>${row('', particles.legend)}</ul></section>`,
       );
     if (model) {
-      const asset = story.models?.find((item) => item.id === model.assetId);
-      if (!asset) throw Error('Missing model ' + model.assetId);
-      const title = escapeHtml(asset.attribution.label);
       const dimensions = new Set(model.parts.map((part) => part.dimension));
       const size =
         dimensions.size === 2
@@ -52,10 +50,19 @@ export function legendMarkup(scene: CompiledScene, story: CompiledStory): string
               ? 'Diameter in metres'
               : 'True scale';
       const spin = model.parts.some((part) => part.spinAxis) ? '. Rotation is illustrative.' : '';
-      three.add(
-        `<section class="mb-legend mb-legend--model" aria-label="${title} legend"><h3>${title}</h3><ul>${row('', size + spin)}</ul></section>`,
-      );
+      const keys = models.get(model.assetId) ?? new Set<string>();
+      keys.add(size + spin);
+      models.set(model.assetId, keys);
     }
+  }
+  for (const [id, descriptions] of models) {
+    const asset = story.models?.find((item) => item.id === id);
+    if (!asset) throw Error('Missing model ' + id);
+    const title = escapeHtml(asset.attribution.label);
+    const rows = [...descriptions].map((text) => row('', text)).join('');
+    three.add(
+      `<section class="mb-legend mb-legend--model" aria-label="${title} legend"><h3>${title}</h3><ul>${rows}</ul></section>`,
+    );
   }
   return [...scales, ...changes, ...three].join('').concat(flowLegendMarkup(scene, story));
 }

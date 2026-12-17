@@ -61,6 +61,15 @@ async function publish(
     assert.deepEqual(model.profile, expected.profile);
   }
   const story = buildFixture(base, { kind, model, deckFirst });
+  // On phones the arc and label can cover the red texel of the tiny
+  // test triangle. Frame both ends more closely for this ordering check.
+  if (kind === 'mixed') {
+    for (const scene of story.scenes) {
+      scene.camera.zoom += 1;
+      scene.motion.camera.final.zoom += 1;
+      for (const frame of scene.motion.camera.keyframes) frame.zoom += 1;
+    }
+  }
   if (terrain || kind === 'mixed') {
     story.basemap = {
       provider: 'custom',
@@ -207,18 +216,21 @@ async function visit(
   }
 }
 
-async function seek(page, scene = 'first') {
-  await page.evaluate(async (id) => {
-    const story = globalThis.MapBardStory;
-    story.seek(id, 0.5);
-    await Promise.race([
-      story.whenIdle(),
-      new Promise((_, reject) =>
-        globalThis.setTimeout(() => reject(Error('Story failed to settle within 15 s')), 15000),
-      ),
-    ]);
-    await globalThis.document.fonts.ready;
-  }, scene);
+async function seek(page, scene = 'first', progress = 0.5) {
+  await page.evaluate(
+    async ([id, p]) => {
+      const story = globalThis.MapBardStory;
+      story.seek(id, p);
+      await Promise.race([
+        story.whenIdle(),
+        new Promise((_, reject) =>
+          globalThis.setTimeout(() => reject(Error('Story failed to settle within 15 s')), 15000),
+        ),
+      ]);
+      await globalThis.document.fonts.ready;
+    },
+    [scene, progress],
+  );
   assert.equal(await page.locator('html').getAttribute('data-mb-state'), 'ready');
   assert.equal(await page.locator('[role="alert"]').count(), 0);
 }
@@ -297,6 +309,17 @@ async function pinned(browser, viewport, dir, name, t) {
     worst = 0;
   for (let i = 0; i < NOISE_RUNS; i++) {
     await visit(browser, viewport, dir, async (page) => {
+      if (viewport.isMobile && name === 'particles' && !i) {
+        await page.locator('[data-mb-bookend] #mb-motion-toggle').waitFor({ state: 'visible' });
+        await page.evaluate(() => globalThis.document.fonts.ready);
+        const panel = await page.locator('.mb-intro .mb-intro-panel').boundingBox();
+        const button = await page.locator('#mb-motion-toggle').boundingBox();
+        assert.ok(
+          panel && button && panel.y + panel.height < button.y,
+          'Pause must clear the phone intro',
+        );
+        await shot(page, 'phone-loop-intro');
+      }
       await seek(page);
       const png = await shot(page, viewport.id + '-' + name + '-' + i);
       const counts = await colors(page, png);
@@ -443,6 +466,72 @@ async function failure(page, pattern) {
   );
 }
 
+// Exercise the public compiler and the unmodified tier on the same source data
+// as the independent projection, decode and lifecycle probes.
+async function authored(scratch, kind, stem = 'panel') {
+  const root = join(scratch, 'authored-' + kind + '-' + stem);
+  await cp(join(foundation, 'project'), root, { recursive: true });
+  const story = await json(join(foundation, 'story-' + kind + '.json'));
+  const manifest = await json(join(root, 'mapbard.json'));
+  if (kind === 'models') {
+    const { resource } = await json(join(foundation, stem + '.json'));
+    manifest.resources.models = [resource];
+    await copyFile(join(foundation, stem + '.glb'), join(root, resource.path));
+    await writeFile(join(root, 'mapbard.json'), JSON.stringify(manifest));
+    // The textured panel is only a metre wide. Look at its front face.
+    for (const scene of story.scenes) {
+      scene.camera = { center: [-0.01, 0], zoom: 21, pitch: 55 };
+      scene.layers[0].model.headingDegrees = 180;
+      scene.layers.push({ ...scene.layers[0], id: 'static', model: { assetId: resource.id } });
+    }
+  }
+  const first = story.scenes[0];
+  first.motion = { layers: [{ layerId: first.layers[0].id, property: 'phase', mode: 'scrub' }] };
+  await writeFile(join(root, 'story.json'), JSON.stringify(story));
+  const { stdout } = await run(process.execPath, [
+    join(repository, 'packages/cli/dist/bin.js'),
+    '--project',
+    root,
+    '--json',
+    'build',
+    '--offline',
+  ]);
+  const { result } = JSON.parse(stdout);
+  assert.deepEqual(
+    result.sizes.budgets.tiers.map((r) => [r.limit, r.ok]),
+    [[204800, true]],
+  );
+  return result.directory;
+}
+
+async function productionDraw(browser, viewport, directory, name, t) {
+  let reference,
+    worst = 0;
+  for (let i = 0; i < NOISE_RUNS; i++) {
+    await visit(browser, viewport, directory, async (page) => {
+      await seek(page);
+      const image = await shot(page, viewport.id + '-production-' + name + '-' + i);
+      reference ??= image;
+      worst = Math.max(worst, compare(reference, image));
+      if (i) return;
+      const flow = name === 'particles';
+      const legend = page.locator(flow ? '.mb-legend--particles' : '.mb-legend--model');
+      assert.match(await legend.first().textContent(), /illustrative/i);
+      assert.equal(await page.locator('.mb-outro a').count(), flow ? 0 : 1);
+      // Only phase varies in this scene. Compare the map at two exact scrub positions.
+      const canvas = page.locator('canvas.maplibregl-canvas');
+      const initial = await canvas.screenshot();
+      await seek(page, 'first', 0.63);
+      const changed = diffImages(initial, await canvas.screenshot());
+      assert.ok(changed.differing > 0, name + ' did not move');
+      await seek(page, 'second');
+      await seek(page);
+      compare(reference, await page.screenshot());
+    });
+  }
+  t.diagnostic(viewport.id + ' production ' + name + ' worst ratio ' + worst);
+}
+
 async function controls(browser, viewport, flow, models, mixed, terrain, t) {
   for (const [index, story] of mixed.entries()) {
     await visit(
@@ -498,11 +587,34 @@ async function controls(browser, viewport, flow, models, mixed, terrain, t) {
     },
     { reducedMotion: 'reduce' },
   );
-  await visit(browser, viewport, flow.production, (page) =>
-    failure(page, /Unsupported flow-particles draw for mb:/),
-  );
-  await visit(browser, viewport, models.production, (page) =>
-    failure(page, /Unsupported model draw for mb:/),
+  for (const [directory, network] of [
+    [flow.production, 'offline'],
+    [models.production, 'offline'],
+    [terrain.production, 'stub'],
+    [terrain.production, 'unavailable'],
+    ...mixed.map((m) => [m.production, 'stub']),
+  ]) {
+    await visit(
+      browser,
+      viewport,
+      directory,
+      async (page) => {
+        await seek(page);
+        await seek(page, 'second');
+        if (network === 'unavailable')
+          assert.equal(await page.locator('#mb-basemap-notice').count(), 1);
+      },
+      { network },
+    );
+  }
+  await visit(
+    browser,
+    viewport,
+    models.production,
+    (page) => failure(page, /texture decode failed/),
+    {
+      fault: 'texture',
+    },
   );
   await visit(browser, viewport, models.probe, (page) => failure(page, /texture decode failed/), {
     fault: 'texture',
@@ -577,6 +689,29 @@ async function deckStory(browser, viewport, scratch, project, scene) {
     await shot(page, viewport.id + '-' + scene);
   });
 }
+test(
+  'Authored three layers move and reproduce their pinned frames',
+  { skip: onlyTerrain, timeout: 180000 },
+  async (t) => {
+    const scratch = await mkdtemp(join(tmpdir(), 'mapbard-draws-'));
+    const browser = await launchBrowser();
+    try {
+      if (captures) await mkdir(resolve(captures), { recursive: true });
+      const draws = [
+        ['particles', await authored(scratch, 'particles')],
+        ['models', await authored(scratch, 'models')],
+        ['meshopt', await authored(scratch, 'models', 'panel-meshopt')],
+      ];
+      for (const viewport of VIEWPORTS)
+        for (const [name, directory] of draws)
+          await productionDraw(browser, viewport, directory, name, t);
+    } finally {
+      await browser.close();
+      await rm(scratch, { recursive: true, force: true });
+    }
+  },
+);
+
 test('V3 publication, decoding and lifecycle on SwiftShader', { timeout: 300000 }, async (t) => {
   const scratch = await mkdtemp(join(tmpdir(), 'mapbard-three-'));
   const browser = await launchBrowser();

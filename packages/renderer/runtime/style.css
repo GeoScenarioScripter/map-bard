@@ -748,6 +748,10 @@ h3 {
   #map:has(.maplibregl-ctrl-attrib:not(.maplibregl-attrib-empty)) ~ .mb-motion-toggle {
     bottom: calc(var(--mb-reserve) + 44px);
   }
+  /* No bottom sheet on the title or credits. Keep pause clear of the centred card. */
+  [data-mb-bookend] #mb-motion-toggle {
+    bottom: max(var(--mb-gutter), env(safe-area-inset-bottom));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

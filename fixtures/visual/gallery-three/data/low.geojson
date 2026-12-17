@@ -1,0 +1,8 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","id":"upper","properties":{"discharge":18},"geometry":{"type":"Point","coordinates":[-0.115,0.116]}},
+    {"type":"Feature","id":"middle","properties":{"discharge":24},"geometry":{"type":"Point","coordinates":[0.016,0.023]}},
+    {"type":"Feature","id":"lower","properties":{"discharge":20},"geometry":{"type":"Point","coordinates":[0.093,-0.034]}}
+  ]
+}

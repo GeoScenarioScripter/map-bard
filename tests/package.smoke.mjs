@@ -11,6 +11,7 @@ import {
   rm,
   writeFile,
 } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
@@ -94,6 +95,19 @@ test(
       await access(join(installed, '@mapbard', 'renderer', 'dist', 'vendor', 'tier-deck.js'));
       await access(join(installed, '@mapbard', 'renderer', 'runtime', 'style.css'));
 
+      const resolve = createRequire(join(consumer, 'package.json')).resolve;
+      const renderer = join(installed, '@mapbard', 'renderer');
+      const three = resolve('@mapbard/renderer/vendor/tier-three.js');
+      assert.equal(three, join(renderer, 'dist', 'vendor', 'tier-three.js'));
+      const source = await readFile(three, 'utf8');
+      assert.match(source, /registerTier/);
+      assert.match(source, /Arseny Kapoulkine/);
+      assert.doesNotMatch(source, /MapBardTestProbe/);
+      const shipped = await readdir(renderer, { recursive: true });
+      assert.deepEqual(
+        shipped.filter((f) => /\.glb$|\.test\.|\.smoke\.|probe\.mjs|^scripts[\\/]/.test(f)),
+        [],
+      );
       const binary = join(installed, 'mapbard', 'dist', 'bin.js');
       const project = join(consumer, 'story');
       const init = JSON.parse(
@@ -115,6 +129,9 @@ test(
       );
       assert.deepEqual(verification.requiredNetwork, []);
       await assert.rejects(access(join(project, 'out', 'vendor', 'tier-deck.js')));
+
+      await assert.rejects(access(join(project, 'out', 'vendor', 'tier-three.js')));
+      await assert.rejects(access(join(project, 'out', 'compiled-models.js')));
 
       const skill = JSON.parse(
         await run(
@@ -147,6 +164,7 @@ test(
       assert.equal(deckBuild.ok, true, JSON.stringify(deckBuild.diagnostics));
       assert.deepEqual(deckBuild.result.verification.requiredNetwork, []);
       await access(join(flows, 'out', 'vendor', 'tier-deck.js'));
+      await assert.rejects(access(join(flows, 'out', 'vendor', 'tier-three.js')));
     } finally {
       await rm(scratch, { recursive: true, force: true });
     }

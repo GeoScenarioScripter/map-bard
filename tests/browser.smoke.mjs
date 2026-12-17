@@ -1,3 +1,4 @@
+import './three.smoke.mjs';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { cp, copyFile, mkdtemp, mkdir, readFile, rm } from 'node:fs/promises';

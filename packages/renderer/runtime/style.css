@@ -744,6 +744,10 @@ h3 {
   .mb-motion-toggle {
     bottom: calc(var(--mb-reserve) + 8px);
   }
+  /* Keep the compact provider attribution button reachable above the sheet. */
+  #map:has(.maplibregl-ctrl-attrib:not(.maplibregl-attrib-empty)) ~ .mb-motion-toggle {
+    bottom: calc(var(--mb-reserve) + 44px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

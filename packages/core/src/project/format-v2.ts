@@ -159,6 +159,15 @@ async function readInputs(root: string): Promise<Result<Inputs>> {
   if (!storyParse.success) return shapeError('narrative', storyParse.error.issues);
   const manifest = manifestParse.data;
   const story = storyParse.data;
+  // 2.2B: replace this registration guard with binary hashing and profiling before locking.
+  if (manifest.resources.models?.length)
+    return problem(
+      'CAPABILITY_UNSUPPORTED',
+      'project',
+      ['resources', 'models'],
+      'GLB ingestion is not available yet.',
+      'Remove model registrations until the reader is available.',
+    );
   try {
     assertUniquePaths([
       'mapbard.json',
@@ -314,6 +323,7 @@ export async function refreshProjectLock(root: string): Promise<Result<LockV2>> 
   const changed =
     !previous ||
     canonical(previous.inputs) !== canonical(hashes) ||
+    Object.keys(previous.modelProfiles ?? {}).length > 0 ||
     canonical(previous.profiles) !== canonical(profiles);
   // Parsed so keys follow the schema, as the compile record writes them; otherwise `lock` and
   // `build` reorder each other's output.
@@ -376,6 +386,7 @@ export async function loadProjectV2(root: string): Promise<Result<LoadedProject>
   if (
     lock.projectId !== manifest.id ||
     canonical(lock.inputs) !== canonical(hashes) ||
+    Object.keys(lock.modelProfiles ?? {}).length > 0 ||
     canonical(lock.profiles) !== canonical(profiles)
   )
     return problem(

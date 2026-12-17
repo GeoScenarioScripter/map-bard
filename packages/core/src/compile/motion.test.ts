@@ -84,6 +84,14 @@ describe('phase defaults', () => {
     sourceId: 'river',
   };
   const extra = { layers: [layer] };
+  it('uses the reference travel time below the authored ambient and track defaults', () => {
+    const timed = { ...extra, particleCycles: new Map([['r', 5700]]) };
+    expect(resolve(undefined, timed).motion.layers[0]!.durationMs).toBe(5700);
+    const story = { ambient: { durationMs: 9000 } };
+    expect(resolve({ story, scenes: {} }, timed).motion.layers[0]!.durationMs).toBe(9000);
+    const s = { layers: [{ layerId: 'river', property: 'phase' as const, durationMs: 3000 }] };
+    expect(resolve({ story, scenes: { s } }, timed).motion.layers[0]!.durationMs).toBe(3000);
+  });
   it('uses a single linear ambient ramp, overridden once', () => {
     const result = resolve(undefined, extra);
     expect(result.diagnostics).toEqual([]);

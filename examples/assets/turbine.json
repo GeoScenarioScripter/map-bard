@@ -1,0 +1,13 @@
+{
+  "resource": {
+    "id": "turbine",
+    "kind": "glb",
+    "path": "turbine.glb",
+    "attribution": {
+      "label": "Wind turbine by MapBard",
+      "license": "CC0-1.0",
+      "url": "https://github.com/GeoScenarioScripter/map-bard"
+    }
+  },
+  "sha256": "sha256:b450fdaca84f4d2213d1ced5f360144d022c41acc95f928da7c45e1a063461cf"
+}

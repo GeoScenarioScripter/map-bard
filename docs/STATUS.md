@@ -23,8 +23,8 @@ fixing idle recovery. V2 closed on 2026-11-09: the authorized push passed
 all eight jobs in [CI run 42571212244](https://github.com/GeoScenarioScripter/map-bard/actions/runs/42571212244),
 including exact matches for all 126 committed Linux goldens. V3 is
 active: its execution plan is [m2-v3.md](m2-v3.md) (stages → waves →
-sessions); Stage 1 spikes are complete and await owner confirmation of the
-[V3 decisions](m2-v3.md#decisions-for-v3) and [decision table](m2-v3.md#decision-table). Release versions have
+sessions). Stage 1 spikes are complete. [Owner review](m2-v3.md#owner-review)
+is pending before [Stage 2](m2-v3.md#stage-2--foundation). Release versions have
 not been applied and 0.3.0 has not been published.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
@@ -221,6 +221,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
+
+- 2026-12-17: Refined the V3 owner decisions, 2.1 contracts, 2.2 file ownership and browser acceptance matrix. Checked against schema, compiler, renderer, CLI and spike sources. Documentation checks only. Next, confirm the recommendations and technical table before 2.1A.
 
 - 2026-12-17: Fetched origin and checked that main already contains origin/main at `01a6345`. Reviewed the V3 plan and current schema (compiled 0.4.0). No build or tests for this status update. Next, confirm the Stage 1 decisions and table, then start Wave 2.1's compiled 0.5.0 contract.
 

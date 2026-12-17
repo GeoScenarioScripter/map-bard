@@ -126,6 +126,8 @@ const ignoredChange = (file: string, output: string): boolean => {
     first === GOLDEN_DIRECTORY ||
     first === '.git' ||
     first === 'node_modules' ||
+    first.startsWith('.mapbard-lock-') ||
+    first.startsWith('.mapbard-add-') ||
     file === 'mapbard.lock.json'
   );
 };
@@ -288,16 +290,32 @@ export async function run(argv: string[] = process.argv): Promise<number> {
     .command('add <files...>')
     .option('--id <id>')
     .option('--attribution <text>')
+    .option('--license <spdx>', 'Model licence (CC0-1.0)')
+    .option('--url <url>', 'Model source URL (HTTP or HTTPS)')
     .option('--feature-id <property>', 'Property holding a unique feature ID')
     .action(
       async (
         files: string[],
-        local: { id?: string; attribution?: string; featureId?: string },
+        local: {
+          id?: string;
+          attribution?: string;
+          featureId?: string;
+          license?: string;
+          url?: string;
+        },
         command: Command,
       ) => {
         const options = command.optsWithGlobals() as Global;
         await execute('add', options, () =>
-          add(rootOf(options), files, local.id, local.attribution, local.featureId),
+          add(
+            rootOf(options),
+            files,
+            local.id,
+            local.attribution,
+            local.featureId,
+            local.license,
+            local.url,
+          ),
         );
       },
     );

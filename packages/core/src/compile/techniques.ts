@@ -15,6 +15,13 @@ import type { Comparison, Feature } from './data.js';
 
 type CompiledLayer = Compiled['scenes'][number]['layers'][number];
 
+export function key(sceneId: string, layerId: string): string {
+  return `${sceneId.length}:${sceneId}:${layerId.length}:${layerId}`;
+}
+export function runtimeId(sceneId: string, layerId: string): string {
+  return `mb:${key(sceneId, layerId)}`;
+}
+
 /** What a technique module may look up beyond its own layer: other sources, scenes and scales. */
 export type TechniqueContext = {
   project: ValidatedProject;

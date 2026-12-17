@@ -8,6 +8,7 @@ import {
   CompiledSchema,
   FontFamilySchema,
   LAYER_V2_FIELDS,
+  PARTICLE_SLOT_LIMIT,
   TECHNIQUE_BACKENDS,
   V2_TECHNIQUES,
   V3_TECHNIQUES,
@@ -59,6 +60,7 @@ import {
 import { REFERENCE_VIEWPORT, resolveSceneMotion } from './motion.js';
 import { resolveSceneCallouts } from './callouts.js';
 import { TECHNIQUE_COMPILERS } from './dispatch.js';
+import { key, runtimeId } from './techniques.js';
 import { arcDestination } from './flows.js';
 
 export const COMPILER_VERSION = 's1-w3-a.1';
@@ -162,12 +164,6 @@ export function defaultMaxHeightMeters(camera: { center: [number, number]; zoom:
   return Math.max(1, Math.round(metres / step) * step);
 }
 
-function key(sceneId: string, layerId: string): string {
-  return `${sceneId.length}:${sceneId}:${layerId.length}:${layerId}`;
-}
-function runtimeId(sceneId: string, layerId: string): string {
-  return `mb:${key(sceneId, layerId)}`;
-}
 function localScaleId(sceneId: string, layerId: string): string {
   return `mb-scale:${key(sceneId, layerId)}`;
 }
@@ -609,6 +605,7 @@ export function compileProject(
   );
   const contexts = new Map<string, LayerContext>();
   const derived: DerivedSource[] = [];
+  let particleSlots = 0;
   const generatedCallouts = new Map<string, Callout[]>();
   // V2 modules: scales they resolve, checks that need every scale, and default tracks.
   const moduleScales: ResolvedScale[] = [];
@@ -872,6 +869,25 @@ export function compileProject(
       if (v2) {
         diagnostics.push(...v2.diagnostics);
         derived.push(...(v2.derived ?? []));
+        // Comparisons reuse the same allocation, including fractional end slots.
+        if (v2.layer?.particles && !v2.layer.particles.fromRuntimeId) {
+          for (const source of v2.derived ?? []) {
+            if (source.kind !== 'particle-reaches') continue;
+            const previous = particleSlots;
+            for (const reach of source.data.features) particleSlots += reach.properties.slots;
+            if (previous <= PARTICLE_SLOT_LIMIT && particleSlots > PARTICLE_SLOT_LIMIT)
+              diagnostics.push(
+                issue(
+                  'BUDGET_EXCEEDED',
+                  'narrative',
+                  [...at, 'particles', 'spacingAtMaxPx'],
+                  `The story exceeds ${PARTICLE_SLOT_LIMIT} particle slots at this layer.`,
+                  'Increase spacingAtMaxPx across linked layers or shorten the paths.',
+                  ids,
+                ),
+              );
+          }
+        }
         moduleScales.push(...(v2.scales ?? []));
         if (v2.scaleValues) extraScaleValues.set(key(scene.id, layer.id), v2.scaleValues);
         if (v2.afterScales) scaleChecks.push(v2.afterScales);

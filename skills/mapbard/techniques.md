@@ -16,12 +16,14 @@ Choose for the claim and source geometry. Check `mapbard capabilities` before au
 | `hexbin`           | Aggregating points with a disclosed cell size and count, sum or mean; MapLibre             | Aggregation hides missingness, denominators or meaningful spatial boundaries |
 | `arc`              | Showing origin–destination relationships with optional quantity widths; deck.gl            | A curve would imply an observed route; terrain or globe is required          |
 | `trip`             | Showing timestamped LineString vertices with a trail and UTC clock; deck.gl                | Vertex times are absent or inferred, or terrain/globe is required            |
+| [`flow-particles`](references/flow-particles.md) | Showing density along a directed line using gauge readings | The claim requires measured speed or continuous coverage across gaps |
+| [`model`](references/model.md) | Placing credited local GLBs at points with physical dimensions in metres | The model would imply an arbitrary quantity through size or spin |
 
 Arcs need a two-vertex LineString; `arc.greatCircle: true` follows the great-circle path. The default elevated arc is a relationship diagram, not a measured altitude. Trips need one strictly increasing ISO UTC timestamp per vertex in `trip.timeProperty`; `trip.trailHours` specifies the visible time window. Do not invent intermediate observation times.
 
 Columns and extrusions use `encode.visualVariable: "height"`. Change symbols use `"size"` or `"height"` plus `compare.sourceId`; `compare.labels: true` compiles change callouts. Hexbins use `aggregate` and a colour classification, with optional `extrude`; cell values are computed at build time. Arcs can use `"width"`. See [format](format.md) for fields and [data honesty](data-honesty.md) for calculations.
 
-Only stories with arcs or trips ship `vendor/tier-deck.js`. Other techniques use MapLibre. Deck layers currently require Mercator without terrain; remove incompatible authored basemap settings only if that still serves the story. Otherwise report the capability limit.
+Only stories with arcs or trips ship `vendor/tier-deck.js`. Stories with flow particles or models ship `vendor/tier-three.js` and require Mercator. The three tier supports terrain. Deck layers currently require Mercator without terrain; remove incompatible authored basemap settings only if that still serves the story. Otherwise report the capability limit.
 
 Numeric color needs a `classification` with 2–9 `classes` and one of these methods:
 

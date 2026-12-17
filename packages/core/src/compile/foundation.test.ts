@@ -45,7 +45,7 @@ async function fixture(kind = 'particles', stem = 'panel'): Promise<Compiled> {
   return buildFixture(base, { kind, model });
 }
 describe('V3 preflight', () => {
-  it('loads authored particles through the format adapter and guards model registration until 2.2B', async () => {
+  it('loads authored particles through the format adapter and profiles a registered model', async () => {
     const scratch = mkdtempSync(join(tmpdir(), 'mapbard-contract-'));
     try {
       cpSync(join(root, 'project'), scratch, { recursive: true });
@@ -81,11 +81,11 @@ describe('V3 preflight', () => {
       const manifest = read('project/mapbard.json');
       manifest.resources.models = [data('panel').resource];
       writeFileSync(join(scratch, 'mapbard.json'), JSON.stringify(manifest));
-      const lock = readFileSync(join(scratch, 'mapbard.lock.json'));
-      expect((await refreshProjectLock(scratch)).diagnostics[0]?.code).toBe(
-        'CAPABILITY_UNSUPPORTED',
+      cpSync(join(root, 'panel.glb'), join(scratch, 'panel.glb'));
+      expect(unwrap(await refreshProjectLock(scratch)).modelProfiles?.panel).toEqual(
+        data('panel').profile,
       );
-      expect(readFileSync(join(scratch, 'mapbard.lock.json'))).toEqual(lock);
+      expect(unwrap(await loadProjectV2(scratch)).models?.[0]?.sha256).toBe(data('panel').sha256);
     } finally {
       rmSync(scratch, { force: true, recursive: true });
     }
@@ -112,7 +112,7 @@ describe('V3 preflight', () => {
     expect(errors()[0]?.code).toBe('MEASUREMENT_INCOMPATIBLE');
     height.unit = 'm';
     model.profile.namedNodes.push({ index: 1, name: 'panel' });
-    expect(errors()[0]?.code).toBe('REFERENCE_AMBIGUOUS');
+    expect(errors()[0]?.code).toBe('INPUT_STALE');
     scene.mediaAnchors = [{ assetId: 'panel' }];
     expect(validateProject(project).diagnostics[0]).toMatchObject({
       code: 'VALUE_INVALID',

@@ -1,5 +1,6 @@
-import { createHash } from 'node:crypto';
-import { readFile, realpath, writeFile } from 'node:fs/promises';
+import { readLocalModel, modelShapeError } from './model-input.js';
+import { createHash, randomUUID } from 'node:crypto';
+import { readFile, realpath, writeFile, rename, rm, lstat } from 'node:fs/promises';
 import { extname } from 'node:path';
 import {
   CompiledSchema,
@@ -11,6 +12,7 @@ import {
   type Compiled,
   type JsonValue,
   type LoadedProject,
+  type LoadedModel,
   type LockV2,
   type ProjectV2,
   type Result,
@@ -82,9 +84,11 @@ type Inputs = {
   assets: LoadedProject['resolvedAssets'];
   hashes: LockV2['inputs'];
   profiles: LockV2['profiles'];
+  models: LoadedModel[];
+  modelProfiles: NonNullable<LockV2['modelProfiles']>;
 };
 
-async function readInputs(root: string): Promise<Result<Inputs>> {
+async function readInputs(root: string, proposed?: Uint8Array): Promise<Result<Inputs>> {
   let projectRoot: string;
   try {
     projectRoot = await realpath(root);
@@ -100,9 +104,8 @@ async function readInputs(root: string): Promise<Result<Inputs>> {
   let manifestBytes: Uint8Array;
   let storyBytes: Uint8Array;
   try {
-    manifestBytes = textBytes(
-      await readFile(await existingProjectFile(projectRoot, 'mapbard.json')),
-    );
+    manifestBytes =
+      proposed ?? textBytes(await readFile(await existingProjectFile(projectRoot, 'mapbard.json')));
     storyBytes = textBytes(await readFile(await existingProjectFile(projectRoot, 'story.json')));
   } catch {
     return problem(
@@ -154,20 +157,18 @@ async function readInputs(root: string): Promise<Result<Inputs>> {
       'Use a story.json with formatVersion 0.2.0.',
     );
   const manifestParse = ProjectV2Schema.safeParse(manifestRaw);
-  if (!manifestParse.success) return shapeError('project', manifestParse.error.issues);
+  if (!manifestParse.success) {
+    const invalid = shapeError('project', manifestParse.error.issues);
+    return {
+      ok: false,
+      diagnostics: invalid.diagnostics.map((d) => modelShapeError(d, manifestRaw)),
+    };
+  }
   const storyParse = StoryV2Schema.safeParse(storyRaw);
   if (!storyParse.success) return shapeError('narrative', storyParse.error.issues);
   const manifest = manifestParse.data;
   const story = storyParse.data;
-  // 2.2B: replace this registration guard with binary hashing and profiling before locking.
-  if (manifest.resources.models?.length)
-    return problem(
-      'CAPABILITY_UNSUPPORTED',
-      'project',
-      ['resources', 'models'],
-      'GLB ingestion is not available yet.',
-      'Remove model registrations until the reader is available.',
-    );
+  const declarations = manifest.resources.models ?? [];
   try {
     assertUniquePaths([
       'mapbard.json',
@@ -196,11 +197,62 @@ async function readInputs(root: string): Promise<Result<Inputs>> {
       'Resource IDs must be unique across data and media.',
       'Assign a distinct ID to each resource.',
     );
+  const models: LoadedModel[] = [];
+  const diagnostics: Diagnostic[] = [];
+  const ids = new Set(allIds);
+  const paths = new Set(
+    [
+      ...manifest.resources.data.map((r) => r.path),
+      ...manifest.resources.media.flatMap((r) =>
+        r.location.type === 'local' ? [r.location.path] : [],
+      ),
+    ].map((p) => p.toLowerCase()),
+  );
+  for (const [index, resource] of declarations.entries()) {
+    const { id: assetId, path } = resource;
+    if (ids.has(assetId))
+      return {
+        ok: false,
+        diagnostics: [
+          failure(
+            'ID_DUPLICATE',
+            'project',
+            ['resources', 'models', index, 'id'],
+            'Duplicate resource ID.',
+            'Use distinct IDs across data, media and models.',
+            { assetId },
+          ),
+        ],
+      };
+    if (paths.has(path.toLowerCase()))
+      return {
+        ok: false,
+        diagnostics: [
+          failure(
+            'ASSET_PATH_INVALID',
+            'project',
+            ['resources', 'models', index, 'path'],
+            'Resource paths collide.',
+            'Use distinct resource paths, even on case-insensitive systems.',
+            { assetId },
+          ),
+        ],
+      };
+    ids.add(assetId);
+    paths.add(path.toLowerCase());
+    const model = await readLocalModel(projectRoot, resource, index);
+    if (!model.ok) return model;
+    models.push(model.value);
+    diagnostics.push(...model.diagnostics);
+  }
   const dataBytes: Inputs['dataBytes'] = [];
   const dataMap: Inputs['dataMap'] = {};
   const assets: Inputs['assets'] = [];
   const profiles: Inputs['profiles'] = {};
-  const resources: LockV2['inputs']['resources'] = [];
+  const resources: LockV2['inputs']['resources'] = models.map(({ resource, sha256 }) => ({
+    id: resource.id,
+    sha256,
+  }));
   for (const resource of manifest.resources.data) {
     let bytes: Uint8Array;
     try {
@@ -292,17 +344,18 @@ async function readInputs(root: string): Promise<Result<Inputs>> {
       dataMap,
       assets,
       profiles,
+      models,
+      modelProfiles: Object.fromEntries(models.map((m) => [m.resource.id, m.profile])),
       hashes: { manifestSha256: sha256(manifestBytes), storySha256: sha256(storyBytes), resources },
     },
-    diagnostics: [],
+    diagnostics,
   };
 }
 
-/** Refresh only CLI-owned derived state. Authored files are never rewritten. */
-export async function refreshProjectLock(root: string): Promise<Result<LockV2>> {
-  const input = await readInputs(root);
+async function prepareLock(root: string, proposed?: Uint8Array): Promise<Result<LockV2>> {
+  const input = await readInputs(root, proposed);
   if (!input.ok) return input;
-  const { root: projectRoot, manifest, hashes, profiles } = input.value;
+  const { root: projectRoot, manifest, hashes, profiles, modelProfiles } = input.value;
   let previous: LockV2 | undefined;
   try {
     const raw: unknown = JSON.parse(
@@ -323,7 +376,7 @@ export async function refreshProjectLock(root: string): Promise<Result<LockV2>> 
   const changed =
     !previous ||
     canonical(previous.inputs) !== canonical(hashes) ||
-    Object.keys(previous.modelProfiles ?? {}).length > 0 ||
+    canonical(previous.modelProfiles ?? {}) !== canonical(modelProfiles) ||
     canonical(previous.profiles) !== canonical(profiles);
   // Parsed so keys follow the schema, as the compile record writes them; otherwise `lock` and
   // `build` reorder each other's output.
@@ -333,10 +386,58 @@ export async function refreshProjectLock(root: string): Promise<Result<LockV2>> 
     revision: previous ? previous.revision + (changed ? 1 : 0) : 1,
     inputs: hashes,
     profiles,
+    ...(Object.keys(modelProfiles).length ? { modelProfiles } : {}),
     ...(previous?.lastCompileInputs ? { lastCompileInputs: previous.lastCompileInputs } : {}),
   });
-  await writeFile(`${projectRoot}/mapbard.lock.json`, `${JSON.stringify(lock, null, 2)}\n`);
-  return { ok: true, value: lock, diagnostics: [] };
+  return { ok: true, value: lock, diagnostics: input.diagnostics };
+}
+
+/** Prepare the lock for the exact UTF-8 manifest that add will stage beside it. */
+export async function prepareResourceRegistration(
+  root: string,
+  manifest: string,
+): Promise<Result<LockV2>> {
+  return prepareLock(root, encoder.encode(manifest));
+}
+
+async function writeLock(root: string, lock: LockV2): Promise<Result<LockV2>> {
+  const target = `${root}/mapbard.lock.json`;
+  const stage = `${root}/.mapbard-lock-${randomUUID()}`;
+  let created = false;
+  try {
+    const current = await lstat(target).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error;
+    });
+    if (current && !current.isFile())
+      return problem(
+        'ASSET_PATH_INVALID',
+        'project',
+        ['mapbard.lock.json'],
+        'Lockfile is linked or not a file.',
+        'Use a regular project lockfile.',
+      );
+    await writeFile(stage, `${JSON.stringify(lock, null, 2)}\n`, { flag: 'wx' });
+    created = true;
+    await rename(stage, target);
+    return { ok: true, value: lock, diagnostics: [] };
+  } catch (error) {
+    if (created) await rm(stage, { force: true }).catch(() => undefined);
+    return problem(
+      'ASSET_COLLISION',
+      'project',
+      ['mapbard.lock.json'],
+      `Could not replace lockfile: ${String(error)}`,
+      'Check write access and retry.',
+    );
+  }
+}
+
+/** Refresh only CLI-owned derived state. Authored files are never rewritten. */
+export async function refreshProjectLock(root: string): Promise<Result<LockV2>> {
+  const prepared = await prepareLock(root);
+  if (!prepared.ok) return prepared;
+  const written = await writeLock(root, prepared.value);
+  return written.ok ? prepared : written;
 }
 
 /** Validate lock freshness before adapting 0.2 to the existing compiler core. */
@@ -352,6 +453,8 @@ export async function loadProjectV2(root: string): Promise<Result<LoadedProject>
     dataMap,
     assets,
     profiles,
+    models,
+    modelProfiles,
   } = input.value;
   let rawLock: unknown;
   try {
@@ -383,10 +486,32 @@ export async function loadProjectV2(root: string): Promise<Result<LoadedProject>
   const parsed = LockV2Schema.safeParse(rawLock);
   if (!parsed.success) return shapeError('project', parsed.error.issues);
   const lock = parsed.data;
+  const indexed = new Map(lock.inputs.resources.map((r) => [r.id, r.sha256]));
+  for (const [index, model] of models.entries()) {
+    const assetId = model.resource.id;
+    if (
+      indexed.get(assetId) !== model.sha256 ||
+      !Object.hasOwn(lock.modelProfiles ?? {}, assetId) ||
+      canonical(lock.modelProfiles?.[assetId]) !== canonical(model.profile)
+    )
+      return {
+        ok: false,
+        diagnostics: [
+          failure(
+            'INPUT_STALE',
+            'project',
+            ['resources', 'models', index],
+            'The model digest or profile differs from the lockfile.',
+            'Run mapbard lock after verifying the model.',
+            { assetId },
+          ),
+        ],
+      };
+  }
   if (
     lock.projectId !== manifest.id ||
     canonical(lock.inputs) !== canonical(hashes) ||
-    Object.keys(lock.modelProfiles ?? {}).length > 0 ||
+    canonical(lock.modelProfiles ?? {}) !== canonical(modelProfiles) ||
     canonical(lock.profiles) !== canonical(profiles)
   )
     return problem(
@@ -509,6 +634,7 @@ export async function loadProjectV2(root: string): Promise<Result<LoadedProject>
     dataMap,
     dataBytes,
     resolvedAssets: assets,
+    ...(models.length ? { models } : {}),
     authoredFormat: '0.2.0',
     authoredBasemap: manifest.basemap,
     authoredMotion: {
@@ -527,7 +653,10 @@ export async function loadProjectV2(root: string): Promise<Result<LoadedProject>
       resources: hashes.resources,
     },
   };
-  return validateProject(loaded);
+  const checked = validateProject(loaded);
+  return checked.ok
+    ? { ...checked, diagnostics: [...input.diagnostics, ...checked.diagnostics] }
+    : checked;
 }
 
 /** Record successful compilation after a fresh load and compile. */
@@ -554,6 +683,5 @@ export async function recordProjectCompilation(
     JSON.parse(await readFile(await existingProjectFile(projectRoot, 'mapbard.lock.json'), 'utf8')),
   );
   const updated = { ...lock, lastCompileInputs: lock.inputs };
-  await writeFile(`${projectRoot}/mapbard.lock.json`, `${JSON.stringify(updated, null, 2)}\n`);
-  return { ok: true, value: updated, diagnostics: [] };
+  return writeLock(projectRoot, updated);
 }

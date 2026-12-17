@@ -1,0 +1,48 @@
+# Flow particles
+
+Use `flow-particles` in a format 0.2 project to compare readings assigned to stretches of a line. A denser stretch represents a larger reading. Keep the unit, observation period and assignment rule visible. If the claim depends on measured travel time, speed, direction or individual trajectories, use timestamped tracks with `trip` instead.
+
+## Bind a path and observations
+
+This layer uses the synthetic data in `fixtures/v3-foundation/project`.
+
+```json
+{
+  "id": "flow",
+  "technique": "flow-particles",
+  "sourceId": "path",
+  "particles": {
+    "path": ["path/channel"],
+    "density": {
+      "sourceId": "first",
+      "attribute": "reading",
+      "reaches": "nearest-gauge"
+    },
+    "spacingAtMaxPx": 14.56,
+    "speed": "medium"
+  }
+}
+```
+
+List line references in travel order, all from the layer source. The engine connects multipart geometry by position. Set `reverse: true` inside `particles` to reverse the complete path. Inspect bridged gaps and gauge offsets in the compiled `particle-reaches` source before describing a stretch. Use a regional Mercator path without an antimeridian crossing.
+
+The density source must have point features with stable IDs. Declare a numeric, nonnegative ratio quantity with a unit. Set its `label` to the name readers should see. Choose a reach rule that the data supports.
+
+| Rule               | How readings apply                                                                                    |
+| ------------------ | ----------------------------------------------------------------------------------------------------- |
+| `nearest-gauge`    | Split halfway between consecutive projected gauges along the path.                                    |
+| `upstream-gauge`   | Use the preceding gauge. Leave the stretch before the first gauge empty.                              |
+| `downstream-gauge` | Use the following gauge. Leave the stretch after the last gauge empty.                                |
+| Explicit array     | Use ordered, disjoint fractions of the full route, e.g. `[{"observation":"west","from":0,"to":0.5}]`. |
+
+Automatic rules need distinct projected gauge positions. An uncovered interval or a null reading leaves a gap with a warning. A measured zero draws no dots. Explain the difference in the narration.
+
+## Compare two periods
+
+In a later scene, repeat the layer, change `particles.density.sourceId` to the next period and add `"transition": {"from": {"sceneId": "first"}}` to the layer. Supply `layerId` inside `from` when the IDs differ. The engine joins by observation ID and shares the scale from zero to the highest represented reading across linked periods. Keep the path, direction, gauge IDs, reach boundaries, attribute, unit and spacing fixed. Missing comparison readings block the build. The morph changes the opacity of existing particles. Use a `morph` track for custom timing.
+
+## Check readability and motion
+
+- `spacingAtMaxPx` defaults to 12 CSS pixels at the first linked scene's camera zoom. Increase it across all linked layers if dots merge in the widest shot. Aim for up to 10,000 allocated slots and keep the story within 50,000.
+- Speed and direction are illustrative. The longest reach targets roughly 15, 30 or 60 CSS pixels per second at reference zoom for `slow`, `medium` (default) or `fast`. Shorter reaches make whole laps per cycle. An explicit phase duration overrides this timing. Use `phase` for the loop and `opacity` for a fade. The default reduced-motion view holds the dots still.
+- Run `mapbard check --visual --network offline` and inspect the phone and desktop frames. Check high zooms against detailed channel geometry. When terrain matters, also inspect a live build. Keep the legend visible and describe how sparse observations were assigned.

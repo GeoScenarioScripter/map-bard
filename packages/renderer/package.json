@@ -65,6 +65,8 @@
     "@luma.gl/webgl": "9.4.2",
     "@mapbard/core": "workspace:*",
     "@mapbard/knowledge": "workspace:*",
-    "esbuild": "0.21.5"
+    "@types/three": "0.186.0",
+    "esbuild": "0.21.5",
+    "three": "0.186.1"
   }
 }

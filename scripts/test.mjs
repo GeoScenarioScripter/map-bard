@@ -21,6 +21,7 @@ const steps = [
       '**/.claude/**',
     ],
   ],
+  [process.execPath, ['--test', 'scripts/three-probe.test.mjs']],
   [process.execPath, ['tests/browser.smoke.mjs']],
 ];
 for (const [command, args] of steps) {

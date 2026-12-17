@@ -1,4 +1,4 @@
-// node scripts/three-probe.mjs [--swiftshader] [output-directory]
+// node scripts/three-probe.mjs [--swiftshader | --uncapped] [output-directory]
 // The normal run requires a hardware renderer. Software runs test the harness.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -11,6 +11,9 @@ import { budgets, json, workload, writeProject } from './three-scenes.mjs';
 
 const args = process.argv.slice(2);
 const swiftshader = args.includes('--swiftshader');
+const uncapped = args.includes('--uncapped');
+assert(!(swiftshader && uncapped), 'Select one diagnostic mode');
+const diagnostic = swiftshader || uncapped;
 const out = resolve(args.find((s) => !s.startsWith('--')) ?? 'out/three-probe');
 const targetMs = 16.7;
 await mkdir(out, { recursive: true });
@@ -80,6 +83,27 @@ function watchDraws({ kind, count }) {
   }
 }
 
+// Playwright serializes this function into each page. A blank page uses
+// the same clock and warm-up, so the report exposes display pacing too.
+async function sample() {
+  const g = globalThis;
+  const frame = () => new Promise(g.requestAnimationFrame);
+  for (let i = 0; i < 60; i++) await frame();
+  let previous = await frame();
+  const start = { ...g.__loops };
+  const intervals = [];
+  for (let i = 0; i < 240; i++) {
+    const now = await frame();
+    intervals.push(now - previous);
+    previous = now;
+  }
+  return {
+    draws: g.__loops ? g.__loops.draws - start.draws : 0,
+    changes: g.__loops ? g.__loops.changes - start.changes : 0,
+    intervals,
+  };
+}
+
 async function time(browser, project, viewport) {
   const { id, width, height, isMobile } = viewport;
   const page = await browser.newPage({
@@ -89,6 +113,11 @@ async function time(browser, project, viewport) {
     deviceScaleFactor: 1,
     reducedMotion: 'no-preference',
   });
+  if (!project) {
+    const frames = frameStats((await page.evaluate(sample)).intervals);
+    await page.close();
+    return { viewport: id, frames };
+  }
   const errors = [],
     requests = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -108,30 +137,16 @@ async function time(browser, project, viewport) {
   await page.waitForFunction(
     () => globalThis.__loops.changes >= 10 && globalThis.__loops.draws >= 10,
   );
-  const { renderer, draws, changes, intervals } = await page.evaluate(async () => {
+  const renderer = await page.evaluate(() => {
     const g = globalThis;
     const gl = g.document.querySelector('#map canvas').getContext('webgl2');
     const debug = gl.getExtension('WEBGL_debug_renderer_info');
     const renderer = debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : 'unavailable';
     if (g.MapBardStory.paused() || g.MapBardStory.seek)
       throw Error('Loop paused or in capture mode');
-    const frame = () => new Promise(g.requestAnimationFrame);
-    for (let i = 0; i < 60; i++) await frame();
-    let previous = await frame();
-    const start = { ...g.__loops };
-    const intervals = [];
-    for (let i = 0; i < 240; i++) {
-      const now = await frame();
-      intervals.push(now - previous);
-      previous = now;
-    }
-    return {
-      renderer,
-      draws: g.__loops.draws - start.draws,
-      changes: g.__loops.changes - start.changes,
-      intervals,
-    };
+    return renderer;
   });
+  const { draws, changes, intervals } = await page.evaluate(sample);
   const first = await page.screenshot({ path: join(run, project.kind + '-' + id + '.png') });
   await page.waitForTimeout(125);
   const second = await page.screenshot();
@@ -160,7 +175,7 @@ async function time(browser, project, viewport) {
     differing,
     requests: requests.length,
     frames,
-    passed: hardware && frames.p99Ms <= targetMs,
+    passed: !diagnostic && hardware && frames.p99Ms <= targetMs,
   };
 }
 
@@ -170,9 +185,14 @@ const installed = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const env = { ...process.env };
 if (!swiftshader && !env.MAPBARD_CHROME_PATH && existsSync(installed))
   env.MAPBARD_CHROME_PATH = installed;
-const browser = await launchBrowser(env, swiftshader ? undefined : []);
-const reports = [];
+const browser = await launchBrowser(
+  env,
+  swiftshader ? undefined : uncapped ? ['--disable-frame-rate-limit'] : [],
+);
+const reports = [],
+  blank = [];
 try {
+  for (const viewport of VIEWPORTS) blank.push(await time(browser, undefined, viewport));
   for (const project of projects)
     for (const viewport of VIEWPORTS) reports.push(await time(browser, project, viewport));
 } finally {
@@ -183,10 +203,12 @@ const report = {
   executable: env.MAPBARD_CHROME_PATH ?? 'auto',
   targetMs,
   swiftshader,
+  uncapped,
+  blank,
   projects,
   reports,
-  passed: !swiftshader && reports.every((row) => row.passed),
+  passed: !diagnostic && reports.every((row) => row.passed),
 };
 await json(join(run, 'report.json'), report);
 console.log(JSON.stringify({ ...report, run }, null, 2));
-if (!swiftshader && !report.passed) process.exitCode = 1;
+if (!diagnostic && !report.passed) process.exitCode = 1;

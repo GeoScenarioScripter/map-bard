@@ -14,10 +14,15 @@ export type TierLayers = Pick<
 > & {
   /** Resolves once the tier's layers have drawn a frame, so captures never catch shaders compiling. */
   whenDrawn(): Promise<void>;
+  invalidate?(): void;
   dispose(): void;
 };
 
+export type ModelPayload = { id: string; sha256: string; base64: string };
 export type TierContext = {
+  models?: readonly ModelPayload[];
+  MercatorCoordinate?: typeof import('maplibre-gl').MercatorCoordinate;
+  onError?: (error: Error) => void;
   story: CompiledStory;
   data: Record<string, unknown>;
   map: MapLibreMap;

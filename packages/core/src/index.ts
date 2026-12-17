@@ -10,8 +10,11 @@ export { loadProject } from './project/load.js';
 export {
   loadProjectV2,
   refreshProjectLock,
+  prepareResourceRegistration,
+  parseProjectManifestV2,
   recordProjectCompilation,
 } from './project/format-v2.js';
+export { readLocalModel } from './project/model-input.js';
 export { migrateProject } from './project/migrate.js';
 export { validateProject } from '@mapbard/schema';
 export { compileProject, COMPILER_VERSION } from './compile/compile.js';

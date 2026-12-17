@@ -1,3 +1,6 @@
+import { isDeepStrictEqual } from 'node:util';
+import { readGlbProfile } from '../assets/glb.js';
+import { checkModelResource, collectCompiledModels } from '../assets/budgets.js';
 import { createHash } from 'node:crypto';
 import {
   CapabilityCatalogSchema,
@@ -434,6 +437,24 @@ function resolveScale(
 }
 
 function checkBytes(project: ValidatedProject, diagnostics: Diagnostic[]): void {
+  for (const [index, { resource, sha256, bytes, profile }] of (project.models ?? []).entries()) {
+    const assetId = resource.id;
+    const verified = hash(bytes) === sha256 ? readGlbProfile(bytes, assetId, index) : undefined;
+    if (!verified || !verified.ok || !isDeepStrictEqual(verified.value, profile)) {
+      diagnostics.push(
+        issue(
+          'INPUT_STALE',
+          'project',
+          ['resources', 'models', index],
+          'Model bytes or profile differ from the registered input.',
+          'Reload and lock the current model before compiling.',
+          { assetId },
+        ),
+      );
+      continue;
+    }
+    diagnostics.push(...checkModelResource(resource, index, profile));
+  }
   for (const resource of project.project.resources.data) {
     const loaded = project.dataBytes.find((entry) => entry.id === resource.id);
     if (!loaded) continue;
@@ -508,6 +529,8 @@ export function compileProject(
   const validated = validateProject(project);
   if (!validated.ok) return validated;
   checkBytes(project, diagnostics);
+  if (project.models?.length && diagnostics.some((d) => d.severity === 'error'))
+    return { ok: false, diagnostics };
   const { narrative, design } = project;
   if (options.offline)
     for (const resource of project.project.resources.media)
@@ -1561,7 +1584,11 @@ export function compileProject(
     paths.add(path);
   }
   if (diagnostics.some((entry) => entry.severity === 'error')) return { ok: false, diagnostics };
+  const collected = collectCompiledModels(project.models ?? [], compiledScenes);
+  diagnostics.push(...collected.diagnostics);
+  if (!collected.ok) return { ok: false, diagnostics };
   const candidate: Compiled = {
+    ...(collected.value.length ? { models: collected.value } : {}),
     compiledVersion: COMPILED_VERSION,
     contractVersions: {
       project: project.authoredFormat === '0.2.0' ? '0.2.0' : '0.1.0',

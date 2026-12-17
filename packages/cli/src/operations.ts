@@ -1,17 +1,6 @@
-import {
-  copyFile,
-  cp,
-  lstat,
-  mkdir,
-  readFile,
-  readdir,
-  rename,
-  rm,
-  stat,
-  writeFile,
-} from 'node:fs/promises';
+import { cp, lstat, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-import { promisify } from 'node:util';
+import { isDeepStrictEqual, promisify } from 'node:util';
 import { gzip } from 'node:zlib';
 import { basename, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +9,8 @@ import {
   critiqueProject,
   ingestDataFile,
   loadProjectV2,
+  readLocalModel,
+  parseProjectManifestV2,
   migrateProject,
   refreshProjectLock,
   recordProjectCompilation,
@@ -33,7 +24,8 @@ import {
   type SizeReport,
 } from '@mapbard/knowledge';
 import { renderCompiled, writeCompiledBundle } from '@mapbard/renderer';
-import type { Diagnostic, ProjectV2, StoryV2 } from '@mapbard/schema';
+import { type Diagnostic, type ProjectV2, type StoryV2, type ModelResource } from '@mapbard/schema';
+import { Registration } from './registration.js';
 
 export const issue = (
   code: Diagnostic['code'],
@@ -164,11 +156,17 @@ export async function add(
   requestedId?: string,
   attribution?: string,
   featureProperty?: string,
+  license?: string,
+  url?: string,
 ): Promise<Outcome> {
   const manifestPath = join(root, 'mapbard.json');
+  let original: Buffer;
   let manifest: ProjectV2;
   try {
-    manifest = await jsonFile<ProjectV2>(manifestPath);
+    original = await readFile(manifestPath);
+    const parsed = parseProjectManifestV2(JSON.parse(original.toString('utf8')));
+    if (!parsed.ok) return { diagnostics: parsed.diagnostics };
+    manifest = parsed.value;
   } catch {
     return {
       diagnostics: [
@@ -206,12 +204,14 @@ export async function add(
         ),
       ],
     };
+  const registration = new Registration(root);
   const added: string[] = [];
   const diagnostics: Diagnostic[] = [];
   for (const file of files) {
     const source = resolve(file);
     const extension = extname(source).toLowerCase();
-    const media = !['.geojson', '.json', '.csv'].includes(extension);
+    const model = extension === '.glb';
+    const media = !model && !['.geojson', '.json', '.csv'].includes(extension);
     const id = requestedId ?? slugify(basename(source));
     if (!asciiName(basename(source))) {
       diagnostics.push(
@@ -227,51 +227,85 @@ export async function add(
     }
     if (
       manifest.resources.data.some((entry) => entry.id === id) ||
-      manifest.resources.media.some((entry) => entry.id === id)
+      manifest.resources.media.some((entry) => entry.id === id) ||
+      manifest.resources.models?.some((entry) => entry.id === id)
     ) {
-      diagnostics.push(
-        issue(
+      diagnostics.push({
+        ...issue(
           'ID_DUPLICATE',
           'project',
           ['resources', id],
           `Resource ${id} already exists.`,
           'Use --id with a unique ID.',
         ),
-      );
+        ids: model ? { assetId: id } : {},
+      });
       continue;
     }
-    const target = join(root, media ? 'media' : 'data', basename(source));
+    const target = join(root, model ? 'assets' : media ? 'media' : 'data', basename(source));
     const path = relative(root, target).replaceAll('\\', '/');
-    // A copy made for a file that then fails registration is removed, so a retry can succeed.
-    let copied = false;
-    const discardCopy = async (): Promise<void> => {
-      if (copied) await rm(target, { force: true });
-    };
     try {
-      if (resolve(target) !== source) {
-        await mkdir(resolve(target, '..'), { recursive: true });
-        if (
-          await stat(target).then(
-            () => true,
-            () => false,
-          )
-        ) {
-          diagnostics.push(
-            issue(
-              'ASSET_COLLISION',
-              media ? 'media' : 'data',
-              ['resources', id, 'path'],
-              `${path} already exists in the project.`,
-              'Rename the source file, or remove the unregistered copy and retry.',
+      let resource: ModelResource | undefined;
+      if (model) {
+        const index = manifest.resources.models?.length ?? 0;
+        if (featureProperty !== undefined) {
+          diagnostics.push({
+            ...issue(
+              'VALUE_INVALID',
+              'project',
+              ['--feature-id'],
+              'A GLB cannot have a feature ID property.',
+              'Add the GLB without --feature-id.',
             ),
-          );
+            ids: { assetId: id },
+          });
           continue;
         }
-        await copyFile(source, target);
-        copied = true;
+        resource = {
+          id,
+          kind: 'glb',
+          path,
+          attribution: { label: attribution ?? '', license: license ?? '', url: url ?? '' },
+        };
+        const candidate = await readLocalModel(
+          resolve(source, '..'),
+          { ...resource, path: basename(source) },
+          index,
+        );
+        if (!candidate.ok) {
+          diagnostics.push(...candidate.diagnostics);
+          continue;
+        }
+        const priorPaths = [
+          ...manifest.resources.data.map((r) => r.path),
+          ...manifest.resources.media.flatMap((r) =>
+            r.location.type === 'local' ? [r.location.path] : [],
+          ),
+          ...(manifest.resources.models ?? []).map((r) => r.path),
+        ];
+        if (priorPaths.some((p) => p.toLowerCase() === path.toLowerCase())) {
+          diagnostics.push({
+            ...issue(
+              'ASSET_COLLISION',
+              'project',
+              ['resources', 'models', index, 'path'],
+              'Resource path is already registered.',
+              'Use a distinct file name.',
+            ),
+            ids: { assetId: id },
+          });
+          continue;
+        }
+      }
+      const placement = await registration.place(source, target, id);
+      if (placement) {
+        diagnostics.push(placement);
+        continue;
       }
       const credit = attribution ?? 'Attribution pending';
-      if (media) {
+      if (resource) {
+        (manifest.resources.models ??= []).push(resource);
+      } else if (media) {
         const info = await registerMedia({ path: target, id });
         manifest.resources.media.push({
           id,
@@ -316,7 +350,7 @@ export async function add(
                 : 'Add unique GeoJSON feature IDs or a unique property, then pass --feature-id.',
             ),
           );
-          await discardCopy();
+          await registration.discard(target, diagnostics);
           continue;
         }
         manifest.resources.data.push({
@@ -355,7 +389,7 @@ export async function add(
           ),
         );
     } catch (error) {
-      await discardCopy().catch(() => undefined);
+      await registration.discard(target, diagnostics);
       diagnostics.push(
         issue(
           'VALUE_INVALID',
@@ -367,11 +401,7 @@ export async function add(
       );
     }
   }
-  if (added.length) {
-    await saveJson(manifestPath, manifest);
-    const locked = await refreshProjectLock(root);
-    diagnostics.push(...locked.diagnostics);
-  }
+  await registration.commit(manifest, original, added, diagnostics);
   return { result: { added }, diagnostics };
 }
 
@@ -463,7 +493,7 @@ export async function inspect(root: string, resourceId?: string): Promise<Outcom
         ),
       ],
     };
-  return { result, diagnostics: [] };
+  return { result, diagnostics: loaded.diagnostics };
 }
 
 export async function prepare(root: string, offline: boolean, refresh: boolean) {
@@ -487,14 +517,26 @@ export async function prepare(root: string, offline: boolean, refresh: boolean) 
     );
   // Placeholder credits block publishing, but compile anyway so every problem is reported at once.
   const compiled = compileProject(loaded.value, STAGE1_CAPABILITIES, { offline });
-  if (!compiled.ok || attribution.length)
-    return { diagnostics: [...attribution, ...compiled.diagnostics] };
+  // Revalidation may find the same per-model budget warning during load and compilation.
+  const diagnostics = [
+    ...loaded.diagnostics,
+    ...compiled.diagnostics.filter(
+      (d) =>
+        !loaded.diagnostics.some(
+          (prev) =>
+            prev.code === d.code &&
+            prev.ids.assetId === d.ids.assetId &&
+            prev.message === d.message,
+        ),
+    ),
+  ];
+  if (!compiled.ok || attribution.length) return { diagnostics: [...attribution, ...diagnostics] };
   // Critic warnings never block publishing; they are reported with the compile diagnostics.
   const critic = critiqueProject(loaded.value, compiled.value);
   return {
     loaded: loaded.value,
     compiled: compiled.value,
-    diagnostics: [...compiled.diagnostics, ...critic],
+    diagnostics: [...diagnostics, ...critic],
   };
 }
 
@@ -542,7 +584,35 @@ export async function build(
 ): Promise<Outcome> {
   const prepared = await prepare(root, offline, refresh);
   if (!prepared.compiled || !prepared.loaded) return { diagnostics: prepared.diagnostics };
+  const modelBytes: { id: string; bytes: Uint8Array }[] = [];
+  for (const { id, sha256 } of prepared.compiled.models ?? []) {
+    const matches = prepared.loaded.models?.filter((m) => m.resource.id === id) ?? [];
+    const match = matches[0];
+    if (
+      matches.length !== 1 ||
+      !match ||
+      match.sha256 !== sha256 ||
+      modelBytes.some((m) => m.id === id)
+    ) {
+      return {
+        diagnostics: [
+          {
+            ...issue(
+              'INPUT_STALE',
+              'project',
+              ['resources', 'models'],
+              'Compiled model inputs differ from the registered files.',
+              'Reload the project and rebuild.',
+            ),
+            ids: { assetId: id },
+          },
+        ],
+      };
+    }
+    modelBytes.push({ id, bytes: match.bytes });
+  }
   const publication = renderCompiled(prepared.compiled, {
+    ...(modelBytes.length ? { modelBytes } : {}),
     currentInput: prepared.loaded.input,
     dataBytes: prepared.loaded.dataBytes,
     assets: prepared.loaded.resolvedAssets,
@@ -610,37 +680,82 @@ export async function build(
     ].sort(),
     compilerVersion: prepared.compiled.compilerVersion,
   };
-  await saveJson(join(staging, 'verification.json'), verification);
   const backup = `${out}.previous-${randomUUID()}`;
   let backedUp = false;
+  let installed = false;
+  let sizes: SizeReport;
+  let failure: Diagnostic[] | undefined;
   try {
+    await saveJson(join(staging, 'verification.json'), verification);
+    sizes = await measurePublication(staging, written.value.written);
+    // An unused registration still participates in the input snapshot. Verify the
+    // whole project again after staging, even for a read-only visual check.
+    if (prepared.loaded.models?.length) {
+      const current = await loadProjectV2(root);
+      if (!current.ok) failure = current.diagnostics;
+      else if (!isDeepStrictEqual(current.value.input, prepared.compiled.input)) {
+        const changed = prepared.loaded.models.find(
+          (model) =>
+            !current.value.models?.some(
+              (m) => m.resource.id === model.resource.id && m.sha256 === model.sha256,
+            ),
+        );
+        failure = [
+          {
+            ...issue(
+              'INPUT_STALE',
+              'project',
+              ['mapbard.lock.json'],
+              'The project changed during publication.',
+              'Review the edits and rebuild.',
+            ),
+            ids: changed ? { assetId: changed.resource.id } : {},
+          },
+        ];
+      }
+      if (failure) throw Error('Project changed during staging');
+    }
     if (existingOutput) {
       await stat(join(out, 'verification.json'));
       await rename(out, backup);
       backedUp = true;
     }
     await rename(staging, out);
+    installed = true;
+    if (record) {
+      const recorded = await recordProjectCompilation(root, prepared.compiled);
+      if (!recorded.ok) {
+        failure = recorded.diagnostics;
+        throw Error('Could not record compilation');
+      }
+    }
   } catch (error) {
-    let restored = true;
-    if (backedUp)
-      restored = await rename(backup, out).then(
-        () => true,
-        () => false,
-      );
-    await rm(staging, { recursive: true, force: true });
-    return {
-      diagnostics: [
+    const diagnostics = failure ?? [
+      issue(
+        'ASSET_COLLISION',
+        'export',
+        [out],
+        String(error),
+        'Check write access and choose a generated output directory.',
+      ),
+    ];
+    try {
+      // Undo only our new publication. Never delete a backup on a failed restore.
+      if (installed) await rename(out, staging);
+      if (backedUp) await rename(backup, out);
+      await rm(staging, { recursive: true, force: true });
+    } catch (rollback) {
+      diagnostics.push(
         issue(
           'ASSET_COLLISION',
           'export',
           [out],
-          `${String(error)}${restored ? '' : ` Previous output remains at ${backup}.`}`,
-          restored
-            ? 'Choose a generated output directory.'
-            : `Restore the previous output from ${backup}.`,
+          `Could not complete rollback: ${String(rollback)}`,
+          `Check ${out} and ${staging}. ${backedUp ? 'Recover prior output from ' + backup + ' if necessary.' : 'Remove the failed generated output.'}`,
         ),
-      ],
-    };
+      );
+    }
+    return { diagnostics };
   }
   const cleanupDiagnostics: Diagnostic[] = [];
   if (backedUp) {
@@ -659,8 +774,6 @@ export async function build(
       );
     }
   }
-  if (record) await recordProjectCompilation(root, prepared.compiled);
-  const sizes = await measurePublication(out, written.value.written);
   return {
     result: {
       directory: out,

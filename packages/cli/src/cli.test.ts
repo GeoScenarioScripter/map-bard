@@ -1,6 +1,6 @@
 import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
-import { cp, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -328,6 +328,9 @@ describe('CLI binary', () => {
       await sleep(500);
       const rebuilt = await built();
       expect(rebuilt).not.toBe(initial);
+      await writeFile(join(root, '.mapbard-lock-preview-probe'), 'pending');
+      await mkdir(join(root, '.mapbard-add-preview-probe'));
+      await writeFile(join(root, '.mapbard-add-preview-probe', 'mapbard.json'), 'pending');
       await sleep(3000);
       expect(await built()).toBe(rebuilt);
     } finally {

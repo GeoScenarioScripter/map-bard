@@ -88,7 +88,11 @@ export type MotionInput = {
   scene: {
     id: string;
     camera: AuthoredCamera;
-    layers?: readonly { id: string; transition?: unknown }[];
+    layers?: readonly {
+      id: string;
+      transition?: unknown;
+      model?: import('@mapbard/schema').ModelOptions;
+    }[];
   };
   sceneIndex: number;
   authored?: AuthoredMotion;
@@ -197,11 +201,13 @@ const LAYER_CAPABILITY: Record<LayerTrack['property'], CapabilityId> = {
   grow: 'motion.grow',
   morph: 'motion.morph',
   trail: 'motion.trail',
+  phase: 'motion.phase',
 };
 /** V2 track properties and the techniques that draw them. */
 const TRACK_TECHNIQUES: Partial<Record<LayerTrack['property'], readonly string[]>> = {
   grow: ['column', 'extrusion', 'change', 'hexbin'],
-  morph: ['column', 'extrusion', 'change', 'hexbin'],
+  morph: ['column', 'extrusion', 'change', 'hexbin', 'flow-particles'],
+  phase: ['flow-particles', 'model'],
   trail: ['trip'],
 };
 
@@ -301,6 +307,18 @@ export function resolveSceneMotion(input: MotionInput): SceneMotion {
       merged.set(key, { track: previous ? mergeLayer(previous.track, track) : track, where: at });
     });
   };
+  // Install the ambient phase at the lowest precedence. Presets and authored tracks merge once.
+  for (const layer of input.layers) {
+    const model = scene.layers?.find((l) => l.id === layer.authoredLayerId)?.model;
+    if (
+      layer.technique === 'flow-particles' ||
+      (layer.technique === 'model' && Object.values(model?.parts ?? {}).some((p) => p.spinAxis))
+    )
+      collect([{ layerId: layer.authoredLayerId, property: 'phase' }], {
+        artifact: 'narrative',
+        path: [...scenePath, 'layers'],
+      });
+  }
   collect(preset?.layers, { artifact: 'project', path: [...presetPath, 'layers'] });
   collect(sceneMotion?.layers, { artifact: 'narrative', path: [...scenePath, 'layers'] });
   const layers: LayerTrack[] = [];
@@ -385,9 +403,7 @@ function resolveFeatures(
       path:
         typeof refs === 'string' ? [...where.path, 'feature'] : [...where.path, 'feature', index],
     };
-    const sourceId = [...input.sourceIds]
-      .filter((id) => ref.startsWith(`${id}/`))
-      .sort((a, b) => b.length - a.length)[0];
+    const sourceId = featureSource(ref, input.sourceIds);
     if (!sourceId) {
       problem(
         'REFERENCE_MISSING',
@@ -413,6 +429,10 @@ function resolveFeatures(
     out.push({ ref, geometry });
   });
   return out;
+}
+
+export function featureSource(ref: string, ids: readonly string[]): string | undefined {
+  return ids.filter((id) => ref.startsWith(id + '/')).sort((a, b) => b.length - a.length)[0];
 }
 
 function resolveCameraTrack(
@@ -720,6 +740,25 @@ function resolveLayerTrack(
     })
   )
     return undefined;
+  const authored = input.scene.layers?.find((l) => l.id === track.layerId);
+  if (
+    (layer.technique === 'model' || layer.technique === 'flow-particles') &&
+    (track.stagger ||
+      !['opacity', 'phase', 'morph'].includes(track.property) ||
+      (track.property === 'phase' &&
+        layer.technique === 'model' &&
+        !Object.values(authored?.model?.parts ?? {}).some((p) => p.spinAxis)) ||
+      (track.property === 'morph' && !authored?.transition))
+  ) {
+    problem(
+      'CAPABILITY_UNSUPPORTED',
+      where,
+      'Unsupported motion on a three layer.',
+      'Use opacity, phase for particles or spinning parts, or morph for linked particles.',
+      ids,
+    );
+    return undefined;
+  }
   const techniques = TRACK_TECHNIQUES[track.property];
   if (techniques && !techniques.includes(layer.technique)) {
     problem(
@@ -781,12 +820,17 @@ function resolveLayerTrack(
     );
     return undefined;
   }
-  const type = track.type ?? 'data';
+  const type = track.type ?? (track.property === 'phase' ? 'ambient' : 'data');
   const kind = defaults(type);
   // A trip's clock follows scroll at an even pace unless the author times it.
   const mode = track.mode ?? (track.property === 'trail' ? 'scrub' : kind.mode);
   const easing = resolveEasing(
-    track.easing ?? (track.property === 'trail' ? 'linear' : kind.easing),
+    track.easing ??
+      (track.property === 'trail'
+        ? 'linear'
+        : track.property === 'phase'
+          ? (input.authored?.story?.[type]?.easing ?? 'linear')
+          : kind.easing),
   );
   let keyframes: LayerTrack['keyframes'];
   if (track.keyframes)
@@ -795,7 +839,7 @@ function resolveLayerTrack(
       value: frame.value,
       easing: index === 0 ? 'linear' : frame.easing ? resolveEasing(frame.easing) : easing,
     }));
-  else if (type === 'ambient') {
+  else if (type === 'ambient' && track.property !== 'phase') {
     const low = track.from ?? (track.property === 'opacity' ? 0.6 : 0);
     const high = track.to ?? 1;
     keyframes = [

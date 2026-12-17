@@ -174,7 +174,21 @@ export const StoryLayerSchema = LayerBindingSchema.omit({ dataSourceId: true, fi
     filter: TypedFilterSchema.optional(),
     constant: LayerConstantSchema.optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((layer, ctx) => {
+    if ((layer.technique === 'flow-particles') !== !!layer.particles)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['particles'],
+        message: 'Only flow-particles layers require particles options.',
+      });
+    if ((layer.technique === 'model') !== !!layer.model)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['model'],
+        message: 'Only model layers require model options.',
+      });
+  });
 
 export const StorySceneSchema = z
   .object({

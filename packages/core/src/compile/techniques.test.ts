@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { STAGE1_CAPABILITIES } from '@mapbard/knowledge';
-import { V2_TECHNIQUES, type ValidatedProject } from '@mapbard/schema';
+import { V3_TECHNIQUES, V2_TECHNIQUES, type ValidatedProject } from '@mapbard/schema';
 import { loadProject } from '../project/load.js';
 import { compileProject, defaultMaxHeightMeters, metresPerPixel } from './compile.js';
 import { READY_V2_TECHNIQUES, TECHNIQUE_COMPILERS } from './dispatch.js';
@@ -36,7 +36,9 @@ const scaleInput = (values: unknown[], extra: Partial<ScaleInput> = {}): ScaleIn
 
 describe('V2 technique dispatch (step 5.1)', () => {
   it('gives every V2 technique a module', () => {
-    expect(Object.keys(TECHNIQUE_COMPILERS).sort()).toEqual([...V2_TECHNIQUES].sort());
+    expect(Object.keys(TECHNIQUE_COMPILERS).sort()).toEqual(
+      [...V2_TECHNIQUES, ...V3_TECHNIQUES].sort(),
+    );
     expect(READY_V2_TECHNIQUES.every((t) => V2_TECHNIQUES.includes(t))).toBe(true);
     expect(READY_V2_TECHNIQUES).toEqual(expect.arrayContaining(['arc', 'trip']));
   });
@@ -44,7 +46,7 @@ describe('V2 technique dispatch (step 5.1)', () => {
   it('compiles V1 layers with the maplibre backend and no derived sources', async () => {
     const result = compileProject(await fixture(), STAGE1_CAPABILITIES);
     if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
-    expect(result.value.compiledVersion).toBe('0.4.0');
+    expect(result.value.compiledVersion).toBe('0.5.0');
     expect(result.value.derived).toEqual([]);
     const backends = result.value.scenes.flatMap((scene) => scene.layers.map((l) => l.backend));
     expect(new Set(backends)).toEqual(new Set(['maplibre']));

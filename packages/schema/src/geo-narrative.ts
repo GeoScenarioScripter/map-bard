@@ -11,7 +11,9 @@
 import { z } from 'zod';
 import { LAYOUT_TEMPLATES } from './layout.js';
 import { ThemeTokensSchema } from './theme.js';
-import { V2_TECHNIQUES, encodeV2Fields, layerV2Fields } from './techniques.js';
+import { ModelOptionsSchema } from './models.js';
+import { ParticleOptionsSchema } from './particles.js';
+import { V2_TECHNIQUES, V3_TECHNIQUES, encodeV2Fields, layerV2Fields } from './techniques.js';
 
 /** Bumped when the schema shape changes in a breaking way. */
 export const SCHEMA_VERSION = '0.1.0';
@@ -160,6 +162,7 @@ export const LayerBindingSchema = z.object({
     'point',
     'fill',
     ...V2_TECHNIQUES,
+    ...V3_TECHNIQUES,
   ]),
   encode: z
     .object({
@@ -181,6 +184,8 @@ export const LayerBindingSchema = z.object({
   /** Simple expression, e.g. "year == 2020". */
   filter: z.string().optional(),
   ...layerV2Fields,
+  particles: ParticleOptionsSchema.optional(),
+  model: ModelOptionsSchema.optional(),
 });
 
 export const CameraSchema = z.object({

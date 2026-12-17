@@ -206,8 +206,20 @@ describe('CLI binary', () => {
     expect(result.techniques).toEqual(COMPILED_TECHNIQUES.filter(compilerReady));
     expect(result.motion.layerTracks).toEqual(LAYER_TRACK_PROPERTIES.filter(compilerReady));
     expect([...READY_V2_TECHNIQUES].sort()).toEqual([...V2_TECHNIQUES].sort());
-    expect(result.techniques).toEqual([...COMPILED_TECHNIQUES]);
-    expect(result.techniqueBackends).toEqual(TECHNIQUE_BACKENDS);
+    for (const name of [
+      'model',
+      'flow-particles',
+      'object.model',
+      'flow.particles',
+      'phase',
+      'motion.phase',
+    ])
+      expect(compilerReady(name)).toBe(false);
+    expect(result.techniqueBackends).toEqual(
+      Object.fromEntries(
+        Object.entries(TECHNIQUE_BACKENDS).filter(([name]) => compilerReady(name)),
+      ),
+    );
     expect(Object.keys(result.techniqueBackends).sort()).toEqual([...result.techniques].sort());
     expect(result.motion.layerTracks).toEqual(expect.arrayContaining(['grow', 'morph', 'trail']));
     expect(result.themes).toEqual([...THEME_PRESETS]);

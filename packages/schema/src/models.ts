@@ -2,17 +2,24 @@ import { z } from 'zod';
 import { AttributionSchema, DigestSchema, IdSchema, RelativePathSchema } from './project.js';
 
 // Zod 3 drops the literal "__proto__" key while assembling a record.
-// Prefix every key during parsing and reconstruct only own properties.
+// Escape that key and the escape prefix only. Keep ordinary diagnostic paths intact.
 export function modelRecord<T>(value: z.ZodType<T>): z.ZodType<Record<string, T>> {
   return z.preprocess(
     (raw) =>
       raw && typeof raw === 'object' && !Array.isArray(raw)
-        ? Object.fromEntries(Object.entries(raw).map(([key, v]) => ['#' + key, v]))
+        ? Object.fromEntries(
+            Object.entries(raw).map(([key, v]) => [
+              key === '__proto__' || key.startsWith('#') ? '#' + key : key,
+              v,
+            ]),
+          )
         : raw,
     z
-      .record(z.string().min(2), value)
+      .record(IdSchema, value)
       .transform((entries) =>
-        Object.fromEntries(Object.entries(entries).map(([key, v]) => [key.slice(1), v])),
+        Object.fromEntries(
+          Object.entries(entries).map(([key, v]) => [key.startsWith('#') ? key.slice(1) : key, v]),
+        ),
       ),
   ) as z.ZodType<Record<string, T>>;
 }
@@ -42,7 +49,14 @@ export const ModelResourceSchema = z
   .object({
     id: IdSchema,
     kind: z.literal('glb'),
-    path: RelativePathSchema.regex(/^(?![\\/]|[a-z]:|.*:|.*(?:^|[\\/])\.\.?(?:[\\/]|$)).+\.glb$/i),
+    path: RelativePathSchema.regex(/\.glb$/i).refine(
+      (path) =>
+        !path.includes(':') &&
+        !path.includes('\\') &&
+        !path.includes('\0') &&
+        path.split('/').every((part) => part !== '' && part !== '.' && part !== '..'),
+      'Use a project-relative GLB path.',
+    ),
     attribution: ModelAttributionSchema,
   })
   .strict();
@@ -111,3 +125,47 @@ export type ModelResource = z.infer<typeof ModelResourceSchema>;
 export type ModelProfile = z.infer<typeof ModelProfileSchema>;
 export type LoadedModel = z.infer<typeof LoadedModelSchema>;
 export type CompiledModel = z.infer<typeof CompiledModelSchema>;
+
+const Axis = z.enum(['x', 'y', 'z']);
+const Heading = z.number().finite().min(0).lt(360);
+const Part = z.union([
+  z.object({ heightAttribute: IdSchema, spinAxis: Axis.optional() }).strict(),
+  z.object({ diameterAttribute: IdSchema, spinAxis: Axis.optional() }).strict(),
+]);
+export const ModelOptionsSchema = z
+  .object({
+    assetId: IdSchema,
+    headingDegrees: Heading.optional(),
+    parts: modelRecord(Part)
+      .refine((parts) => Object.keys(parts).length > 0, 'Specify at least one part or omit parts.')
+      .optional(),
+  })
+  .strict();
+export const CompiledModelLayerSchema = z
+  .object({
+    assetId: IdSchema,
+    headingDegrees: Heading,
+    parts: z
+      .array(
+        z
+          .object({
+            nodeIndex: Index,
+            name: IdSchema,
+            dimension: z.enum(['height', 'diameter']),
+            attribute: IdSchema,
+            spinAxis: Axis.optional(),
+          })
+          .strict(),
+      )
+      .refine(
+        (parts) => new Set(parts.map((part) => part.nodeIndex)).size === parts.length,
+        'Bind each node once.',
+      ),
+    featureIds: z
+      .array(IdSchema)
+      .min(1)
+      .refine((ids) => new Set(ids).size === ids.length, 'Feature IDs must be unique.'),
+  })
+  .strict();
+export type ModelOptions = z.infer<typeof ModelOptionsSchema>;
+export type CompiledModelLayer = z.infer<typeof CompiledModelLayerSchema>;

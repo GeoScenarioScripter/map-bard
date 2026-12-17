@@ -7,6 +7,8 @@ import {
   LAYER_V2_FIELDS,
   TECHNIQUE_BACKENDS,
   V2_TECHNIQUES,
+  V3_TECHNIQUES,
+  type V3Technique,
   type CapabilityCatalog,
   type Callout,
   type Compiled,
@@ -95,14 +97,14 @@ const CLASSIFICATION_CAPABILITY: Record<ClassificationMethod, CapabilityId> = {
   manual: 'color.manual-breaks',
 };
 
-const isV2Technique = (technique: string): technique is V2Technique =>
-  (V2_TECHNIQUES as readonly string[]).includes(technique);
+const isExtension = (technique: string): technique is V2Technique | V3Technique =>
+  ([...V2_TECHNIQUES, ...V3_TECHNIQUES] as readonly string[]).includes(technique);
 
 /** The techniques each V2 layer field applies to. */
 const V2_FIELD_TECHNIQUES: Record<(typeof LAYER_V2_FIELDS)[number], readonly string[]> = {
   column: ['column', 'change'],
   compare: ['change'],
-  transition: ['column', 'extrusion', 'change', 'hexbin'],
+  transition: ['column', 'extrusion', 'change', 'hexbin', 'flow-particles'],
   aggregate: ['hexbin'],
   extrude: ['hexbin'],
   arc: ['arc'],
@@ -768,11 +770,47 @@ export function compileProject(
               ids,
             ),
           );
+      const three = layer.technique === 'model' || layer.technique === 'flow-particles';
+      if (
+        (layer.technique === 'model') !== !!layer.model ||
+        (layer.technique === 'flow-particles') !== !!layer.particles
+      )
+        diagnostics.push(
+          issue(
+            'CAPABILITY_UNSUPPORTED',
+            'narrative',
+            at,
+            'Use only the option block matching the layer technique.',
+            'Supply particles for flow-particles or model for model, and remove unrelated blocks.',
+            ids,
+          ),
+        );
+      if (
+        three &&
+        (layer.encode ||
+          layer.classification ||
+          designed?.constant?.color !== undefined ||
+          designed?.constant?.radius !== undefined ||
+          (layer.particles && filter) ||
+          project.authoredBasemap?.projection === 'globe')
+      )
+        diagnostics.push(
+          issue(
+            'CAPABILITY_UNSUPPORTED',
+            'narrative',
+            at,
+            'Three layers require Mercator and cannot use thematic encodings, colour or radius overrides, or particle filters.',
+            'Use the technique options on Mercator. Only model points support filters.',
+            ids,
+          ),
+        );
       // Format 0.1 projects keep the V1 techniques; V2 needs the format 0.2 files.
       const v2Variable = variable === 'height' || variable === 'width';
       if (
         project.authoredFormat !== '0.2.0' &&
-        (isV2Technique(layer.technique) ||
+        (isExtension(layer.technique) ||
+          layer.model ||
+          layer.particles ||
           v2Variable ||
           LAYER_V2_FIELDS.some((field) => layer[field] !== undefined))
       )
@@ -781,13 +819,13 @@ export function compileProject(
             'VERSION_UNSUPPORTED',
             'narrative',
             [...at, 'technique'],
-            'V2 techniques and fields need a format 0.2 project.',
+            'These techniques and fields need a format 0.2 project.',
             'Run mapbard migrate, then author the layer in story.json.',
             ids,
           ),
         );
       const v2 =
-        project.authoredFormat === '0.2.0' && isV2Technique(layer.technique)
+        project.authoredFormat === '0.2.0' && isExtension(layer.technique)
           ? TECHNIQUE_COMPILERS[layer.technique]({
               sceneId: scene.id,
               layer,
@@ -909,7 +947,10 @@ export function compileProject(
         capability(capabilities, 'layer.constant', diagnostics, at, ids);
       // A colour that no data drives and no author set comes from the theme.
       const themed =
-        actualGeometry && layer.encode?.visualVariable !== 'color' && !designed?.constant?.color
+        !three &&
+        actualGeometry &&
+        layer.encode?.visualVariable !== 'color' &&
+        !designed?.constant?.color
           ? contextPaint(theme.colors, actualGeometry)
           : undefined;
       const constant = themed
@@ -1025,6 +1066,7 @@ export function compileProject(
       if (
         (kind !== 'toggle' && kind !== 'slider') ||
         !resolvedProperty ||
+        (layer.backend === 'three' && resolvedProperty === 'radius') ||
         (kind === 'toggle' && resolvedProperty !== 'visibility') ||
         (kind === 'slider' && resolvedProperty === 'visibility')
       )

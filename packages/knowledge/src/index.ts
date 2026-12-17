@@ -63,6 +63,7 @@ export type Geometry = 'point' | 'line' | 'polygon';
 
 export function techniqueGeometry(technique: LayerBinding['technique']): Geometry | undefined {
   switch (technique) {
+    case 'model':
     case 'point':
     case 'graduated-symbol':
     case 'column':
@@ -70,6 +71,7 @@ export function techniqueGeometry(technique: LayerBinding['technique']): Geometr
     case 'hexbin':
       // Hexbins take points and aggregate them into derived cells.
       return 'point';
+    case 'flow-particles':
     case 'line':
     case 'arc':
     case 'trip':

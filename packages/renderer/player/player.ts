@@ -73,8 +73,10 @@ export function createPlayer(
   options: PlayerOptions = {},
 ) {
   // A literal, not the schema constant: the IIFE player must not bundle Zod.
-  if (story.compiledVersion !== '0.4.0')
-    throw new Error(`Unsupported compiled version ${story.compiledVersion}`);
+  if (story.compiledVersion !== '0.5.0')
+    throw new Error(
+      `Unsupported compiled version ${story.compiledVersion}. Rebuild with mapbard build.`,
+    );
   const scheduler = { ...defaultScheduler(), ...options };
   const now = scheduler.now ?? (() => Date.now());
   const sceneById = new Map(story.scenes.map((scene) => [scene.id, scene]));
@@ -162,6 +164,7 @@ export function createPlayer(
         stagger &&
         track.property !== 'line-reveal' &&
         track.property !== 'trail' &&
+        track.property !== 'phase' &&
         (track.mode === 'play' || track.mode === 'loop')
       ) {
         // Each feature runs the track, offset by its rank; the clock spans all of them.

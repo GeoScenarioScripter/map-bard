@@ -88,7 +88,52 @@ describe('V2 authored fields', () => {
   });
 });
 
-describe('compiled 0.4.0', () => {
+describe('authored V3', () => {
+  it('validates technique-specific blocks, explicit intervals, node names and one dimension per part', () => {
+    const source = { id: 'layer', sourceId: 'source' };
+    const density = {
+      sourceId: 'data',
+      attribute: 'reading',
+      reaches: [
+        { observation: 'a', from: 0, to: 0.6 },
+        { observation: 'b', from: 0.6, to: 1 },
+      ],
+    };
+    const particles = { path: ['source/l'], density };
+    const flow = { ...source, technique: 'flow-particles', particles };
+    const model = {
+      ...source,
+      technique: 'model',
+      model: {
+        assetId: 'constructor',
+        parts: { a: { diameterAttribute: 'height', spinAxis: 'y' } },
+      },
+    };
+    expect(StoryLayerSchema.parse(flow)).toEqual(flow);
+    expect(StoryLayerSchema.parse(model)).toEqual(model);
+    for (const invalid of [
+      { ...flow, particles: undefined },
+      { ...model, technique: 'point' },
+      { ...flow, model: model.model },
+      { ...flow, particles: { ...particles, unknown: 1 } },
+      {
+        ...flow,
+        particles: {
+          ...particles,
+          density: { ...density, reaches: [...density.reaches].reverse() },
+        },
+      },
+      { ...model, model: { ...model.model, headingDegrees: 360 } },
+      {
+        ...model,
+        model: { ...model.model, parts: { a: { heightAttribute: 'h', diameterAttribute: 'd' } } },
+      },
+    ])
+      expect(StoryLayerSchema.safeParse(invalid).success).toBe(false);
+  });
+});
+
+describe('compiled 0.5.0', () => {
   it('routes every compiled technique to one backend, deck.gl only for arcs and trips', () => {
     expect(Object.keys(TECHNIQUE_BACKENDS).sort()).toEqual([...COMPILED_TECHNIQUES].sort());
     expect(

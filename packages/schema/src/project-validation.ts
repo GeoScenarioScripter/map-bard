@@ -138,7 +138,9 @@ function version(input: unknown, key: string, expected: string, artifact: Artifa
           artifact,
           [key],
           `${artifact} version ${String(value)} is unsupported.`,
-          'Open with a compatible MapBard version or use an explicit migration.',
+          artifact === 'compiled'
+            ? 'Rebuild the story with mapbard build.'
+            : 'Open with a compatible MapBard version or use an explicit migration.',
         ),
       ];
 }
@@ -389,7 +391,10 @@ export function parseCompiled(input: unknown): Result<Compiled> {
   });
   compiled.scenes.forEach((scene, si) =>
     scene.layers.forEach((layer, li) => {
-      if (!resourceIds.has(layer.sourceId))
+      if (
+        !resourceIds.has(layer.sourceId) &&
+        !compiled.derived.some((d) => d.id === layer.sourceId)
+      )
         diagnostics.push(
           issue(
             'REFERENCE_MISSING',
@@ -413,6 +418,10 @@ export function parseCompiled(input: unknown): Result<Compiled> {
         );
     }),
   );
+  if (typeof compiled.basemap !== 'string' && 'styles' in compiled.basemap) {
+    for (const style of compiled.basemap.styles) remote.add(style.url);
+    if (compiled.basemap.terrain) remote.add(compiled.basemap.terrain.tiles);
+  }
   const required = [...remote].sort();
   if (JSON.stringify(compiled.requiredNetwork) !== JSON.stringify(required))
     diagnostics.push(

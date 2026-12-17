@@ -21,7 +21,10 @@ import {
   PROJECT_VERSION,
   RelativePathSchema,
 } from './project.js';
-import { V2_TECHNIQUES } from './techniques.js';
+import { CompiledModelSchema, CompiledModelLayerSchema } from './models.js';
+import { CompiledParticlesSchema, ParticleSourceSchema } from './particles.js';
+import { validateCompiledLayers } from './compiled-layers.js';
+import { V2_TECHNIQUES, V3_TECHNIQUES } from './techniques.js';
 import { CompiledArcSchema, CompiledTripSchema } from './flows.js';
 
 const CountsSchema = z
@@ -149,11 +152,12 @@ export const COMPILED_TECHNIQUES = [
   'categorical',
   'choropleth',
   ...V2_TECHNIQUES,
+  ...V3_TECHNIQUES,
 ] as const;
 export type CompiledTechnique = (typeof COMPILED_TECHNIQUES)[number];
 
-/** `maplibre` draws in the base map; `deck` in the deck.gl tier, loaded only when used. */
-export const LAYER_BACKENDS = ['maplibre', 'deck'] as const;
+/** MapLibre draws base layers. Deck and three are separate optional tiers. */
+export const LAYER_BACKENDS = ['maplibre', 'deck', 'three'] as const;
 export type LayerBackend = (typeof LAYER_BACKENDS)[number];
 
 /**
@@ -173,10 +177,12 @@ export const TECHNIQUE_BACKENDS: Record<CompiledTechnique, LayerBackend> = {
   hexbin: 'maplibre',
   arc: 'deck',
   trip: 'deck',
+  model: 'three',
+  'flow-particles': 'three',
 };
 
 /** A compiler-computed source: joined before-values (change, morph) or hexbin aggregates. */
-export const DerivedSourceSchema = z
+const DataSourceSchema = z
   .object({
     id: IdSchema,
     kind: z.enum(['change', 'morph', 'hexbin']),
@@ -202,6 +208,7 @@ export const DerivedSourceSchema = z
   })
   .strict();
 
+export const DerivedSourceSchema = z.union([ParticleSourceSchema, DataSourceSchema]);
 /** Sign classes of a change symbol, coloured from the ends of the theme's diverging ramp. */
 export const CHANGE_SIGNS = ['decrease', 'increase', 'unchanged'] as const;
 
@@ -270,6 +277,8 @@ const ResolvedLayerSchema = z
     arc: CompiledArcSchema.optional(),
     /** Trips (step 5.2, N). */
     trip: CompiledTripSchema.optional(),
+    particles: CompiledParticlesSchema.optional(),
+    model: CompiledModelLayerSchema.optional(),
   })
   .strict()
   .refine((layer) => TECHNIQUE_BACKENDS[layer.technique] === layer.backend, {
@@ -298,7 +307,7 @@ const ResolvedControlSchema = z
   })
   .strict();
 
-export const CompiledSchema = z
+const CompiledShape = z
   .object({
     /** Regenerated on every build and never read back, so older versions need no migration. */
     compiledVersion: z.literal(COMPILED_VERSION),
@@ -387,6 +396,7 @@ export const CompiledSchema = z
     ),
     scales: z.array(ResolvedScaleSchema),
     derived: z.array(DerivedSourceSchema),
+    models: z.array(CompiledModelSchema).min(1).optional(),
     resources: z.array(
       z
         .object({
@@ -407,44 +417,48 @@ export const CompiledSchema = z
     ),
     requiredNetwork: z.array(z.string().url()),
   })
-  .strict()
-  .superRefine((value, ctx) => {
-    const { project, narrative, design } = value.contractVersions;
-    const v2 = project === '0.2.0';
+  .strict();
+export type Compiled = z.infer<typeof CompiledShape>;
+export const CompiledSchema = CompiledShape.superRefine((value, ctx) => {
+  const { project, narrative, design } = value.contractVersions;
+  const v2 = project === '0.2.0';
+  if (
+    narrative !== project ||
+    design !== project ||
+    (v2 ? typeof value.basemap === 'string' : typeof value.basemap !== 'string')
+  )
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['contractVersions'],
+      message: 'Contract versions and basemap must agree.',
+    });
+  const data = new Set(value.resources.flatMap((item) => (item.kind === 'data' ? [item.id] : [])));
+  const derived = new Set<string>();
+  value.derived.forEach((source, index) => {
     if (
-      narrative !== project ||
-      design !== project ||
-      (v2 ? typeof value.basemap === 'string' : typeof value.basemap !== 'string')
+      value.resources.some((r) => r.id === source.id) ||
+      value.input.resources.some((r) => r.id === source.id) ||
+      derived.has(source.id)
     )
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ['contractVersions'],
-        message: 'Contract versions and basemap must agree.',
+        path: ['derived', index, 'id'],
+        message: `Derived source ${source.id} collides with another source.`,
       });
-    const data = new Set(
-      value.resources.flatMap((item) => (item.kind === 'data' ? [item.id] : [])),
-    );
-    const derived = new Set<string>();
-    value.derived.forEach((source, index) => {
-      if (data.has(source.id) || derived.has(source.id))
+    derived.add(source.id);
+  });
+  value.scenes.forEach((scene, sceneIndex) =>
+    scene.layers.forEach((layer, layerIndex) => {
+      if (!data.has(layer.sourceId) && !derived.has(layer.sourceId))
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ['derived', index, 'id'],
-          message: `Derived source ${source.id} collides with another source.`,
+          path: ['scenes', sceneIndex, 'layers', layerIndex, 'sourceId'],
+          message: `Layer source ${layer.sourceId} is neither a data resource nor a derived source.`,
         });
-      derived.add(source.id);
-    });
-    value.scenes.forEach((scene, sceneIndex) =>
-      scene.layers.forEach((layer, layerIndex) => {
-        if (!data.has(layer.sourceId) && !derived.has(layer.sourceId))
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['scenes', sceneIndex, 'layers', layerIndex, 'sourceId'],
-            message: `Layer source ${layer.sourceId} is neither a data resource nor a derived source.`,
-          });
-      }),
-    );
-  });
+    }),
+  );
+  validateCompiledLayers(value, ctx);
+});
 
 export const ResolvedAssetsSchema = z.array(
   z
@@ -496,6 +510,9 @@ export const CAPABILITY_IDS = [
   'motion.grow',
   'motion.morph',
   'motion.trail',
+  'motion.phase',
+  'flow.particles',
+  'object.model',
 ] as const;
 export const CapabilityCatalogSchema = z
   .object({
@@ -516,7 +533,6 @@ export const CapabilityCatalogSchema = z
     });
   });
 
-export type Compiled = z.infer<typeof CompiledSchema>;
 export type ResolvedScale = z.infer<typeof ResolvedScaleSchema>;
 export type DerivedSource = z.infer<typeof DerivedSourceSchema>;
 export type BasemapTint = z.infer<typeof BasemapTintSchema>;

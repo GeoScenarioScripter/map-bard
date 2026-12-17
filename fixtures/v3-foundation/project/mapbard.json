@@ -1,0 +1,97 @@
+{
+  "formatVersion": "0.2.0",
+  "id": "synthetic",
+  "title": "Synthetic foundation fixtures",
+  "intent": "Exercise publication on synthetic geometry.",
+  "basemap": {
+    "provider": "none"
+  },
+  "resources": {
+    "data": [
+      {
+        "id": "path",
+        "kind": "geojson",
+        "path": "path.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [],
+        "attribution": {
+          "label": "Synthetic test data"
+        }
+      },
+      {
+        "id": "points",
+        "kind": "geojson",
+        "path": "points.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [
+          {
+            "name": "height",
+            "observedType": "number",
+            "inferredLevel": "ratio",
+            "role": "quantity",
+            "level": "ratio",
+            "unit": "m"
+          }
+        ],
+        "attribution": {
+          "label": "Synthetic test data"
+        }
+      },
+      {
+        "id": "first",
+        "kind": "geojson",
+        "path": "first.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [
+          {
+            "name": "reading",
+            "observedType": "number",
+            "inferredLevel": "ratio",
+            "role": "quantity",
+            "level": "ratio",
+            "unit": "units"
+          }
+        ],
+        "attribution": {
+          "label": "Synthetic test data"
+        }
+      },
+      {
+        "id": "second",
+        "kind": "geojson",
+        "path": "second.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [
+          {
+            "name": "reading",
+            "observedType": "number",
+            "inferredLevel": "ratio",
+            "role": "quantity",
+            "level": "ratio",
+            "unit": "units"
+          }
+        ],
+        "attribution": {
+          "label": "Synthetic test data"
+        }
+      }
+    ],
+    "media": []
+  }
+}

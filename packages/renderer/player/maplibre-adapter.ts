@@ -620,8 +620,8 @@ export function createMapLibreAdapter(
       if (tier) return tier.setLayerProperty(runtimeLayerId, property, value);
       const binding = bound.get(runtimeLayerId);
       if (!binding) throw new Error(`Missing active layer ${runtimeLayerId}`);
-      if (property === 'trail')
-        throw new Error(`MapLibre layers do not draw trail tracks (${runtimeLayerId})`);
+      if (property === 'trail' || property === 'phase')
+        throw new Error(`MapLibre layers do not draw ${property} tracks (${runtimeLayerId})`);
       const paint = (name: string, next: unknown) =>
         map.setPaintProperty(runtimeLayerId, name as PaintName, next as PaintValue);
       const { type, motion } = binding;

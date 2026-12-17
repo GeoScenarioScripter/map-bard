@@ -6,7 +6,10 @@ import { IdSchema } from './project.js';
  * extrusions, change symbols, hexbins, arcs and trips. See docs/m2-visual.md, V2.
  */
 
-/** Techniques V2 adds to the authored and compiled enums. */
+/** V3 extends the technique enum independently of the V2 readiness list. */
+export const V3_TECHNIQUES = ['flow-particles', 'model'] as const;
+export type V3Technique = (typeof V3_TECHNIQUES)[number];
+
 export const V2_TECHNIQUES = ['column', 'extrusion', 'change', 'hexbin', 'arc', 'trip'] as const;
 
 /** Height of the tallest column or extrusion above its base, in metres. */

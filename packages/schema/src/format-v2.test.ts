@@ -9,6 +9,48 @@ describe('authored format 0.2', () => {
     expect(JSON.stringify(project)).toContain('formatVersion');
     expect(JSON.stringify(story)).toContain('sharedScales');
     expect(JSON.stringify(project)).toContain('additionalProperties');
+    const layer = [
+      'definitions',
+      'story.json',
+      'properties',
+      'scenes',
+      'items',
+      'properties',
+      'layers',
+      'items',
+      'properties',
+    ];
+    expect(story).toHaveProperty([...layer, 'model', 'properties', 'parts']);
+    expect(story).toHaveProperty([
+      ...layer,
+      'particles',
+      'properties',
+      'density',
+      'properties',
+      'reaches',
+    ]);
+    expect(story).toHaveProperty(
+      [...layer, 'technique', 'enum'],
+      expect.arrayContaining(['model', 'flow-particles']),
+    );
+    expect(story).toHaveProperty(
+      [
+        'definitions',
+        'story.json',
+        'properties',
+        'scenes',
+        'items',
+        'properties',
+        'motion',
+        'properties',
+        'layers',
+        'items',
+        'properties',
+        'property',
+        'enum',
+      ],
+      expect.arrayContaining(['phase']),
+    );
   });
 
   it('rejects unknown fields and unsupported versions', () => {

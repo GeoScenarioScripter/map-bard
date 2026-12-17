@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LoadedModelSchema } from './models.js';
 import { AuthoredMotionSchema } from './authored-motion.js';
 import { BasemapV2Schema } from './format-v2.js';
 import { GeoNarrativeSchema, SCHEMA_VERSION, type GeoNarrative } from './geo-narrative.js';
@@ -37,6 +38,7 @@ export const LoadedProjectSchema = z
     input: InputSnapshotSchema,
     dataBytes: DataBytesSchema,
     resolvedAssets: ResolvedAssetsSchema,
+    models: z.array(LoadedModelSchema).optional(),
     authoredFormat: z.literal('0.2.0').optional(),
     authoredBasemap: BasemapV2Schema.optional(),
     authoredMotion: AuthoredMotionSchema.optional(),
@@ -48,6 +50,7 @@ export const PublicationInputsSchema = z
     currentInput: InputSnapshotSchema,
     dataBytes: DataBytesSchema,
     assets: ResolvedAssetsSchema,
+    modelBytes: DataBytesSchema.optional(),
   })
   .strict();
 export const RenderCompiledOptionsSchema = z.object({}).strict();
@@ -58,12 +61,45 @@ export const CompiledBundleSchema = z
     /** Font families the writer copies into fonts/ with their licences. */
     fonts: z.array(FontFamilySchema),
     /** Renderer tiers the story uses; the writer copies only these into vendor/. */
-    tiers: z.array(z.enum(['deck'])),
+    tiers: z.array(z.enum(['deck', 'three'])),
+    modelIds: z.array(IdSchema).min(1).optional(),
     input: InputSnapshotSchema,
     diagnostics: z.array(DiagnosticSchema),
     requiredNetwork: z.array(z.string().url()),
   })
-  .strict();
+  .strict()
+  .superRefine((bundle, ctx) => {
+    const { modelIds, tiers, files } = bundle;
+    if (tiers.some((tier, i) => i > 0 && tier <= tiers[i - 1]!))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['tiers'],
+        message: 'Load each tier once in deck, three order.',
+      });
+    const expected = ['index.html', 'compiled-data.js', 'compiled-app.js', 'theme.css'];
+    if (modelIds) {
+      expected.push('compiled-models.js');
+      const registered = new Set(bundle.input.resources.map((entry) => entry.id));
+      if (
+        !tiers.includes('three') ||
+        modelIds.some((id, i) => !registered.has(id) || (i > 0 && id <= modelIds[i - 1]!))
+      )
+        ctx.addIssue({
+          code: 'custom',
+          path: ['modelIds'],
+          message: 'Model payloads require the three tier and sorted, unique registered IDs.',
+        });
+    }
+    if (
+      Object.keys(files).length !== expected.length ||
+      expected.some((name) => !Object.hasOwn(files, name))
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['files'],
+        message: 'Generated file membership must match the model index.',
+      });
+  });
 export const CompiledWriteResultSchema = z
   .object({
     written: z.array(z.string()),
@@ -102,7 +138,9 @@ function version(input: unknown, key: string, expected: string, artifact: Artifa
           artifact,
           [key],
           `${artifact} version ${String(value)} is unsupported.`,
-          'Open with a compatible MapBard version or use an explicit migration.',
+          artifact === 'compiled'
+            ? 'Rebuild the story with mapbard build.'
+            : 'Open with a compatible MapBard version or use an explicit migration.',
         ),
       ];
 }
@@ -353,7 +391,10 @@ export function parseCompiled(input: unknown): Result<Compiled> {
   });
   compiled.scenes.forEach((scene, si) =>
     scene.layers.forEach((layer, li) => {
-      if (!resourceIds.has(layer.sourceId))
+      if (
+        !resourceIds.has(layer.sourceId) &&
+        !compiled.derived.some((d) => d.id === layer.sourceId)
+      )
         diagnostics.push(
           issue(
             'REFERENCE_MISSING',
@@ -377,6 +418,10 @@ export function parseCompiled(input: unknown): Result<Compiled> {
         );
     }),
   );
+  if (typeof compiled.basemap !== 'string' && 'styles' in compiled.basemap) {
+    for (const style of compiled.basemap.styles) remote.add(style.url);
+    if (compiled.basemap.terrain) remote.add(compiled.basemap.terrain.tiles);
+  }
   const required = [...remote].sort();
   if (JSON.stringify(compiled.requiredNetwork) !== JSON.stringify(required))
     diagnostics.push(
@@ -745,6 +790,37 @@ export function validateProjectReferences(
           assetId: anchor.assetId,
         });
     });
+    for (const [kind, entries] of [
+      ['media', scene.media],
+      ['mediaAnchors', scene.mediaAnchors],
+    ] as const) {
+      entries?.forEach(({ assetId }, index) => {
+        if (!project.resources.media.some((media) => media.id === assetId))
+          diagnostics.push(
+            issue(
+              'REFERENCE_MISSING',
+              'narrative',
+              ['scenes', si, kind, index, 'assetId'],
+              'Scene media requires a registered image or video.',
+              'Register the media or correct its ID.',
+              { assetId, sceneId: scene.id },
+            ),
+          );
+      });
+    }
+    scene.layers.forEach(({ dataSourceId, id }, index) => {
+      if (!resourceIds.has(dataSourceId))
+        diagnostics.push(
+          issue(
+            'REFERENCE_MISSING',
+            'narrative',
+            ['scenes', si, 'layers', index, 'dataSourceId'],
+            'Layer source is not registered data.',
+            'Choose an ID from resources.data.',
+            { layerId: id, sceneId: scene.id, sourceId: dataSourceId },
+          ),
+        );
+    });
     duplicates(scene.layers, 'narrative', ['scenes', si, 'layers'], diagnostics, (layerId) => ({
       sceneId: scene.id,
       layerId,
@@ -1053,7 +1129,36 @@ export function validateProject(input: unknown): Result<ValidatedProject> {
         'Reload the project and recompute its input snapshot.',
       ),
     );
+  const models = loaded.value.models ?? [];
+  if (models.length && !loaded.value.authoredFormat)
+    diagnostics.push(
+      issue(
+        'VERSION_UNSUPPORTED',
+        'project',
+        ['models'],
+        'Models need a format 0.2 project.',
+        'Run mapbard migrate first.',
+      ),
+    );
+  const resourceIds = new Set(
+    [...project.resources.data, ...project.resources.media].map((row) => row.id),
+  );
+  for (const [index, { resource }] of models.entries()) {
+    if (resourceIds.has(resource.id))
+      diagnostics.push(
+        issue(
+          'ID_DUPLICATE',
+          'project',
+          ['models', index, 'resource', 'id'],
+          'Model ID collides with another resource.',
+          'Use a unique ID across data, media and models.',
+          { assetId: resource.id },
+        ),
+      );
+    resourceIds.add(resource.id);
+  }
   const expected = [
+    ...models.map(({ resource, sha256 }) => ({ id: resource.id, sha256 })),
     ...project.resources.data.map((entry) => ({ id: entry.id, sha256: entry.sha256 })),
     ...project.resources.media.flatMap((entry) =>
       entry.location.type === 'local' ? [{ id: entry.id, sha256: entry.location.sha256 }] : [],

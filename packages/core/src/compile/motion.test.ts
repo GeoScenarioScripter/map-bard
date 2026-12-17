@@ -75,6 +75,65 @@ function resolve(authored?: AuthoredMotion, extra: Partial<MotionInput> = {}) {
   return { motion, diagnostics: value.diagnostics };
 }
 
+describe('phase defaults', () => {
+  const layer = {
+    authoredLayerId: 'river',
+    runtimeId: 'r',
+    geometry: 'line' as const,
+    technique: 'flow-particles',
+    sourceId: 'river',
+  };
+  const extra = { layers: [layer] };
+  it('uses a single linear ambient ramp, overridden once', () => {
+    const result = resolve(undefined, extra);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.motion.layers).toEqual([
+      {
+        mode: 'loop',
+        durationMs: 2400,
+        range: [0, 1],
+        runtimeLayerId: 'r',
+        property: 'phase',
+        keyframes: [
+          { at: 0, value: 0, easing: 'linear' },
+          { at: 1, value: 1, easing: 'linear' },
+        ],
+        final: 1,
+      },
+    ]);
+    for (const mode of ['play', 'scrub', 'step'] as const) {
+      const custom = resolve(
+        { scenes: { s: { layers: [{ layerId: 'river', property: 'phase', mode, to: 0.7 }] } } },
+        extra,
+      );
+      expect(custom.motion.layers).toEqual([expect.objectContaining({ mode, final: 0.7 })]);
+    }
+  });
+  it('rejects stagger, non-spinning models, unmatched morphs and older layers', () => {
+    for (const [technique, property] of [
+      ['point', 'phase'],
+      ['model', 'phase'],
+      ['flow-particles', 'morph'],
+      ['flow-particles', 'highlight'],
+    ] as const) {
+      const result = resolve(
+        { scenes: { s: { layers: [{ layerId: 'river', property }] } } },
+        { layers: [{ ...layer, technique }] },
+      );
+      expect(result.diagnostics[0]?.code).toBe('CAPABILITY_UNSUPPORTED');
+    }
+    expect(
+      resolve(
+        {
+          scenes: {
+            s: { layers: [{ layerId: 'river', property: 'phase', stagger: { delayMs: 10 } }] },
+          },
+        },
+        extra,
+      ).diagnostics[0]?.code,
+    ).toBe('CAPABILITY_UNSUPPORTED');
+  });
+});
 const scene = (motion: AuthoredMotion['scenes'][string], rest: Partial<AuthoredMotion> = {}) => ({
   scenes: { s: motion },
   ...rest,

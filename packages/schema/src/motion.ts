@@ -126,10 +126,11 @@ export const LAYER_TRACK_PROPERTIES = [
   'grow',
   'morph',
   'trail',
+  'phase',
 ] as const;
 
 /** Properties that draw the whole layer at once, so they never stagger. */
-export const UNSTAGGERED_TRACK_PROPERTIES = ['line-reveal', 'trail'] as const;
+export const UNSTAGGERED_TRACK_PROPERTIES = ['line-reveal', 'trail', 'phase'] as const;
 
 const LayerKeyframeSchema = z
   .object({

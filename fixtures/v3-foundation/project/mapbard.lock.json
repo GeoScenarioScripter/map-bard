@@ -1,0 +1,132 @@
+{
+  "lockVersion": "0.2.0",
+  "projectId": "synthetic",
+  "revision": 1,
+  "inputs": {
+    "manifestSha256": "sha256:245f8ca8abb1f3ce51bbac8f31fe4695c90cb8001447bb3c5a0afb46a0bcf1c9",
+    "storySha256": "sha256:4b44fc354ae3f5260cf67615b563e9375c87defe2496937eeab04385cd4d3554",
+    "resources": [
+      {
+        "id": "first",
+        "sha256": "sha256:da26f61ec2279daf215627e6b73fae4539dc915ee4eb89ea502c7029f99ac32e"
+      },
+      {
+        "id": "path",
+        "sha256": "sha256:e8f6e4af6c192727634addff2cf0d8a7ec9f2efb484eef7f582dabc88a2137be"
+      },
+      {
+        "id": "points",
+        "sha256": "sha256:b12421b4316bceedb34ae005ecd5308940a2a91d5ebe42a274f972fca6d655d0"
+      },
+      {
+        "id": "second",
+        "sha256": "sha256:162c4850af4f1b5a03ab4832d84a3d0f4c876254108744aa66a094cb50929ff9"
+      }
+    ]
+  },
+  "profiles": {
+    "path": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [],
+      "extent": [
+        -0.01,
+        0,
+        0.01,
+        0
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {}
+    },
+    "points": {
+      "geometryType": "point",
+      "featureCount": 2,
+      "attributes": [
+        {
+          "name": "height",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            1,
+            2
+          ]
+        }
+      ],
+      "extent": [
+        -0.01,
+        0,
+        0.01,
+        0
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "height": {
+          "present": 2,
+          "missing": 0,
+          "min": 1,
+          "max": 2
+        }
+      }
+    },
+    "first": {
+      "geometryType": "point",
+      "featureCount": 2,
+      "attributes": [
+        {
+          "name": "reading",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            4,
+            2
+          ]
+        }
+      ],
+      "extent": [
+        -0.01,
+        0,
+        0.01,
+        0
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "reading": {
+          "present": 2,
+          "missing": 0,
+          "min": 2,
+          "max": 4
+        }
+      }
+    },
+    "second": {
+      "geometryType": "point",
+      "featureCount": 2,
+      "attributes": [
+        {
+          "name": "reading",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            2,
+            0
+          ]
+        }
+      ],
+      "extent": [
+        -0.01,
+        0,
+        0.01,
+        0
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "reading": {
+          "present": 2,
+          "missing": 0,
+          "min": 0,
+          "max": 2
+        }
+      }
+    }
+  }
+}

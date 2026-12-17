@@ -10,7 +10,7 @@ import {
   STAGGER_ORDERS,
   type Easing,
 } from './motion.js';
-import { IdSchema } from './project.js';
+import { IdSchema, FeatureRefSchema } from './project.js';
 
 /**
  * Authored motion (format 0.2, all optional). Settings cascade from built-in
@@ -67,11 +67,6 @@ const TrackSettings = {
 
 /** Defaults for one kind of track; `range` is per track, so it is not a default. */
 export const TrackDefaultsSchema = z.object(TrackSettings).strict();
-
-/** A feature as `<sourceId>/<featureId>`, the same pair annotation targets use. */
-export const FeatureRefSchema = z
-  .string()
-  .regex(/^[^/]+\/.+$/, 'Reference a feature as <sourceId>/<featureId>.');
 
 export const CAMERA_PRESETS = [
   'hold',

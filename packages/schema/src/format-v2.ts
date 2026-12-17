@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { modelRecord, ModelProfileSchema, ModelResourceSchema } from './models.js';
 import {
   AnnotationSchema,
   LayerConstantSchema,
@@ -139,7 +140,11 @@ export const ProjectV2Schema = z
     /** Named scene motions that scenes reuse with `motion.preset`. */
     motionPresets: MotionPresetsSchema.optional(),
     resources: z
-      .object({ data: z.array(DataResourceV2Schema), media: z.array(MediaResourceV2Schema) })
+      .object({
+        data: z.array(DataResourceV2Schema),
+        media: z.array(MediaResourceV2Schema),
+        models: z.array(ModelResourceSchema).optional(),
+      })
       .strict(),
     extensions: ExtensionsSchema.optional(),
   })
@@ -169,7 +174,21 @@ export const StoryLayerSchema = LayerBindingSchema.omit({ dataSourceId: true, fi
     filter: TypedFilterSchema.optional(),
     constant: LayerConstantSchema.optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((layer, ctx) => {
+    if ((layer.technique === 'flow-particles') !== !!layer.particles)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['particles'],
+        message: 'Only flow-particles layers require particles options.',
+      });
+    if ((layer.technique === 'model') !== !!layer.model)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['model'],
+        message: 'Only model layers require model options.',
+      });
+  });
 
 export const StorySceneSchema = z
   .object({
@@ -219,6 +238,7 @@ export const LockV2Schema = z
         resources: z.array(z.object({ id: IdSchema, sha256: DigestSchema }).strict()),
       })
       .strict(),
+    modelProfiles: modelRecord(ModelProfileSchema).optional(),
     profiles: z.record(
       z
         .object({

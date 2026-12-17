@@ -1,4 +1,11 @@
-import { Camera, ColorManagement, Matrix4, Scene, WebGLRenderer } from 'three';
+import {
+  Camera,
+  ColorManagement,
+  LinearSRGBColorSpace,
+  Matrix4,
+  Scene,
+  WebGLRenderer,
+} from 'three';
 import type { CustomLayerInterface, Map as LibreMap, MercatorCoordinate } from 'maplibre-gl';
 import type { Location } from './elevation.js';
 
@@ -43,6 +50,9 @@ export function customLayer(
     onAdd(_map, gl) {
       ColorManagement.enabled = false;
       renderer = new WebGLRenderer({ canvas: map.getCanvas(), context: gl });
+      // MapLibre shades in display values. Disabling colour management alone
+      // leaves the renderer's final linear-to-sRGB shader conversion enabled.
+      renderer.outputColorSpace = LinearSRGBColorSpace;
       renderer.autoClear = false;
     },
     render(gl, args) {

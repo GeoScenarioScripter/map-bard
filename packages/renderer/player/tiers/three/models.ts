@@ -8,6 +8,7 @@ import {
   Matrix4,
   Mesh,
   MeshLambertMaterial,
+  NoColorSpace,
   RGBAFormat,
   Vector3,
   type MeshStandardMaterial,
@@ -205,6 +206,8 @@ export const models: DrawFactory = async ({ layer, data, origin, load, sample, s
       if (binding) chain.unshift(binding);
     }
     const base = source.material as MeshStandardMaterial;
+    // Sample the authored texels directly in the same space as the lights.
+    if (base.map) base.map.colorSpace = NoColorSpace;
     const material = new MeshLambertMaterial({
       color: base.color,
       map: base.map,

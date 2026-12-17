@@ -230,8 +230,28 @@ const app = `(() => {
     });
     map.scrollZoom.disable();
     // Map furniture follows the live camera: an auto scale bar, and a north arrow while rotated.
-    map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 110 }), 'bottom-left');
-    map.addControl(new maplibregl.ScaleControl({ unit: 'imperial', maxWidth: 110 }), 'bottom-left');
+    const scales = ['metric', 'imperial'].map((unit) => {
+      const control = new maplibregl.ScaleControl({ unit, maxWidth: 110 });
+      map.addControl(control, 'bottom-left');
+      return { control, unit };
+    });
+    if (base.terrain) {
+      // A move can precede the terrain depth buffer for the new camera.
+      // Refresh the centre-line unprojection once that frame has drawn.
+      let pendingScale = true;
+      map.on('moveend', () => { pendingScale = true; });
+      map.on('sourcedata', (event) => { if (event.sourceId === 'mb-terrain') pendingScale = true; });
+      map.on('render', () => {
+        if (!pendingScale || !map.getTerrain()) return;
+        pendingScale = false;
+        for (const { control, unit } of scales) control.setUnit(unit);
+      });
+    }
+    // Provider credits can wrap or expand after the style has loaded.
+    const creditHeight = new ResizeObserver(([entry]) => {
+      root.style.setProperty('--mb-credit-height', entry.contentRect.height + 'px');
+    });
+    creditHeight.observe(document.querySelector('#map .maplibregl-ctrl-bottom-right'));
     const north = document.createElement('div');
     north.className = 'maplibregl-ctrl mb-north';
     north.hidden = true;

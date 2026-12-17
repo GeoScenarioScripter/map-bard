@@ -17,7 +17,7 @@ import {
   GOLDEN_THRESHOLD,
   VIEWPORTS,
 } from 'mapbard';
-import { STAGE1_CAPABILITIES } from '@mapbard/knowledge';
+import { STAGE1_CAPABILITIES, THEME_PRESET_TOKENS } from '@mapbard/knowledge';
 import { loadProjectV2, compileProject, refreshProjectLock } from '@mapbard/core';
 import { renderCompiled, writeCompiledBundle } from '@mapbard/renderer';
 import { buildFixture } from '../fixtures/v3-foundation/builder.mjs';
@@ -77,7 +77,15 @@ async function publish(
       labels: 'full',
       styles: [{ provider: 'custom', url: style, attribution: 'Synthetic style' }],
       ...(terrain
-        ? { terrain: { tiles, tileSize: 256, exaggeration: 1, attribution: 'Synthetic DEM' } }
+        ? {
+            terrain: {
+              tiles,
+              tileSize: 256,
+              exaggeration: 1,
+              attribution:
+                'Synthetic DEM · Mock provider credits long enough to wrap on narrow phone screens',
+            },
+          }
         : {}),
     };
     story.requiredNetwork = [style, ...(terrain ? [tiles] : [])].sort();
@@ -246,38 +254,49 @@ function compare(a, b) {
 }
 // Inspect the screenshot, not the scene graph. Red, green and blue regions
 // show that the PNG is used as a texture. Magenta is the moving probe.
-async function colors(page, png) {
-  return page.evaluate(async (content) => {
-    const image = new globalThis.Image();
-    image.src = 'data:image/png;base64,' + content;
-    await image.decode();
-    const canvas = globalThis.document.createElement('canvas');
-    canvas.width = image.width;
-    canvas.height = image.height;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(image, 0, 0);
-    const pixels = ctx.getImageData(0, 0, image.width, image.height).data;
-    let magenta = 0,
-      red = 0,
-      green = 0,
-      blue = 0,
-      cyan = 0,
-      x = 0;
-    for (let i = 0; i < pixels.length; i += 4) {
-      const r = pixels[i],
-        g = pixels[i + 1],
-        b = pixels[i + 2];
-      if (r > 230 && b > 230 && g < 30) {
-        magenta++;
-        x += (i / 4) % image.width;
+async function colors(page, png, shade) {
+  return page.evaluate(
+    async ([content, expected]) => {
+      const image = new globalThis.Image();
+      image.src = 'data:image/png;base64,' + content;
+      await image.decode();
+      const canvas = globalThis.document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(image, 0, 0);
+      const pixels = ctx.getImageData(0, 0, image.width, image.height).data;
+      let shaded = 0,
+        magenta = 0,
+        red = 0,
+        green = 0,
+        blue = 0,
+        cyan = 0,
+        x = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        const r = pixels[i],
+          g = pixels[i + 1],
+          b = pixels[i + 2];
+        if (
+          expected &&
+          Math.abs(r - expected[0]) <= 2 &&
+          Math.abs(g - expected[1]) <= 2 &&
+          Math.abs(b - expected[2]) <= 2
+        )
+          shaded++;
+        if (r > 230 && b > 230 && g < 30) {
+          magenta++;
+          x += (i / 4) % image.width;
+        }
+        if (r > 160 && g < 75 && b < 75) red++;
+        if (g > 145 && r < 100 && b < 100) green++;
+        if (b > 145 && r < 100 && g < 100) blue++;
+        if (r < 25 && g > 230 && b > 230) cyan++;
       }
-      if (r > 160 && g < 75 && b < 75) red++;
-      if (g > 145 && r < 100 && b < 100) green++;
-      if (b > 145 && r < 100 && g < 100) blue++;
-      if (r < 25 && g > 230 && b > 230) cyan++;
-    }
-    return { red, green, blue, cyan, magenta, x: x / magenta };
-  }, png.toString('base64'));
+      return { red, green, blue, cyan, magenta, x: x / magenta, shaded };
+    },
+    [png.toString('base64'), shade],
+  );
 }
 
 async function phases(page, reference) {
@@ -747,3 +766,53 @@ test('V3 publication, decoding and lifecycle on SwiftShader', { timeout: 300000 
     await rm(scratch, { recursive: true, force: true });
   }
 });
+
+test(
+  'Turbine shading follows each theme in the published player',
+  { skip: onlyTerrain, timeout: 90000 },
+  async (t) => {
+    const root = await mkdtemp(join(tmpdir(), 'mapbard-light-'));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    if (captures) await mkdir(resolve(captures), { recursive: true });
+    const browser = await launchBrowser();
+    t.after(() => browser.close());
+    await cp(join(foundation, 'project'), root, { recursive: true });
+    const { resource } = await json(join(repository, 'examples/assets/turbine.json'));
+    await copyFile(join(repository, 'examples/assets', resource.path), join(root, resource.path));
+    const manifest = await json(join(root, 'mapbard.json'));
+    manifest.resources.models = [resource];
+    const story = await json(join(foundation, 'story-models.json'));
+    const first = story.scenes[0];
+    first.camera = { center: [-0.01, 0.00065], zoom: 17.6, pitch: 55 };
+    first.layers[0].model = { assetId: resource.id, headingDegrees: 180 };
+    await writeFile(join(root, 'story.json'), JSON.stringify({ ...story, scenes: [first] }));
+    for (const [preset, { light }] of Object.entries(THEME_PRESET_TOKENS)) {
+      await writeFile(
+        join(root, 'mapbard.json'),
+        JSON.stringify({ ...manifest, theme: { preset } }),
+      );
+      const { stdout } = await run(process.execPath, [
+        join(repository, 'packages/cli/dist/bin.js'),
+        '--project',
+        root,
+        '--json',
+        'build',
+        '--offline',
+      ]);
+      await visit(browser, VIEWPORTS[0], JSON.parse(stdout).result.directory, async (page) => {
+        await seek(page);
+        const image = await shot(page, 'turbine-' + preset);
+        // Faces turned away from the sun receive only the hemisphere light.
+        // Check the GLB's authored diffuse colour in the actual framebuffer.
+        const shade = [0.9, 0.91, 0.92].map((base, i) =>
+          Math.round(
+            base * parseInt(light.color.slice(1 + 2 * i, 3 + 2 * i), 16) * (1 - light.intensity),
+          ),
+        );
+        const { shaded } = await colors(page, image, shade);
+        assert.ok(shaded > 250, JSON.stringify({ preset, shade, shaded }));
+        t.diagnostic(preset + ' shaded pixels ' + shaded);
+      });
+    }
+  },
+);

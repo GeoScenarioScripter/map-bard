@@ -720,7 +720,7 @@ h3 {
 .mb-motion-toggle {
   position: fixed;
   right: var(--mb-gutter);
-  bottom: 44px;
+  bottom: max(44px, calc(var(--mb-credit-height, 0px) + 8px));
   z-index: 4;
   padding: 7px 12px;
   font: inherit;
@@ -742,11 +742,7 @@ h3 {
 }
 @media (max-width: 640px) {
   .mb-motion-toggle {
-    bottom: calc(var(--mb-reserve) + 8px);
-  }
-  /* Keep the compact provider attribution button reachable above the sheet. */
-  #map:has(.maplibregl-ctrl-attrib:not(.maplibregl-attrib-empty)) ~ .mb-motion-toggle {
-    bottom: calc(var(--mb-reserve) + 44px);
+    bottom: calc(var(--mb-reserve) + var(--mb-credit-height, 0px) + 8px);
   }
   /* No bottom sheet on the title or credits. Keep pause clear of the centred card. */
   [data-mb-bookend] #mb-motion-toggle {

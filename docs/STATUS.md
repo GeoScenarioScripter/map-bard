@@ -26,7 +26,8 @@ active: its execution plan is [m2-v3.md](m2-v3.md) (stages → waves →
 sessions). Stage 1 spikes are complete. The owner [approved the decisions](m2-v3.md#owner-review)
 and [Stage 2](m2-v3/stage-2.md#wave-22-as-built) passed on the local
 integration branch. [Wave 3.1](m2-v3/stage-3.md#wave-31-as-built) passed locally.
-Gallery, model bounds and frame checks follow in 3.2. Release versions have
+[Wave 3.2](m2-v3/stage-3.md#wave-32-as-built) is integrated locally.
+The hardware frame target remains open. Release versions have
 not been applied and 0.3.0 has not been published.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
@@ -43,6 +44,10 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   lighting and optional rotating parts. Both support Mercator terrain,
   deterministic capture, legends and critic warnings. The procedural CC0
   [turbine](../examples/assets/README.md) includes rebuild instructions.
+  The [synthetic gallery](../fixtures/visual/gallery-three/README.md) has
+  18 Linux goldens. Visual QA and callout placement use the projected
+  bounds of visible models. `node scripts/three-probe.mjs` compares the
+  animated workloads with blank-page frame intervals.
 
 - `@mapbard/schema`: strict Zod contracts for project 0.1, GeoNarrative 0.1,
   design, compiled spec and diagnostics.
@@ -176,7 +181,10 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 - The V3 GLB reader validates metadata and byte ranges. The browser checks
   actual decoding. Both 4,100-point stub terrain runs settled within
   the 10 s deadline, but individual SwiftShader callbacks reached 24.1 ms.
-  Hardware frame timing and live terrain checks for V3 are still due.
+  The [Stage 3 hardware check](m2-v3/stage-3.md#hardware-timings) measured
+  16.9 ms p99 on both workloads and the blank page at 60 Hz. The limit
+  remains 16.7 ms. Repeat on a faster display before Stage 4. Live V3
+  terrain and physical phone performance remain unverified.
   Main retains the uncommitted dependency edits from before Stage 2.
 
 - Visual quality was below the bar (<60/100) before M2. The defects are listed in
@@ -241,6 +249,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
+
+- 2026-12-17: V3 Wave 3.2 integrated at `cb62171` on `codex/v3-techniques`. Added projected model QA, the synthetic gallery and hardware probes. Build, 486 tests, lint, tarball smoke, Potomac comparisons, 54 Linux captures and 18 exact goldens passed. Both workloads and the blank page measured 16.9 ms p99 at 60 Hz. Next, repeat the 16.7 ms gate on a higher-refresh display.
 
 - 2026-12-17: V3 Wave 3.1 integrated at `ac4ce6c` on `codex/v3-techniques`. Three parallel sessions delivered flow particles, models with lighting and a reproducible CC0 turbine. Frozen install, build, all 478 tests including a corrected Playwright rerun, lint, tarball smoke, four Potomac comparisons and 252 Linux captures passed with 126 exact golden matches. Next, Wave 3.2 gallery, model QA and frame probes.
 

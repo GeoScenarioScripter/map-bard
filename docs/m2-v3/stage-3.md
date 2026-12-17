@@ -58,27 +58,21 @@ compilation record survive.
 
 ## Wave 3.2 briefs
 
-Use separate fresh worktrees. Both sessions build with the pinned
+Use separate fresh worktrees. All three sessions build with the pinned
 toolchain and a frozen lock. Commit tests and a session record locally.
 The lead owns the STATUS log, integration checks, Linux capture schedule
 and final hardware timings. Keep the [Stage 3 criteria](../m2-v3.md#stage-3--techniques)
 and [size and timing limits](../m2-v3.md#v3-is-done-when) unchanged.
 
-### 3.2A Gallery and visual QA
+### 3.2A Model bounds and visual QA
 
-Own `fixtures/visual/gallery-three/`, renderer player changes for projected
-model bounds, `packages/cli/src/visual/` except frame probes, their focused
-tests and `docs/m2-v3/3.2a-gallery.md`. Build through the CLI. Use clearly
-labelled synthetic observations, the credited turbine and terrain declared
-in the manifest. Verify linked density changes, physical dimensions and
-placement, rotor motion, and lighting across the four theme presets.
-Exercise flat offline, stub DEM and unavailable-provider modes. Keep
-offscreen, invisible and disposed instances out of the reported bounds.
+Own player changes for projected model bounds, `packages/cli/src/visual/`
+except frame probes, their focused tests and `docs/m2-v3/3.2a-gallery.md`.
+Keep offscreen, invisible and disposed instances out of the reported bounds.
 Use rendered transforms for the model footprint, with an independent
 computed or fill-based comparison. Check occlusion and callout placement
 at both viewport sizes. Avoid per-frame model walks when no QA or
-callout query needs them. The lead generates and verifies the new Linux
-goldens after reviewing the captures. Existing baselines stay untouched.
+callout query needs them.
 
 ### 3.2B Performance
 
@@ -93,3 +87,89 @@ after warm-up. Report failures without relaxing the target. The lead
 reruns this command in isolation on installed Chrome and checks that it
 selected hardware WebGL. Keep phone emulation distinct from a physical
 device test.
+
+### 3.2C Gallery fixture
+
+Own `fixtures/visual/gallery-three/` except goldens and the
+[fixture record](3.2c-fixture.md). Build through the CLI using clearly
+labelled synthetic observations, the credited turbine and terrain declared
+in the manifest. Verify linked density changes, physical dimensions and
+placement, and rotor motion. Exercise flat offline, stub DEM and
+unavailable-provider modes on desktop and phone. The lead checks lighting
+across all four presets, reviews the captures and generates and verifies
+the new Linux goldens. Existing baselines stay untouched.
+
+## Wave 3.2 as built
+
+Integrated locally on `codex/v3-techniques` from `1b3cca0` on 2026-12-17.
+[3.2A](3.2a-gallery.md) added model bounds and QA at `b9679c2`,
+[3.2B](3.2b-performance.md) added the performance probes at `2766fb9`
+and [3.2C](3.2c-fixture.md) delivered the synthetic
+[Water and wind gallery](../../fixtures/visual/gallery-three/README.md)
+at `17440de`. The lead kept the night preset and set its light intensity
+to 0.28 for higher contrast on the blades. The lead committed the new
+baselines in `eca3858`. No existing baseline changed.
+
+### Integrated checks
+
+- The browser test builds an unmodified turbine with each preset and
+  checks the shaded colour against the GLB diffuse factor and hemisphere
+  light. It first found zero correct pixels in editorial-light. Disabling
+  three.js colour management alone left its final sRGB conversion active.
+  Explicit linear output and sampling colour textures directly restored
+  the expected result for all four themes.
+- The gallery caught a pause button covering wrapped phone credits and
+  stale or invalid scale values after jumping from the river to the
+  towers on stub terrain. The player measures the attribution area and
+  refreshes the scales after terrain draws. Verified both fixes in
+  desktop and phone screenshots. QA uses the projected vertices of each
+  visible instance on demand. Its rectangles include gaps between blades
+  and cannot detect occlusion by terrain or another mesh.
+- On Linux, Playwright 1.64.1 Noble and Chromium 156.0.8078.4, Docker
+  network disabled. All 18 new goldens had zero noise across five runs
+  and matched exactly on a fresh offline check. Offline, stub terrain
+  and unavailable providers each passed 18 captures with zero findings.
+  The offline page made zero remote requests. The expected offline
+  warning records removal of the online basemap and terrain.
+- Windows frozen install, recursive build, lint, package smoke and the
+  first-slice publication passed. Both Potomac variants compiled
+  identically to Stage 2 in both build modes. All 486 tests passed,
+  including 464 package, 15 root integration, three probe and four
+  browser tests. All 60 pinned production and probe captures repeated
+  exactly.
+- `build` and `check --visual` both report 417,249 bytes core, 172,226
+  bytes three tier and 589,475 bytes combined, gzip. Each stays below its
+  limit. The probe's three workload and budget tests now run in
+  `pnpm test`.
+
+### Hardware timings
+
+The lead ran `node scripts/three-probe.mjs` alone with installed Chrome
+159.0.8154.59 on Intel Arc 140V, ANGLE D3D11. Both display adapters
+reported 60 Hz. Each sample follows 60 warm-up frames and uses 240
+animation-frame intervals. Phone means the 390 × 844 viewport on
+the same GPU. The blank page measures scheduling at each viewport.
+
+| Sample | Desktop p99 | Phone p99 | Uncapped desktop | Uncapped phone |
+| --- | ---: | ---: | ---: | ---: |
+| Blank page | 16.9 ms | 16.9 ms | 31.9 ms | 32.1 ms |
+| 10,000 particles | 16.9 ms | 16.9 ms | 1.4 ms | 1.9 ms |
+| 1,000 turbines | 16.9 ms | 16.9 ms | 1.9 ms | 2.0 ms |
+
+**Stage 3 remains open.** The normal command exited 1 twice. All four
+workloads and both blank controls averaged 60 fps with 16.7 ms median,
+16.8 ms p95 and 16.9 ms p99, above the 16.7 ms p99 target. No interval
+exceeded 50 ms. Each workload registered 240 phase changes, 240 particle
+draws or 960 instanced turbine draws and zero remote requests. The final
+standard report is `run-kxtYgk`. Repeat the standard command alone on
+the reference laptop with a higher-refresh display before Stage 4.
+
+The last two columns come from the separate `--uncapped` diagnostic
+(`run-Yfe9Br`). Removing Chrome's frame cap changes scheduling for both
+the idle page and active WebGL pages. These intervals measure neither
+displayed frame rate nor GPU execution time and cannot pass the gate.
+
+Reports are local under `out/review/32/` and `out/three-probe/`. The
+Linux gallery files are under `out/review/31/linux/gallery-three-*`.
+No physical phone, live terrain, remote CI, push or publishing in this
+wave. The separate data terms review for 4.1B remains outstanding.

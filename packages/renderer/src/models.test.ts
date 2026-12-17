@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   parseCompiled,
   type Compiled,
@@ -14,6 +14,27 @@ import { loadProjectV2, compileProject } from '@mapbard/core';
 import { STAGE1_CAPABILITIES } from '@mapbard/knowledge';
 import { buildFixture } from '../../../fixtures/v3-foundation/builder.mjs';
 import { renderCompiled, writeCompiledBundle } from './index.js';
+
+// Simulate an incomplete installation without modifying a real dist directory.
+const installation = vi.hoisted(() => ({ missing: false }));
+vi.mock('node:module', async (importOriginal) => {
+  const api = await importOriginal<typeof import('node:module')>();
+  return {
+    ...api,
+    createRequire: (path: string) => {
+      const real = api.createRequire(path);
+      const resolve = real.resolve;
+      real.resolve = Object.assign(
+        (spec: string) => {
+          if (installation.missing && spec.endsWith('/tier-three.js')) throw Error('Not installed');
+          return resolve(spec);
+        },
+        { paths: resolve.paths },
+      );
+      return real;
+    },
+  };
+});
 
 function ok<T>(result: Result<T>) {
   if (!result.ok) throw Error(JSON.stringify(result.diagnostics));
@@ -216,6 +237,19 @@ describe('V3 publication', () => {
       );
       expect(collision.diagnostics.map((d) => d.code)).toContain('ASSET_COLLISION');
       expect(existsSync(output)).toBe(false);
+      installation.missing = true;
+      try {
+        const missing = await writeCompiledBundle(result, output);
+        expect(missing.diagnostics).toContainEqual(
+          expect.objectContaining({
+            code: 'RESOURCE_MISSING',
+            message: expect.stringContaining('tier-three.js'),
+          }),
+        );
+        expect(existsSync(output)).toBe(false);
+      } finally {
+        installation.missing = false;
+      }
       const { written } = ok(await writeCompiledBundle(result, output));
       expect(written).toContain('compiled-models.js');
       for (const path of written) expect(existsSync(join(output, path))).toBe(true);

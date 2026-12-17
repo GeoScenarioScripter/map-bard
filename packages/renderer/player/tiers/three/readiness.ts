@@ -48,7 +48,7 @@ export function readiness(
       if (!active || disposed || failure) return;
       frames = blocked() ? 0 : frames + 1;
       if (frames >= 2) finish();
-      else if (waiters.size) repaint();
+      else if (frames && waiters.size) repaint();
     },
     whenDrawn(): Promise<void> {
       if (failure) return Promise.reject(failure);
@@ -59,7 +59,10 @@ export function readiness(
             fail(Error('Three tier timed out waiting for ' + (blocked() ?? 'two rendered frames'))),
           10000,
         );
-        const retry = setInterval(repaint, 100);
+        let ticks = 0;
+        const retry = setInterval(() => {
+          if (!blocked() || ++ticks % 5 === 0) repaint();
+        }, 100);
         function clear() {
           clearTimeout(deadline);
           clearInterval(retry);

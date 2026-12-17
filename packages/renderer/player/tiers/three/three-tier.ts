@@ -45,7 +45,7 @@ export function createThreeTier(factories: {
     }
     const repaint = () => map.triggerRepaint();
     const ready = readiness(repaint, blocked, (error) => onError?.(error));
-    const terrain = elevationQueue(map, ready.dirty);
+    const terrain = elevationQueue(map, ready.dirty, { fail: ready.fail });
     function entry(id: string) {
       const b = bindings.get(id);
       if (!b) throw Error('Missing three binding ' + id);
@@ -89,7 +89,6 @@ export function createThreeTier(factories: {
           throw Error('Missing scene or source for ' + id);
         const origin = originTransform(MercatorCoordinate, scene.camera.center);
         adapter ??= customLayer(map, origin, {
-          before: terrain.frame,
           drew: ready.drew,
           removed,
           error: ready.fail,

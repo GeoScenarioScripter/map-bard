@@ -175,7 +175,22 @@ export function createDeckTier(deck: DeckLibrary): TierFactory {
           element.textContent = text;
     }
 
+    // MapLibreOverlay skips insertion while newly added sources load. During
+    // mixed scenes this can draw deck in an after-render pass above labels.
+    // Reapply the latest active set at idle to restore interleaved ordering.
+    const mixed = story.scenes.some((scene) =>
+      scene.layers.some((layer) => layer.backend === 'three'),
+    );
+    let deferred = false;
+    function attach() {
+      deferred = false;
+      if (bound.size) refresh();
+    }
     function refresh(): void {
+      if (mixed && bound.size && !deferred && !map.isStyleLoaded()) {
+        deferred = true;
+        map.once('idle', attach);
+      }
       overlay.setProps({ layers: [...bound.values()].map(deckLayer) });
       changedAt = rendered;
       map.triggerRepaint();
@@ -281,6 +296,7 @@ export function createDeckTier(deck: DeckLibrary): TierFactory {
         });
       },
       dispose() {
+        if (deferred) map.off('idle', attach);
         bound.clear();
         map.removeControl(overlay);
       },

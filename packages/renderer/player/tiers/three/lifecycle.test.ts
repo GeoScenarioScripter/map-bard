@@ -79,9 +79,9 @@ describe('shared elevation queue', () => {
     const a = new AbortController(),
       b = new AbortController(),
       receive = vi.fn();
-    const queue = elevationQueue(map, vi.fn(), () => 0);
+    const queue = elevationQueue(map, vi.fn(), { now: () => 0 });
     queue.subscribe(
-      Array.from({ length: 40 }, (_, i) => [i, 0]),
+      Array.from({ length: 100 }, (_, i) => [i, 0]),
       receive,
       a.signal,
     );
@@ -95,7 +95,7 @@ describe('shared elevation queue', () => {
       b.signal,
     );
     queue.frame();
-    expect(query).toHaveBeenCalledTimes(32);
+    expect(query).toHaveBeenCalledTimes(96);
     expect(receive).not.toHaveBeenCalled();
     for (let i = 0; i < 20; i++) listeners.get('sourcedata')!({ sourceId: 'mb-terrain' });
     queue.frame();
@@ -107,28 +107,28 @@ describe('shared elevation queue', () => {
     listeners.get('idle')!();
     queue.frame();
     queue.frame();
-    expect(query).toHaveBeenCalledTimes(120);
+    expect(query).toHaveBeenCalledTimes(300);
     zoom(8.9);
     listeners.get('sourcedata')!({ sourceId: 'mb-hillshade' });
     for (let i = 0; i < 10; i++) {
       listeners.get('idle')!();
       queue.frame();
     }
-    expect(query).toHaveBeenCalledTimes(120);
+    expect(query).toHaveBeenCalledTimes(300);
     expect(queue.pending()).toBeUndefined();
     zoom(9);
     expect(queue.pending()).toBeTruthy();
     queue.frame();
     a.abort();
     queue.frame();
-    expect(query).toHaveBeenCalledTimes(152);
+    expect(query).toHaveBeenCalledTimes(396);
     expect(duplicate).toHaveBeenCalledTimes(1);
     expect(listeners.size).toBe(0);
   });
   it('retains the last complete sample through unavailable terrain and uses a time bound', () => {
     const { map, query, listeners, setHeight } = sampleMap();
     let time = 0;
-    const queue = elevationQueue(map, vi.fn(), () => time++);
+    const queue = elevationQueue(map, vi.fn(), { now: () => (time += 2.5) });
     const receive = vi.fn();
     queue.subscribe(
       [

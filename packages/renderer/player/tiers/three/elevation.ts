@@ -6,7 +6,33 @@ type Subscription = { samples: Sample[]; receive: (meters: number[]) => void };
 
 // A pass is immutable. DEM and zoom changes during it request at most one follow-up.
 // Publish only complete profiles, so a slow refinement never tears a draped line.
-export function elevationQueue(map: LibreMap, dirty: () => void, now = () => performance.now()) {
+export function elevationQueue(
+  map: LibreMap,
+  dirty: () => void,
+  options: {
+    now?: () => number;
+    request?: (callback: FrameRequestCallback) => number;
+    fail?: (error: Error) => void;
+  } = {},
+) {
+  const {
+    now = () => performance.now(),
+    request = globalThis.requestAnimationFrame?.bind(globalThis),
+  } = options;
+  // Sampling does not need to draw the whole map. Schedule one bounded slice
+  // per animation frame even while software WebGL is otherwise idle.
+  let scheduled: number | undefined;
+  function schedule() {
+    if (scheduled !== undefined || !request) return;
+    scheduled = request(() => {
+      scheduled = undefined;
+      try {
+        frame();
+      } catch (error) {
+        options.fail?.(Error('Elevation sampling failed: ' + String(error)));
+      }
+    });
+  }
   const cache = new Map<string, Sample>();
   const subscribers = new Set<Subscription>();
   let batch: Sample[] = [],
@@ -17,6 +43,7 @@ export function elevationQueue(map: LibreMap, dirty: () => void, now = () => per
   let zoom = 0;
   function changed() {
     refresh = final = true;
+    schedule();
     dirty();
   }
   function source(event: MapSourceDataEvent) {
@@ -33,9 +60,12 @@ export function elevationQueue(map: LibreMap, dirty: () => void, now = () => per
     if (!final) return;
     final = false;
     refresh = true;
+    schedule();
     dirty();
   }
   function release() {
+    if (scheduled !== undefined) cancelAnimationFrame(scheduled);
+    scheduled = undefined;
     map.off('sourcedata', source);
     map.off('zoom', moved);
     map.off('idle', idle);
@@ -93,21 +123,22 @@ export function elevationQueue(map: LibreMap, dirty: () => void, now = () => per
       missing = undefined;
     }
     const start = now();
-    for (let count = 0; index < batch.length && count < 32; count++) {
+    for (let count = 0; index < batch.length && count < 96; count++) {
       const sample = batch[index++]!;
       if (sample.users) {
         const value = map.queryTerrainElevation([sample.at[0], sample.at[1]]);
         sample.value = typeof value === 'number' && Number.isFinite(value) ? value : undefined;
         if (sample.value === undefined) missing ??= sample.at;
       }
-      if (now() - start >= 2) break;
+      if (now() - start >= 5) break;
     }
     if (index === batch.length && !missing) {
       for (const { samples, receive } of subscribers) {
         if (samples.every((s) => s.value !== undefined)) receive(samples.map((s) => s.value!));
       }
     }
-    if (index < batch.length || refresh) map.triggerRepaint();
+    if (index === batch.length) dirty();
+    if (index < batch.length || refresh) schedule();
   }
   return {
     subscribe,

@@ -26,7 +26,6 @@ export function customLayer(
   map: LibreMap,
   origin: ReturnType<typeof originTransform>,
   hooks: {
-    before: () => void;
     drew: () => void;
     removed: () => void;
     error: (error: Error) => void;
@@ -54,7 +53,7 @@ export function customLayer(
           throw Error('Missing Mercator projection matrix');
         camera.projectionMatrix.fromArray(projection).multiply(origin.matrix);
         camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-        hooks.before();
+
         renderer.resetState();
         renderer.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
         renderer.render(scene, camera);

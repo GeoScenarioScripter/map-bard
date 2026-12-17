@@ -10,7 +10,7 @@ import {
   type Circle,
   type Point,
 } from './callout-placement.js';
-import type { CompiledScene, MapAdapter, MarkerHandle } from './types.js';
+import type { CompiledScene, MapAdapter, MarkerHandle, ModelBounds } from './types.js';
 
 type Callout = CompiledScene['callouts'][number];
 /** A drawn symbol; `height` (metres) places it above the ground, as a column's body or top. */
@@ -21,6 +21,7 @@ type Projector = Pick<MapAdapter, 'onFrame' | 'project'> &
 export interface CalloutOverlayOptions {
   /** Screen UI the labels must avoid, as client rects: the card area, the rail, map controls. */
   panels?: () => Box[];
+  models?: () => ModelBounds[];
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -240,6 +241,12 @@ export function createCalloutOverlay(
         {
           viewport,
           panels,
+          models: options.models?.().map(({ x, y, width, height }) => ({
+            left: x - width / 2,
+            right: x + width / 2,
+            top: y - height / 2,
+            bottom: y + height / 2,
+          })),
           symbols: nearbySymbols(symbols(), projectAt, viewport, requests, projectSymbol),
         },
         previous,

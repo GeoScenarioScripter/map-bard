@@ -1,8 +1,8 @@
 import type { ResolvedTheme } from '@mapbard/schema';
 import type { Map as LibreMap } from 'maplibre-gl';
-import type { Group, Scene } from 'three';
+import type { Group, Scene, Matrix4 } from 'three';
 import type { TierFactory } from '../../tiers.js';
-import type { CompiledLayer } from '../../types.js';
+import type { CompiledLayer, ModelBounds } from '../../types.js';
 import { modelCache } from './assets.js';
 import { customLayer, originTransform } from './adapter.js';
 import { elevationQueue } from './elevation.js';
@@ -17,6 +17,7 @@ type State = {
 };
 type Draw = {
   group: Group;
+  modelBounds?: (projection: Matrix4, width: number, height: number) => ModelBounds[];
   update: (state: Readonly<State> & { opacity: number }) => void;
   dispose: () => void;
 };
@@ -183,6 +184,18 @@ export function createThreeTier(factories: {
       },
       staggerCount: stagger,
       setLayerFeatureValues: stagger,
+      modelBounds() {
+        const projection = adapter?.projection();
+        if (!projection) return [];
+        const { clientWidth, clientHeight } = map.getCanvas();
+        const bounds: ModelBounds[] = [];
+        for (const { draw } of bindings.values()) {
+          if (draw?.group.visible && draw.modelBounds)
+            for (const box of draw.modelBounds(projection, clientWidth, clientHeight))
+              bounds.push(box);
+        }
+        return bounds;
+      },
       invalidate: ready.dirty,
       whenDrawn: ready.whenDrawn,
       dispose() {

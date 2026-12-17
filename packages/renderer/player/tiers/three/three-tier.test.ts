@@ -1,5 +1,5 @@
 import { describe, it, vi, expect } from 'vitest';
-import { Group } from 'three';
+import { Group, Matrix4 } from 'three';
 import type { CompiledLayer } from '../../types.js';
 import type { TierContext } from '../../tiers.js';
 import { createThreeTier, type DrawFactory } from './three-tier.js';
@@ -7,12 +7,16 @@ import { customLayer } from './adapter.js';
 
 vi.mock('./adapter.js', () => ({
   originTransform: vi.fn(),
-  customLayer: vi.fn((_map, _origin, hooks) => ({ scene: new Group(), dispose: hooks.removed })),
+  customLayer: vi.fn((_map, _origin, hooks) => ({
+    scene: new Group(),
+    projection: () => new Matrix4(),
+    dispose: hooks.removed,
+  })),
 }));
 
 const context = () =>
   ({
-    map: { triggerRepaint: vi.fn() },
+    map: { triggerRepaint: vi.fn(), getCanvas: () => ({ clientWidth: 100, clientHeight: 200 }) },
     data: { points: {} },
     story: { theme: { light: {} }, scenes: [{ id: 's', camera: { center: [0, 0] } }] },
     MercatorCoordinate: {},
@@ -60,6 +64,31 @@ describe('three binding lifetime', () => {
     tier.dispose();
     expect(east.dispose).toHaveBeenCalledTimes(1);
   });
+  it('only projects visible bindings on request and releases their bounds', async () => {
+    const box = {
+      featureId: 'west',
+      layerId: 'model1',
+      x: 40,
+      y: 20,
+      radius: 5,
+      width: 8,
+      height: 6,
+    };
+    const draw = { ...output(), modelBounds: vi.fn(() => [box]) };
+    const tier = createThreeTier({ models: () => draw, particles: output })(context());
+    tier.bindLayer(layer);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(draw.modelBounds).not.toHaveBeenCalled();
+    expect(tier.modelBounds?.()).toEqual([box]);
+    expect(draw.modelBounds).toHaveBeenCalledWith(expect.any(Matrix4), 100, 200);
+    tier.setControl('model1', 'visibility', false);
+    expect(tier.modelBounds?.()).toEqual([]);
+    tier.setControl('model1', 'visibility', true);
+    tier.dispose();
+    expect(tier.modelBounds?.()).toEqual([]);
+    expect(draw.modelBounds).toHaveBeenCalledTimes(1);
+  });
+
   it('never attaches a cancelled draw to a new binding with the same ID', async () => {
     const stale = output(),
       current = output();

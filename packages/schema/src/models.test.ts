@@ -4,6 +4,7 @@ import {
   ModelProfileSchema,
   ModelResourceSchema,
   CompiledBundleSchema,
+  CompiledModelLayerSchema,
   projectJsonSchema,
 } from './index.js';
 const profile = {
@@ -56,6 +57,17 @@ describe('model resources', () => {
       { attribution: { ...attribution, url: 'file:///x' } },
     ])
       expect(ModelResourceSchema.safeParse({ ...resource, ...changes }).success).toBe(false);
+  });
+  it('distinguishes native GeoJSON IDs from a declared feature property', () => {
+    const model = { assetId: 'panel', headingDegrees: 0, parts: [], featureIds: ['1'] };
+    expect(CompiledModelLayerSchema.parse(model)).toEqual(model);
+    const byProperty = { ...model, featureIdProperty: 'station_code' };
+    expect(CompiledModelLayerSchema.parse(byProperty)).toEqual(byProperty);
+    for (const featureIdProperty of ['', 1, null]) {
+      expect(CompiledModelLayerSchema.safeParse({ ...model, featureIdProperty }).success).toBe(
+        false,
+      );
+    }
   });
   it('matches payload, tier and index to the generated file list', () => {
     const sha256 = 'sha256:' + 'a'.repeat(64);

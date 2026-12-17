@@ -161,6 +161,8 @@ export const CompiledModelLayerSchema = z
         (parts) => new Set(parts.map((part) => part.nodeIndex)).size === parts.length,
         'Bind each node once.',
       ),
+    /** When omitted, read the GeoJSON feature id directly. */
+    featureIdProperty: IdSchema.optional(),
     featureIds: z
       .array(IdSchema)
       .min(1)

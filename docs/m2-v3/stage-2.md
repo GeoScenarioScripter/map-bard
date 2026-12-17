@@ -59,6 +59,15 @@ updated from the same commit. Do not add a private copy of a contract.
 
 ## Integration design
 
+**Shared contract amendment during 2.2.** The compiled resource table
+does not identify the property used for feature IDs. For a model whose
+data declaration uses `featureId.method: "property"`, the 3.1B compiler
+must set `model.featureIdProperty` to that property. Omit it for native
+GeoJSON IDs. Publication and drawing must resolve the declared key as
+an own property and stringify safe integer IDs just as the core does.
+Do not guess keys or fall back to row order. Existing stories and the
+two native-ID panel specimens need no additional fields.
+
 ```text
 mapbard.json + story.json + local GLBs
   → 2.2B read, hash, profile and compare to lock

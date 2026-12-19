@@ -297,7 +297,7 @@
       "annotations": [
         {
           "id": "hancock-2024",
-          "text": "Hancock: 5,580 ft³/s on 2024-10-01",
+          "text": "Hancock: 5,580 ft³/s",
           "at": [-78.17788888888889, 39.69755555555555],
           "target": {
             "kind": "features",
@@ -307,7 +307,7 @@
         },
         {
           "id": "point-of-rocks-2024",
-          "text": "Point of Rocks: 23,600 ft³/s on 2024-10-01",
+          "text": "Point of Rocks: 23,600 ft³/s",
           "at": [-77.5431111111111, 39.273583333333335],
           "target": {
             "kind": "features",
@@ -317,7 +317,7 @@
         },
         {
           "id": "little-falls-2024",
-          "text": "Little Falls: 17,300 ft³/s on 2024-10-01",
+          "text": "Little Falls: 17,300 ft³/s",
           "at": [-77.12763888888888, 38.949777777777776],
           "target": {
             "kind": "features",
@@ -330,7 +330,7 @@
     {
       "id": "compare-2025",
       "title": "The same gauges, one year later",
-      "narration": "On 2025-10-01, daily means fell to 580 ft³/s at Hancock, 2,020 ft³/s at Point of Rocks and 1,800 ft³/s at Little Falls. The dots thin as columns shrink. Pale outlines mark the 2024 heights. Two days cannot establish a trend or a cause.",
+      "narration": "On 2025-10-01, daily means were 580 ft³/s at Hancock, 2,020 ft³/s at Point of Rocks and 1,800 ft³/s at Little Falls. The dots thin as the columns shrink. Translucent columns show 2024 heights. Two days cannot establish a trend or a cause.",
       "content": {
         "semantics": "Published daily mean discharge at the same stations on 2025-10-01.",
         "attribute": "daily_mean_discharge in ft^3/s",
@@ -420,8 +420,8 @@
         }
       ],
       "camera": {
-        "center": [-77.65, 39.33],
-        "zoom": 8.7,
+        "center": [-77.63, 39.24],
+        "zoom": 8.55,
         "pitch": 45,
         "bearing": 0
       },

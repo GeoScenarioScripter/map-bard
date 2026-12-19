@@ -1,0 +1,257 @@
+{
+  "formatVersion": "0.2.0",
+  "scenes": [
+    {
+      "id": "ridges",
+      "title": "Three turbines, one scale",
+      "narration": "Near the Allegheny Front, how far do the blades reach? Compare one turbine at each of three projects on the same scale. Each ground ring is 100 m across.",
+      "camera": {
+        "center": [-79.15, 39.665],
+        "zoom": 9.1,
+        "pitch": 15
+      },
+      "transitionIn": "cut",
+      "layers": [
+        {
+          "id": "border",
+          "sourceId": "boundaries",
+          "technique": "line",
+          "constant": {
+            "color": "#739ab4",
+            "opacity": 0.65
+          }
+        },
+        {
+          "id": "locator",
+          "sourceId": "turbines",
+          "technique": "point",
+          "constant": {
+            "radius": 6
+          }
+        }
+      ],
+      "annotations": [
+        {
+          "id": "site-0",
+          "at": [-79.394096, 39.913994],
+          "text": "Mill Run · PA",
+          "target": {
+            "kind": "features",
+            "sourceId": "turbines",
+            "featureIds": ["wt-3012452"]
+          }
+        },
+        {
+          "id": "site-1",
+          "at": [-79.260696, 39.426891],
+          "text": "Criterion · MD",
+          "target": {
+            "kind": "features",
+            "sourceId": "turbines",
+            "featureIds": ["wt-3135905"]
+          }
+        },
+        {
+          "id": "site-2",
+          "at": [-78.901131, 39.584255],
+          "text": "Dan’s Mountain · MD",
+          "target": {
+            "kind": "features",
+            "sourceId": "turbines",
+            "featureIds": ["wt-3136955"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mill-run",
+      "title": "A rotor inside the ring",
+      "narration": "Mill Run, Pennsylvania. The project dates to 2001. This turbine’s hub sits 65 m above ground. Its blades sweep a circle 70.5 m across, narrower than the ring.",
+      "camera": {
+        "center": [-79.394096, 39.914894],
+        "zoom": 17.03478,
+        "pitch": 55,
+        "bearing": 0
+      },
+      "transitionIn": "cut",
+      "layers": [
+        {
+          "id": "reference",
+          "sourceId": "rings",
+          "technique": "line",
+          "filter": {
+            "attribute": "p_name",
+            "op": "==",
+            "value": "Mill Run Windpower LLC"
+          },
+          "constant": {
+            "color": "#d9ad65",
+            "opacity": 0.85
+          }
+        },
+        {
+          "id": "turbine",
+          "sourceId": "turbines",
+          "technique": "model",
+          "filter": {
+            "attribute": "p_name",
+            "op": "==",
+            "value": "Mill Run Windpower LLC"
+          },
+          "model": {
+            "assetId": "turbine",
+            "headingDegrees": 163,
+            "parts": {
+              "tower": {
+                "heightAttribute": "t_hh"
+              },
+              "rotor": {
+                "diameterAttribute": "t_rd",
+                "spinAxis": "z"
+              }
+            }
+          }
+        }
+      ],
+      "annotations": [
+        {
+          "id": "diameter-0",
+          "at": [-79.394096, 39.913994],
+          "text": "70.5 m rotor",
+          "target": {
+            "kind": "features",
+            "sourceId": "turbines",
+            "featureIds": ["wt-3012452"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "criterion",
+      "title": "Across the 100 m mark",
+      "narration": "Criterion, Maryland. The project began in 2010. This turbine had a partial retrofit in 2023. The database now lists an 80 m hub and a 116 m rotor.",
+      "camera": {
+        "center": [-79.260696, 39.427791],
+        "zoom": 17.04495,
+        "pitch": 55,
+        "bearing": 0
+      },
+      "transitionIn": "cut",
+      "layers": [
+        {
+          "id": "reference",
+          "sourceId": "rings",
+          "technique": "line",
+          "filter": {
+            "attribute": "p_name",
+            "op": "==",
+            "value": "Criterion"
+          },
+          "constant": {
+            "color": "#d9ad65",
+            "opacity": 0.85
+          }
+        },
+        {
+          "id": "turbine",
+          "sourceId": "turbines",
+          "technique": "model",
+          "filter": {
+            "attribute": "p_name",
+            "op": "==",
+            "value": "Criterion"
+          },
+          "model": {
+            "assetId": "turbine",
+            "headingDegrees": 163,
+            "parts": {
+              "tower": {
+                "heightAttribute": "t_hh"
+              },
+              "rotor": {
+                "diameterAttribute": "t_rd",
+                "spinAxis": "z"
+              }
+            }
+          }
+        }
+      ],
+      "annotations": [
+        {
+          "id": "diameter-1",
+          "at": [-79.260696, 39.426891],
+          "text": "116 m rotor",
+          "target": {
+            "kind": "features",
+            "sourceId": "turbines",
+            "featureIds": ["wt-3135905"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dans-mountain",
+      "title": "More than twice the span",
+      "narration": "Dan’s Mountain, Maryland. This 2025 project has a turbine with a 117 m hub and a 158 m rotor. Its span more than doubles Mill Run’s. These three records alone cannot establish a trend.",
+      "camera": {
+        "center": [-78.901131, 39.585155],
+        "zoom": 17.04168,
+        "pitch": 55,
+        "bearing": 0
+      },
+      "transitionIn": "cut",
+      "layers": [
+        {
+          "id": "reference",
+          "sourceId": "rings",
+          "technique": "line",
+          "filter": {
+            "attribute": "p_name",
+            "op": "==",
+            "value": "Dan's Mountain Wind"
+          },
+          "constant": {
+            "color": "#d9ad65",
+            "opacity": 0.85
+          }
+        },
+        {
+          "id": "turbine",
+          "sourceId": "turbines",
+          "technique": "model",
+          "filter": {
+            "attribute": "p_name",
+            "op": "==",
+            "value": "Dan's Mountain Wind"
+          },
+          "model": {
+            "assetId": "turbine",
+            "headingDegrees": 163,
+            "parts": {
+              "tower": {
+                "heightAttribute": "t_hh"
+              },
+              "rotor": {
+                "diameterAttribute": "t_rd",
+                "spinAxis": "z"
+              }
+            }
+          }
+        }
+      ],
+      "annotations": [
+        {
+          "id": "diameter-2",
+          "at": [-78.901131, 39.584255],
+          "text": "158 m rotor",
+          "target": {
+            "kind": "features",
+            "sourceId": "turbines",
+            "featureIds": ["wt-3136955"]
+          }
+        }
+      ]
+    }
+  ],
+  "sharedScales": []
+}

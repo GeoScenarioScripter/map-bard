@@ -1,0 +1,131 @@
+{
+  "formatVersion": "0.2.0",
+  "id": "allegheny-front",
+  "title": "How wide is the sweep?",
+  "intent": "Compare three turbine designs near the Allegheny Front using reported hub heights and rotor diameters at a common map scale.",
+  "theme": {
+    "preset": "night"
+  },
+  "basemap": {
+    "provider": "openfreemap",
+    "style": "dark",
+    "labels": "minimal",
+    "terrain": {
+      "provider": "mapterhorn",
+      "exaggeration": 1
+    },
+    "fallback": [
+      "versatiles"
+    ],
+    "sky": true
+  },
+  "resources": {
+    "data": [
+      {
+        "id": "turbines",
+        "kind": "geojson",
+        "path": "data/turbines.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [
+          {
+            "name": "p_name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "role": "category",
+            "level": "nominal",
+            "unit": null,
+            "label": "Wind project"
+          },
+          {
+            "name": "t_hh",
+            "observedType": "number",
+            "inferredLevel": "ratio",
+            "role": "quantity",
+            "level": "ratio",
+            "unit": "m",
+            "label": "Hub height"
+          },
+          {
+            "name": "t_rd",
+            "observedType": "number",
+            "inferredLevel": "ratio",
+            "role": "quantity",
+            "level": "ratio",
+            "unit": "m",
+            "label": "Rotor diameter"
+          }
+        ],
+        "attribution": {
+          "label": "U.S. Wind Turbine Database v9.1 (September 28, 2026)",
+          "url": "https://doi.org/10.5066/F7TX3DN0",
+          "creator": "U.S. Geological Survey, American Clean Power Association and Lawrence Berkeley National Laboratory",
+          "license": "Public domain",
+          "accessedAt": "2026-11-09T00:00:00Z",
+          "qualification": "Map services and data are available from U.S. Wind Turbine Database, provided by the U.S. Geological Survey, American Clean Power Association, and Lawrence Berkeley National Laboratory via https://energy.usgs.gov/uswtdb. Three selected turbines. Specification and location confidence codes are 3 of 3. Project years may be estimates. Positions and dimensions are not surveyed here."
+        },
+        "name": "Three wind turbines"
+      },
+      {
+        "id": "rings",
+        "kind": "geojson",
+        "path": "data/rings.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [
+          {
+            "name": "p_name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "role": "category",
+            "level": "nominal",
+            "unit": null,
+            "label": "Wind project"
+          }
+        ],
+        "attribution": {
+          "label": "MapBard reference circles",
+          "qualification": "A horizontal diameter of 100 m around each USWTDB position gives a common scale. The ring is a graphic guide, independent of the physical installation."
+        },
+        "name": "100 m reference circles"
+      },
+      {
+        "id": "boundaries",
+        "kind": "geojson",
+        "path": "data/boundaries.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [],
+        "attribution": {
+          "label": "U.S. Census Bureau 2024 generalized state boundaries",
+          "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/Generalized_ACS2024/State_County/MapServer/8",
+          "license": "U.S. public domain",
+          "qualification": "Regional outline segments from the Potomac context layer. For orientation only."
+        },
+        "name": "State boundaries"
+      }
+    ],
+    "media": [],
+    "models": [
+      {
+        "id": "turbine",
+        "kind": "glb",
+        "path": "assets/turbine.glb",
+        "attribution": {
+          "label": "Wind turbine by MapBard",
+          "license": "CC0-1.0",
+          "url": "https://github.com/GeoScenarioScripter/map-bard"
+        }
+      }
+    ]
+  }
+}

@@ -53,6 +53,21 @@ complete profiles still draw. The traced switch settled in about six
 seconds. Both the 96-query / 5 ms chunk bounds and the 10 s and 15 s
 readiness deadlines are unchanged.
 
+### Checks after the merge
+
+- Windows, Node 24.12.0 and pnpm 9.15.0. Frozen offline install,
+  recursive build, lint, installed tarballs and the first-slice build
+  passed. All 490 tests passed at `2752fe5`, including 465 package,
+  18 integration, three workload and four Playwright tests. The first
+  full run had reproduced the terrain timeout before the fix.
+- Static checks and both online and offline builds passed for all three
+  projects. The combined bundle is 589,547 bytes gzip, with 417,249
+  bytes of core and 172,298 bytes in the optional three tier.
+- The agents reviewed desktop and phone Playwright screenshots. The
+  final Potomac stubs each passed 24 captures and 134 flight samples.
+  The wind story passed 72 captures over offline, stub and unavailable
+  modes. Final integrated reports live under the ignored `out/review/`.
+
 ## Remaining checkpoints
 
 Wave 4.2 covers isolated Linux captures, the visual CI matrix, live

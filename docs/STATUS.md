@@ -28,7 +28,8 @@ and [Stage 2](m2-v3/stage-2.md#wave-22-as-built) passed on the local
 integration branch. [Wave 3.1](m2-v3/stage-3.md#wave-31-as-built) passed locally.
 [Wave 3.2](m2-v3/stage-3.md#wave-32-as-built) is integrated locally.
 The owner accepted the Stage 3 timings on 2026-12-19 and approved the
-credited USWTDB subset. [Stage 4](m2-v3/stage-4.md) is active. Release versions have
+credited USWTDB subset. [Wave 4.1](m2-v3/stage-4.md#wave-41-integration)
+passed locally. Wave 4.2 is active. Release versions have
 not been applied and 0.3.0 has not been published.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
@@ -49,6 +50,11 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   18 Linux goldens. Visual QA and callout placement use the projected
   bounds of visible models. `node scripts/three-probe.mjs` compares the
   animated workloads with blank-page frame intervals.
+- [Potomac atlas](../examples/projects/potomac/README.md) and
+  [night](../examples/projects/potomac-night/README.md) animate discharge
+  density and column height together. [Allegheny Front](../examples/projects/allegheny-front/README.md)
+  compares three credited USWTDB records at a common ground scale with
+  100 m reference rings. All three projects build online and offline.
 
 - `@mapbard/schema`: strict Zod contracts for project 0.1, GeoNarrative 0.1,
   design, compiled spec and diagnostics.
@@ -251,6 +257,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
+
+- 2026-12-19: The owner accepted the 60 Hz baseline result and credited USWTDB subset. Integrated Wave 4.1 at `2752fe5` on `codex/v3-acceptance` with two Potomac themes, three turbines, phone layout and terrain readiness fixes. Build, 490 tests, lint, package smoke, both build modes and static checks passed. Next, Wave 4.2 visual acceptance, timings and scoring.
 
 - 2026-12-17: V3 Wave 3.2 integrated at `cb62171` on `codex/v3-techniques`. Added projected model QA, the synthetic gallery and hardware probes. Build, 486 tests, lint, tarball smoke, Potomac comparisons, 54 Linux captures and 18 exact goldens passed. Both workloads and the blank page measured 16.9 ms p99 at 60 Hz. Next, repeat the 16.7 ms gate on a higher-refresh display.
 

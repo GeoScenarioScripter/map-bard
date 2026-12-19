@@ -19,19 +19,26 @@ export function elevationQueue(
     now = () => performance.now(),
     request = globalThis.requestAnimationFrame?.bind(globalThis),
   } = options;
-  // Sampling does not need to draw the whole map. Schedule one bounded slice
-  // per animation frame even while software WebGL is otherwise idle.
-  let scheduled: number | undefined;
+  // During movement, yield to drawing after each slice. Once MapLibre
+  // settles, let the final profile progress independently of GPU speed.
+  let cancel: (() => void) | undefined;
   function schedule() {
-    if (scheduled !== undefined || !request) return;
-    scheduled = request(() => {
-      scheduled = undefined;
+    if (cancel || !request) return;
+    const run = () => {
+      cancel = undefined;
       try {
         frame();
       } catch (error) {
         options.fail?.(Error('Elevation sampling failed: ' + String(error)));
       }
-    });
+    };
+    if (final) {
+      const id = request(run);
+      cancel = () => cancelAnimationFrame(id);
+    } else {
+      const id = setTimeout(run, 0);
+      cancel = () => clearTimeout(id);
+    }
   }
   const cache = new Map<string, Sample>();
   const subscribers = new Set<Subscription>();
@@ -58,14 +65,17 @@ export function elevationQueue(
   }
   function idle() {
     if (!final) return;
+    // A partial pass spans older tile sets. Keep the last complete profile
+    // on screen and start over with the settled tiles.
+    index = batch.length;
     final = false;
     refresh = true;
     schedule();
     dirty();
   }
   function release() {
-    if (scheduled !== undefined) cancelAnimationFrame(scheduled);
-    scheduled = undefined;
+    cancel?.();
+    cancel = undefined;
     map.off('sourcedata', source);
     map.off('zoom', moved);
     map.off('idle', idle);

@@ -179,8 +179,12 @@ export function createThreeTier(factories: {
         else if (property === 'morph' && b.layer.particles?.fromRuntimeId) b.state.morph = value;
         else throw Error('Unsupported three track ' + property);
         update(b);
-        if (property === 'phase') repaint();
-        else ready.dirty();
+        // A loop advances even while terrain loads. Avoid forcing a full
+        // map render for each tick of a still-incomplete elevation pass.
+        // Camera and tile changes still draw, as does the completed profile.
+        if (property === 'phase') {
+          if (!terrain.pending()) repaint();
+        } else ready.dirty();
       },
       staggerCount: stagger,
       setLayerFeatureValues: stagger,

@@ -125,6 +125,27 @@ describe('shared elevation queue', () => {
     expect(duplicate).toHaveBeenCalledTimes(1);
     expect(listeners.size).toBe(0);
   });
+  it('restarts a partial profile at idle without publishing stale elevations', () => {
+    const { map, listeners, setHeight, query } = sampleMap();
+    const receive = vi.fn();
+    const queue = elevationQueue(map, vi.fn(), { now: () => 0 });
+    queue.subscribe(
+      Array.from({ length: 100 }, (_, i) => [i, 0]),
+      receive,
+      new AbortController().signal,
+    );
+    queue.frame();
+    setHeight(12);
+    listeners.get('idle')!();
+    queue.frame();
+    expect(query).toHaveBeenCalledTimes(192);
+    expect(receive).not.toHaveBeenCalled();
+    queue.frame();
+    expect(receive).toHaveBeenCalledTimes(1);
+    expect(receive).toHaveBeenCalledWith(Array(100).fill(12));
+    expect(queue.pending()).toBeUndefined();
+    queue.dispose();
+  });
   it('retains the last complete sample through unavailable terrain and uses a time bound', () => {
     const { map, query, listeners, setHeight } = sampleMap();
     let time = 0;

@@ -1,0 +1,185 @@
+{
+  "lockVersion": "0.2.0",
+  "projectId": "allegheny-front",
+  "revision": 1,
+  "inputs": {
+    "manifestSha256": "sha256:2cac56b7a04cc6efb0f5b6a8a62c78ade0abc4f623936db330c10bcbc2762e8d",
+    "storySha256": "sha256:1410ad97d1f3737e9fd965a8cdbd250ebee74f883739410897fb9c086541104e",
+    "resources": [
+      {
+        "id": "boundaries",
+        "sha256": "sha256:d0df9ef075268b95afb70e6d8de794f019e21e40a5cd8cc82f8091bed902d71b"
+      },
+      {
+        "id": "rings",
+        "sha256": "sha256:afd205d9fa1b7aae3fbb36a58a06de3e5e99658ba0db1bf5859db55e29a2c9da"
+      },
+      {
+        "id": "turbine",
+        "sha256": "sha256:b450fdaca84f4d2213d1ced5f360144d022c41acc95f928da7c45e1a063461cf"
+      },
+      {
+        "id": "turbines",
+        "sha256": "sha256:ae2fedc2ab8d79f1d4b55e0f85ca8b22c6c06acd81db961ae5aad49c27d7043c"
+      }
+    ]
+  },
+  "modelProfiles": {
+    "turbine": {
+      "bytes": 5764,
+      "triangles": 188,
+      "bounds": {
+        "min": [
+          -50.453125,
+          0,
+          -7.50009764
+        ],
+        "max": [
+          50.453125,
+          137.9980469,
+          6.19999981
+        ]
+      },
+      "namedNodes": [
+        {
+          "index": 0,
+          "name": "turbine"
+        },
+        {
+          "index": 1,
+          "name": "tower"
+        },
+        {
+          "index": 2,
+          "name": "nacelle"
+        },
+        {
+          "index": 3,
+          "name": "rotor"
+        },
+        {
+          "index": 4,
+          "name": "hub"
+        },
+        {
+          "index": 5,
+          "name": "blades"
+        }
+      ],
+      "textures": [],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization"
+      ],
+      "extensionsRequired": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization"
+      ]
+    }
+  },
+  "profiles": {
+    "turbines": {
+      "geometryType": "point",
+      "featureCount": 3,
+      "attributes": [
+        {
+          "name": "p_name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Mill Run Windpower LLC",
+            "Criterion",
+            "Dan's Mountain Wind"
+          ]
+        },
+        {
+          "name": "t_hh",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            65,
+            80,
+            117
+          ]
+        },
+        {
+          "name": "t_rd",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            70.5,
+            116,
+            158
+          ]
+        }
+      ],
+      "extent": [
+        -79.394096,
+        39.426891,
+        -78.901131,
+        39.913994
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "p_name": {
+          "present": 3,
+          "missing": 0
+        },
+        "t_hh": {
+          "present": 3,
+          "missing": 0,
+          "min": 65,
+          "max": 117
+        },
+        "t_rd": {
+          "present": 3,
+          "missing": 0,
+          "min": 70.5,
+          "max": 158
+        }
+      }
+    },
+    "rings": {
+      "geometryType": "line",
+      "featureCount": 3,
+      "attributes": [
+        {
+          "name": "p_name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Mill Run Windpower LLC",
+            "Criterion",
+            "Dan's Mountain Wind"
+          ]
+        }
+      ],
+      "extent": [
+        -79.39468225,
+        39.42644134,
+        -78.90054755,
+        39.91444366
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "p_name": {
+          "present": 3,
+          "missing": 0
+        }
+      }
+    },
+    "boundaries": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [],
+      "extent": [
+        -80.99680400033611,
+        38.30169399978513,
+        -77.00139699990385,
+        40.99544499999247
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {}
+    }
+  }
+}

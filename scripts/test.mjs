@@ -16,6 +16,7 @@ const steps = [
       'tests/potomac-variants.test.mjs',
       'tests/migration-flows.test.mjs',
       'tests/v3-foundation.test.mjs',
+      'tests/v3-stories.test.mjs',
       // Agent worktrees under .claude/ hold their own copies of these tests.
       '--exclude',
       '**/.claude/**',

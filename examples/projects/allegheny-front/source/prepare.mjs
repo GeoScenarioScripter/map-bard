@@ -28,7 +28,12 @@ if (argv[2]) {
   });
   writeFileSync(original, [header, ...selected, ''].join('\n'));
 }
-const [header, ...rows] = readFileSync(original, 'utf8').trimEnd().split('\n');
+const [header, ...rows] = pinned(
+  original,
+  '36916073aeb43f5a02fb8293723d2b1bc250adb7e1f0c45e6d65e9f8824abb70',
+)
+  .trimEnd()
+  .split('\n');
 const features = rows.map((line, i) => {
   // These three rows have no quoted fields.
   assert.ok(!line.includes('"'));

@@ -4,7 +4,8 @@
   "title": "How wide is the sweep?",
   "intent": "Compare three turbine designs near the Allegheny Front using reported hub heights and rotor diameters at a common map scale.",
   "theme": {
-    "preset": "night"
+    "preset": "night",
+    "light": { "azimuth": 190, "intensity": 0.55, "altitude": 32, "color": "#fff8e7" }
   },
   "basemap": {
     "provider": "openfreemap",
@@ -14,9 +15,7 @@
       "provider": "mapterhorn",
       "exaggeration": 1
     },
-    "fallback": [
-      "versatiles"
-    ],
+    "fallback": ["versatiles"],
     "sky": true
   },
   "resources": {
@@ -65,7 +64,7 @@
           "creator": "U.S. Geological Survey, American Clean Power Association and Lawrence Berkeley National Laboratory",
           "license": "Public domain",
           "accessedAt": "2026-11-09T00:00:00Z",
-          "qualification": "Map services and data are available from U.S. Wind Turbine Database, provided by the U.S. Geological Survey, American Clean Power Association, and Lawrence Berkeley National Laboratory via https://energy.usgs.gov/uswtdb. Three selected turbines. Specification and location confidence codes are 3 of 3. Project years may be estimates. Positions and dimensions are not surveyed here."
+          "qualification": "Map services and data are available from U.S. Wind Turbine Database, provided by the U.S. Geological Survey, American Clean Power Association, and Lawrence Berkeley National Laboratory via https://energy.usgs.gov/uswtdb. Three selected turbines. Specification and location confidence codes are 3 of 3. Project years may be estimates. Locations are approximate. Heading and rotation are illustrative. The model uses the reported dimensions for the hub height and rotor diameter only."
         },
         "name": "Three wind turbines"
       },

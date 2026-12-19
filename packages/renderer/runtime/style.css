@@ -680,6 +680,16 @@ h3 {
     flex: 1 1 150px;
     min-width: 0;
   }
+  /* Keep the density qualification visible beside a photo or a change key. */
+  .mb-legend-host:has(.mb-legend--heights):has(.mb-legend--particles) {
+    padding: 8px 10px;
+    line-height: 1.3;
+  }
+  .mb-legend-host:has(.mb-legend--particles) .mb-legend--change > ul:first-of-type {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 12px;
+  }
   /* a basemap notice is a thin strip of its own, so the legend and media keep one row
      below it and the rail never has to scroll a panel out of view */
   #mb-basemap-notice {

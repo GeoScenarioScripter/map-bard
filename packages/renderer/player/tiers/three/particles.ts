@@ -57,13 +57,14 @@ const fragmentShader = `
 precision highp float;
 in float weight;
 uniform vec3 ink, halo;
+uniform float coreRadiusSquared;
 uniform float opacity;
 out vec4 color;
 void main() {
   vec2 delta=gl_PointCoord*2.-1.;
   float r=dot(delta,delta);
   if(r>1.)discard;
-  float core=1.-smoothstep(0.3,0.52,r);
+  float core=1.-smoothstep(coreRadiusSquared,coreRadiusSquared+0.22,r);
   float edge=1.-smoothstep(0.72,1.,r);
   float alpha=mix(0.85*edge,1.,core)*weight*opacity;
   color=vec4(mix(halo,ink,core)*alpha,alpha);
@@ -166,6 +167,9 @@ export const particles: DrawFactory = ({ layer, data, map, theme, origin, sample
     morph: { value: 1 },
     opacity: { value: 1 },
     size: { value: 4 },
+    // A wider ink centre survives the light paper and thin river line in atlas.
+    // Keep the same outer diameter, halo and spacing as the other themes.
+    coreRadiusSquared: { value: atlas ? 0.47 : 0.3 },
     ink: { value: new Color(night ? '#fff3c4' : atlas ? '#9a3b1c' : theme.colors.accent) },
     halo: { value: new Color(night ? '#f2b84b' : atlas ? '#fbf5e8' : theme.colors.page) },
   };

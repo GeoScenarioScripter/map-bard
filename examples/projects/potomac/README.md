@@ -11,6 +11,12 @@ This format 0.2 project compares published USGS daily mean discharge at Hancock,
 
 The columns stand on the Mapterhorn terrain in online builds. Offline builds drop the terrain, so the columns stand on the flat map.
 
+## V3 river particles
+
+Moving dots follow the same 21 generalized river features as the camera flight. Each stretch takes the USGS daily mean at the nearest gauge by distance along the path. A stretch boundary lies halfway between projected gauges. The assignment is illustrative. Measurements exist only at the three stations, and the generalized line bridges gaps.
+
+Dot density is linear from zero to 23,600 ft³/s across both dates. The densest reach uses 23 px spacing at the reference zoom of 8.4. Travel direction and speed are illustrative. During the 2025 comparison, the same dots fade as the columns shrink. The pause button freezes the loop. Reduced motion holds the dots still. The limits and scope scenes omit the dots.
+
 ## Two variants
 
 The story comes in two looks that share every data file, the photograph and the story text:
@@ -46,8 +52,8 @@ Stop `preview` with Ctrl+C before building. Open `examples/projects/potomac/out/
 
 The shared height scale now maps 23,600 ft³/s to 60,000 m in all three
 height scenes, with constant 2.6 km column footprints. This display height
-is not water depth; values and proportions are unchanged. The comparison
-view is closer (zoom 8.7). Before ghosts use the theme foreground at 45%
+is not water depth; values and proportions are unchanged. V2 used a comparison
+zoom of 8.7. V3 uses 8.55 to clear the phone controls. Before ghosts use the theme foreground at 45%
 opacity. The river flight keeps a wider view (zoom 7.7, pitch 50°), then
 returns to a wide north-up overview before closing in, keeping gauges clear
 of the story panels at desktop and phone sizes. The closing pull-back starts

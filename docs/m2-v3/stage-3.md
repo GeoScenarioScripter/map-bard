@@ -156,13 +156,14 @@ the same GPU. The blank page measures scheduling at each viewport.
 | 10,000 particles | 16.9 ms | 16.9 ms | 1.4 ms | 1.9 ms |
 | 1,000 turbines | 16.9 ms | 16.9 ms | 1.9 ms | 2.0 ms |
 
-**Stage 3 remains open.** The normal command exited 1 twice. All four
+**Accepted by the owner on 2026-12-19.** The owner accepted 16.9 ms
+because the blank page measured the same at 60 Hz. The probe and
+its threshold are unchanged. The normal command exited 1 twice. All four
 workloads and both blank controls averaged 60 fps with 16.7 ms median,
 16.8 ms p95 and 16.9 ms p99, above the 16.7 ms p99 target. No interval
 exceeded 50 ms. Each workload registered 240 phase changes, 240 particle
 draws or 960 instanced turbine draws and zero remote requests. The final
-standard report is `run-kxtYgk`. Repeat the standard command alone on
-the reference laptop with a higher-refresh display before Stage 4.
+standard report is `run-kxtYgk`. This decision applies to the Stage 3 synthetic runs only.
 
 The last two columns come from the separate `--uncapped` diagnostic
 (`run-Yfe9Br`). Removing Chrome's frame cap changes scheduling for both
@@ -172,4 +173,4 @@ displayed frame rate nor GPU execution time and cannot pass the gate.
 Reports are local under `out/review/32/` and `out/three-probe/`. The
 Linux gallery files are under `out/review/31/linux/gallery-three-*`.
 No physical phone, live terrain, remote CI, push or publishing in this
-wave. The separate data terms review for 4.1B remains outstanding.
+wave. The owner approved the credited USWTDB v9.1 subset on 2026-12-19.

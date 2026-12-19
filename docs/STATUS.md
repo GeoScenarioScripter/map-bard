@@ -1,6 +1,6 @@
 # MapBard — Status
 
-**Updated 2026-12-17. [M2 — Visual Engine](visual-engine.md) is active; its
+**Updated 2026-12-19. [M2 — Visual Engine](visual-engine.md) is active; its
 execution plan is [m2-visual.md](m2-visual.md). Waves 1–4 are complete;
 V1 closed on 2026-10-23: the owner
 [scored](m2-scoring.md#owners-scores-and-named-defects) both Potomac
@@ -27,7 +27,8 @@ sessions). Stage 1 spikes are complete. The owner [approved the decisions](m2-v3
 and [Stage 2](m2-v3/stage-2.md#wave-22-as-built) passed on the local
 integration branch. [Wave 3.1](m2-v3/stage-3.md#wave-31-as-built) passed locally.
 [Wave 3.2](m2-v3/stage-3.md#wave-32-as-built) is integrated locally.
-The hardware frame target remains open. Release versions have
+The owner accepted the Stage 3 timings on 2026-12-19 and approved the
+credited USWTDB subset. [Stage 4](m2-v3/stage-4.md) is active. Release versions have
 not been applied and 0.3.0 has not been published.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
@@ -183,7 +184,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   the 10 s deadline, but individual SwiftShader callbacks reached 24.1 ms.
   The [Stage 3 hardware check](m2-v3/stage-3.md#hardware-timings) measured
   16.9 ms p99 on both workloads and the blank page at 60 Hz. The limit
-  remains 16.7 ms. Repeat on a faster display before Stage 4. Live V3
+  remains 16.7 ms for new measurements. The owner accepted this
+  specific baseline result on 2026-12-19. Live V3
   terrain and physical phone performance remain unverified.
   Main retains the uncommitted dependency edits from before Stage 2.
 

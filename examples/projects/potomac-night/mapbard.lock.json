@@ -1,10 +1,10 @@
 {
   "lockVersion": "0.2.0",
   "projectId": "potomac-daily-discharge",
-  "revision": 10,
+  "revision": 11,
   "inputs": {
     "manifestSha256": "sha256:62079a73b670409c901830d8ccc1e0be15ec8ecdb1994a10a759bea227644e83",
-    "storySha256": "sha256:574817b9f2c2f29c3a0ea0325c957bd052635fb715ebafd2a19a72bb11d89cb4",
+    "storySha256": "sha256:d873e56f9af44f2d41b03eb2dcfef4b596668575d42753a334950b647824b91c",
     "resources": [
       {
         "id": "potomac-2024",

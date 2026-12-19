@@ -7,7 +7,7 @@ import { argv } from 'node:process';
 import assert from 'node:assert/strict';
 
 const local = (name) => new URL(name, import.meta.url);
-const ids = ['3012452', '3135905', '3136955'];
+const ids = ['3012454', '3135912', '3137016'];
 const original = local('uswtdb-v9.1.csv');
 function pinned(file, digest) {
   const bytes = readFileSync(file);

@@ -1,10 +1,10 @@
 {
   "lockVersion": "0.2.0",
   "projectId": "allegheny-front",
-  "revision": 1,
+  "revision": 3,
   "inputs": {
-    "manifestSha256": "sha256:2cac56b7a04cc6efb0f5b6a8a62c78ade0abc4f623936db330c10bcbc2762e8d",
-    "storySha256": "sha256:1410ad97d1f3737e9fd965a8cdbd250ebee74f883739410897fb9c086541104e",
+    "manifestSha256": "sha256:e5120530bc220af534484b9db5c7b7f13c8c2dc2fe998f59d268f70623501020",
+    "storySha256": "sha256:26f771cdb603c0e4b7b1fe1812ec0aca597d3f9a897a70f6b279a27467a4c532",
     "resources": [
       {
         "id": "boundaries",
@@ -12,7 +12,7 @@
       },
       {
         "id": "rings",
-        "sha256": "sha256:afd205d9fa1b7aae3fbb36a58a06de3e5e99658ba0db1bf5859db55e29a2c9da"
+        "sha256": "sha256:6dd09f97ffa26a9bd325a447d152b5058a8b220a5d222bd387da935a4e21e0ac"
       },
       {
         "id": "turbine",
@@ -20,7 +20,7 @@
       },
       {
         "id": "turbines",
-        "sha256": "sha256:ae2fedc2ab8d79f1d4b55e0f85ca8b22c6c06acd81db961ae5aad49c27d7043c"
+        "sha256": "sha256:ba4b106d831923436d62b67e7365fe3e3999ebebd94f76b463bdae613344244f"
       }
     ]
   },
@@ -114,10 +114,10 @@
         }
       ],
       "extent": [
-        -79.394096,
-        39.426891,
-        -78.901131,
-        39.913994
+        -79.3918,
+        39.415718,
+        -78.885368,
+        39.916794
       ],
       "crs": "EPSG:4326",
       "attributeStats": {
@@ -155,10 +155,10 @@
         }
       ],
       "extent": [
-        -79.39468225,
-        39.42644134,
-        -78.90054755,
-        39.91444366
+        -79.39238628,
+        39.41526834,
+        -78.88478431,
+        39.91724366
       ],
       "crs": "EPSG:4326",
       "attributeStats": {

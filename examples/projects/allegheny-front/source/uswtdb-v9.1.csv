@@ -1,4 +1,4 @@
 case_id,faa_ors,faa_asn,usgs_pr_id,eia_id,t_state,t_county,t_fips,p_name,p_year,p_tnum,p_cap,t_manu,t_model,t_cap,t_hh,t_rd,t_rsa,t_ttlh,t_retrofit,t_retro_yr,t_offshore,t_conf_atr,t_conf_loc,t_img_date,t_img_src,xlong,ylat
-3012452,42-002681,2020-WTE-3974-OE,37659,55805,PA,Fayette County,42051,Mill Run Windpower LLC,2001,10,15,GE Wind,GE1.5-70.5,1500,65,70.5,3903.63,100.3,0,,0,3,3,9/13/2016,Vantor,-79.394096,39.913994
-3135905,24-020136,2022-WTE-2337-OE,26777,57300,MD,Garrett County,24023,Criterion,2010,28,64.4,GE Wind,GE2.3-116,2300,80,116,10568.32,138.1,1,2023,0,3,3,,Bing Maps Aerial,-79.260696,39.426891
-3136955,24-054575,2023-WTE-671-OE,,67962,MD,Allegany County,24001,Dan's Mountain Wind,2025,9,54.9,GE Wind,GE6.1-158,6100,117,158,19606.68,196,0,,0,3,3,6/23/2025,Planet,-78.901131,39.584255
+3012454,42-002683,2020-WTE-3976-OE,37661,55805,PA,Fayette County,42051,Mill Run Windpower LLC,2001,10,15,GE Wind,GE1.5-70.5,1500,65,70.5,3903.63,100.3,0,,0,3,3,9/13/2016,Vantor,-79.391800,39.916794
+3135912,24-020084,2022-WTE-2330-OE,26770,57300,MD,Garrett County,24023,Criterion,2010,28,64.4,GE Wind,GE2.3-116,2300,80,116,10568.32,138.1,1,2023,0,3,3,9/13/2016,Vantor,-79.279099,39.415718
+3137016,24-054569,2023-WTE-665-OE,,67962,MD,Allegany County,24001,Dan's Mountain Wind,2025,9,54.9,GE Wind,GE6.1-158,6100,117,158,19606.68,196,0,,0,3,3,6/23/2025,Planet,-78.885368,39.612747

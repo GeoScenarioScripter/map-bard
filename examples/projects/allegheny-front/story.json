@@ -4,7 +4,7 @@
     {
       "id": "ridges",
       "title": "Three turbines, one scale",
-      "narration": "Near the Allegheny Front, how far do the blades reach? Compare one turbine at each of three projects on the same scale. Each ground ring is 100 m across.",
+      "narration": "Compare one turbine at each of three wind projects near the Allegheny Front. Each gold ring measures 100 m across. Project start years are approximate.",
       "camera": {
         "center": [-79.15, 39.665],
         "zoom": 9.1,
@@ -33,43 +33,43 @@
       "annotations": [
         {
           "id": "site-0",
-          "at": [-79.394096, 39.913994],
+          "at": [-79.3918, 39.916794],
           "text": "Mill Run · PA",
           "target": {
             "kind": "features",
             "sourceId": "turbines",
-            "featureIds": ["wt-3012452"]
+            "featureIds": ["wt-3012454"]
           }
         },
         {
           "id": "site-1",
-          "at": [-79.260696, 39.426891],
+          "at": [-79.279099, 39.415718],
           "text": "Criterion · MD",
           "target": {
             "kind": "features",
             "sourceId": "turbines",
-            "featureIds": ["wt-3135905"]
+            "featureIds": ["wt-3135912"]
           }
         },
         {
           "id": "site-2",
-          "at": [-78.901131, 39.584255],
+          "at": [-78.885368, 39.612747],
           "text": "Dan’s Mountain · MD",
           "target": {
             "kind": "features",
             "sourceId": "turbines",
-            "featureIds": ["wt-3136955"]
+            "featureIds": ["wt-3137016"]
           }
         }
       ]
     },
     {
       "id": "mill-run",
-      "title": "A rotor inside the ring",
-      "narration": "Mill Run, Pennsylvania. The project dates to 2001. This turbine’s hub sits 65 m above ground. Its blades sweep a circle 70.5 m across, narrower than the ring.",
+      "title": "Mill Run · Pennsylvania",
+      "narration": "The database dates Mill Run to 2001. The hub sits 65 m above the ground. At 70.5 m across, the circle traced by the blade tips is narrower than the ring.",
       "camera": {
-        "center": [-79.394096, 39.914894],
-        "zoom": 17.03478,
+        "center": [-79.3918, 39.917694],
+        "zoom": 17.03472,
         "pitch": 55,
         "bearing": 0
       },
@@ -113,26 +113,15 @@
           }
         }
       ],
-      "annotations": [
-        {
-          "id": "diameter-0",
-          "at": [-79.394096, 39.913994],
-          "text": "70.5 m rotor",
-          "target": {
-            "kind": "features",
-            "sourceId": "turbines",
-            "featureIds": ["wt-3012452"]
-          }
-        }
-      ]
+      "annotations": []
     },
     {
       "id": "criterion",
-      "title": "Across the 100 m mark",
-      "narration": "Criterion, Maryland. The project began in 2010. This turbine had a partial retrofit in 2023. The database now lists an 80 m hub and a 116 m rotor.",
+      "title": "Criterion · Maryland",
+      "narration": "Criterion opened around 2010. This turbine had a partial retrofit in 2023. Its listed hub height is 80 m and the rotor now spans 116 m, wider than the ring.",
       "camera": {
-        "center": [-79.260696, 39.427791],
-        "zoom": 17.04495,
+        "center": [-79.279099, 39.416618],
+        "zoom": 17.04518,
         "pitch": 55,
         "bearing": 0
       },
@@ -176,26 +165,15 @@
           }
         }
       ],
-      "annotations": [
-        {
-          "id": "diameter-1",
-          "at": [-79.260696, 39.426891],
-          "text": "116 m rotor",
-          "target": {
-            "kind": "features",
-            "sourceId": "turbines",
-            "featureIds": ["wt-3135905"]
-          }
-        }
-      ]
+      "annotations": []
     },
     {
       "id": "dans-mountain",
-      "title": "More than twice the span",
-      "narration": "Dan’s Mountain, Maryland. This 2025 project has a turbine with a 117 m hub and a 158 m rotor. Its span more than doubles Mill Run’s. These three records alone cannot establish a trend.",
+      "title": "Dan’s Mountain · Maryland",
+      "narration": "At this 2025 project, the hub stands 117 m high. The 158 m rotor spans more than twice the diameter at Mill Run. Three examples alone cannot establish a trend.",
       "camera": {
-        "center": [-78.901131, 39.585155],
-        "zoom": 17.04168,
+        "center": [-78.885368, 39.613647],
+        "zoom": 17.04109,
         "pitch": 55,
         "bearing": 0
       },
@@ -239,18 +217,7 @@
           }
         }
       ],
-      "annotations": [
-        {
-          "id": "diameter-2",
-          "at": [-78.901131, 39.584255],
-          "text": "158 m rotor",
-          "target": {
-            "kind": "features",
-            "sourceId": "turbines",
-            "featureIds": ["wt-3136955"]
-          }
-        }
-      ]
+      "annotations": []
     }
   ],
   "sharedScales": []

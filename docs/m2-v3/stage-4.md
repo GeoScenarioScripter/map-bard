@@ -68,9 +68,67 @@ readiness deadlines are unchanged.
   The wind story passed 72 captures over offline, stub and unavailable
   modes. Final integrated reports live under the ignored `out/review/`.
 
+## Wave 4.2 hardware checks
+
+Measured offline publications serially with the public `probeFrames`
+function, installed Chrome 159.0.8154.110 and Intel Arc 140V via ANGLE
+D3D11. The display reported 120 Hz on 2026-12-19. Each viewport used
+device scale 1. The 390 × 844 viewport emulates touch on the same laptop.
+No physical phone was measured.
+
+| Publication | Desktop p99 | Phone p99 | Mean fps, desktop / phone |
+| --- | ---: | ---: | ---: |
+| Empty page | 8.5 ms | 8.5 ms | 120 / 120 |
+| Potomac atlas | 8.5 ms | 8.5 ms | 118 / 119.4 |
+| Potomac night | 8.5 ms | 8.5 ms | 119.2 / 119.4 |
+| Allegheny Front | 8.5 ms | 8.5 ms | 119.1 / 119.3 |
+
+All four Potomac camera tracks also measured 8.5 ms p99 in both
+variants and viewports. No interval exceeded 50 ms. The wind story
+uses cuts between locations. See `out/review/frames.json` locally and
+the [owner scoring sheet](../m2-scoring.md).
+
+The ordinary `node scripts/three-probe.mjs` stress test also passed
+without changing the threshold or disabling the frame cap. The empty
+page, 10,000 particles and 1,000 turbines measured 8.5 ms p99 in both
+viewports at 120 Hz. Local evidence is in
+`out/three-probe/run-Gc9ate/report.json`.
+
+## Wave 4.2 visual checks
+
+Commit `308ed7d` adds Allegheny Front and gallery-three to the CI
+visual matrix. The matrix now covers seven projects. Local Linux checks
+used the Playwright 1.64.1 Noble image without external networking.
+The updated examples and gallery-three passed offline and with
+providers unavailable. Other existing projects were outside this run.
+
+| Project | Offline comparisons | Unavailable captures | Live captures | Live flight samples |
+| --- | ---: | ---: | ---: | ---: |
+| Potomac atlas | 24 | 24 | 24 | 134 |
+| Potomac night | 24 | 24 | 24 | 134 |
+| Allegheny Front | 24 | 24 | 24 | 0 |
+| gallery-three | 18 | 18 | — | — |
+
+The three stories had zero measured noise across five runs. A fresh
+offline pass matched all 90 baselines at the unchanged pixel threshold.
+Of these, 88 PNGs matched byte for byte. Two night desktop end frames
+differed in 38 and 19 pixels, by at most 8 out of 255 per channel.
+No offline page requested a remote resource. The new baselines and
+reports were reviewed under `out/review/linux/`.
+
+On Windows all three final `check --visual --network live` reports had
+zero findings across desktop and emulated phone. The first wind run
+timed out on the initial desktop view of Mill Run. The first night run
+was interrupted before producing a report. Rerunning both serially
+passed on 2026-12-20 with the original timeout. Each river report
+included 114 terrain URLs, and the wind story included 212. All 18
+wind close-up captures checked one projected model. Inspected live
+screenshots for river placement, legends, labels and rotor visibility.
+Local reports are in `out/review/<project>-live/report.json`.
+
 ## Remaining checkpoints
 
-Wave 4.2 covers isolated Linux captures, the visual CI matrix, live
-terrain, installed Chrome timing and owner scoring of both Potomac
-variants (at least 83/100 each). Wave 4.3 covers release preparation.
-Push and publication require their own requests.
+The owner scores [both Potomac variants](../m2-scoring.md) separately.
+Each needs at least 83/100. Address named defects before Wave 4.3
+release preparation. Remote CI awaits an owner-requested push. No
+release changes were applied or published.

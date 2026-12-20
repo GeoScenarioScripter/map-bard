@@ -1,5 +1,39 @@
 # M2 — Potomac scoring sheets
 
+## V3 review — Wave 4.2 (prepared 2026-12-19)
+
+Owner scores are pending. Score [atlas](../examples/projects/potomac/README.md)
+and [night](../examples/projects/potomac-night/README.md) separately out of
+100. The acceptance target is at least 83 for **each** variant. Record any
+specific defects with the variant, scene, viewport and scroll position.
+
+| Area | Points | What to look for | Atlas | Night |
+| --- | ---: | --- | ---: | ---: |
+| Sense of place | 15 | Can you follow the river from Hancock to Little Falls and locate each gauge? | — | — |
+| Encoding clarity and honesty | 20 | Do dot density and column height tell the same story? Are units, dates, qualifications and the meaning of speed clear? | — | — |
+| Motion and camera | 15 | Check travel along the river, the 2025 transition, pause and reduced motion. | — | — |
+| Attention and annotation | 15 | Can you read the three gauge values and the changes without losing sight of their locations? | — | — |
+| Typography and layout | 15 | Check the photograph, legend, callouts and narration on wide and narrow screens. | — | — |
+| Depth and atmosphere | 10 | In the live view, do dots follow terrain and do old and new column heights remain distinguishable? | — | — |
+| Performance and polish | 10 | Check scrolling, zoom, loading and the unavailable-basemap experience. | — | — |
+| **Total** | **100** | **Target ≥ 83 for each variant** | **—** | **—** |
+
+Build the workspace first. Run each command from the repository root and
+open the local preview address it prints. Scroll through the first two
+scenes on desktop and phone, then check that the last two scenes are
+quiet. Try pausing during the comparison. Confirm that the text explains
+the limits of two daily observations.
+
+```sh
+node packages/cli/dist/bin.js --project examples/projects/potomac preview
+node packages/cli/dist/bin.js --project examples/projects/potomac-night preview
+```
+
+The [Allegheny Front comparison](../examples/projects/allegheny-front/README.md)
+has a separate visual and performance review. Check the same ground scale
+at each site and the 100 m reference ring. The Potomac rubric applies to
+the two river variants only.
+
 ## V2 review — step 5.4 (prepared 2026-11-08)
 
 The owner scored both variants on 2026-11-09: **86/100 each**, exceeding

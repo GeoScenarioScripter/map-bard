@@ -1,6 +1,6 @@
 # MapBard — Status
 
-**Updated 2026-12-19. [M2 — Visual Engine](visual-engine.md) is active; its
+**Updated 2026-12-20. [M2 — Visual Engine](visual-engine.md) is active; its
 execution plan is [m2-visual.md](m2-visual.md). Waves 1–4 are complete;
 V1 closed on 2026-10-23: the owner
 [scored](m2-scoring.md#owners-scores-and-named-defects) both Potomac
@@ -29,7 +29,9 @@ integration branch. [Wave 3.1](m2-v3/stage-3.md#wave-31-as-built) passed locally
 [Wave 3.2](m2-v3/stage-3.md#wave-32-as-built) is integrated locally.
 The owner accepted the Stage 3 timings on 2026-12-19 and approved the
 credited USWTDB subset. [Wave 4.1](m2-v3/stage-4.md#wave-41-integration)
-passed locally. Wave 4.2 is active. Release versions have
+passed locally. [Wave 4.2](m2-v3/stage-4.md#wave-42-visual-checks)
+passed local checks. The [owner scores](m2-scoring.md) and remote CI
+are pending. Release versions have
 not been applied and 0.3.0 has not been published.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
@@ -191,8 +193,10 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   The [Stage 3 hardware check](m2-v3/stage-3.md#hardware-timings) measured
   16.9 ms p99 on both workloads and the blank page at 60 Hz. The limit
   remains 16.7 ms for new measurements. The owner accepted this
-  specific baseline result on 2026-12-19. Live V3
-  terrain and physical phone performance remain unverified.
+  specific baseline result on 2026-12-19. At 120 Hz the stories and both
+  synthetic workloads measured 8.5 ms p99. The three live terrain
+  checks passed after retrying a timeout and an interrupted run.
+  Physical phone performance remains unverified.
   Main retains the uncommitted dependency edits from before Stage 2.
 
 - Visual quality was below the bar (<60/100) before M2. The defects are listed in
@@ -257,6 +261,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
+
+- 2026-12-20: V3 Wave 4.2 local checks on `codex/v3-acceptance`. Added the wind story and three gallery to the CI matrix, refreshed Linux goldens and prepared scoring sheets. All 90 Linux comparisons passed, final live checks found zero issues across 72 captures and 268 flight samples, and story and synthetic p99 was 8.5 ms at 120 Hz. Next, owner scoring and any named fixes. Remote CI awaits a requested push.
 
 - 2026-12-19: The owner accepted the 60 Hz baseline result and credited USWTDB subset. Integrated Wave 4.1 at `2752fe5` on `codex/v3-acceptance` with two Potomac themes, three turbines, phone layout and terrain readiness fixes. Build, 490 tests, lint, package smoke, both build modes and static checks passed. Next, Wave 4.2 visual acceptance, timings and scoring.
 

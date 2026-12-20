@@ -1,0 +1,52 @@
+{
+  "manifestVersion": 1,
+  "mapbard": "0.2.1",
+  "chromium": "156.0.8078.4",
+  "platform": "linux",
+  "viewports": [
+    {
+      "id": "desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "threshold": 0.1,
+  "maxDiffRatio": 0.0005,
+  "noise": {
+    "runs": 5,
+    "maxDiffRatio": 0,
+    "factor": 3,
+    "minimum": 0.0005
+  },
+  "captures": [
+    "criterion-p0-desktop.png",
+    "criterion-p0-phone.png",
+    "criterion-p100-desktop.png",
+    "criterion-p100-phone.png",
+    "criterion-p50-desktop.png",
+    "criterion-p50-phone.png",
+    "dans-mountain-p0-desktop.png",
+    "dans-mountain-p0-phone.png",
+    "dans-mountain-p100-desktop.png",
+    "dans-mountain-p100-phone.png",
+    "dans-mountain-p50-desktop.png",
+    "dans-mountain-p50-phone.png",
+    "mill-run-p0-desktop.png",
+    "mill-run-p0-phone.png",
+    "mill-run-p100-desktop.png",
+    "mill-run-p100-phone.png",
+    "mill-run-p50-desktop.png",
+    "mill-run-p50-phone.png",
+    "ridges-p0-desktop.png",
+    "ridges-p0-phone.png",
+    "ridges-p100-desktop.png",
+    "ridges-p100-phone.png",
+    "ridges-p50-desktop.png",
+    "ridges-p50-phone.png"
+  ]
+}

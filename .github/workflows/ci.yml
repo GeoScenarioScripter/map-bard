@@ -46,12 +46,16 @@ jobs:
             path: examples/projects/potomac
           - project: potomac-night
             path: examples/projects/potomac-night
+          - project: allegheny-front
+            path: examples/projects/allegheny-front
           - project: migration-flows
             path: examples/projects/migration-flows
           - project: gallery-maplibre
             path: fixtures/visual/gallery-maplibre
           - project: gallery-deck
             path: fixtures/visual/gallery-deck
+          - project: gallery-three
+            path: fixtures/visual/gallery-three
     runs-on: ubuntu-latest
     env:
       PROJECT: ${{ matrix.path }}

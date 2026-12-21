@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   access,
   cp,
@@ -25,7 +26,7 @@ function run(command, args, cwd) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       cwd,
-      shell: process.platform === 'win32',
+      shell: process.platform === 'win32' && command !== process.execPath,
       env: { ...process.env, npm_config_update_notifier: 'false' },
     });
     let stdout = '';
@@ -40,8 +41,28 @@ function run(command, args, cwd) {
   });
 }
 
+// Copy only authored inputs, their lock and local resources. Never copy a previous build.
+async function copyExample(consumer, name, directories = []) {
+  const project = join(consumer, name);
+  const fixture = join(repository, 'examples', 'projects', name);
+  await mkdir(project);
+  for (const file of ['mapbard.json', 'story.json', 'mapbard.lock.json'])
+    await copyFile(join(fixture, file), join(project, file));
+  for (const directory of ['data', ...directories])
+    await cp(join(fixture, directory), join(project, directory), { recursive: true });
+  return project;
+}
+
+// Read published IIFE inputs without evaluating the generated scripts.
+async function payload(out, file, variable) {
+  const script = (await readFile(join(out, file), 'utf8')).trim();
+  const prefix = `window.${variable} = `;
+  assert(script.startsWith(prefix) && script.endsWith(';'), file);
+  return JSON.parse(script.slice(prefix.length, -1));
+}
+
 test(
-  'packed packages install and publish a story outside the workspace',
+  'packed packages install and publish offline stories outside the workspace',
   { timeout: 300000 },
   async () => {
     const scratch = await mkdtemp(join(tmpdir(), 'mapbard-pack-'));
@@ -109,62 +130,90 @@ test(
         [],
       );
       const binary = join(installed, 'mapbard', 'dist', 'bin.js');
+      async function cli(...args) {
+        const envelope = JSON.parse(
+          await run(process.execPath, [binary, '--json', ...args], consumer),
+        );
+        assert.equal(envelope.ok, true, JSON.stringify(envelope.diagnostics));
+        assert.equal(envelope.cliVersion, cliVersion);
+        return envelope.result;
+      }
+
+      const capabilities = await cli('capabilities');
+      for (const technique of ['flow-particles', 'model']) {
+        assert(capabilities.techniques.includes(technique));
+        assert.equal(capabilities.techniqueBackends[technique], 'three');
+      }
+      assert(capabilities.capabilities.includes('motion.phase'));
+      assert(capabilities.motion.layerTracks.includes('phase'));
+
+      async function build(project, expectedScripts) {
+        const result = await cli('--project', project, 'build', '--offline');
+        assert.deepEqual(result.verification.requiredNetwork, []);
+        const out = join(project, 'out');
+        const html = await readFile(join(out, 'index.html'), 'utf8');
+        const verification = JSON.parse(await readFile(join(out, 'verification.json'), 'utf8'));
+        assert.deepEqual(verification.requiredNetwork, []);
+        for (const file of ['vendor/tier-deck.js', 'vendor/tier-three.js', 'compiled-models.js']) {
+          const expected = expectedScripts.includes(file);
+          assert.equal(html.includes(`<script src="${file}">`), expected, `${project}: ${file}`);
+          if (expected) await access(join(out, file));
+          else await assert.rejects(access(join(out, file)), { code: 'ENOENT' });
+        }
+        if (expectedScripts.includes('vendor/tier-three.js'))
+          assert(
+            (await readFile(join(out, 'vendor/tier-three.js'), 'utf8')) === source,
+            'packed three tier',
+          );
+        return { out, html };
+      }
+
       const project = join(consumer, 'story');
-      const init = JSON.parse(
-        await run(process.execPath, [binary, '--json', 'init', project], consumer),
+      await cli('init', project);
+      await build(project, []);
+
+      const skill = await cli('--project', project, 'skill', 'install', '--codex');
+      const sourceSkill = join(repository, 'skills', 'mapbard');
+      const installedSkill = join(project, 'skills', 'mapbard');
+      const pages = (await readdir(sourceSkill, { recursive: true })).filter((file) =>
+        file.endsWith('.md'),
       );
-      assert.equal(init.ok, true, JSON.stringify(init.diagnostics));
-      const build = JSON.parse(
-        await run(
-          process.execPath,
-          [binary, '--project', project, '--json', 'build', '--offline'],
-          consumer,
+      for (const page of pages) {
+        const expected = await readFile(join(sourceSkill, page), 'utf8');
+        assert.equal(await readFile(join(installedSkill, page), 'utf8'), expected, page);
+        if (page === 'SKILL.md')
+          assert.equal(skill.version, /^version:\s*(\S+)/m.exec(expected)[1]);
+      }
+
+      const flows = await copyExample(consumer, 'migration-flows');
+      await build(flows, ['vendor/tier-deck.js']);
+
+      const river = await copyExample(consumer, 'potomac', ['media']);
+      const particles = await build(river, ['vendor/tier-three.js']);
+      const { story } = await payload(particles.out, 'compiled-data.js', 'MAPBARD_COMPILED');
+      assert.equal(story.compiledVersion, '0.5.0');
+      assert(story.scenes.some((scene) => scene.layers.some((layer) => layer.particles)));
+
+      const wind = await copyExample(consumer, 'allegheny-front', ['assets']);
+      const models = await build(wind, ['vendor/tier-three.js', 'compiled-models.js']);
+      const { story: turbines } = await payload(models.out, 'compiled-data.js', 'MAPBARD_COMPILED');
+      assert(
+        turbines.scenes.some((scene) =>
+          scene.layers.some((layer) => layer.model?.assetId === 'turbine'),
         ),
       );
-      assert.equal(build.ok, true, JSON.stringify(build.diagnostics));
-      assert.equal(build.cliVersion, cliVersion);
-      await access(join(project, 'out', 'index.html'));
-      const verification = JSON.parse(
-        await readFile(join(project, 'out', 'verification.json'), 'utf8'),
+      const glb = await readFile(join(wind, 'assets', 'turbine.glb'));
+      const assets = await payload(models.out, 'compiled-models.js', 'MAPBARD_MODELS');
+      assert.equal(assets.length, 1);
+      assert.equal(assets[0].id, 'turbine');
+      assert.equal(assets[0].sha256, 'sha256:' + createHash('sha256').update(glb).digest('hex'));
+      assert(assets[0].base64 === glb.toString('base64'), 'published GLB should match the source');
+      const credits = models.html.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1];
+      assert.match(credits, /U\.S\. Wind Turbine Database v9\.1/);
+      assert.match(
+        credits,
+        /<a href="https:\/\/github\.com\/GeoScenarioScripter\/map-bard">Wind turbine by MapBard<\/a>[^<]*CC0-1\.0/,
       );
-      assert.deepEqual(verification.requiredNetwork, []);
-      await assert.rejects(access(join(project, 'out', 'vendor', 'tier-deck.js')));
-
-      await assert.rejects(access(join(project, 'out', 'vendor', 'tier-three.js')));
-      await assert.rejects(access(join(project, 'out', 'compiled-models.js')));
-
-      const skill = JSON.parse(
-        await run(
-          process.execPath,
-          [binary, '--project', project, '--json', 'skill', 'install', '--codex'],
-          consumer,
-        ),
-      );
-      assert.equal(skill.ok, true, JSON.stringify(skill.diagnostics));
-      const installedSkill = await readFile(join(project, 'skills', 'mapbard', 'SKILL.md'), 'utf8');
-      assert.equal(
-        installedSkill,
-        await readFile(join(repository, 'skills', 'mapbard', 'SKILL.md'), 'utf8'),
-      );
-
-      // Exercise the optional tier from installed tarballs, outside workspace resolution.
-      const flows = join(consumer, 'flows');
-      const fixture = join(repository, 'examples', 'projects', 'migration-flows');
-      await mkdir(flows);
-      for (const file of ['mapbard.json', 'story.json', 'mapbard.lock.json'])
-        await copyFile(join(fixture, file), join(flows, file));
-      await cp(join(fixture, 'data'), join(flows, 'data'), { recursive: true });
-      const deckBuild = JSON.parse(
-        await run(
-          process.execPath,
-          [binary, '--project', flows, '--json', 'build', '--offline'],
-          consumer,
-        ),
-      );
-      assert.equal(deckBuild.ok, true, JSON.stringify(deckBuild.diagnostics));
-      assert.deepEqual(deckBuild.result.verification.requiredNetwork, []);
-      await access(join(flows, 'out', 'vendor', 'tier-deck.js'));
-      await assert.rejects(access(join(flows, 'out', 'vendor', 'tier-three.js')));
     } finally {
       await rm(scratch, { recursive: true, force: true });
     }

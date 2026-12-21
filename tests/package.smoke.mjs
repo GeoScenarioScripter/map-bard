@@ -9,6 +9,7 @@ import {
   mkdir,
   readFile,
   readdir,
+  realpath,
   rm,
   writeFile,
 } from 'node:fs/promises';
@@ -65,7 +66,8 @@ test(
   'packed packages install and publish offline stories outside the workspace',
   { timeout: 300000 },
   async () => {
-    const scratch = await mkdtemp(join(tmpdir(), 'mapbard-pack-'));
+    // Node resolves module paths through aliases such as /var -> /private/var on macOS.
+    const scratch = await mkdtemp(join(await realpath(tmpdir()), 'mapbard-pack-'));
     try {
       const tarballs = join(scratch, 'tarballs');
       const consumer = join(scratch, 'consumer');

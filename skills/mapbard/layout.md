@@ -16,7 +16,7 @@ Legends, media and map controls sit in a rail on the right (desktop) or top (pho
 
 Set `theme.preset` to one of `editorial-light` (the default; Source Serif 4 headings, Inter body), `night` (dark, Inter), `atlas` (warm paper, Source Serif 4) or `newsroom` (white, Inter headings, Source Serif 4 body). Override single tokens with `theme.colors`, `theme.ramps`, `theme.palette`, `displayFont` and `bodyFont`. Inter and Source Serif 4 (OFL) are bundled with the build. Other font names are not bundled, so readers who don't have the font installed see the generic serif or sans-serif fallback.
 
-Colours default from the theme. A data scale uses `theme.palette`, or else the preset's sequential ramp. A layer without a data-driven or authored colour gets a context colour: fills the land colour at low opacity with a boundary outline, lines the water colour, points the accent, adjusted to meet the critic's mark contrast. Set `constant.color` only when a layer needs a specific colour, and check `PALETTE_CONTRAST_LOW` after.
+Colours default from the theme. A data scale uses `theme.palette`, or else the preset's sequential ramp. A layer without a data-driven or authored colour gets a context colour: fills the land colour at low opacity with a boundary outline, lines the water colour, points the accent, adjusted to meet the critic's mark contrast. Use `constant.color` only on layers that support it and check `PALETTE_CONTRAST_LOW` afterward. Particle and model layers reject this override. For model scenes, inspect the materials under `theme.light` in both the closest and widest views.
 
 ## Basemap appearance
 
@@ -28,4 +28,4 @@ Graduated symbols size by area from zero to the largest value. `maxRadius` (4–
 
 ## Annotations and callouts
 
-Each annotation becomes a callout: a label with a leader line and halo. With a `features` target, the leader ends at the drawn symbol's edge. The player places callouts every frame clear of panels, map controls, other callouts and symbols. Earlier annotations in a scene have priority. A callout that cannot be placed clear is hidden rather than drawn over something, so keep labels short and annotate only what the narration discusses. Fade callouts with `callouts` tracks during camera moves (see [motion](motion.md)).
+Each annotation becomes a callout: a label with a leader line and halo. With a `features` target, the leader ends at the drawn symbol's edge. The player places callouts every frame clear of panels, map controls, other callouts and symbols. Earlier annotations in a scene have priority. A callout that cannot be placed clear is hidden rather than drawn over something, so keep labels short and annotate only what the narration discusses. For models, leave space around the full projected object, including the rotor's sweep. Check the preview as it turns. Fade callouts with `callouts` tracks during camera moves (see [motion](motion.md)).

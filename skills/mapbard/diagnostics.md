@@ -4,18 +4,36 @@
 
 ## Project and compiler errors
 
-| Code                                               | What to inspect                                                                                         |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `INPUT_STALE`                                      | Which authored file or resource changed; then run `mapbard lock` and retry `check`                      |
-| `REFERENCE_MISSING`                                | Resource, attribute, scene, layer, or feature ID spelling and registration                              |
-| `REFERENCE_AMBIGUOUS`                              | A layer listed in more than one shared scale; keep one scale per layer                                  |
-| `ID_DUPLICATE`                                     | Two resources, scenes or layers with the same ID; `add --id` sets a unique one                          |
-| `MEASUREMENT_REQUIRED`, `MEASUREMENT_INCOMPATIBLE` | Source documentation for role, unit, level, and denominator; never guess these to satisfy the compiler  |
-| `CAPABILITY_UNSUPPORTED`                           | `mapbard capabilities` and the requested technique, classification, encoding, motion, filter or control |
-| `FIELD_UNKNOWN`, `VERSION_UNSUPPORTED`             | The field name or `formatVersion` against `mapbard schema`; unknown fields and versions always fail     |
-| `RESOURCE_MISSING`, `ASSET_PATH_INVALID`           | Whether the referenced local file exists inside the project at its declared path                        |
-| `RESOURCE_HASH_MISMATCH`, `ASSET_COLLISION`        | A source file changed after it was registered, or an output path already holds other files              |
-| `VALUE_INVALID`                                    | The reported field and its schema or source values; a missing attribution placeholder also blocks build |
+| Code                                               | What to inspect                                                                                                 |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `INPUT_STALE`                                      | Which authored file or resource changed; then run `mapbard lock` and retry `check`                              |
+| `REFERENCE_MISSING`                                | Resource, attribute, scene, layer, or feature ID spelling and registration                                      |
+| `REFERENCE_AMBIGUOUS`                              | Check for duplicate scale membership, duplicate model node names or gauges projecting to the same path position |
+| `ID_DUPLICATE`                                     | Two resources, scenes or layers with the same ID; `add --id` sets a unique one                                  |
+| `MEASUREMENT_REQUIRED`, `MEASUREMENT_INCOMPATIBLE` | Source documentation for role, unit, level, and denominator; never guess these to satisfy the compiler          |
+| `CAPABILITY_UNSUPPORTED`                           | `mapbard capabilities` and the requested technique, classification, encoding, motion, filter or control         |
+| `FIELD_UNKNOWN`, `VERSION_UNSUPPORTED`             | The field name or `formatVersion` against `mapbard schema`; unknown fields and versions always fail             |
+| `RESOURCE_MISSING`, `ASSET_PATH_INVALID`           | Whether the referenced local file exists inside the project at its declared path                                |
+| `RESOURCE_HASH_MISMATCH`, `ASSET_COLLISION`        | A source file changed after it was registered, or an output path already holds other files                      |
+| `VALUE_INVALID`                                    | The reported field and its schema or source values; a missing attribution placeholder also blocks build         |
+
+## Models and particles
+
+- `ASSET_LICENSE_MISSING` requires a verified licence. The CLI accepts `CC0-1.0` only. Supply a real credit and HTTP(S) source URL. If the licence differs, choose another asset or depiction. Never relabel it.
+- `ASSET_BUDGET_EXCEEDED` identifies the asset or scene. Simplify meshes, downsample textures or reduce visible instances. The engine warns or fails **above** the following thresholds.
+
+| Measure                                    |   Warning |     Error |
+| ------------------------------------------ | --------: | --------: |
+| GLB file                                   |     2 MiB |     8 MiB |
+| Triangles per instance                     |    50,000 |   250,000 |
+| Longest texture side                       |  2,048 px |  4,096 px |
+| Embedded bytes across referenced model IDs |     8 MiB |    16 MiB |
+| Drawn triangles in one scene               | 1,000,000 | 4,000,000 |
+
+- `MEASUREMENT_REQUIRED` reports skipped points with missing model dimensions. It blocks a layer with no complete instances. `MEASUREMENT_INCOMPATIBLE` calls for checking numeric ratio declarations, metre units for parts, or matching paths, spacing, units and reach boundaries for linked particle layers.
+- `VALUE_INVALID` can warn about empty stretches. A negative particle reading, missing reading in a compared reach or nonpositive model length is an error. Preserve gaps and check the source before editing values.
+- `BUDGET_EXCEEDED` blocks a story above 50,000 particle slots. Increase `spacingAtMaxPx` across linked layers or shorten the path. This is separate from publication size warnings.
+- `CAPABILITY_UNSUPPORTED` can flag a globe projection, unsupported GLB content, a particle filter, stagger or a phase track on a static model. See [particles](references/flow-particles.md), [models](references/model.md) and [motion](motion.md).
 
 ## Critic warnings (`check` and `build`)
 
@@ -30,8 +48,8 @@ The critic reads the compiled story the way a reader would. Its findings are war
 | `PALETTE_CONTRAST_LOW`     | A mark colour is below 3:1 against the basemap land or water colour. Use darker (or, on a dark theme, lighter) colours                                      |
 | `TEXT_OVERFLOW_LIKELY`     | Narration would scroll inside the phone sheet. Tighten it or split the scene, keeping every value, date and qualification                                   |
 | `DEPTH_UNSEEN`             | A height encoding has no pitched camera state. Pitch the camera or choose the size form for a flat view                                                     |
-| `PARTICLE_SATURATION` | Dots may merge at the widest zoom. Increase `spacingAtMaxPx` for the full comparison. |
-| `PARTICLE_PATH_DETAIL` | Above zoom 11 verify the line against the basemap or use more detailed geometry. |
+| `PARTICLE_SATURATION`      | Dots may merge at the widest zoom. Increase `spacingAtMaxPx` for the full comparison.                                                                       |
+| `PARTICLE_PATH_DETAIL`     | Above zoom 11 verify the line against the basemap or use more detailed geometry.                                                                            |
 | `ENCODING_AREA_DISTORTED`  | Web Mercator hexbin ground areas vary by over 10% across the latitude span. Narrow the region or split it into scenes                                       |
 
 ## Visual checks (`check --visual`)
@@ -44,12 +62,12 @@ The critic reads the compiled story the way a reader would. Its findings are war
 | `VISUAL_RUNTIME`         | A console or page error, an offline request, a missing basemap notice, a blank map with every tile host down, or a map that never went idle. Open the build in a browser and fix the reported cause; a blank map needs local context layers                                                                       |
 | `VISUAL_GOLDEN_MISMATCH` | Offline captures differ from the project's `goldens/` beyond the tolerance. Open the diff image; if the change is intended, run `check --visual --update` and commit `goldens/`. Goldens from another OS give one warning that never gates                                                                        |
 | `VISUAL_BROWSER_MISSING` | No headless Chromium. Install Google Chrome, run `npx playwright install chromium`, or set `MAPBARD_CHROME_PATH`. `mapbard capabilities` reports whether visual checks can run                                                                                                                                    |
-| `BUDGET_EXCEEDED`        | The page's JavaScript is over its gzip budget (core 450 KB, all tiers 1.2 MB). A warning; `build` and `check --visual` both report sizes                                                                                                                                                                          |
+| `BUDGET_EXCEEDED`        | JavaScript size warning from `build` or `check --visual`. The gzip limits are 450 KiB for core, 400 KiB for deck.gl, 200 KiB for three.js and 1,200 KiB for core with all tiers. `compiled-models.js` counts as data.                                                                                             |
 
 The contact sheet is advisory: look at it for crowded scenes, unreadable legends and weak framing that geometry checks cannot see, but act on diagnostics, not on taste. Run one `check --visual` at a time; parallel runs can make the map miss its idle timeout.
 
-For V2, `CAPABILITY_UNSUPPORTED` also covers deck layers with terrain/globe, incompatible motion properties and techniques not yet implemented. `MEASUREMENT_REQUIRED`/`MEASUREMENT_INCOMPATIBLE` cover non-ratio or negative height/width values, missing extrusion denominators and incompatible comparison units. `REFERENCE_MISSING` covers joins and transition references; `VALUE_INVALID` covers malformed trip times, and invalid OD geometry; `SCALE_INCONSISTENT` also covers before values outside the shared scale. Follow the diagnostic's exact path and remedy rather than changing units or IDs just to pass validation.
+`CAPABILITY_UNSUPPORTED` also covers deck layers with terrain/globe, incompatible motion properties and techniques not yet implemented. `MEASUREMENT_REQUIRED`/`MEASUREMENT_INCOMPATIBLE` cover non-ratio or negative height/width values, missing extrusion denominators and incompatible comparison units. `REFERENCE_MISSING` covers joins and transition references; `VALUE_INVALID` covers malformed trip times, and invalid OD geometry; `SCALE_INCONSISTENT` also covers before values outside the shared scale. Follow the diagnostic's exact path and remedy rather than changing units or IDs just to pass validation.
 
-`BUDGET_EXCEEDED` also checks each loaded tier against 400 KB gzip. Core and all-tier budgets remain 450 KB and 1.2 MB. A live idle timeout remains a failed sample even if the screenshot looks complete; check tile availability and playback independently. Offline success does not establish terrain contact or live performance.
+An offline build that removes an online basemap or terrain reports `CAPABILITY_UNSUPPORTED` as a warning. Keep local context visible. A live idle timeout remains a failed sample even if the screenshot looks complete; check tile availability and playback independently. Offline success does not establish terrain contact or live performance.
 
 After fixing an authored file, refresh the lock and check again. A successful `check` validates the project and compiler inputs; `check --visual` confirms the layout; inspect a preview to confirm the page actually communicates the intended claim.

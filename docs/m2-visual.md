@@ -1,6 +1,7 @@
 # M2 — Visual Engine: execution plan
 
-Updated 2026-11-09. Status: **active; V1 closed 2026-10-23; V2 closed 2026-11-09.** Waves 1–4
+Updated 2026-12-21. **[V4](m2-v4.md) is in planning.** V1 closed 2026-10-23
+and V2 closed 2026-11-09. Waves 1–4
 are complete: both Potomac variants scored 77, and the `visual` CI job
 passed with the Linux goldens matching exactly. V2's detailed section is
 [written](#v2--3d-data-change-and-flows); its owner decisions are settled,
@@ -9,8 +10,8 @@ preparation are implemented. Owner V2 scores are 86/100 for both variants,
 hardware performance meets the target, and both final live sweeps pass.
 The owner-requested push passed all eight CI jobs, including exact matches
 for all 126 committed Linux goldens. V3's execution plan is
-[m2-v3.md](m2-v3.md).
-Release versions remain unapplied and unpublished. Part of the
+[m2-v3.md](m2-v3.md). V3 closed 2026-12-21 at 88/100 per variant.
+The [0.4.0 release](m2-v3/stage-4.md#npm-release) combines V2 and V3. Part of the
 [roadmap](ROADMAP.md). The design reference is
 [visual-engine.md](visual-engine.md) (architecture, motion model, technique
 catalog, quality bar). This file is the order of work.
@@ -20,8 +21,8 @@ catalog, quality bar). This file is the order of work.
 M2 is delivered in the four slices V1–V4 from
 [visual-engine.md](visual-engine.md#delivery-slices). This plan details **V1**
 (Tier-0 polish, motion, layouts, callouts, visual QA and critic) and **V2**
-(3D data, change and flows). V3 and V4 get a detailed section here when the
-slice before them closes; their outline is at the end.
+(3D data, change and flows). [V3](m2-v3.md) and [V4](m2-v4.md)
+have separate stage, wave and session plans.
 
 **V1 is done when** the redesigned Potomac story (terrain, motion, fixed
 encoding, no collisions) scores **≥ 75/100** on the
@@ -1630,8 +1631,9 @@ story does not ship that tier. Final verification is recorded in STATUS.md.
 - **V3 — three.js tier:** in-house custom-layer adapter, flow particles along
   the river, glTF models, lighting; `tier-three.js`. Its execution plan is
   [m2-v3.md](m2-v3.md) (planned 2026-11-09).
-- **V4 — comparison and charts:** swipe, synced maps, small multiples, inline
-  charts linked to features; Potomac reaches ≥ 85.
+- **[V4 — comparison, linked charts and layouts](m2-v4.md).** Swipe, synced
+  maps, small multiples, inline charts, split and chapter. A dedicated
+  scene follows the 2025 transition. Both Potomac variants must score ≥ 85.
 
 ## Risks
 

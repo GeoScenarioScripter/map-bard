@@ -1,7 +1,9 @@
 # MapBard — Status
 
 **Updated 2026-12-21. [M2 — Visual Engine](visual-engine.md) is active; its
-execution plan is [m2-visual.md](m2-visual.md). Waves 1–4 are complete;
+current plan is [V4](m2-v4.md). Wave 1.1 covers planning. The next wave
+tests comparison rendering, chart links and responsive layouts.
+Earlier [M2 waves](m2-visual.md) 1–4 are complete;
 V1 closed on 2026-10-23: the owner
 [scored](m2-scoring.md#owners-scores-and-named-defects) both Potomac
 variants 77/100 (target ≥ 75), and the pushed CI run passed on three OSes,
@@ -260,6 +262,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
+
+- 2026-12-21: Planned [V4](m2-v4.md) with both layouts and a dedicated Potomac comparison scene. Checked the plan structure, links, formatting and six readings against the source files and oracle. Docs only. Next, run Wave 1.2 prototypes from the verified V3 base.
 
 - 2026-12-21: Pushed V3 through `9d589da`. Fixed two path-sensitive tests and refreshed 15 phone screenshots from the Linux runner. All ten [CI jobs](https://github.com/GeoScenarioScripter/map-bard/actions/runs/50767951810) passed after one Ubuntu rerun, including all 168 visual comparisons. V3 is complete. Next, plan V4 comparison and charts. Releases await an owner request.
 

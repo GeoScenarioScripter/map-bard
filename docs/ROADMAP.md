@@ -1,8 +1,9 @@
 # MapBard — Product Roadmap
 
 Updated 2026-12-21. Current state lives in [STATUS.md](STATUS.md).
-M1 is complete; M2 is active, with the [execution plan](m2-visual.md). Its
-first slice, V1, closed on 2026-10-23. V2 closed on 2026-11-09 (86/100
+M1 is complete. M2 is active. The [V4 execution plan](m2-v4.md) covers
+swipe, synchronized maps, small multiples, linked charts, split and chapter.
+The [M2 index](m2-visual.md) records the earlier slices. V1 closed on 2026-10-23. V2 closed on 2026-11-09 (86/100
 for both Potomac variants, all eight CI jobs passing). V3's three spikes
 are complete. The owner [approved the decisions](m2-v3.md#owner-review).
 The [Stage 2 foundation](m2-v3/stage-2.md#wave-22-as-built) passed locally.
@@ -95,8 +96,9 @@ beyond each stage's done-when list and the named owner checkpoints. See
 | **M6** | Built-in agent            | One LLM + system prompt + dynamically loaded skills + purpose-built harness, reusing the CLI operations and the M1 skill pack                                                          | Outline      |
 | **M7** | Community center (hosted) | Upload, serve and discover stories; share and remix recipes and assets (models, icons, themes, motion presets); attribution and reuse terms                                            | Outline      |
 
-M2 and M3 can run in parallel once M1 lands format 0.2 and the CLI, because
-they touch different parts (renderer/player vs core analysis/bindings).
+M2 and M3 can proceed in parallel on independent files. Coordinate changes
+to shared schemas, compiled versions and player entry points under the
+[V4 execution rules](m2-v4.md#execution-rules).
 
 ### M3 — Evidence-bound narration (summary)
 

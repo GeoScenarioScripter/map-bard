@@ -126,9 +126,26 @@ wind close-up captures checked one projected model. Inspected live
 screenshots for river placement, legends, labels and rotor visibility.
 Local reports are in `out/review/<project>-live/report.json`.
 
-## Remaining checkpoints
+## Wave 4.2 acceptance
 
-The owner scores [both Potomac variants](../m2-scoring.md) separately.
-Each needs at least 83/100. Address named defects before Wave 4.3
-release preparation. Remote CI awaits an owner-requested push. No
-release changes were applied or published.
+On 2026-12-21 the owner [accepted both Potomac variants](../m2-scoring.md)
+at 88/100 each, compared with 86 in V2 and a target of 83. No defects
+were named. Remote CI still awaits a requested push.
+
+## Wave 4.3 release preparation
+
+Three parallel sessions start from the accepted integration branch
+`codex/v3-acceptance` in separate worktrees. This split follows the
+owner's request to delegate Wave 4.3.
+
+- **4.3A** owns `skills/mapbard/` and `4.3a-authoring.md` in this folder.
+  Check every example and diagnostic against the source and version the
+  pack at 0.4.0 for authored format 0.2.0 and compiled spec 0.5.0.
+- **4.3B** owns the root README, package READMEs and `4.3b-readmes.md`.
+  Document the verified workflows, constraints, credits and compatibility.
+- **4.3C** owns `tests/package.smoke.mjs`, focused CLI capabilities tests
+  and `4.3c-tarballs.md`. Verify both three.js techniques using only
+  installed packages, including model bytes, credits and optional tiers.
+- The lead owns Changesets, integration, release verification and the
+  status log. No version application to the working branch, tagging,
+  push or publication is part of this wave.

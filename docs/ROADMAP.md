@@ -1,6 +1,6 @@
 # MapBard — Product Roadmap
 
-Updated 2026-12-20. Current state lives in [STATUS.md](STATUS.md).
+Updated 2026-12-21. Current state lives in [STATUS.md](STATUS.md).
 M1 is complete; M2 is active, with the [execution plan](m2-visual.md). Its
 first slice, V1, closed on 2026-10-23. V2 closed on 2026-11-09 (86/100
 for both Potomac variants, all eight CI jobs passing). V3's three spikes
@@ -10,7 +10,8 @@ The [Stage 2 foundation](m2-v3/stage-2.md#wave-22-as-built) passed locally.
 complete locally. The owner accepted the [60 Hz result](m2-v3/stage-3.md#hardware-timings)
 and approved the credited turbine data on 2026-12-19.
 [Stage 4](m2-v3/stage-4.md) has passed local story, screenshot and
-timing checks. Owner scoring and remote CI are pending. The prepared 0.3.0 release awaits
+timing checks. The owner [accepted both Potomac variants](m2-scoring.md)
+at 88/100. Wave 4.3 release preparation is active. Remote CI is pending. The prepared 0.3.0 release awaits
 the owner's release request. The visual
 direction is [the visual engine plan](visual-engine.md). Earlier stage/wave/gate
 plans are archived in [archive/2026-10-20-process-reset/](archive/2026-10-20-process-reset/README.md).

@@ -1,6 +1,6 @@
 # MapBard — Status
 
-**Updated 2026-12-20. [M2 — Visual Engine](visual-engine.md) is active; its
+**Updated 2026-12-21. [M2 — Visual Engine](visual-engine.md) is active; its
 execution plan is [m2-visual.md](m2-visual.md). Waves 1–4 are complete;
 V1 closed on 2026-10-23: the owner
 [scored](m2-scoring.md#owners-scores-and-named-defects) both Potomac
@@ -30,8 +30,8 @@ integration branch. [Wave 3.1](m2-v3/stage-3.md#wave-31-as-built) passed locally
 The owner accepted the Stage 3 timings on 2026-12-19 and approved the
 credited USWTDB subset. [Wave 4.1](m2-v3/stage-4.md#wave-41-integration)
 passed locally. [Wave 4.2](m2-v3/stage-4.md#wave-42-visual-checks)
-passed local checks. The [owner scores](m2-scoring.md) and remote CI
-are pending. Release versions have
+passed local checks. The owner [accepted both variants](m2-scoring.md)
+at 88/100 each on 2026-12-21. Wave 4.3 is active. Remote CI is pending. Release versions have
 not been applied and 0.3.0 has not been published.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 

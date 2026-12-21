@@ -18,7 +18,7 @@ npx mapbard --project my-story inspect places
 ```
 
 Edit the generated `my-story/mapbard.json` and `my-story/story.json` to describe
-your data and scenes. Then validate and build:
+your data and scenes. Then validate and build the story.
 
 ```sh
 npx mapbard --project my-story lock
@@ -36,12 +36,21 @@ make a publication with no network requests.
 `full-bleed`), camera presets, motion modes and easings that the project format
 accepts, and whether visual checks can run on this machine.
 
-In 0.3.0, `techniqueBackends` maps each listed technique to `maplibre` or
-`deck`. New techniques are `column`, `extrusion`, `change`, `hexbin`, `arc`
-and `trip`; grow, morph and trail tracks animate them. Arcs/trips ship a
-local deck.gl tier and require Mercator without terrain. Authored files stay
-at format 0.2.0; generated publications use compiled spec 0.4.0. The bundled
-authoring pack is 0.3.0 and documents these fields and their limits.
+## Techniques and compatibility
+
+The 0.4.0 CLI and bundled authoring pack target authored format 0.2.0 and compiled spec 0.5.0. Check `npx mapbard --json capabilities` on your installation. The `result.techniqueBackends` map identifies the renderer for each technique.
+
+| Backend    | Techniques and constraints                                           |
+| ---------- | -------------------------------------------------------------------- |
+| `maplibre` | Includes columns, normalized extrusions, change symbols and hexbins. |
+| `deck`     | Arcs and timestamped trips require Mercator without terrain.         |
+| `three`    | `flow-particles` and `model` require Mercator and support terrain.   |
+
+For `flow-particles`, bind density to observations and specify how they apply to reaches along the line. Describe the assumptions in the story. Speed is illustrative.
+
+For `model`, register a local, self-contained GLB with `add`, supplying `--attribution`, `--license CC0-1.0` and `--url` for the model's source. Reference the asset by ID on a `model` layer backed by point features. You can bind named parts to dimensions in metres.
+
+The `phase` track controls particle travel or rotation of parts with a spin axis.
 
 ## Check the page visually
 
@@ -51,27 +60,27 @@ npx mapbard --project my-story check --visual
 
 `check --visual` runs `check`, builds the story into
 `my-story/.mapbard-visual/build/` and opens it in headless Chromium at desktop
-and phone sizes. It reports panels or controls covering map targets, symbols or
-callouts, callouts that overlap or leave the screen, console errors, and
+and phone sizes. It reports panels or controls covering map targets, symbols,
+models or callouts, callouts that overlap or leave the screen, console errors, and
 requests from an offline build as `VISUAL_*` diagnostics. Each camera move is
 also sampled along its path. A `contact-sheet.png` and `report.json` are written to
-`.mapbard-visual/captures/`; the project and its lockfile are never changed.
+`.mapbard-visual/captures/`. Checks leave the authored files and lockfile unchanged.
 
-| Option                                                       | Effect                                                                                                                                    |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `--network offline` (default), `stub`, `live`, `unavailable` | Offline build; online build with stubbed tiles; real tile hosts; or every tile host failing, to check the basemap notice and local layers |
-| `--update`                                                   | Write the captures to `goldens/` (with a measured noise tolerance); later offline runs compare against them                               |
-| `--frames`                                                   | Report p95 and p99 frame intervals while the story scrolls                                                                                |
-| `--fail-on-warnings`                                         | Treat warnings as errors                                                                                                                  |
+| Option                                                       | Effect                                                                                                                                 |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `--network offline` (default), `stub`, `live`, `unavailable` | Offline build, online build with stubbed tiles, real tile hosts or every tile host failing to test the basemap notice and local layers |
+| `--update`                                                   | Write the captures to `goldens/` with a measured noise tolerance. Later offline runs compare against them                              |
+| `--frames`                                                   | Report p95 and p99 frame intervals while the story scrolls                                                                             |
+| `--fail-on-warnings`                                         | Treat warnings as errors                                                                                                               |
 
 It needs Google Chrome, Playwright's Chromium (`npx playwright install
 chromium`), or `MAPBARD_CHROME_PATH` pointing to a Chrome or Chromium
-executable; without one it reports `VISUAL_BROWSER_MISSING`. `build` and
+executable. Without one the CLI reports `VISUAL_BROWSER_MISSING`. `build` and
 `check --visual` also report the page's JavaScript size against its budgets
-(core 450 KB gzip, all tiers 1.2 MB) as `BUDGET_EXCEEDED` warnings.
+(gzip limits of 450 KiB for core, 400 KiB for deck.gl, 200 KiB for three.js and 1,200 KiB for core and tiers together) as `BUDGET_EXCEEDED` warnings.
 
 Frame reports include the browser version and actual WebGL renderer. A default
-headless browser can still use SwiftShader; those intervals include software
+headless browser can still use SwiftShader. Those intervals include software
 rasterization and do not establish hardware performance. To measure an installed
 browser on its default GPU path, set `MAPBARD_CHROME_PATH` to its executable.
 Screenshots continue to force SwiftShader for consistent golden comparisons.
@@ -79,7 +88,7 @@ Screenshots continue to force SwiftShader for consistent golden comparisons.
 ## Use with a coding agent
 
 The npm package includes the versioned MapBard authoring skill. Install it into
-your project before asking your agent to edit the story:
+your project before asking your agent to edit the story.
 
 ```sh
 npx mapbard --project my-story skill install --codex
@@ -89,7 +98,7 @@ npx mapbard --project my-story skill install --claude
 
 `--codex` writes `my-story/skills/mapbard/` and adds a reference to
 `my-story/AGENTS.md`. `--claude` writes `my-story/.claude/skills/mapbard/`.
-Then give your agent the source data, attribution, and story intent; ask it to
+Then give your agent the source data, attribution, and story intent. Ask it to
 follow the installed skill and run `inspect`, `lock`, `check`, `check --visual`,
 `preview`, and `build`. The CLI does not call an AI model.
 

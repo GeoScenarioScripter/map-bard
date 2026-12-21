@@ -30,7 +30,8 @@ critic rules (`critique`) and the publication size budgets (`sizeReport`,
 [`mapbard`](https://www.npmjs.com/package/mapbard). [Source and examples](https://github.com/GeoScenarioScripter/map-bard).
 MIT licensed.
 
-The 0.3.0 release includes capability prerequisites for columns, extrusions,
-change symbols, hexbins, arcs and trips, theme light tokens and the
-`DEPTH_UNSEEN` and `ENCODING_AREA_DISTORTED` critic rules. JavaScript budgets
-are 450 KB gzip for core, 400 KB per optional tier and 1.2 MB for all tiers.
+## Particle and model capabilities
+
+In package version 0.4.0, `STAGE1_CAPABILITIES.ids` includes `flow.particles`, `object.model` and `motion.phase`. The catalog's own version is independent of package and story versions. `particleRule` checks the camera's zoom range and warns when dense dots may merge (`PARTICLE_SATURATION`) or a generalized path may diverge from the mapped channel (`PARTICLE_PATH_DETAIL`).
+
+`SIZE_BUDGETS` sets gzip limits of 450 KiB for core JavaScript, 400 KiB for deck.gl, 200 KiB for three.js and 1,200 KiB for core plus both tiers. `sizeKind` counts `compiled-models.js` as data. The compiler checks separate limits for model assets.

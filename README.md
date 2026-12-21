@@ -1,13 +1,12 @@
 # MapBard
 
-MapBard turns plain project files into a static, scrollable map story. A coding agent or a human writes the story; the deterministic CLI validates it, resolves sources, and publishes the page. The current format is 0.2.0. The CLI is published on npm as [`mapbard`](https://www.npmjs.com/package/mapbard).
+MapBard turns plain project files into a static, scrollable map story. A coding agent or a human writes the story. The CLI checks it against the source data and builds a page you can open from disk or serve on the web.
 
-Requires Node.js 20 or later. Run `npx mapbard --help` without installing, or
-install the command with `npm install --global mapbard`.
+The [npm CLI](https://www.npmjs.com/package/mapbard) requires Node.js 20 or later. Run `npx mapbard --help` or install it with `npm install --global mapbard`. The examples below use the **workspace CLI** so you can try features under preparation for 0.4.0.
 
 ## Five-minute quickstart
 
-Use Node 20+ and pnpm 9.15.0. From the repository root:
+Use Node 20+ and pnpm 9.15.0. Run these commands from the repository root.
 
 ```sh
 corepack pnpm install --frozen-lockfile
@@ -18,7 +17,7 @@ node packages/cli/dist/bin.js --project my-story add examples/projects/potomac/d
 node packages/cli/dist/bin.js --project my-story inspect gauges
 ```
 
-The CLI copies the GeoJSON into `my-story/data/` and registers it in `mapbard.json`. The source has three point features with stable IDs. Edit `my-story/mapbard.json` to give the project an accurate title and intent. Replace `my-story/story.json` with this location-only story:
+The CLI copies the GeoJSON into `my-story/data/` and registers it in `mapbard.json`. The source has three point features with stable IDs. Edit `my-story/mapbard.json` to give the project an accurate title and intent. Replace `my-story/story.json` with the following story about the gauge locations.
 
 ```json
 {
@@ -37,7 +36,7 @@ The CLI copies the GeoJSON into `my-story/data/` and registers it in `mapbard.js
 }
 ```
 
-Then validate, preview, and publish:
+Validate the story, preview it and build the site.
 
 ```sh
 node packages/cli/dist/bin.js --project my-story lock
@@ -46,11 +45,27 @@ node packages/cli/dist/bin.js --project my-story preview --open
 node packages/cli/dist/bin.js --project my-story build
 ```
 
-`preview` stays running and reloads when authored files change; while the project has errors, the page lists them instead. Stop it with Ctrl+C before the final `build`. The publication is `my-story/out/index.html`; `my-story/out/verification.json` lists its input hashes and online hosts. Add `--offline` to `build` for a publication with no network requests. A richer [four-scene Potomac example](examples/projects/potomac/README.md) uses a shared data scale, credited photo, local context layers, and an online basemap.
+Stop `preview` with Ctrl+C before running `build`. Open `my-story/out/index.html` to read the story. The adjacent `verification.json` lists input hashes and online hosts. Add `--offline` to `build` to remove online basemaps and terrain while keeping local layers.
+
+## Try the three.js examples
+
+After building the workspace, run these commands from the repository root.
+
+```sh
+node packages/cli/dist/bin.js --project examples/projects/potomac build --offline
+node packages/cli/dist/bin.js --project examples/projects/allegheny-front build --offline
+```
+
+Open `out/index.html` inside each project. Omit `--offline` to include the online basemap and terrain.
+
+- The [Potomac atlas](examples/projects/potomac/README.md) and [night variant](examples/projects/potomac-night/) compare two October days at three USGS gauges. Dot density encodes daily mean discharge. The assignment of readings to river reaches and the speed of the dots are illustrative.
+- [Allegheny Front](examples/projects/allegheny-front/README.md) compares three turbines using credited U.S. Wind Turbine Database v9.1 records. One [CC0-1.0 turbine model](examples/assets/README.md) takes its hub height and rotor diameter from the data. Blade rotation is illustrative.
+
+Both examples use the local three.js tier. Only the turbine story needs `compiled-models.js`. Stories without particles or models omit `vendor/tier-three.js`.
 
 ## With a coding agent
 
-Install the versioned authoring pack in a project, then give the agent the data files, their source credits, and the story intent:
+Install the authoring pack in a project, then give the agent the data files, their source credits and the story intent.
 
 ```sh
 node packages/cli/dist/bin.js --project my-story skill install --claude
@@ -71,19 +86,14 @@ The test suite includes a headless Chrome smoke test. Set `MAPBARD_CHROME_PATH` 
 
 ## Packages and releases
 
-The CLI publishes as [`mapbard`](https://www.npmjs.com/package/mapbard); the four
+The CLI publishes as [`mapbard`](https://www.npmjs.com/package/mapbard). The four
 libraries publish under [`@mapbard`](https://www.npmjs.com/org/mapbard).
 Changesets 2.29.7 (MIT) manages versions and changelogs. [CI](.github/workflows/ci.yml)
 checks Windows, macOS and Linux. The [manual release workflow](.github/workflows/release.yml)
 repeats those checks before publishing with the GitHub `npm` environment secret.
 
-The next release is prepared by a Changeset for **0.3.0 across all five
-packages**. It adds columns, normalized extrusions, change symbols, hexbins,
-arcs and timestamped trips; grow/morph/trail tracks; and an optional local
-deck.gl tier. Authored format remains 0.2.0 and compiled output is 0.4.0.
-See the [MapLibre gallery](fixtures/visual/gallery-maplibre/README.md),
-[deck.gl gallery](fixtures/visual/gallery-deck/README.md) and
-[migration-flows example](examples/projects/migration-flows/README.md).
-This is release preparation; publication and V2 owner scoring remain pending.
+The 0.3.0 Changeset covers columns, normalized extrusions, change symbols, hexbins, arcs, trips and the optional deck.gl tier. See the [MapLibre gallery](fixtures/visual/gallery-maplibre/README.md), [deck.gl gallery](fixtures/visual/gallery-deck/README.md) and [migration flows](examples/projects/migration-flows/README.md).
 
-Current work and known limitations are in [STATUS.md](docs/STATUS.md); the [roadmap](docs/ROADMAP.md) and [M1 plan](docs/m1-cli.md) describe the next steps.
+Wave 4.3 prepares all five packages and the authoring pack for 0.4.0, adding `flow-particles`, `model` and `phase` tracks. See the [three.js gallery](fixtures/visual/gallery-three/README.md). Authored files stay at 0.2.0. Compiled output advances from 0.4.0 to 0.5.0. Use a matching compiler and player, and rebuild older publications from their project files. Version application and publication are pending for both releases.
+
+See [current status](docs/STATUS.md), the [V3 plan](docs/m2-v3.md) and the [roadmap](docs/ROADMAP.md).

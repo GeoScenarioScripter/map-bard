@@ -1,5 +1,59 @@
 # @mapbard/core
 
+## 0.4.0
+
+### Minor Changes
+
+- Add `flow-particles` and `model` with a shared three.js 0.186.1 (MIT) tier
+  that ships only when used. Bind particle density to measured values, keep
+  particle slots stable across comparisons and use `motion.phase` for repeatable
+  captures. The Potomac examples distinguish discharge from illustrative motion.
+
+  Register local, self-contained CC0-1.0 GLB assets with source credits and
+  lockfile profiles. Render instances in metres with terrain placement,
+  lighting and optional rotating parts. The Allegheny Front example compares
+  three turbines using credited USWTDB records.
+
+  Authored projects stay at 0.2.0. Rebuild publications for compiled spec
+  0.5.0. The CLI reports both techniques and their backend, checks projected
+  model bounds during visual review and installs the 0.4.0 authoring pack.
+
+### Patch Changes
+
+- Updated dependencies
+  - @mapbard/schema@0.4.0
+  - @mapbard/knowledge@0.4.0
+
+## 0.3.0
+
+These changes are included in 0.4.0. Version 0.3.0 was never published separately.
+
+### Minor Changes
+
+- 9dee09d: Add columns, normalized polygon extrusions, before/after change symbols, hexbins,
+  origin–destination arcs and timestamped trips. Authored format remains 0.2.0 with
+  optional height, width, comparison, aggregation and transition fields; compiled
+  spec is 0.4.0 with explicit backends, traceable derived sources and grow, morph
+  and trail tracks. The pinned MIT deck.gl 9.4.0 tier ships only for arcs and trips.
+
+  Improve Potomac comparison contrast and phone column legibility, reframe its
+  river flight to avoid panel collisions, and skip callout projection while no
+  callouts are visible. Add a reproducible synthetic 1,000-feature morph probe.
+
+  Recover idle waits when a loaded terrain map stops scheduling frames; readiness
+  still requires MapLibre's idle event. Include the actual WebGL renderer and
+  browser version in performance reports so software and hardware runs are distinct.
+
+  Update the 0.3.0 authoring pack and package documentation; expose technique
+  backends through capabilities. Owner V2 scores are 86/100 for both Potomac
+  variants; hardware frame probes meet the 16.7 ms target on the reference laptop.
+
+### Patch Changes
+
+- Updated dependencies [9dee09d]
+  - @mapbard/schema@0.3.0
+  - @mapbard/knowledge@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes

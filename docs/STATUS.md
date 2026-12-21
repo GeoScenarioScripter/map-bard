@@ -5,9 +5,9 @@ execution plan is [m2-visual.md](m2-visual.md). Waves 1–4 are complete;
 V1 closed on 2026-10-23: the owner
 [scored](m2-scoring.md#owners-scores-and-named-defects) both Potomac
 variants 77/100 (target ≥ 75), and the pushed CI run passed on three OSes,
-with both `visual` jobs matching the Linux goldens exactly. All five
-packages are published (`latest`): `mapbard` and `@mapbard/renderer` at
-0.2.1 (the `file://` worker fix), the others at 0.2.0. V2's detailed plan is in
+with both `visual` jobs matching the Linux goldens exactly. The V1 npm releases were
+0.2.1 for `mapbard` and `@mapbard/renderer` (the `file://` worker fix)
+and 0.2.0 for the other packages. V2's detailed plan is in
 [m2-visual.md](m2-visual.md#v2--3d-data-change-and-flows); the owner settled
 its decisions, step 5.0 (spike) has run, the owner confirmed its
 [backend table](m2-visual.md#50-results-2026-10-23), and step 5.1 (the
@@ -33,9 +33,9 @@ passed locally. [Wave 4.2](m2-v3/stage-4.md#wave-42-visual-checks)
 passed local checks. The owner [accepted both variants](m2-scoring.md)
 at 88/100 each on 2026-12-21. [Wave 4.3](m2-v3/stage-4.md#wave-43-integration)
 passed locally. [All ten CI jobs](m2-v3/stage-4.md#remote-ci) passed after
-an Ubuntu rerun on the same commit. The
-[0.3.0 and 0.4.0 releases](../.changeset/README.md) are prepared.
-Package versions remain unchanged on the integration branch.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
+an Ubuntu rerun on the same commit. The owner requested
+[0.4.0 on npm](m2-v3/stage-4.md#npm-release) as `latest` for all five packages.
+Version 0.3.0 is an intermediate local step.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
@@ -145,18 +145,16 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   error, in four scenes. The format 0.1
   `first-slice` project remains as a migration regression fixture.
 - A root README has a five-minute human and coding-agent quickstart.
-- Release packages: all five (`mapbard`, `@mapbard/core`, `schema`,
-  `knowledge` and `renderer`) are published on npm (`latest`,
-  2026-10-23): `mapbard` and `renderer` at 0.2.1, the others at 0.2.0.
+- The 0.4.0 release includes `mapbard`, `@mapbard/core`, `@mapbard/schema`,
+  `@mapbard/knowledge` and `@mapbard/renderer`.
   Each has a README, changelog, MIT license, explicit
   published files, exports and Node engine. Changesets, three-OS CI and a
-  manual npm release workflow are configured. The public `mapbard@0.2.1`
-  CLI installed from npm and reported 0.2.1.
-- V2 foundation (step 5.1, unreleased): compiled spec 0.4.0 with a backend
+  manual npm release workflow are configured.
+- V2 foundation (step 5.1): compiled spec 0.4.0 with a backend
   per layer (`maplibre`, or `deck` for arcs and trips), derived sources,
   height and width scales, `grow`, `morph` and `trail` tracks and a theme
   `light` token. The V2 techniques (column, extrusion, change, hexbin, arc,
-  trip) compile and draw (step 5.2, unreleased; `capabilities` lists
+  trip) compile and draw (step 5.2, `capabilities` lists
   them). M: columns (24-sided footprints, staggered `grow`), extrusions,
   change symbols (ring and disc, or ghost and solid column; compiled
   change labels as generated callouts), morphs through feature state and

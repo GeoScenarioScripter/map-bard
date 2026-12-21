@@ -13,8 +13,8 @@ and approved the credited turbine data on 2026-12-19.
 timing checks. The owner [accepted both Potomac variants](m2-scoring.md)
 at 88/100. [Wave 4.3](m2-v3/stage-4.md#wave-43-integration) passed locally.
 V3 closed after all ten [CI jobs](m2-v3/stage-4.md#remote-ci) passed.
-The [release sequence](../.changeset/README.md)
-keeps 0.3.0 and 0.4.0 separate until the owner requests a release. The visual
+The [0.4.0 release](m2-v3/stage-4.md#npm-release) combines V2 and V3 across
+all five packages. The visual
 direction is [the visual engine plan](visual-engine.md). Earlier stage/wave/gate
 plans are archived in [archive/2026-10-20-process-reset/](archive/2026-10-20-process-reset/README.md).
 

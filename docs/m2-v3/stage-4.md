@@ -170,9 +170,7 @@ timings are from Wave 4.2.
 
 ### Release rehearsal
 
-The [release instructions](../../.changeset/README.md) keep the
-[V3 Changeset](../../.changeset/v3-techniques.md.pending) separate
-from the active V2 entry. In a disposable local copy, Changesets 2.29.7
+The rehearsal kept the V3 Changeset separate from the active V2 entry. In a disposable local copy, Changesets 2.29.7
 reported 0.3.0 for all five packages even with both entries active.
 Applying V2 alone, then activating and applying V3, produced five 0.4.0
 manifests and separate 0.3.0 and 0.4.0 changelog entries. The frozen
@@ -185,8 +183,7 @@ in `style.css`. The installed-tarball smoke passed with the merged skill,
 documentation and tests both on the integration branch and with all
 five packages versioned to 0.4.0 in the disposable copy.
 
-Package versions on the integration branch are unchanged. No tag or
-package has been published for V3.
+The rehearsal left the integration branch and the registry unchanged.
 
 ## Remote CI
 
@@ -229,4 +226,11 @@ Windows, macOS and Ubuntu passed build, tests, lint and the installed
 tarball checks. The seven Linux visual jobs passed all 168 comparisons
 and the unavailable-provider checks. The largest difference was 0.0404%
 on atlas, within the unchanged 0.05% limit. V3 closed on 2026-12-21.
-Version application and publication await a separate release request.
+
+## npm release
+
+On 2026-12-21 the owner requested 0.4.0 as `latest` for all five packages.
+The release branch applies the V2 Changeset locally, then activates and
+applies the V3 Changeset. The single release commit includes both sets of
+changelog entries. Only 0.4.0 goes to the [npm workflow](../../.github/workflows/release.yml).
+The intermediate 0.3.0 has no separate package publication.

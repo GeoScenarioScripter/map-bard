@@ -2,7 +2,7 @@
 
 MapBard turns plain project files into a static, scrollable map story. A coding agent or a human writes the story. The CLI checks it against the source data and builds a page you can open from disk or serve on the web.
 
-The [npm CLI](https://www.npmjs.com/package/mapbard) requires Node.js 20 or later. Run `npx mapbard --help` or install it with `npm install --global mapbard`. The examples below use the **workspace CLI** so you can try features under preparation for 0.4.0.
+The [npm CLI](https://www.npmjs.com/package/mapbard) requires Node.js 20 or later. Run `npx mapbard --help` or install it with `npm install --global mapbard`. The examples below use the **workspace CLI** to build the checked-in examples.
 
 ## Five-minute quickstart
 
@@ -92,8 +92,8 @@ Changesets 2.29.7 (MIT) manages versions and changelogs. [CI](.github/workflows/
 checks Windows, macOS and Linux. The [manual release workflow](.github/workflows/release.yml)
 repeats those checks before publishing with the GitHub `npm` environment secret.
 
-The 0.3.0 Changeset covers columns, normalized extrusions, change symbols, hexbins, arcs, trips and the optional deck.gl tier. See the [MapLibre gallery](fixtures/visual/gallery-maplibre/README.md), [deck.gl gallery](fixtures/visual/gallery-deck/README.md) and [migration flows](examples/projects/migration-flows/README.md).
+MapBard 0.4.0 includes the V2 techniques planned for 0.3.0. They cover columns, normalized extrusions, change symbols, hexbins, arcs, trips and the optional deck.gl tier. See the [MapLibre gallery](fixtures/visual/gallery-maplibre/README.md), [deck.gl gallery](fixtures/visual/gallery-deck/README.md) and [migration flows](examples/projects/migration-flows/README.md).
 
-Wave 4.3 prepares all five packages and the authoring pack for 0.4.0, adding `flow-particles`, `model` and `phase` tracks. See the [three.js gallery](fixtures/visual/gallery-three/README.md). Authored files stay at 0.2.0. Compiled output advances from 0.4.0 to 0.5.0. Use a matching compiler and player, and rebuild older publications from their project files. Both releases await versioning and publication. Follow the [two-step release instructions](.changeset/README.md) to keep the 0.3.0 and 0.4.0 Changesets separate.
+The five packages and authoring pack share version 0.4.0. V3 adds `flow-particles`, `model` and `phase` tracks. See the [three.js gallery](fixtures/visual/gallery-three/README.md). Authored files stay at 0.2.0. Compiled output advances from 0.4.0 to 0.5.0. Use a matching compiler and player, and rebuild older publications from their project files. Version 0.3.0 was an intermediate changelog step only.
 
 See [current status](docs/STATUS.md), the [V3 plan](docs/m2-v3.md) and the [roadmap](docs/ROADMAP.md).

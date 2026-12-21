@@ -130,7 +130,7 @@ Local reports are in `out/review/<project>-live/report.json`.
 
 On 2026-12-21 the owner [accepted both Potomac variants](../m2-scoring.md)
 at 88/100 each, compared with 86 in V2 and a target of 83. No defects
-were named. Remote CI still awaits a requested push.
+were named. The [remote CI checks](#remote-ci) followed the requested push.
 
 ## Wave 4.3 release preparation
 
@@ -185,5 +185,48 @@ in `style.css`. The installed-tarball smoke passed with the merged skill,
 documentation and tests both on the integration branch and with all
 five packages versioned to 0.4.0 in the disposable copy.
 
-Package versions on the integration branch are unchanged. Remote CI
-awaits a requested push. No tag or package has been published for V3.
+Package versions on the integration branch are unchanged. No tag or
+package has been published for V3.
+
+## Remote CI
+
+The [first push](https://github.com/GeoScenarioScripter/map-bard/actions/runs/50763484010)
+at `5400968` exposed two problems.
+
+- Windows and macOS failed both stale-lock tests. Their simulated edit
+  compared the temporary directory string with a resolved path. Different
+  path casing reproduced both failures locally. In `fb74a44` the test uses
+  the loader's resolved root and asserts that it reached the intended
+  read. All 172 core tests passed locally with the lowercased temp path.
+- Fifteen phone screenshots differed from the local Linux container.
+  The pixels over tolerance were confined to the particle legend. The
+  [runner captures](https://github.com/GeoScenarioScripter/map-bard/actions/runs/50764341143)
+  showed different glyph spacing and line wrapping, with zero noise
+  over five runs. After visual review, `abceb34` replaced three atlas,
+  six night and six gallery-three phone baselines. All 66 comparisons
+  across the three projects then passed against the CI captures.
+  Manifests, thresholds, player code and deadlines were unchanged.
+
+The capture workflow also recorded a 15 s timeout in the Ubuntu Potomac
+scroll test with stub terrain. That test passed on the original push.
+
+The [next push](https://github.com/GeoScenarioScripter/map-bard/actions/runs/50766348568)
+passed all seven visual jobs, including all 168 screenshot comparisons
+and the unavailable-provider checks. Windows and Ubuntu passed. The
+macOS run passed the test suite but found another path alias in
+`test:pack`. Node resolved the installed renderer beneath `/private/var`
+while the test expected `/var`. Commit `9d589da` resolves the temporary
+directory before creating the consumer. The local offline tarball test
+passed with an aliased temporary path and still checks the exact file.
+
+The [final push](https://github.com/GeoScenarioScripter/map-bard/actions/runs/50767951810)
+at `9d589da` passed all ten jobs. The Ubuntu scroll test timed out
+on the first attempt and passed on the same commit when only the
+failed job was rerun. Three consecutive isolated Playwright runs on
+Windows also passed. The cause of the intermittent timeout remains open.
+
+Windows, macOS and Ubuntu passed build, tests, lint and the installed
+tarball checks. The seven Linux visual jobs passed all 168 comparisons
+and the unavailable-provider checks. The largest difference was 0.0404%
+on atlas, within the unchanged 0.05% limit. V3 closed on 2026-12-21.
+Version application and publication await a separate release request.

@@ -21,8 +21,8 @@ scored both V2 variants 86/100 on 2026-11-09; hardware frame probes meet
 the 16.7 ms target, and both final live sweeps have zero findings after
 fixing idle recovery. V2 closed on 2026-11-09: the authorized push passed
 all eight jobs in [CI run 42571212244](https://github.com/GeoScenarioScripter/map-bard/actions/runs/42571212244),
-including exact matches for all 126 committed Linux goldens. V3 is
-active: its execution plan is [m2-v3.md](m2-v3.md) (stages → waves →
+including exact matches for all 126 committed Linux goldens. V3 closed on 2026-12-21.
+Its execution plan is [m2-v3.md](m2-v3.md) (stages → waves →
 sessions). Stage 1 spikes are complete. The owner [approved the decisions](m2-v3.md#owner-review)
 and [Stage 2](m2-v3/stage-2.md#wave-22-as-built) passed on the local
 integration branch. [Wave 3.1](m2-v3/stage-3.md#wave-31-as-built) passed locally.
@@ -32,7 +32,8 @@ credited USWTDB subset. [Wave 4.1](m2-v3/stage-4.md#wave-41-integration)
 passed locally. [Wave 4.2](m2-v3/stage-4.md#wave-42-visual-checks)
 passed local checks. The owner [accepted both variants](m2-scoring.md)
 at 88/100 each on 2026-12-21. [Wave 4.3](m2-v3/stage-4.md#wave-43-integration)
-passed locally. Remote CI awaits a requested push. The
+passed locally. [All ten CI jobs](m2-v3/stage-4.md#remote-ci) passed after
+an Ubuntu rerun on the same commit. The
 [0.3.0 and 0.4.0 releases](../.changeset/README.md) are prepared.
 Package versions remain unchanged on the integration branch.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
@@ -192,7 +193,10 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   specific baseline result on 2026-12-19. At 120 Hz the stories and both
   synthetic workloads measured 8.5 ms p99. The three live terrain
   checks passed after retrying a timeout and an interrupted run.
-  Physical phone performance remains unverified.
+  On Ubuntu the stubbed Potomac scroll test intermittently exceeded
+  its 15 s deadline during [CI](m2-v3/stage-4.md#remote-ci). It passed
+  on rerun without a timeout change. Physical phone performance remains
+  unverified.
   Main retains the uncommitted dependency edits from before Stage 2.
 
 - Visual quality was below the bar (<60/100) before M2. The defects are listed in
@@ -258,6 +262,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
+
+- 2026-12-21: Pushed V3 through `9d589da`. Fixed two path-sensitive tests and refreshed 15 phone screenshots from the Linux runner. All ten [CI jobs](https://github.com/GeoScenarioScripter/map-bard/actions/runs/50767951810) passed after one Ubuntu rerun, including all 168 visual comparisons. V3 is complete. Next, plan V4 comparison and charts. Releases await an owner request.
 
 - 2026-12-21: Owner accepted both Potomac variants at 88/100. Integrated [Wave 4.3](m2-v3/stage-4.md#wave-43-integration) at `72f7f6c` with the 0.4.0 authoring pack, READMEs, staged Changeset and tarball checks. Build, lint, 490 tests, installed packages and an isolated 0.3.0 → 0.4.0 rehearsal passed. Next, remote CI after a requested push. Package versions remain unapplied.
 

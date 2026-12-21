@@ -26,15 +26,9 @@ const editorSchema = projectJsonSchema(); // JSON Schema for mapbard.json
 ```
 
 `StoryV2Schema` and `storyJsonSchema()` provide the corresponding contracts for
-`story.json`. The current authored format is 0.2.0; it includes the optional
-`theme`, `layout`, basemap terrain, `sky` and `projection`, story `motion`
-and `motionPresets`, scene `motion`, and `maxRadius` on size encodings and
-shared size scales. The 0.3.0 package release adds optional `column`, `compare`,
-`transition`, `aggregate`, `extrude`, `arc` and `trip` layer fields, height/width
-encodings and shared scales, theme lighting and grow/morph/trail tracks.
-Authored format remains 0.2.0. Compiled publications use spec 0.4.0 with
-explicit layer backends, derived-source provenance and generated change
-callout inputs. `TECHNIQUE_BACKENDS` maps every `COMPILED_TECHNIQUES` entry to
+`story.json`. In package version 0.4.0 the authored format and lockfile remain at 0.2.0. A `flow-particles` layer requires `particles` options including a path and density binding. A `model` layer requires `model` options referencing an asset in `resources.models`. The lock can carry `modelProfiles`. Layer motion supports the `phase` property.
+
+Compiled spec 0.5.0 adds particle reaches with provenance and a table of referenced models with hashes, profiles and attribution. Supply the matching GLB bytes separately in the `modelBytes` field of `PublicationInputsSchema`. `TECHNIQUE_BACKENDS` maps every `COMPILED_TECHNIQUES` entry to
 its runtime tier. Lists such as
 `THEME_PRESETS`, `LAYOUT_TEMPLATES`, `CAMERA_PRESETS` and `CAPABILITY_IDS`
 are exported for tools that offer choices. For a ready-to-use CLI, see

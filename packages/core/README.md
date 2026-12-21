@@ -21,20 +21,16 @@ const result = await loadProjectV2('./my-story');
 if (!result.ok) console.error(result.diagnostics);
 ```
 
-`loadProjectV2` reads `mapbard.json`, `story.json`, and `mapbard.lock.json`; a
-missing or stale lockfile produces diagnostics. The public API also includes
-source inspection, lock refresh, migration, `compileProject` and
-`critiqueProject`. The compiler resolves the theme, layout, colour and size
-scales, legends, callouts and scroll-driven motion tracks into compiled spec
-0.4.0. In the 0.3.0 package release it also resolves height/width scales,
-columns, normalized extrusions, change symbols, hexbins, arcs and trips.
-Change and morph joins and hexbin aggregates carry source hashes and operation
-parameters in compiled derived sources. Generated change labels carry their
-inputs; authored narration is still literal text, not an evidence binding.
+`loadProjectV2` reads `mapbard.json`, `story.json` and `mapbard.lock.json`. Use `refreshProjectLock` after reviewing input changes. For local CC0-1.0 GLBs, the lock records the file digest and a profile including named nodes, bounds, triangles and textures. A stale digest or profile produces `INPUT_STALE`.
+
+In package version 0.4.0, `compileProject` converts authored format 0.2.0 to compiled spec 0.5.0. It resolves themes, layout, scales, legends, callouts and motion. Derived sources preserve input hashes and parameters for joins, hexbins and particle reaches. Generated change labels carry their inputs. Authors remain responsible for claims in narration.
+
+For `flow-particles`, the compiler resolves the reach assignment and shared density domain. For `model`, it checks point features and named parts, resolves physical dimensions in metres and checks asset budgets. Only referenced models enter the compiled model table.
+
 `critiqueProject` returns warnings for reader-facing problems such as
 raw identifiers, unformatted units, comparisons hidden in one colour class,
 low mark contrast, unseen height, unequal hexbin ground areas and narration too
-long for a phone. Most authors
+long for a phone. It also flags crowded particles and close-ups of generalized paths. Most authors
 should use the [`mapbard` CLI](https://www.npmjs.com/package/mapbard), which
 connects these steps. [Source and examples](https://github.com/GeoScenarioScripter/map-bard).
 MIT licensed.

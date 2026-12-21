@@ -1,0 +1,21 @@
+---
+'mapbard': minor
+'@mapbard/core': minor
+'@mapbard/schema': minor
+'@mapbard/knowledge': minor
+'@mapbard/renderer': minor
+---
+
+Add `flow-particles` and `model` with a shared three.js 0.186.1 (MIT) tier
+that ships only when used. Bind particle density to measured values, keep
+particle slots stable across comparisons and use `motion.phase` for repeatable
+captures. The Potomac examples distinguish discharge from illustrative motion.
+
+Register local, self-contained CC0-1.0 GLB assets with source credits and
+lockfile profiles. Render instances in metres with terrain placement,
+lighting and optional rotating parts. The Allegheny Front example compares
+three turbines using credited USWTDB records.
+
+Authored projects stay at 0.2.0. Rebuild publications for compiled spec
+0.5.0. The CLI reports both techniques and their backend, checks projected
+model bounds during visual review and installs the 0.4.0 authoring pack.

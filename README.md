@@ -82,7 +82,7 @@ corepack pnpm test
 corepack pnpm lint
 ```
 
-The test suite includes a headless Chrome smoke test. Set `MAPBARD_CHROME_PATH` if Chromium or Chrome is not discoverable. The routine test stubs the online basemap style so it does not depend on public tile availability. Run `corepack pnpm test:basemap:live` for a live OpenFreeMap check and screenshot, and `corepack pnpm test:pack` to pack every publishable package, install the tarballs outside the workspace, and run `init` → `build`. `playwright-core` 1.64.1 is an Apache-2.0 development dependency.
+The test suite includes a headless Chrome smoke test. Set `MAPBARD_CHROME_PATH` if Chromium or Chrome is not discoverable. The routine test stubs the online basemap style so it does not depend on public tile availability. Run `corepack pnpm test:basemap:live` for a live OpenFreeMap check and screenshot, and `corepack pnpm test:pack` to pack every publishable package, install the tarballs outside the workspace, and verify skill installation and four offline stories. `playwright-core` 1.64.1 is an Apache-2.0 development dependency.
 
 ## Packages and releases
 
@@ -94,6 +94,6 @@ repeats those checks before publishing with the GitHub `npm` environment secret.
 
 The 0.3.0 Changeset covers columns, normalized extrusions, change symbols, hexbins, arcs, trips and the optional deck.gl tier. See the [MapLibre gallery](fixtures/visual/gallery-maplibre/README.md), [deck.gl gallery](fixtures/visual/gallery-deck/README.md) and [migration flows](examples/projects/migration-flows/README.md).
 
-Wave 4.3 prepares all five packages and the authoring pack for 0.4.0, adding `flow-particles`, `model` and `phase` tracks. See the [three.js gallery](fixtures/visual/gallery-three/README.md). Authored files stay at 0.2.0. Compiled output advances from 0.4.0 to 0.5.0. Use a matching compiler and player, and rebuild older publications from their project files. Version application and publication are pending for both releases.
+Wave 4.3 prepares all five packages and the authoring pack for 0.4.0, adding `flow-particles`, `model` and `phase` tracks. See the [three.js gallery](fixtures/visual/gallery-three/README.md). Authored files stay at 0.2.0. Compiled output advances from 0.4.0 to 0.5.0. Use a matching compiler and player, and rebuild older publications from their project files. Both releases await versioning and publication. Follow the [two-step release instructions](.changeset/README.md) to keep the 0.3.0 and 0.4.0 Changesets separate.
 
 See [current status](docs/STATUS.md), the [V3 plan](docs/m2-v3.md) and the [roadmap](docs/ROADMAP.md).

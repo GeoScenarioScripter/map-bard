@@ -31,13 +31,15 @@ The owner accepted the Stage 3 timings on 2026-12-19 and approved the
 credited USWTDB subset. [Wave 4.1](m2-v3/stage-4.md#wave-41-integration)
 passed locally. [Wave 4.2](m2-v3/stage-4.md#wave-42-visual-checks)
 passed local checks. The owner [accepted both variants](m2-scoring.md)
-at 88/100 each on 2026-12-21. Wave 4.3 is active. Remote CI is pending. Release versions have
-not been applied and 0.3.0 has not been published.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
+at 88/100 each on 2026-12-21. [Wave 4.3](m2-v3/stage-4.md#wave-43-integration)
+passed locally. Remote CI awaits a requested push. The
+[0.3.0 and 0.4.0 releases](../.changeset/README.md) are prepared.
+Package versions remain unchanged on the integration branch.** [M1](m1-cli.md) is complete. The owner deferred the fresh Claude
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
 
-- V3 on `codex/v3-techniques` registers self-contained local CC0-1.0 GLBs
+- V3 on `codex/v3-acceptance` registers self-contained local CC0-1.0 GLBs
   through `mapbard add` with `--attribution`, `--license` and `--url`.
   The 0.2.0 lock records hashes and model profiles. Compilation checks
   freshness, references and budgets. Unused models add no GLB payload,
@@ -128,21 +130,15 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   `capabilities` lists capability IDs, compiled techniques, themes, layouts,
   motion presets, modes and easings, basemaps, terrain, and whether a
   headless Chromium is available for visual checks.
-- `skills/mapbard` 0.3.0 (prepared, unreleased): a versioned agent workflow pack with format,
-  technique, layout, motion, cartography, diagnostic (every code, including
-  critic, `VISUAL_*` and budget codes) and data-honesty guidance, installed
-  by the CLI; the workflow includes `check --visual`. It documents V2
-  techniques/backends, height/width and comparison fields, grow/morph/trail,
-  hexbin ground-area distortion and generated change-label provenance.
-  A direct CLI trial from raw Potomac files reached `check` and `build`.
-- Examples: `examples/projects/potomac` (atlas) and
-  `examples/projects/potomac-night` (night), with identical data and story
-  (format 0.2, four scenes; V2 since 5.3: 2024 gauges as 3D columns on one
-  shared height scale that grow downstream, 2025 change columns that shrink
-  from their 2024 heights beside 2024 ghosts with compiled change labels and
-  a scrub orbit, a push-in on Little Falls and a pull-back with size-form
-  change symbols), Mapterhorn terrain with hillshade and sky. Both build
-  online and offline; their committed Linux goldens cover V2.
+- The CLI installs the [0.4.0 authoring pack](../skills/mapbard/SKILL.md)
+  for authored format 0.2.0 and compiled spec 0.5.0. Its ten pages cover
+  techniques, layout, motion, cartography, diagnostics, data honesty and
+  `check --visual`. V3 adds particle density, phase and model asset guidance.
+  The tarball smoke checks all ten pages and builds four stories outside
+  the workspace, verifying credits, model bytes and optional tier selection.
+- Both four-scene Potomac stories use the same daily discharge data
+  and column scale. The committed Linux goldens cover both variants
+  and Allegheny Front.
   `examples/projects/migration-flows` (newsroom, full-bleed, deck.gl
   arcs): the 30 largest 2024 ACS state-to-state flows with margins of
   error, in four scenes. The format 0.1
@@ -172,14 +168,14 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   budget warning, and `CAPABILITY_UNSUPPORTED` for deck techniques with
   terrain or globe. Technique galleries: `fixtures/visual/gallery-maplibre`
   and `gallery-deck`, from public-domain data, with Linux goldens.
-- Checks (2026-11-09): final build, lint and expanded tarball smoke pass.
+- V2 checks (2026-11-09): final build, lint and expanded tarball smoke pass.
   All 380 tests pass on Windows (schema 45, knowledge 31, core 128,
   renderer 127, CLI 38, root 10, browser smoke 1), with package tests and
   workers run serially after captures stopped. No timeouts or assertions
   were relaxed. Both final live sweeps have zero findings; additional
   atlas offline, night unavailable and deck-gallery stub sweeps are clean.
-  The smoke installs the 0.3.0 skill pack and
-  builds both a plain story and a deck-tier flow story outside the workspace.
+  The V2 smoke installed the 0.3.0 skill pack and
+  built both a plain story and a deck-tier flow story outside the workspace.
   Changeset status resolves all five packages to 0.3.0. Visual results are
   recorded below. Pushed CI also passes on Linux, macOS and Windows, and
   all five visual jobs pass with 126 exact Linux golden matches. Laptop
@@ -211,7 +207,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   The owner scored both variants 77/100 on 2026-10-23 (target ≥ 75); the
   weakest areas are motion and camera (9/15) and attention and annotation
   (10/15). V2 review on 2026-11-09 scores both variants 86/100 (target ≥ 80),
-  with no additional owner-named defects.
+  with no additional owner-named defects. V3 passed at 88/100 each on
+  2026-12-21 with a target of 83 and no owner-named defects.
 - Motion limits: `stagger` cannot apply to
   `line-reveal` or to scrub and step tracks (diagnostics say so). Frame
   timing includes rendering and scheduling. Earlier headless runs used
@@ -261,6 +258,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
+
+- 2026-12-21: Owner accepted both Potomac variants at 88/100. Integrated [Wave 4.3](m2-v3/stage-4.md#wave-43-integration) at `72f7f6c` with the 0.4.0 authoring pack, READMEs, staged Changeset and tarball checks. Build, lint, 490 tests, installed packages and an isolated 0.3.0 → 0.4.0 rehearsal passed. Next, remote CI after a requested push. Package versions remain unapplied.
 
 - 2026-12-20: V3 Wave 4.2 local checks on `codex/v3-acceptance`. Added the wind story and three gallery to the CI matrix, refreshed Linux goldens and prepared scoring sheets. All 90 Linux comparisons passed, final live checks found zero issues across 72 captures and 268 flight samples, and story and synthetic p99 was 8.5 ms at 120 Hz. Next, owner scoring and any named fixes. Remote CI awaits a requested push.
 

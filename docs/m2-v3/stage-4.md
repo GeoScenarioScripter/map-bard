@@ -10,7 +10,7 @@ Database v9.1. The [database homepage](https://energy.usgs.gov/uswtdb/)
 states that downloaded data are public domain and requests acknowledgment.
 Keep source data credits separate from the CC0 model credit.
 
-The integration branch is `codex/v3-acceptance`. Both sessions start in
+The integration branch is `codex/v3-acceptance`. Both Wave 4.1 sessions started in
 fresh worktrees at `256f8a9`, preserving existing edits on main.
 
 ## Wave 4.1 briefs
@@ -134,7 +134,7 @@ were named. Remote CI still awaits a requested push.
 
 ## Wave 4.3 release preparation
 
-Three parallel sessions start from the accepted integration branch
+Three parallel sessions started from the accepted integration branch
 `codex/v3-acceptance` in separate worktrees. This split follows the
 owner's request to delegate Wave 4.3.
 
@@ -149,3 +149,41 @@ owner's request to delegate Wave 4.3.
 - The lead owns Changesets, integration, release verification and the
   status log. No version application to the working branch, tagging,
   push or publication is part of this wave.
+
+## Wave 4.3 integration
+
+The lead merged [4.3A authoring](4.3a-authoring.md) at `d65a8bc`,
+[4.3B documentation](4.3b-readmes.md) at `5b7c012` and
+[4.3C installed packages](4.3c-tarballs.md) at `00be795`. The combined
+commit is `72f7f6c` on `codex/v3-acceptance`.
+
+### Local checks
+
+The frozen offline installation, recursive build, first-slice example,
+lint and all 490 tests passed on Windows with Node 24.12.0 and pnpm 9.15.0.
+That includes 465 package tests, 18 integration tests, three workload
+tests and four Playwright browser tests. Repeated desktop and phone
+viewport screenshots of particles and models matched exactly. Playwright
+also verified decoding, theme lighting, terrain and Potomac scrolling.
+No player code changed. The Linux goldens, live sweeps and hardware
+timings are from Wave 4.2.
+
+### Release rehearsal
+
+The [release instructions](../../.changeset/README.md) keep the
+[V3 Changeset](../../.changeset/v3-techniques.md.pending) separate
+from the active V2 entry. In a disposable local copy, Changesets 2.29.7
+reported 0.3.0 for all five packages even with both entries active.
+Applying V2 alone, then activating and applying V3, produced five 0.4.0
+manifests and separate 0.3.0 and 0.4.0 changelog entries. The frozen
+offline install and build passed. No lockfile change was needed.
+
+The rehearsed CLI reported 0.4.0. Both Potomac variants and Allegheny
+Front passed static checks and offline builds. Comparing all 14 files
+per story with the accepted builds found only line-ending differences
+in `style.css`. The installed-tarball smoke passed with the merged skill,
+documentation and tests both on the integration branch and with all
+five packages versioned to 0.4.0 in the disposable copy.
+
+Package versions on the integration branch are unchanged. Remote CI
+awaits a requested push. No tag or package has been published for V3.

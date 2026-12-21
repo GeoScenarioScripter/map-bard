@@ -28,7 +28,8 @@ it.each([2, 3])('does not attach a compile record to a newer lock (read %i)', as
     if (!loaded.ok) throw Error(JSON.stringify(loaded.diagnostics));
     const compiled = compileProject(loaded.value, STAGE1_CAPABILITIES);
     if (!compiled.ok) throw Error(JSON.stringify(compiled.diagnostics));
-    const file = join(root, 'mapbard.lock.json');
+    // The loader resolves symlinks and Windows path casing before reading the lock.
+    const file = join(loaded.value.root, 'mapbard.lock.json');
     const edited = JSON.parse(await readFile(file, 'utf8'));
     edited.revision++;
     const saved = JSON.stringify(edited);
@@ -38,6 +39,7 @@ it.each([2, 3])('does not attach a compile record to a newer lock (read %i)', as
         await writeFile(file, saved);
     };
     const result = await recordProjectCompilation(root, compiled.value);
+    expect(reads).toBe(when);
     expect(result.diagnostics[0]?.code).toBe('INPUT_STALE');
     expect(await readFile(file, 'utf8')).toBe(saved);
     expect((await readdir(root)).filter((f) => f.startsWith('.mapbard-lock-'))).toEqual([]);

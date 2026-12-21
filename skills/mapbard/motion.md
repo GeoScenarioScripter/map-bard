@@ -27,10 +27,22 @@ Layer tracks animate a scene layer's `opacity`, `line-reveal` (constant-colour l
 ### Height and time tracks
 
 - `grow` multiplies a column/extrusion/height-change/extruded-hexbin height by a 0–1 factor. It may stagger in `play` or `loop`, for example `{"layerId":"gauges","property":"grow","durationMs":900,"stagger":{"delayMs":300}}`. Keep the final factor at 1 so the scene ends on the measured values.
-- `morph` blends joined values from a layer's `transition.from` to its current values, 0–1. The compiler adds a 1,200 ms `play` track by default; an explicit `morph` track overrides it. Use the same shared scale and compatible quantities/geometry in both scenes: columns/change columns or extrusions. Hexbin transitions are not supported. New and disappearing features are handled by the join; do not fabricate matching observations.
+- For height layers, `morph` blends joined values from a layer's `transition.from` to its current values, 0–1. The compiler adds a 1,200 ms `play` track by default; an explicit `morph` track overrides it. Use the same shared scale and compatible quantities/geometry in both scenes: columns/change columns or extrusions. Hexbin transitions are not supported. New and disappearing features are handled by the join; do not fabricate matching observations.
 - `trail` advances a trip's compiled UTC time range with progress 0–1; it defaults to linear `scrub`. The layer's `trip.trailHours` controls how much history remains visible. `trail` cannot stagger; changing the trail animation speed does not change the observed speed.
 
 Reduced motion steps these tracks to their final state by default. Inspect height and change marks at their smallest phone view; a legitimate near-zero value may need a label or a closer view, not an inflated minimum height.
+
+### Particle travel and model rotation
+
+The compiler adds a linear, looping `phase` track to each [particle layer](references/flow-particles.md) and each [model layer](references/model.md) with a `spinAxis`. A cycle advances the particles along their reaches or turns the spinning parts once. The default model cycle lasts 2,400 ms. The particle cycle depends on path length, reference zoom and `particles.speed`. Setting `motion.ambient.durationMs` in `mapbard.json` overrides this automatic timing across the story.
+
+To set the period for a single spinning turbine, add this track to the scene's `motion.layers` in `story.json`, matching the layer ID.
+
+```json
+{ "layerId": "turbine", "property": "phase", "durationMs": 4000 }
+```
+
+For a linked particle comparison, `morph` changes density over 1,200 ms by default while `phase` controls travel. Both techniques allow `opacity`. Neither supports stagger. Omit `spinAxis` for static parts. Captures hold the loop still, so test the animation and the reader's pause control in preview.
 
 ## Modes, easing and defaults
 

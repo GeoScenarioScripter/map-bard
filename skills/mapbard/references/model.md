@@ -14,29 +14,37 @@ from the repository root and with a project at `./story`, run
 mapbard --project ./story add examples/assets/turbine.glb --id turbine --attribution "Wind turbine by MapBard" --license CC0-1.0 --url https://github.com/GeoScenarioScripter/map-bard
 ```
 
-The CLI stores the model locally. Build embeds each referenced asset
-once and shows the credit. Unused registrations add no model payload.
-Pack meshes with meshopt if needed. Use `-kn -ke` with gltfpack to preserve
-node names and extras. Keep textures embedded as PNG or JPEG.
+The CLI copies the GLB into `assets/`. Check the lockfile's
+`modelProfiles.turbine.namedNodes` for the names you plan to bind.
+Build embeds each referenced asset ID once in `compiled-models.js`
+and shows the credit. Unused registrations still undergo validation.
+
+Supply GLB 2.0 with static triangle geometry and embedded PNG or JPEG
+textures. Remove external references, animations and skins. Use meshopt
+compression if needed. With gltfpack, use `-kn -ke` to preserve node
+names and extras. Check [asset budgets](../diagnostics.md) before
+placing many copies.
 
 ## Place the model
 
 Each GeoJSON Point supplies one location. Split MultiPoints first. Declare
 each measured attribute as `observedType: "number"`, `role: "quantity"`,
-`level: "ratio"` and `unit: "m"`. A layer in `story.json` can then bind
-actual hub heights and rotor diameters from the point source.
+`level: "ratio"` and `unit: "m"`. This layer uses the Mill Run record from the repository's
+`examples/projects/allegheny-front` story. The point data and model
+have separate credits.
 
 ```json
 {
-  "id": "turbines",
-  "sourceId": "sites",
+  "id": "turbine",
+  "sourceId": "turbines",
   "technique": "model",
+  "filter": { "attribute": "p_name", "op": "==", "value": "Mill Run Windpower LLC" },
   "model": {
     "assetId": "turbine",
-    "headingDegrees": 225,
+    "headingDegrees": 163,
     "parts": {
-      "tower": { "heightAttribute": "hub_m" },
-      "rotor": { "diameterAttribute": "diameter_m", "spinAxis": "z" }
+      "tower": { "heightAttribute": "t_hh" },
+      "rotor": { "diameterAttribute": "t_rd", "spinAxis": "z" }
     }
   }
 }
@@ -55,7 +63,7 @@ actual hub heights and rotor diameters from the point source.
   this metadata the player uses the subtree's local Y extent for height
   or its largest local extent for diameter.
 - A declared `spinAxis` (`x`, `y` or `z`) spins around the node's local
-  axis through its origin. A looping phase track supplies the angle.
+  axis through its origin. A looping [phase track](../motion.md) supplies the angle.
   Describe rotation as illustrative. Never infer wind speed or power
   from the animation.
 - The compiler applies the layer filter first, then skips points with

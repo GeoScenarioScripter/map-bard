@@ -7,3 +7,7 @@ Use only observed values from registered data or documented calculations. Format
 Derived sources record input source IDs and hashes, the attribute, join and calculation parameters. Their generated values and labels must be rebuilt after a source change; never edit the compiled `mb:*` properties. Authored narration remains literal text and must be rechecked separately. Preserve missing/unmatched-value diagnostics rather than treating absent observations as zero.
 
 Hexbin count, sum and mean are also build-time derived results with recorded inputs and cell parameters. They are not observations at cell centres, densities or exposure-adjusted rates unless the source and operation establish those meanings.
+
+A [particle](references/flow-particles.md) represents part of a density display. Credit the line geometry and the gauge observations separately. Explain how each reading is assigned to a stretch and distinguish gaps from measured zero. The route can bridge gaps in the linework. The moving dots do not establish continuous measurements, velocity or travel time.
+
+For a [model](references/model.md), distinguish the geometry creator's credit and licence from the source of each observed dimension. Describe a representative mesh as illustrative and name the dimensions actually measured. A chosen heading or looping rotor cannot establish prevailing wind, generation or operating status.

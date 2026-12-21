@@ -4,7 +4,7 @@ Use `flow-particles` in a format 0.2 project to compare readings assigned to str
 
 ## Bind a path and observations
 
-This layer uses the synthetic data in `fixtures/v3-foundation/project`.
+In a copy of the repository fixture `fixtures/v3-foundation/project`, append this layer to the first scene's `layers`. The data are synthetic. For your own project, substitute registered IDs and the measured attribute. Omit `filter`, `encode`, `classification`, `constant.color` and `constant.radius`.
 
 ```json
 {
@@ -39,10 +39,10 @@ Automatic rules need distinct projected gauge positions. An uncovered interval o
 
 ## Compare two periods
 
-In a later scene, repeat the layer, change `particles.density.sourceId` to the next period and add `"transition": {"from": {"sceneId": "first"}}` to the layer. Supply `layerId` inside `from` when the IDs differ. The engine joins by observation ID and shares the scale from zero to the highest represented reading across linked periods. Keep the path, direction, gauge IDs, reach boundaries, attribute, unit and spacing fixed. Missing comparison readings block the build. The morph changes the opacity of existing particles. Use a `morph` track for custom timing.
+In a later scene, repeat the layer, change `particles.density.sourceId` to the next period (`second` in the fixture) and add `"transition": {"from": {"sceneId": "first"}}` to the layer. Supply `layerId` inside `from` when the IDs differ. The engine joins by observation ID and shares the scale from zero to the highest represented reading across linked periods. Keep the path, direction, gauge IDs, reach boundaries, attribute, unit and spacing fixed. Missing comparison readings block the build. The morph changes the opacity of existing particles. Use a `morph` track for custom timing.
 
 ## Check readability and motion
 
 - `spacingAtMaxPx` defaults to 12 CSS pixels at the first linked scene's camera zoom. Increase it across all linked layers if dots merge in the widest shot. Aim for up to 10,000 allocated slots and keep the story within 50,000.
-- Speed and direction are illustrative. The longest reach targets roughly 15, 30 or 60 CSS pixels per second at reference zoom for `slow`, `medium` (default) or `fast`. Shorter reaches make whole laps per cycle. An explicit phase duration overrides this timing. Use `phase` for the loop and `opacity` for a fade. The default reduced-motion view holds the dots still.
-- Run `mapbard check --visual --network offline` and inspect the phone and desktop frames. Check high zooms against detailed channel geometry. When terrain matters, also inspect a live build. Keep the legend visible and describe how sparse observations were assigned.
+- Speed and direction are illustrative. The longest reach targets roughly 15, 30 or 60 CSS pixels per second at reference zoom for `slow`, `medium` (default) or `fast`. Shorter reaches make whole laps per cycle. An explicit phase duration overrides this timing. Use [phase](../motion.md) for the loop and `opacity` for a fade. The default reduced-motion view holds the dots still.
+- Run `mapbard check --visual --network offline` and inspect the phone and desktop frames. The synthetic fixture reaches zooms 12 and 13, so expect `PARTICLE_PATH_DETAIL` in each scene. For a real river at that scale, verify the channel against detailed geometry. When terrain matters, also inspect a live build. Keep the legend visible and describe how sparse observations were assigned.

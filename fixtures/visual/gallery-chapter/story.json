@@ -1,0 +1,189 @@
+{
+  "formatVersion": "0.2.0",
+  "scenes": [
+    {
+      "id": "chart",
+      "title": "The middle gauge leads",
+      "narration": "Choose a row to find the gauge along this fictional channel.",
+      "camera": {
+        "center": [-0.018, 0.022],
+        "zoom": 10.55
+      },
+      "transitionIn": "cut",
+      "annotations": [],
+      "layers": [
+        {
+          "id": "banks",
+          "sourceId": "banks",
+          "technique": "line",
+          "constant": {
+            "color": "#467993",
+            "opacity": 0.45
+          }
+        },
+        {
+          "id": "channel",
+          "technique": "line",
+          "sourceId": "river",
+          "constant": {
+            "color": "#246B96",
+            "opacity": 1
+          }
+        },
+        {
+          "id": "gauge-high",
+          "sourceId": "high",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "discharge",
+            "visualVariable": "size"
+          }
+        }
+      ],
+      "chapter": {
+        "title": "A day on the river"
+      },
+      "chart": {
+        "kind": "bar",
+        "layerIds": ["gauge-high"],
+        "featureIds": ["upper", "middle", "lower"],
+        "labels": {
+          "upper": "Upper",
+          "middle": "Middle",
+          "lower": "Lower"
+        }
+      }
+    },
+    {
+      "id": "pair",
+      "title": "A quieter second day",
+      "narration": "Circle area shows daily mean discharge on a common scale. Each gauge reads one fifth of its first-day value.",
+      "camera": {
+        "center": [-0.018, 0.022],
+        "zoom": 10.55
+      },
+      "transitionIn": "cut",
+      "annotations": [],
+      "layers": [
+        {
+          "id": "banks",
+          "sourceId": "banks",
+          "technique": "line",
+          "constant": {
+            "color": "#467993",
+            "opacity": 0.45
+          }
+        },
+        {
+          "id": "channel",
+          "technique": "line",
+          "sourceId": "river",
+          "constant": {
+            "color": "#246B96",
+            "opacity": 1
+          }
+        },
+        {
+          "id": "gauge-high",
+          "sourceId": "high",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "discharge",
+            "visualVariable": "size"
+          }
+        },
+        {
+          "id": "gauge-low",
+          "sourceId": "low",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "discharge",
+            "visualVariable": "size"
+          }
+        }
+      ],
+      "chapter": {
+        "title": "The next day"
+      },
+      "comparison": {
+        "mode": "small-multiples",
+        "panels": [
+          {
+            "id": "high",
+            "layerId": "gauge-high"
+          },
+          {
+            "id": "low",
+            "layerId": "gauge-low"
+          }
+        ]
+      }
+    },
+    {
+      "id": "channel",
+      "title": "What the gauges leave out",
+      "narration": "The dots locate the three fictional gauges. Two days of readings cannot tell us how the river behaves through a season.",
+      "camera": {
+        "center": [-0.018, 0.022],
+        "zoom": 10.55
+      },
+      "transitionIn": "cut",
+      "annotations": [],
+      "layers": [
+        {
+          "id": "banks",
+          "sourceId": "banks",
+          "technique": "line",
+          "constant": {
+            "color": "#467993",
+            "opacity": 0.45
+          }
+        },
+        {
+          "id": "channel",
+          "technique": "line",
+          "sourceId": "river",
+          "constant": {
+            "color": "#246B96",
+            "opacity": 1
+          }
+        },
+        {
+          "id": "stations",
+          "technique": "point",
+          "sourceId": "high",
+          "constant": {
+            "radius": 3,
+            "color": "#172F40"
+          }
+        }
+      ]
+    }
+  ],
+  "sharedScales": [
+    {
+      "id": "daily-discharge",
+      "visualVariable": "size",
+      "members": [
+        {
+          "sceneId": "chart",
+          "layerId": "gauge-high",
+          "sourceId": "high",
+          "observationLabel": "Day one"
+        },
+        {
+          "sceneId": "pair",
+          "layerId": "gauge-high",
+          "sourceId": "high",
+          "observationLabel": "Day one"
+        },
+        {
+          "sceneId": "pair",
+          "layerId": "gauge-low",
+          "sourceId": "low",
+          "observationLabel": "Day two"
+        }
+      ]
+    }
+  ]
+}

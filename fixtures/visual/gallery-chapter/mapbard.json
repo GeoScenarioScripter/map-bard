@@ -1,0 +1,120 @@
+{
+  "formatVersion": "0.2.0",
+  "id": "gallery-chapter",
+  "title": "At three bends",
+  "intent": "Follow the daily mean discharge at three gauges on a fictional river. All locations and readings are synthetic.",
+  "layout": "chapter",
+  "theme": {
+    "preset": "editorial-light"
+  },
+  "basemap": {
+    "provider": "none"
+  },
+  "resources": {
+    "data": [
+      {
+        "id": "river",
+        "kind": "geojson",
+        "path": "data/river.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [],
+        "attribution": {
+          "label": "MapBard synthetic channel",
+          "license": "CC0-1.0"
+        },
+        "name": "Channel"
+      },
+      {
+        "id": "banks",
+        "kind": "geojson",
+        "path": "data/banks.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [],
+        "attribution": {
+          "label": "MapBard synthetic riverbanks",
+          "license": "CC0-1.0"
+        },
+        "name": "Riverbanks"
+      },
+      {
+        "id": "high",
+        "kind": "geojson",
+        "path": "data/high.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [
+          {
+            "name": "discharge",
+            "observedType": "number",
+            "inferredLevel": "ratio",
+            "role": "quantity",
+            "level": "ratio",
+            "unit": "m^3/s",
+            "label": "Daily mean discharge"
+          },
+          {
+            "name": "station",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "role": "identifier",
+            "level": "nominal",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "MapBard synthetic day one gauges",
+          "license": "CC0-1.0"
+        },
+        "name": "Day one gauges",
+        "observationLabel": "Day one"
+      },
+      {
+        "id": "low",
+        "kind": "geojson",
+        "path": "data/low.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [
+          {
+            "name": "discharge",
+            "observedType": "number",
+            "inferredLevel": "ratio",
+            "role": "quantity",
+            "level": "ratio",
+            "unit": "m^3/s",
+            "label": "Daily mean discharge"
+          },
+          {
+            "name": "station",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "role": "identifier",
+            "level": "nominal",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "MapBard synthetic day two gauges",
+          "license": "CC0-1.0"
+        },
+        "name": "Day two gauges",
+        "observationLabel": "Day two"
+      }
+    ],
+    "media": []
+  }
+}

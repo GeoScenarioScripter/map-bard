@@ -2,7 +2,7 @@
 
 **Updated 2026-12-22. [M2 — Visual Engine](visual-engine.md) is active; its
 current plan is [V4](m2-v4.md). Stages 1 and [2](m2-v4/2.3A.md)
-are complete locally. Next is [Wave 3.1](m2-v4.md#wave-31--three-parallel-implementations).
+and [Wave 3.1](m2-v4.md#wave-31--three-parallel-implementations) are integrated locally. Next is player integration.
 The prototypes remain on separate branches.
 Earlier [M2 waves](m2-visual.md) 1–4 are complete;
 V1 closed on 2026-10-23: the owner
@@ -50,7 +50,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   critic checks and a per-scene lifecycle for optional comparison and chart scripts.
   [Wave 2.3](m2-v4/2.3A.md) checks all view modes against a locked fixture and
   links adapter symbols to verified feature IDs, including property IDs.
-  The scripts register stubs until Stage 3 implements drawing.
+  The comparison and chart scripts now draw linked observations. Public builds remain gated through 3.1.
 - V3 on `codex/v3-acceptance` registers self-contained local CC0-1.0 GLBs
   through `mapbard add` with `--attribution`, `--license` and `--url`.
   The 0.2.0 lock records hashes and model profiles. Compilation checks
@@ -276,6 +276,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
 
+- 2026-12-22 Merged [V4 Wave 3.1](m2-v4.md#wave-31--three-parallel-implementations) at `70b2410`. Build, lint, 556 Vitest, three probe and four browser tests, pack and first-slice passed. All 12 Playwright screenshots matched 2.3. Next, connect public playback in 3.2.
 - 2026-12-22 Completed [V4 Wave 2.3](m2-v4/2.3A.md) at `06ea591`. Build, lint, tests and package smoke passed. All 11 compiled payloads and 12 Playwright screenshots matched Wave 2.2. Next, implement comparison, charts and layouts in 3.1.
 - 2026-12-22 Integrated [V4 Wave 2.2](m2-v4/wave-2.2.md) at `5d6ea30`. Build, lint, tests and package smoke passed locally. All 11 compiled payloads and 12 Playwright screenshots matched Wave 2.1. Next, integrate the foundation fixtures in 2.3A.
 - 2026-12-21: Integrated [V4 Wave 2.1](m2-v4/2.1A.md) at `113fc64` with compiled 0.6.0 and guarded comparison, chart and layout contracts. Build, lint, tests, pack, four Potomac payload comparisons and desktop/phone Playwright checks passed locally. Next, branch 2.2A/B/C from the handoff.

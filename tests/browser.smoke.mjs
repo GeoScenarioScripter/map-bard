@@ -1,4 +1,5 @@
 import './three.smoke.mjs';
+import './v4.smoke.mjs';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { cp, copyFile, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -310,6 +311,20 @@ test(
       ),
       [],
     );
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => {
+      globalThis.document.documentElement.style.fontSize = '32px';
+    });
+    await page
+      .locator('[data-scene-id="trials"]')
+      .evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.waitForFunction(() => globalThis.MapBardStory.activeSceneId() === 'trials');
+    for (const width of [641, 390, 641]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.evaluate(() => globalThis.MapBardStory.whenIdle());
+      assert.equal(await page.locator('.mb-pane').count(), 3);
+      assert.deepEqual(await page.locator('[role=alert]').allTextContents(), []);
+    }
     await rm(join(root, 'site/vendor/tier-charts.js'));
     await page.reload();
     await page.waitForFunction(

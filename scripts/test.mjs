@@ -17,12 +17,13 @@ const steps = [
       'tests/migration-flows.test.mjs',
       'tests/v3-foundation.test.mjs',
       'tests/v3-stories.test.mjs',
+      'tests/v4-galleries.test.mjs',
       // Agent worktrees under .claude/ hold their own copies of these tests.
       '--exclude',
       '**/.claude/**',
     ],
   ],
-  [process.execPath, ['--test', 'scripts/three-probe.test.mjs']],
+  [process.execPath, ['--test', 'scripts/three-probe.test.mjs', 'scripts/v4-probe.test.mjs']],
   [process.execPath, ['tests/browser.smoke.mjs']],
 ];
 for (const [command, args] of steps) {

@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -332,7 +331,6 @@ test(
       });
     for (const name of ['gallery-comparison', 'gallery-chapter']) {
       const folder = join(repo, 'fixtures/visual', name);
-      if (!existsSync(folder)) continue;
       const gallery = await prepare(folder, join(root, name));
       for (const viewport of VIEWPORTS)
         await open(browser, gallery, viewport, async (page) => {

@@ -80,7 +80,7 @@
       "narration": "Pan either map. The middle gauge leads on both fictional days.",
       "camera": {
         "center": [-0.018, 0.041],
-        "zoom": 9.85
+        "zoom": 10.55
       },
       "transitionIn": "cut",
       "annotations": [],
@@ -152,7 +152,7 @@
       "narration": "Dots mark the fictional gauges. Circles show their day-one readings at a shared channel anchor.",
       "camera": {
         "center": [-0.008, 0.046],
-        "zoom": 10.1
+        "zoom": 10.55
       },
       "transitionIn": "cut",
       "annotations": [],

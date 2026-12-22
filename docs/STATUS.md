@@ -2,7 +2,9 @@
 
 **Updated 2026-12-22. [M2 — Visual Engine](visual-engine.md) is active; its
 current plan is [V4](m2-v4.md). Stages 1 and [2](m2-v4/2.3A.md)
-and [Wave 3.1](m2-v4.md#wave-31--three-parallel-implementations) are integrated locally. [Wave 3.2](m2-v4/3.2A.md) is complete locally. Next is 3.3.
+and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
+and [3.3](m2-v4/wave-3.3.md) are integrated locally. Both live sweeps passed on retry.
+Stage 3 hardware timing remains open.
 The prototypes remain on separate branches.
 Earlier [M2 waves](m2-visual.md) 1–4 are complete;
 V1 closed on 2026-10-23: the owner
@@ -50,7 +52,10 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   critic checks and a per-scene lifecycle for optional comparison and chart scripts.
   [Wave 2.3](m2-v4/2.3A.md) checks all view modes against a locked fixture and
   links adapter symbols to verified feature IDs, including property IDs.
-  The comparison and chart scripts now draw linked observations. Public builds now include only the required feature scripts and styles.
+  Public builds include only the required feature scripts and styles. Try
+  [swipe, synchronized views and small multiples](../fixtures/visual/gallery-comparison/README.md)
+  with linked charts in a split layout, or [chapter stops](../fixtures/visual/gallery-chapter/README.md).
+  Visual QA checks visible marks per panel, divider positions, pins and chapter titles.
 - V3 on `codex/v3-acceptance` registers self-contained local CC0-1.0 GLBs
   through `mapbard add` with `--attribution`, `--license` and `--url`.
   The 0.2.0 lock records hashes and model profiles. Compilation checks
@@ -194,8 +199,13 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Known issues
 
-- Comparison, chart, split and chapter requests are intentionally blocked
-  with `CAPABILITY_UNSUPPORTED` until [player integration](m2-v4.md#wave-32--player-integration).
+- [V4 Stage 3 timing](m2-v4/wave-3.3.md#hardware-measurements) missed the 16.7 ms p99 target.
+  Two isolated runs at 60 Hz measured 16.8–16.9 ms against a 16.9 ms blank page.
+  Repeat at the 120 Hz baseline before proceeding to the flagship stories.
+
+- [Live terrain](m2-v4/wave-3.3.md#live-terrain-checks) was intermittent. Both Stage 2 and
+  Stage 3 had requests pending after 15 s. The final Chrome sweeps passed
+  with maximum waits of 13.9 s for Atlas and 11.8 s for Night.
 
 - The V3 GLB reader validates metadata and byte ranges. The browser checks
   actual decoding. Both 4,100-point stub terrain runs settled within
@@ -276,6 +286,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
 
+- 2026-12-22 Integrated [V4 Wave 3.3](m2-v4/wave-3.3.md) through `51dbd1e`. Build, lint, 580 tests, pack, first-slice and 208 gallery captures passed. Rechecked the grip fix in Playwright. Both live themes passed on retry. Next, rerun the timing probes at 120 Hz.
 - 2026-12-22 Enabled public V4 playback in [Wave 3.2](m2-v4/3.2A.md) at `eba4154`. Build, lint, tests, pack, first-slice and all 12 compatibility screenshots passed. Next, run the parallel 3.3 proof sessions.
 - 2026-12-22 Merged [V4 Wave 3.1](m2-v4.md#wave-31--three-parallel-implementations) at `70b2410`. Build, lint, 556 Vitest, three probe and four browser tests, pack and first-slice passed. All 12 Playwright screenshots matched 2.3. Next, connect public playback in 3.2.
 - 2026-12-22 Completed [V4 Wave 2.3](m2-v4/2.3A.md) at `06ea591`. Build, lint, tests and package smoke passed. All 11 compiled payloads and 12 Playwright screenshots matched Wave 2.2. Next, implement comparison, charts and layouts in 3.1.

@@ -39,7 +39,9 @@
     "./vendor/maplibre-gl.js": "./dist/vendor/maplibre-gl.js",
     "./vendor/maplibre-gl-worker.js": "./dist/vendor/maplibre-gl-worker.js",
     "./vendor/tier-deck.js": "./dist/vendor/tier-deck.js",
-    "./vendor/tier-three.js": "./dist/vendor/tier-three.js"
+    "./vendor/tier-three.js": "./dist/vendor/tier-three.js",
+    "./vendor/tier-compare.js": "./dist/vendor/tier-compare.js",
+    "./vendor/tier-charts.js": "./dist/vendor/tier-charts.js"
   },
   "scripts": {
     "build": "node ../../scripts/clean-package-dist.mjs renderer && tsc -p tsconfig.json && tsc -p player/tsconfig.json && node scripts/build-player.mjs && node scripts/build-tier-deck.mjs && node scripts/build-tier-three.mjs && node scripts/build-maplibre.mjs",

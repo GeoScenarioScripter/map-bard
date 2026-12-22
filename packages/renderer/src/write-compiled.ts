@@ -93,8 +93,8 @@ export async function writeCompiledBundle(
       ],
     };
   const diagnostics: Diagnostic[] = [];
-  // Only the tiers a story uses are copied, so a story without deck.gl techniques ships none.
-  const tiers = bundle.tiers.map(
+  // Feature and layer scripts share the vendor directory, never a registry.
+  const tiers = [...bundle.tiers, ...(bundle.features ?? [])].map(
     (tier) => [`@mapbard/renderer/vendor/tier-${tier}.js`, `vendor/tier-${tier}.js`] as const,
   );
   const fonts: [string, string][] = [];

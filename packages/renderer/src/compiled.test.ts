@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Compiled, PublicationInputs } from '@mapbard/schema';
 import { resolveLayout } from '@mapbard/knowledge';
-import { bundledFonts, renderCompiled, themeCss } from './compiled.js';
+import { bundledFonts, compiledPage, renderCompiled, themeCss } from './compiled.js';
 import { writeCompiledBundle } from './write-compiled.js';
 
 const fixture = JSON.parse(
@@ -86,6 +86,64 @@ describe('generated theme stylesheet', () => {
 });
 
 describe('compiled publication', () => {
+  it.each([
+    { compare: false, charts: false, names: [] },
+    { compare: true, charts: false, names: ['compare'] },
+    { compare: false, charts: true, names: ['charts'] },
+    { compare: true, charts: true, names: ['compare', 'charts'] },
+  ])(
+    'ships only requested optional scripts for compare=$compare and charts=$charts',
+    async ({ compare, charts, names }) => {
+      const base = renderCompiled(fixture, publication());
+      if (!base.ok) throw Error(JSON.stringify(base.diagnostics));
+      // Test the internal page/manifest builder in isolation while public V4 input remains gated.
+      const story = structuredClone(fixture);
+      story.scenes[0]!.id = '"><script>oops</script>';
+      for (const scene of story.scenes) {
+        if (compare)
+          scene.comparison = {
+            mode: 'synced',
+            panels: ['a', 'b'].map((id) => ({ id, runtimeLayerId: id })),
+          };
+        if (charts) scene.chart = { kind: 'bar', rows: [{ featureId: 'a', label: 'A' }] };
+      }
+      const { html, ...scripts } = compiledPage(story);
+      expect(scripts.tiers).toEqual([]);
+      expect(scripts.features).toEqual(names.length ? names : undefined);
+      expect(html.includes('id="mb-compare"')).toBe(compare);
+      expect(html.includes('class="mb-chart"')).toBe(charts);
+      if (charts)
+        expect(html).toContain('data-chart-scene="&quot;&gt;&lt;script&gt;oops&lt;/script&gt;"');
+      expect(html).not.toContain('<script>oops');
+      const paths = names.map((name) => 'vendor/tier-' + name + '.js');
+      expect(html).toContain(
+        ['player.js', ...paths, 'compiled-app.js']
+          .map((path) => `<script src="${path}"></script>`)
+          .join(''),
+      );
+      const root = await mkdtemp(join(tmpdir(), 'mapbard-features-'));
+      try {
+        const out = join(root, 'story');
+        const written = await writeCompiledBundle(
+          { ...base.value, ...scripts, files: { ...base.value.files, 'index.html': html } },
+          out,
+        );
+        if (!written.ok) throw Error(JSON.stringify(written.diagnostics));
+        expect(written.value.written.filter((path) => path.includes('tier-'))).toEqual(paths);
+        const sandbox = {};
+        new Script(await readFile(join(out, 'player.js'), 'utf8')).runInNewContext(sandbox);
+        for (const path of paths) {
+          const script = new Script(await readFile(join(out, path), 'utf8'));
+          expect(() => script.runInNewContext({})).toThrow(/Load player.js before/);
+          script.runInNewContext(sandbox);
+          expect(() => script.runInNewContext(sandbox)).toThrow(/already registered/);
+        }
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+  );
+
   it('wires the actual compiled fixture and full data into a direct-file page', async () => {
     const result = renderCompiled(fixture, publication());
     expect(result.ok).toBe(true);

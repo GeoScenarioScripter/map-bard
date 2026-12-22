@@ -136,7 +136,13 @@ export function themeCss(compiled: Compiled): string {
   ].join('\n');
 }
 
-function html(compiled: Compiled): string {
+/** Generate the page and its optional asset manifest together, in registration order. */
+export function compiledPage(compiled: Compiled) {
+  const tiers = compiledTiers(compiled);
+  const features: NonNullable<CompiledBundle['features']> = [];
+  if (compiled.scenes.some((scene) => scene.comparison)) features.push('compare');
+  if (compiled.scenes.some((scene) => scene.chart)) features.push('charts');
+  const compareHost = features.includes('compare') ? '<div id="mb-compare"></div>' : '';
   const scenes = compiled.scenes
     .map(
       (scene) =>
@@ -144,7 +150,9 @@ function html(compiled: Compiled): string {
         `<section class="scene" data-scene-id="${escapeHtml(scene.id)}" style="--mb-scroll-length: ${scene.motion.scrollLength}"><div class="scene-sticky"><div class="scene-card"><h2>${escapeHtml(scene.title)}</h2><div class="scene-narration">${scene.narration
           .split(/\n\s*\n/)
           .map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)
-          .join('')}</div></div></div></section>`,
+          .join(
+            '',
+          )}</div>${scene.chart ? `<div class="mb-chart" data-chart-scene="${escapeHtml(scene.id)}"></div>` : ''}</div></div></section>`,
     )
     .join('\n');
   const credits = compiled.resources
@@ -176,16 +184,17 @@ function html(compiled: Compiled): string {
     .join('');
   const modelScript = compiled.models ? '<script src="compiled-models.js"></script>' : '';
   // Tier scripts register with the player, so they load after it and before the app starts.
-  const tierScripts = compiledTiers(compiled)
+  const tierScripts = [...tiers, ...features]
     .map((tier) => `<script src="vendor/tier-${tier}.js"></script>`)
     .join('');
-  return `<!doctype html>
+  const html = `<!doctype html>
 <html lang="en" data-mb-theme="${compiled.theme.preset}" data-mb-layout="${compiled.layout.template}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(compiled.title)}</title><link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"></head>
-<body><div id="map" aria-label="Story map"></div><div id="mb-rail" class="mb-rail"><aside id="legends" class="mb-legend-host" hidden></aside><aside id="controls" class="mb-controls" hidden></aside><aside id="media" class="mb-compiled-media"></aside></div><button id="mb-motion-toggle" class="mb-motion-toggle" type="button" aria-pressed="false" hidden>Pause animation</button>
+<body><div id="map" aria-label="Story map"></div>${compareHost}<div id="mb-rail" class="mb-rail"><aside id="legends" class="mb-legend-host" hidden></aside><aside id="controls" class="mb-controls" hidden></aside><aside id="media" class="mb-compiled-media"></aside></div><button id="mb-motion-toggle" class="mb-motion-toggle" type="button" aria-pressed="false" hidden>Pause animation</button>
 <main id="story"><header class="mb-intro"><div class="mb-intro-panel"><h1>${escapeHtml(compiled.title)}</h1><p>${escapeHtml(compiled.intent)}</p><p class="mb-scroll-hint">Scroll to explore the story</p></div></header>
 ${scenes}<footer class="mb-outro"><div class="mb-intro-panel"><p>Made with MapBard.</p>${credits || modelCredits ? `<h2>Sources and qualifications</h2><ul>${credits}${modelCredits}</ul>` : ''}</div></footer></main>
 <script src="vendor/maplibre-gl.js"></script><script src="vendor/maplibre-gl-worker.js"></script><script src="compiled-data.js"></script>${modelScript}<script src="player.js"></script>${tierScripts}<script src="compiled-app.js"></script></body></html>\n`;
+  return { html, tiers, ...(features.length ? { features } : {}) };
 }
 
 const app = `(() => {
@@ -332,7 +341,18 @@ const app = `(() => {
           toggle.setAttribute('aria-pressed', String(status.paused));
           toggle.textContent = status.paused ? 'Play animation' : 'Pause animation';
         };
-        const player = api.createPlayer(payload.story, adapter, view, { reducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches, onMotionChange });
+        const chartHost = scene => scenes.find(el => el.dataset.sceneId === scene.id)?.querySelector('.mb-chart');
+        const features = {
+          map, data: payload.data, onError: showError,
+          host: (scene, name) => name === 'compare' ? document.querySelector('#mb-compare') : chartHost(scene),
+          layout: scene => {
+            const { left, top, right, bottom } = frame().padding;
+            const area = { x: left, y: top, width: innerWidth - left - right, height: innerHeight - top - bottom };
+            const chart = chartHost(scene)?.getBoundingClientRect();
+            return { map: area, panels: api.panelRects(scene, area, innerWidth <= payload.story.layout.phoneMaxWidth), chart };
+          },
+        };
+        const player = api.createPlayer(payload.story, adapter, view, { reducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches, onMotionChange, features });
         const onToggle = () => player.setPaused(!player.isPaused());
         toggle.addEventListener('click', onToggle);
         player.enter(first.id);
@@ -350,7 +370,7 @@ const app = `(() => {
             return adapter.drawnSymbols().map((symbol) => ({ ...symbol, x: symbol.x + box.left, y: symbol.y + box.top }));
           },
           // Idle also waits for each renderer tier's first drawn frame.
-          whenIdle: () => api.whenMapIdle(map).then(() => adapter.whenDrawn()),
+          whenIdle: () => api.whenMapIdle(map).then(() => adapter.whenDrawn()).then(() => player.whenIdle()),
         };
         // Capture pages opt in before load; only they may hold a scene at a chosen progress.
         if (window.MAPBARD_CAPTURE === true) {
@@ -358,7 +378,7 @@ const app = `(() => {
           story.release = () => tracker.release();
         }
         window.MapBardStory = Object.freeze(story);
-        const refit = () => adapter.refit();
+        const refit = () => { adapter.refit(); player.resize(); };
         addEventListener('resize', refit);
         // The title and credits panels own the screen: hide the rail while either crosses its middle.
         const framing = new Set();
@@ -369,7 +389,7 @@ const app = `(() => {
         document.querySelectorAll('.mb-intro, .mb-outro').forEach((element) => bookends.observe(element));
         cleanup = () => { tracker.dispose(); stopNorth(); toggle.removeEventListener('click', onToggle); toggle.hidden = true; bookends.disconnect(); removeEventListener('resize', refit); player.dispose(); adapter.dispose(); delete window.MapBardStory; };
         switching = false;
-        root.dataset.mbState = 'ready';
+        if (root.dataset.mbState !== 'error') root.dataset.mbState = 'ready';
       } catch (error) { showError(error); map.remove(); }
     });
     // Only a style that fails to load moves down the fallback chain. A tile that fails once the
@@ -730,11 +750,12 @@ export function renderCompiled(
     sha256,
     base64: Buffer.from(buffers.get(id)!).toString('base64'),
   }));
+  const { html, ...scripts } = compiledPage(compiled);
   const files = {
     ...(models
       ? { 'compiled-models.js': 'window.MAPBARD_MODELS = ' + safeJson(models) + ';\n' }
       : {}),
-    'index.html': html(compiled),
+    'index.html': html,
     'compiled-data.js': `window.MAPBARD_COMPILED = ${safeJson({ story: compiled, data: payload })};\n`,
     'compiled-app.js': app,
     'theme.css': themeCss(compiled),
@@ -746,7 +767,7 @@ export function renderCompiled(
       ...(models ? { modelIds: models.map((m) => m.id) } : {}),
       mediaCopies: publication.assets,
       fonts: bundledFonts(compiled),
-      tiers: compiledTiers(compiled),
+      ...scripts,
       input: compiled.input,
       diagnostics: [],
       requiredNetwork: compiled.requiredNetwork,

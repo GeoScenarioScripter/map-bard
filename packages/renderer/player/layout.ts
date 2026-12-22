@@ -15,11 +15,18 @@ export function activeFrame(layout: Layout, width: number) {
   return width <= layout.phoneMaxWidth ? layout.phone : layout.desktop;
 }
 
+function reservePixels(
+  { size, unit }: Layout['desktop']['reserve'],
+  viewport: { width: number; height: number },
+) {
+  if (unit === 'px') return size;
+  return ((unit === 'vw' ? viewport.width : viewport.height) * size) / 100;
+}
+
 /** Screen rectangle the active layout keeps for its card, column or sheet. */
 export function reservedArea(layout: Layout, viewport: { width: number; height: number }): Rect {
   const frame = activeFrame(layout, viewport.width);
-  const size =
-    frame.reserve.unit === 'vh' ? (viewport.height * frame.reserve.size) / 100 : frame.reserve.size;
+  const size = reservePixels(frame.reserve, viewport);
   return frame.reserve.edge === 'left'
     ? { left: 0, top: 0, right: Math.min(size, viewport.width), bottom: viewport.height }
     : {
@@ -46,8 +53,7 @@ export function cameraPadding(
   const frame = activeFrame(layout, viewport.width);
   const gutter = frame.gutter;
   const padding: Padding = { top: gutter, right: gutter, bottom: gutter, left: gutter };
-  const reserve =
-    frame.reserve.unit === 'vh' ? (viewport.height * frame.reserve.size) / 100 : frame.reserve.size;
+  const reserve = reservePixels(frame.reserve, viewport);
   padding[frame.reserve.edge] = Math.max(padding[frame.reserve.edge], reserve);
   if (rail && rail.right > rail.left && rail.bottom > rail.top) {
     if (frame.rail === 'right')

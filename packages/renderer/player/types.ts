@@ -12,7 +12,13 @@ export type CompiledLayer = CompiledScene['layers'][number];
 export type CompiledControl = CompiledScene['controls'][number];
 export type CompiledResource = Compiled['resources'][number];
 export type CompiledAnnotation = CompiledScene['annotations'][number];
-export type SymbolCircle = { layerId: string; x: number; y: number; radius: number };
+export type SymbolCircle = {
+  layerId: string;
+  featureId?: string;
+  x: number;
+  y: number;
+  radius: number;
+};
 /** CSS rectangle centred at x,y. Radius encloses it for circle-only clients. */
 export type ModelBounds = SymbolCircle & { featureId: string; width: number; height: number };
 export interface MarkerHandle {

@@ -121,6 +121,18 @@ function popupMarker(
   };
 }
 
+type PointFeature = {
+  id?: unknown;
+  geometry?: { type?: string; coordinates?: unknown };
+  properties?: Record<string, unknown> | null;
+};
+function positions(geometry: PointFeature['geometry']): unknown[] {
+  if (geometry?.type === 'Point') return [geometry.coordinates];
+  return geometry?.type === 'MultiPoint' && Array.isArray(geometry.coordinates)
+    ? geometry.coordinates
+    : [];
+}
+
 const finite = (value: unknown): number | undefined =>
   typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 
@@ -196,6 +208,12 @@ export function createMapLibreAdapter(
   const radiusOverride = new Map<string, number>();
   const hiddenLayers = new Set<string>();
   let overlay: ReturnType<typeof createCalloutOverlay> | undefined;
+  // MapLibre generates numeric IDs in source order. Translate each source independently
+  // to its verified observation IDs before exposing symbols to selection and visual QA.
+  const linkedIds = new Map<string, string[]>();
+  for (const scene of story.scenes)
+    for (const series of scene.observations?.series ?? [])
+      linkedIds.set(series.runtimeLayerId, observationIds(series, data[series.sourceId]));
   const pointLayers = new Map<string, CompiledLayer>();
   const boundLayers = new Map<string, CompiledLayer>();
 
@@ -331,6 +349,7 @@ export function createMapLibreAdapter(
   type Drawn = {
     runtimeId: string;
     at: [number, number];
+    featureId?: string;
     radius: (size?: number) => number;
     /** A 3D symbol's current top in metres: its value's height, blended and grown by its tracks. */
     height?: () => number;
@@ -346,18 +365,10 @@ export function createMapLibreAdapter(
       const change = layer.change;
       const source = data[layer.sourceId] as { features?: unknown[] } | undefined;
       (source?.features ?? []).forEach((feature, index) => {
-        const { geometry, properties } = (feature ?? {}) as {
-          geometry?: { type?: string; coordinates?: unknown };
-          properties?: Record<string, unknown> | null;
-        };
+        const { geometry, properties } = (feature ?? {}) as PointFeature;
         const props = properties ?? {};
         if (!matchesLayerFilter(layer.filter, props)) return;
-        const points =
-          geometry?.type === 'Point'
-            ? [geometry.coordinates]
-            : geometry?.type === 'MultiPoint' && Array.isArray(geometry.coordinates)
-              ? geometry.coordinates
-              : [];
+        const points = positions(geometry);
         const attribute = layer.attribute;
         const own = attribute ? props[attribute] : undefined;
         const before = change ? props[change.beforeAttribute] : undefined;
@@ -390,6 +401,7 @@ export function createMapLibreAdapter(
             continue;
           drawn.push({
             runtimeId: layer.runtimeId,
+            featureId: linkedIds.get(layer.runtimeId)?.[index],
             at: [point[0], point[1]],
             radius,
             ...(height ? { height } : {}),
@@ -630,7 +642,12 @@ export function createMapLibreAdapter(
       );
       const points = drawnPoints(shown).flatMap((item) => {
         const radius = item.radius(radiusOverride.get(item.runtimeId));
-        const base = { layerId: item.runtimeId, ...adapter.project(item.at), radius };
+        const base = {
+          layerId: item.runtimeId,
+          ...(item.featureId !== undefined && { featureId: item.featureId }),
+          ...adapter.project(item.at),
+          radius,
+        };
         const height = item.height?.() ?? 0;
         // A column is its base and its top, so QA's 2D geometry sees where it stands.
         return height > 0
@@ -711,4 +728,36 @@ export function createMapLibreAdapter(
     },
   };
   return adapter;
+}
+
+function observationIds(
+  series: NonNullable<CompiledScene['observations']>['series'][number],
+  source: unknown,
+): string[] {
+  const points = new Map(series.points.map((p) => [p.featureId, p]));
+  const features = (source as { features?: PointFeature[] }).features;
+  const mismatch = () =>
+    new Error(`Observations do not match source ${series.sourceId}. Rebuild the story.`);
+  if (!Array.isArray(features) || features.length !== points.size) throw mismatch();
+  return features.map((feature) => {
+    if (!feature) throw mismatch();
+    const { id, properties, geometry } = feature;
+    const key = series.featureIdProperty;
+    const raw = key === undefined ? id : properties?.[key];
+    if (typeof raw !== 'string' && !Number.isSafeInteger(raw)) throw mismatch();
+    const featureId = String(raw);
+    const point = points.get(featureId);
+    const coordinates = positions(geometry);
+    const at = coordinates.length === 1 ? coordinates[0] : undefined;
+    if (
+      !point ||
+      properties?.[series.attribute] !== point.value ||
+      !Array.isArray(at) ||
+      at[0] !== point.at[0] ||
+      at[1] !== point.at[1]
+    )
+      throw mismatch();
+    points.delete(featureId);
+    return featureId;
+  });
 }

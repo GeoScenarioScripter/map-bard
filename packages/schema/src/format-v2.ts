@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { comparisonSceneFields } from './comparison.js';
 import { modelRecord, ModelProfileSchema, ModelResourceSchema } from './models.js';
 import {
   AnnotationSchema,
@@ -201,6 +202,7 @@ export const StorySceneSchema = z
     discourse: DiscourseDimensionsSchema.strict().optional(),
     layers: z.array(StoryLayerSchema),
     camera: CameraSchema.strict(),
+    ...comparisonSceneFields,
     transitionIn: z.enum(['fly', 'ease', 'cut']).optional(),
     /** Scroll-driven camera and layer tracks; without it the camera holds `camera`. */
     motion: AuthoredSceneMotionSchema.optional(),

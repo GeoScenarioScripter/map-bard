@@ -9,6 +9,7 @@
  * dimensions it needs (build-guide directive 5).
  */
 import { z } from 'zod';
+import { comparisonSceneFields } from './comparison.js';
 import { LAYOUT_TEMPLATES } from './layout.js';
 import { ThemeTokensSchema } from './theme.js';
 import { ModelOptionsSchema } from './models.js';
@@ -221,6 +222,7 @@ export const SceneSchema = z.object({
   discourse: DiscourseDimensionsSchema,
   layers: z.array(LayerBindingSchema),
   camera: CameraSchema,
+  ...comparisonSceneFields,
   transitionIn: z.enum(['fly', 'ease', 'cut']).optional(),
   controls: z.array(ControlSchema).optional(),
 });

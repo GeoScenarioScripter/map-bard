@@ -1,6 +1,100 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PNG } from 'pngjs';
-import { flatTerrainTile, tileUrlPattern } from './capture.js';
+import { flatTerrainTile, tileUrlPattern, viewFindings } from './capture.js';
+import { readFileSync } from 'node:fs';
+import { scenePositions, screenshotKey, type CaptureScene } from './phase.js';
+import { missingCredits, releaseStory, seekStory } from './page.js';
+
+const fixture = new URL(
+  '../../../../fixtures/v4-foundation/compiled.expected.json',
+  import.meta.url,
+);
+const scenes: CaptureScene[] = JSON.parse(readFileSync(fixture, 'utf8')).scenes;
+const swipe = scenes[0]!;
+const keys = (scene: CaptureScene) =>
+  scenePositions(scene).map((position) => screenshotKey(scene.id, position, 'phone'));
+
+it('flags omitted source qualifications even when another credit is visible', () => {
+  vi.stubGlobal('document', {
+    querySelectorAll: () => [
+      { offsetHeight: 20, textContent: 'USGS' },
+      { offsetHeight: 0, textContent: 'Station-local mean' },
+    ],
+  });
+  vi.stubGlobal('getComputedStyle', () => ({ visibility: 'visible' }));
+  try {
+    expect(missingCredits(['USGS', 'Station-local mean'])).toEqual(['Station-local mean']);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+it('adds distinct title, swipe and pin keys without recapturing the default', () => {
+  expect(keys(swipe)).toEqual([
+    'swipe-p0-title-phone.png',
+    'swipe-p0-phone.png',
+    'swipe-p50-phone.png',
+    'swipe-p50-divider-0-phone.png',
+    'swipe-p50-divider-100-phone.png',
+    'swipe-p50-selected-phone.png',
+    'swipe-p100-phone.png',
+  ]);
+  const scene = structuredClone(swipe);
+  if (scene.comparison?.mode !== 'swipe') throw Error('fixture');
+  scene.comparison.initialFraction = 0.25;
+  expect(keys(scene)).toContain('swipe-p50-divider-50-phone.png');
+  expect(keys(scenes[2]!)).toContain('slope-p50-selected-phone.png');
+  expect(keys(scenes[1]!)).not.toContain('synced-p50-selected-phone.png');
+});
+
+it('pins a verified row after seeking and restores the authored divider before release', () => {
+  const calls: unknown[] = [];
+  const story = {
+    seek: (...args: unknown[]) => calls.push(args),
+    select: (target: unknown) => calls.push(target),
+    setFraction: (value: number) => calls.push(value),
+    release: () => calls.push('release'),
+    selection: () => true,
+  };
+  vi.stubGlobal('window', { MapBardStory: story });
+  try {
+    seekStory({ ...scenePositions(swipe).find((s) => s.state === 'selected')!, sceneId: swipe.id });
+    releaseStory(0.25);
+    expect(calls).toEqual([
+      ['swipe', 0.5],
+      0.5,
+      { runtimeLayerId: 'mb:5:swipe:7:marks-0', featureId: 'USGS-01638500', pinned: true },
+      null,
+      0.25,
+      'release',
+    ]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it('fails an unobserved title, omitted panel and missing pin', () => {
+  const empty = {
+    targets: [],
+    panels: [],
+    controls: [],
+    callouts: [],
+    occluders: [],
+    symbols: [],
+    views: [],
+  };
+  const title = scenePositions(swipe)[0]!;
+  expect(viewFindings(swipe, title, empty)).toContainEqual({
+    kind: 'view-mismatch',
+    detail: 'chapter heading missing',
+  });
+  const selected = scenePositions(swipe).find((s) => s.selection)!;
+  const messages = viewFindings(swipe, selected, empty);
+  expect(messages).toContainEqual({ kind: 'view-mismatch', detail: 'expected 2 panels, found 0' });
+  expect(messages).toContainEqual({
+    kind: 'view-mismatch',
+    detail: 'missing pin on USGS-01638500',
+  });
+});
 
 describe('stub terrain', () => {
   it('matches the tile URLs of a template and nothing else', () => {

@@ -23,6 +23,10 @@ const percent = (ratio: number): string => `${Math.round(ratio * 100)}%`;
 /** What a finding is about, without its measurement: equal subjects group across samples. */
 function subject(finding: SampleFinding): string {
   switch (finding.kind) {
+    case 'view-mismatch':
+      return finding.detail;
+    case 'attribution-missing':
+      return `missing credit or qualification for ${finding.detail}`;
     case 'target-offscreen':
       return `target ${finding.target} is off screen`;
     case 'target-occluded':
@@ -71,6 +75,10 @@ function measure(findings: SampleFinding[]): string {
 
 function remedy(finding: SampleFinding, phase: Phase): string {
   switch (finding.kind) {
+    case 'attribution-missing':
+      return 'Restore the source credit and qualification in the footer and keep the basemap attribution visible.';
+    case 'view-mismatch':
+      return 'Check the chapter, panel order, clipped extent and pinned row in the screenshot. Rebuild with this CLI and report a player bug if the state is wrong.';
     case 'target-offscreen':
     case 'target-occluded':
     case 'symbol-occluded':
@@ -95,7 +103,10 @@ function remedy(finding: SampleFinding, phase: Phase): string {
 }
 
 const sampleCode = (finding: SampleFinding): Diagnostic['code'] =>
-  finding.kind === 'idle-timeout' || finding.kind === 'seek-mismatch'
+  finding.kind === 'idle-timeout' ||
+  finding.kind === 'seek-mismatch' ||
+  finding.kind === 'view-mismatch' ||
+  finding.kind === 'attribution-missing'
     ? 'VISUAL_RUNTIME'
     : 'VISUAL_OCCLUSION';
 
@@ -124,7 +135,13 @@ export function visualDiagnostics(
   );
   for (const sample of samples)
     for (const finding of sample.findings) {
-      const key = [sample.sceneId, sample.viewport, sample.phase, subject(finding)].join('\u0000');
+      const key = [
+        sample.sceneId,
+        sample.viewport,
+        sample.phase,
+        sample.state,
+        subject(finding),
+      ].join('\u0000');
       const group = groups.get(key) ?? { sample, findings: [], positions: [] };
       group.findings.push(finding);
       group.positions.push(sample.p);
@@ -141,7 +158,7 @@ export function visualDiagnostics(
         artifact: sampleCode(finding) === 'VISUAL_RUNTIME' ? 'export' : 'design',
         path: index === undefined ? [] : ['scenes', index],
         ids: { sceneId: sample.sceneId },
-        message: `Scene ${sample.sceneId}, ${sample.viewport}, ${sample.phase} at ${positions(at)}: ${subject(finding)}${measure(findings)}.`,
+        message: `Scene ${sample.sceneId}, ${sample.viewport}, ${sample.state ? sample.state + ', ' : ''}${sample.phase} at ${positions(at)}: ${subject(finding)}${measure(findings)}.`,
         remedy: remedy(finding, sample.phase),
       };
     },

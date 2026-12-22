@@ -186,7 +186,7 @@ export async function compareGoldens(
         severity: 'error',
         artifact: 'design',
         ...at(capture.sceneId),
-        message: `No golden for ${name} (scene ${capture.sceneId}, ${capture.viewport}, p ${capture.p}).`,
+        message: `No golden for ${name} (scene ${capture.sceneId}, ${capture.viewport}, ${capture.state ?? 'p ' + capture.p}).`,
         remedy:
           'Check the capture, then run check --visual --update and commit the goldens directory.',
       });
@@ -214,7 +214,7 @@ export async function compareGoldens(
       severity: 'error',
       artifact: 'design',
       ...at(capture.sceneId),
-      message: `Scene ${capture.sceneId}, ${capture.viewport}, p ${capture.p}: ${percent(result.ratio)} of pixels differ from goldens/${name} (tolerance ${percent(manifest.maxDiffRatio)}); see ${diff}.`,
+      message: `Scene ${capture.sceneId}, ${capture.viewport}, ${capture.state ?? 'p ' + capture.p}: ${percent(result.ratio)} of pixels differ from goldens/${name} (tolerance ${percent(manifest.maxDiffRatio)}); see ${diff}.`,
       remedy:
         'Open the diff image. If the change is intended, run check --visual --update and commit the goldens; otherwise fix what changed.',
     });

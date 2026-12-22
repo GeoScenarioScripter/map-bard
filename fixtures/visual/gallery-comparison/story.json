@@ -1,0 +1,293 @@
+{
+  "formatVersion": "0.2.0",
+  "scenes": [
+    {
+      "id": "swipe",
+      "title": "Two days on one river",
+      "narration": "Slide across each fictional gauge to compare its daily means.",
+      "camera": {
+        "center": [-0.018, 0.022],
+        "zoom": 10.55
+      },
+      "transitionIn": "cut",
+      "annotations": [],
+      "layers": [
+        {
+          "id": "banks",
+          "sourceId": "banks",
+          "technique": "line",
+          "constant": {
+            "color": "#467993",
+            "opacity": 0.45
+          }
+        },
+        {
+          "id": "channel",
+          "technique": "line",
+          "sourceId": "river",
+          "constant": {
+            "color": "#246B96",
+            "opacity": 1
+          }
+        },
+        {
+          "id": "gauge-high",
+          "sourceId": "high",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "discharge",
+            "visualVariable": "size"
+          }
+        },
+        {
+          "id": "gauge-low",
+          "sourceId": "low",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "discharge",
+            "visualVariable": "size"
+          }
+        }
+      ],
+      "comparison": {
+        "mode": "swipe",
+        "panels": [
+          {
+            "id": "high",
+            "layerId": "gauge-high"
+          },
+          {
+            "id": "low",
+            "layerId": "gauge-low"
+          }
+        ],
+        "initialFraction": 0.5
+      },
+      "chart": {
+        "kind": "bar",
+        "layerIds": ["gauge-high", "gauge-low"],
+        "featureIds": ["upper", "middle", "lower"],
+        "labels": {
+          "upper": "Upper",
+          "middle": "Middle",
+          "lower": "Lower"
+        }
+      }
+    },
+    {
+      "id": "synced",
+      "title": "A smaller flow at every site",
+      "narration": "Pan either map. The middle gauge leads on both fictional days.",
+      "camera": {
+        "center": [-0.018, 0.041],
+        "zoom": 9.85
+      },
+      "transitionIn": "cut",
+      "annotations": [],
+      "layers": [
+        {
+          "id": "banks",
+          "sourceId": "banks",
+          "technique": "line",
+          "constant": {
+            "color": "#467993",
+            "opacity": 0.45
+          }
+        },
+        {
+          "id": "channel",
+          "technique": "line",
+          "sourceId": "river",
+          "constant": {
+            "color": "#246B96",
+            "opacity": 1
+          }
+        },
+        {
+          "id": "gauge-high",
+          "sourceId": "high",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "discharge",
+            "visualVariable": "size"
+          }
+        },
+        {
+          "id": "gauge-low",
+          "sourceId": "low",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "discharge",
+            "visualVariable": "size"
+          }
+        }
+      ],
+      "comparison": {
+        "mode": "synced",
+        "panels": [
+          {
+            "id": "high",
+            "layerId": "gauge-high"
+          },
+          {
+            "id": "low",
+            "layerId": "gauge-low"
+          }
+        ]
+      },
+      "chart": {
+        "kind": "slope",
+        "layerIds": ["gauge-high", "gauge-low"],
+        "featureIds": ["upper", "middle", "lower"],
+        "labels": {
+          "upper": "Upper",
+          "middle": "Middle",
+          "lower": "Lower"
+        }
+      }
+    },
+    {
+      "id": "profile",
+      "title": "Along the channel",
+      "narration": "Dots mark the fictional gauges. Circles show their day-one readings at a shared channel anchor.",
+      "camera": {
+        "center": [-0.008, 0.046],
+        "zoom": 10.1
+      },
+      "transitionIn": "cut",
+      "annotations": [],
+      "layers": [
+        {
+          "id": "banks",
+          "sourceId": "banks",
+          "technique": "line",
+          "constant": {
+            "color": "#467993",
+            "opacity": 0.45
+          }
+        },
+        {
+          "id": "channel",
+          "technique": "line",
+          "sourceId": "river",
+          "constant": {
+            "color": "#246B96",
+            "opacity": 1
+          }
+        },
+        {
+          "id": "stations",
+          "technique": "point",
+          "sourceId": "high",
+          "constant": {
+            "radius": 3,
+            "color": "#172F40"
+          }
+        },
+        {
+          "id": "gauge-upper",
+          "sourceId": "upper",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "discharge",
+            "visualVariable": "size"
+          }
+        },
+        {
+          "id": "gauge-middle",
+          "sourceId": "middle",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "discharge",
+            "visualVariable": "size"
+          }
+        },
+        {
+          "id": "gauge-lower",
+          "sourceId": "lower",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "discharge",
+            "visualVariable": "size"
+          }
+        }
+      ],
+      "comparison": {
+        "mode": "small-multiples",
+        "panels": [
+          {
+            "id": "upper",
+            "layerId": "gauge-upper"
+          },
+          {
+            "id": "middle",
+            "layerId": "gauge-middle"
+          },
+          {
+            "id": "lower",
+            "layerId": "gauge-lower"
+          }
+        ]
+      },
+      "chart": {
+        "kind": "sparkline",
+        "layerIds": ["gauge-upper", "gauge-middle", "gauge-lower"],
+        "featureIds": ["day-one"],
+        "labels": {
+          "day-one": "Day one · Channel profile"
+        },
+        "orderLabel": "Ordinal site order · Upper → Middle → Lower"
+      }
+    }
+  ],
+  "sharedScales": [
+    {
+      "id": "daily-discharge",
+      "visualVariable": "size",
+      "members": [
+        {
+          "sceneId": "swipe",
+          "layerId": "gauge-high",
+          "sourceId": "high",
+          "observationLabel": "Day one"
+        },
+        {
+          "sceneId": "swipe",
+          "layerId": "gauge-low",
+          "sourceId": "low",
+          "observationLabel": "Day two"
+        },
+        {
+          "sceneId": "synced",
+          "layerId": "gauge-high",
+          "sourceId": "high",
+          "observationLabel": "Day one"
+        },
+        {
+          "sceneId": "synced",
+          "layerId": "gauge-low",
+          "sourceId": "low",
+          "observationLabel": "Day two"
+        },
+        {
+          "sceneId": "profile",
+          "layerId": "gauge-upper",
+          "sourceId": "upper",
+          "observationLabel": "Upper"
+        },
+        {
+          "sceneId": "profile",
+          "layerId": "gauge-middle",
+          "sourceId": "middle",
+          "observationLabel": "Middle"
+        },
+        {
+          "sceneId": "profile",
+          "layerId": "gauge-lower",
+          "sourceId": "lower",
+          "observationLabel": "Lower"
+        }
+      ]
+    }
+  ]
+}

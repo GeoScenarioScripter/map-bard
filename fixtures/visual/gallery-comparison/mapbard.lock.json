@@ -1,0 +1,314 @@
+{
+  "lockVersion": "0.2.0",
+  "projectId": "gallery-comparison",
+  "revision": 2,
+  "inputs": {
+    "manifestSha256": "sha256:0df7a3a481e433d8547e8ca57d3b17d5bc873f3361056df862a08ca1864122ae",
+    "storySha256": "sha256:5a37f9de7bc26c2e5198573193b0374f04f7e2664ad33a4ebf2bfe2fc5bd5a1d",
+    "resources": [
+      {
+        "id": "banks",
+        "sha256": "sha256:dd09a0d291acf57fb94b4d39f8e4ee66582385e0413ec8c64d5d4616b8ab3c49"
+      },
+      {
+        "id": "high",
+        "sha256": "sha256:8a5c22521bccbcec93c98759b92f6501d85ea49efb80f38c3f2fe780a2dedc43"
+      },
+      {
+        "id": "low",
+        "sha256": "sha256:a5414ccc6309169c2224bd42db2f13b519354c4f874a4ccd06ae4d4f0b21ad94"
+      },
+      {
+        "id": "lower",
+        "sha256": "sha256:7c017c17c29b5d6e0f9c12f74612493db8e7833af9f0e494e31129f73c5c1182"
+      },
+      {
+        "id": "middle",
+        "sha256": "sha256:89305c2db2f34c684cf06602a36819d88169c63d55ff25bfa7d12ac31c127bad"
+      },
+      {
+        "id": "river",
+        "sha256": "sha256:aab7d676e5d8eeac2c20131ba9abfbddfa973018060cce0f36b147593bdf773f"
+      },
+      {
+        "id": "upper",
+        "sha256": "sha256:c50aa15cc2c5acfdecba7610e36ffb625410b8128a23d3758ebabf1fcefca2d1"
+      }
+    ]
+  },
+  "profiles": {
+    "river": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [],
+      "extent": [
+        -0.178,
+        -0.119,
+        0.162,
+        0.13
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {}
+    },
+    "banks": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [],
+      "extent": [
+        -0.181066,
+        -0.123496,
+        0.18046,
+        0.148751
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {}
+    },
+    "high": {
+      "geometryType": "point",
+      "featureCount": 3,
+      "attributes": [
+        {
+          "name": "discharge",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            90,
+            120,
+            100
+          ]
+        },
+        {
+          "name": "station",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "upper",
+            "middle",
+            "lower"
+          ]
+        }
+      ],
+      "extent": [
+        -0.115,
+        -0.034,
+        0.093,
+        0.116
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "discharge": {
+          "present": 3,
+          "missing": 0,
+          "min": 90,
+          "max": 120
+        },
+        "station": {
+          "present": 3,
+          "missing": 0
+        }
+      }
+    },
+    "low": {
+      "geometryType": "point",
+      "featureCount": 3,
+      "attributes": [
+        {
+          "name": "discharge",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            20,
+            24,
+            18
+          ]
+        },
+        {
+          "name": "station",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "lower",
+            "middle",
+            "upper"
+          ]
+        }
+      ],
+      "extent": [
+        -0.115,
+        -0.034,
+        0.093,
+        0.116
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "discharge": {
+          "present": 3,
+          "missing": 0,
+          "min": 18,
+          "max": 24
+        },
+        "station": {
+          "present": 3,
+          "missing": 0
+        }
+      }
+    },
+    "upper": {
+      "geometryType": "point",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "profile",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "day-one"
+          ]
+        },
+        {
+          "name": "discharge",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            90
+          ]
+        }
+      ],
+      "extent": [
+        -0.032,
+        -0.002,
+        -0.032,
+        -0.002
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "profile": {
+          "present": 1,
+          "missing": 0
+        },
+        "discharge": {
+          "present": 1,
+          "missing": 0,
+          "min": 90,
+          "max": 90
+        }
+      }
+    },
+    "middle": {
+      "geometryType": "point",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "profile",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "day-one"
+          ]
+        },
+        {
+          "name": "discharge",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            120
+          ]
+        }
+      ],
+      "extent": [
+        -0.032,
+        -0.002,
+        -0.032,
+        -0.002
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "profile": {
+          "present": 1,
+          "missing": 0
+        },
+        "discharge": {
+          "present": 1,
+          "missing": 0,
+          "min": 120,
+          "max": 120
+        }
+      }
+    },
+    "lower": {
+      "geometryType": "point",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "profile",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "day-one"
+          ]
+        },
+        {
+          "name": "discharge",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            100
+          ]
+        }
+      ],
+      "extent": [
+        -0.032,
+        -0.002,
+        -0.032,
+        -0.002
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "profile": {
+          "present": 1,
+          "missing": 0
+        },
+        "discharge": {
+          "present": 1,
+          "missing": 0,
+          "min": 100,
+          "max": 100
+        }
+      }
+    }
+  },
+  "lastCompileInputs": {
+    "manifestSha256": "sha256:0df7a3a481e433d8547e8ca57d3b17d5bc873f3361056df862a08ca1864122ae",
+    "storySha256": "sha256:5a37f9de7bc26c2e5198573193b0374f04f7e2664ad33a4ebf2bfe2fc5bd5a1d",
+    "resources": [
+      {
+        "id": "banks",
+        "sha256": "sha256:dd09a0d291acf57fb94b4d39f8e4ee66582385e0413ec8c64d5d4616b8ab3c49"
+      },
+      {
+        "id": "high",
+        "sha256": "sha256:8a5c22521bccbcec93c98759b92f6501d85ea49efb80f38c3f2fe780a2dedc43"
+      },
+      {
+        "id": "low",
+        "sha256": "sha256:a5414ccc6309169c2224bd42db2f13b519354c4f874a4ccd06ae4d4f0b21ad94"
+      },
+      {
+        "id": "lower",
+        "sha256": "sha256:7c017c17c29b5d6e0f9c12f74612493db8e7833af9f0e494e31129f73c5c1182"
+      },
+      {
+        "id": "middle",
+        "sha256": "sha256:89305c2db2f34c684cf06602a36819d88169c63d55ff25bfa7d12ac31c127bad"
+      },
+      {
+        "id": "river",
+        "sha256": "sha256:aab7d676e5d8eeac2c20131ba9abfbddfa973018060cce0f36b147593bdf773f"
+      },
+      {
+        "id": "upper",
+        "sha256": "sha256:c50aa15cc2c5acfdecba7610e36ffb625410b8128a23d3758ebabf1fcefca2d1"
+      }
+    ]
+  }
+}

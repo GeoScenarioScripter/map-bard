@@ -126,6 +126,20 @@ async function swipe(page, phone) {
   for (const key of ['Home', 'End', 'Home']) {
     await page.keyboard.press(key);
     const left = key === 'End';
+    assert(
+      await divider.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const grip = globalThis.getComputedStyle(el, '::after');
+        const x = box.left + parseFloat(grip.left);
+        const map = globalThis.MapBardStory.panels()[0].bounds;
+        return (
+          x >= map.x &&
+          x + parseFloat(grip.width) <= map.x + map.width &&
+          globalThis.document.elementFromPoint(x + 17, box.bottom - 25) === el
+        );
+      }),
+      'the entire endpoint grip should remain on the map and accept input',
+    );
     assert.deepEqual(await selection(page), pinned);
     assert.equal(await page.locator('.mb-pick').count(), 1);
     assert.equal(

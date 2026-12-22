@@ -156,6 +156,12 @@ export function mountComparison(ctx: FeatureContext): MountedComparison {
       top: y + 'px',
       height: height + 'px',
     });
+    // Keep the grip and its focus outline inside the free map even at the
+    // endpoints. The line and picking boundary stay at the true fraction.
+    const edge = Math.min(22, width / 2);
+    const offset =
+      Math.max(0, edge - width * fraction) - Math.max(0, edge - width * (1 - fraction));
+    divider.style.setProperty('--mb-grip-offset', offset + 'px');
     const percent = Math.round(value * 100);
     divider.setAttribute('aria-valuenow', String(percent));
     divider.setAttribute(

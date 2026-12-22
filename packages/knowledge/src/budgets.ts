@@ -4,7 +4,7 @@ import type { Diagnostic } from '@mapbard/schema';
 
 /**
  * Gzip budgets in bytes. Core is the JavaScript every story loads (MapLibre main thread and
- * worker, the player, the compiled app); all tiers adds the optional deck.gl and three.js tiers.
+ * worker, the player, the compiled app). All tiers includes optional backends and view scripts.
  * MapLibre 6.1 alone is about 384 KB gzip, so the owner set the core budget to 450 KB. Each tier
  * also has its own budget, so V3's three.js tier still fits under the all-tier one.
  */
@@ -93,7 +93,8 @@ export function sizeReport(
   };
 }
 
-const kilobytes = (bytes: number): string => `${(bytes / 1024).toFixed(1)} KB`;
+const displaySize = (bytes: number): string =>
+  bytes < 1024 ? `${bytes} byte${bytes === 1 ? '' : 's'}` : `${(bytes / 1024).toFixed(1)} KB`;
 
 /** BUDGET_EXCEEDED warnings for each budget a report goes over. */
 export function budgetDiagnostics(report: SizeReport): Diagnostic[] {
@@ -111,7 +112,7 @@ export function budgetDiagnostics(report: SizeReport): Diagnostic[] {
             artifact: 'export',
             path: [],
             ids: {},
-            message: `${name} JavaScript is ${kilobytes(budget.gzipBytes)} gzip, over the ${kilobytes(budget.limit)} budget by ${kilobytes(budget.gzipBytes - budget.limit)}.`,
+            message: `${name} JavaScript is ${displaySize(budget.gzipBytes)} gzip, over the ${displaySize(budget.limit)} budget by ${displaySize(budget.gzipBytes - budget.limit)}.`,
             remedy,
           },
         ];
@@ -124,7 +125,7 @@ export function budgetDiagnostics(report: SizeReport): Diagnostic[] {
     ...over(
       'All-tier',
       report.budgets.allTiers,
-      'Use fewer techniques that need the deck.gl or three.js tiers, so the story loads fewer of them.',
+      'Check which optional scripts the story loads. Remove unused deck.gl or three.js techniques, comparisons or charts.',
     ),
     ...report.budgets.tiers.flatMap((tier) =>
       over(

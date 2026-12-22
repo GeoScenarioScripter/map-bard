@@ -37,6 +37,8 @@ export const ObservationsSchema = z
             sourceId: IdSchema,
             attribute: IdSchema,
             observationLabel: label,
+            /** Absent for GeoJSON feature.id. MapLibre's generated row IDs are not observation IDs. */
+            featureIdProperty: IdSchema.optional(),
             points: z
               .array(
                 z
@@ -81,6 +83,7 @@ export function validateCompiledViews(story: Compiled, ctx: z.RefinementCtx): vo
       message: 'Introduce the opening act before the first scene.',
     });
   const sceneIds = new Set(story.scenes.map((s) => s.id));
+  const readings = new Map<string, Map<string, Observations['series'][number]['points'][number]>>();
   story.scenes.forEach((scene, index) => {
     const issue = (path: Path, message: string) =>
       ctx.addIssue({ code: 'custom', path: ['scenes', index, ...path], message });
@@ -136,6 +139,7 @@ export function validateCompiledViews(story: Compiled, ctx: z.RefinementCtx): vo
       return;
     }
     const targets = new Set<string>();
+    const sources = new Set<string>();
     const periods = new Set<string>();
     const locations = new Map<string, readonly number[]>();
     series.forEach((item, i) => {
@@ -165,11 +169,35 @@ export function validateCompiledViews(story: Compiled, ctx: z.RefinementCtx): vo
           'Target a distinct local graduated point layer in the shared scale.',
         );
       targets.add(item.runtimeLayerId);
+      if (sources.has(item.sourceId) || !story.input.resources.some((r) => r.id === item.sourceId))
+        issue(
+          [...path, 'sourceId'],
+          'Use a distinct source from the input snapshot for each observation.',
+        );
+      sources.add(item.sourceId);
       if (periods.has(item.observationLabel.trim()))
         issue([...path, 'observationLabel'], 'Name each observation distinctly.');
       periods.add(item.observationLabel.trim());
+      // An unfiltered source column must describe the same readings on every visit.
+      const key = JSON.stringify([item.sourceId, item.attribute]);
+      const prior = readings.get(key);
+      if (!prior) readings.set(key, new Map(item.points.map((point) => [point.featureId, point])));
+      else if (prior.size !== item.points.length)
+        issue([...path, 'points'], 'Include the same source features in every scene.');
       const ids = new Set<string>();
       item.points.forEach(({ featureId, at, value }, j) => {
+        const previous = prior?.get(featureId);
+        if (
+          prior &&
+          (!previous ||
+            previous.value !== value ||
+            previous.at[0] !== at[0] ||
+            previous.at[1] !== at[1])
+        )
+          issue(
+            [...path, 'points', j],
+            'Keep each source reading and location consistent across scenes.',
+          );
         const expected = locations.get(featureId);
         if (
           ids.has(featureId) ||

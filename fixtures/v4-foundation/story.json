@@ -1,0 +1,271 @@
+{
+  "formatVersion": "0.2.0",
+  "scenes": [
+    {
+      "id": "swipe",
+      "title": "Compare daily means",
+      "narration": "These two station days do not establish a trend.",
+      "camera": {
+        "center": [-77.65, 39.35],
+        "zoom": 7
+      },
+      "annotations": [],
+      "layers": [
+        {
+          "id": "marks-0",
+          "sourceId": "potomac-2024",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "daily_mean_discharge",
+            "visualVariable": "size"
+          }
+        },
+        {
+          "id": "marks-1",
+          "sourceId": "potomac-2025",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "daily_mean_discharge",
+            "visualVariable": "size"
+          }
+        }
+      ],
+      "chapter": {
+        "title": "Potomac gauges"
+      },
+      "comparison": {
+        "mode": "swipe",
+        "panels": [
+          {
+            "id": "panel-0",
+            "layerId": "marks-0"
+          },
+          {
+            "id": "panel-1",
+            "layerId": "marks-1"
+          }
+        ],
+        "initialFraction": 0.5
+      },
+      "chart": {
+        "kind": "bar",
+        "layerIds": ["marks-0", "marks-1"],
+        "featureIds": ["USGS-01638500", "USGS-01613000", "USGS-01646500"],
+        "labelAttribute": "station_name"
+      }
+    },
+    {
+      "id": "synced",
+      "title": "Align the two maps",
+      "narration": "These two station days do not establish a trend.",
+      "camera": {
+        "center": [-77.65, 39.35],
+        "zoom": 7
+      },
+      "annotations": [],
+      "layers": [
+        {
+          "id": "marks-0",
+          "sourceId": "potomac-2024",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "daily_mean_discharge",
+            "visualVariable": "size"
+          }
+        },
+        {
+          "id": "marks-1",
+          "sourceId": "potomac-2025",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "daily_mean_discharge",
+            "visualVariable": "size"
+          }
+        }
+      ],
+      "comparison": {
+        "mode": "synced",
+        "panels": [
+          {
+            "id": "panel-0",
+            "layerId": "marks-0"
+          },
+          {
+            "id": "panel-1",
+            "layerId": "marks-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "slope",
+      "title": "Compare endpoints",
+      "narration": "These two station days do not establish a trend.",
+      "camera": {
+        "center": [-77.65, 39.35],
+        "zoom": 7
+      },
+      "annotations": [],
+      "layers": [
+        {
+          "id": "marks-0",
+          "sourceId": "potomac-2024",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "daily_mean_discharge",
+            "visualVariable": "size"
+          }
+        },
+        {
+          "id": "marks-1",
+          "sourceId": "potomac-2025",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "daily_mean_discharge",
+            "visualVariable": "size"
+          }
+        }
+      ],
+      "chart": {
+        "kind": "slope",
+        "layerIds": ["marks-0", "marks-1"],
+        "featureIds": ["USGS-01638500", "USGS-01613000", "USGS-01646500"],
+        "labelAttribute": "station_name"
+      }
+    },
+    {
+      "id": "trials",
+      "title": "Inspect trial order",
+      "narration": "These samples are synthetic.",
+      "camera": {
+        "center": [1, 2],
+        "zoom": 7
+      },
+      "annotations": [],
+      "layers": [
+        {
+          "id": "marks-0",
+          "sourceId": "trial-0",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "mass",
+            "visualVariable": "size"
+          }
+        },
+        {
+          "id": "marks-1",
+          "sourceId": "trial-1",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "mass",
+            "visualVariable": "size"
+          }
+        },
+        {
+          "id": "marks-2",
+          "sourceId": "trial-2",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "mass",
+            "visualVariable": "size"
+          }
+        }
+      ],
+      "chapter": {
+        "title": "Synthetic samples"
+      },
+      "comparison": {
+        "mode": "small-multiples",
+        "panels": [
+          {
+            "id": "panel-0",
+            "layerId": "marks-2"
+          },
+          {
+            "id": "panel-1",
+            "layerId": "marks-1"
+          },
+          {
+            "id": "panel-2",
+            "layerId": "marks-0"
+          }
+        ]
+      },
+      "chart": {
+        "kind": "sparkline",
+        "layerIds": ["marks-2", "marks-1", "marks-0"],
+        "featureIds": ["Site A"],
+        "labelAttribute": "site",
+        "orderLabel": "Reverse trial order"
+      }
+    }
+  ],
+  "sharedScales": [
+    {
+      "id": "discharge",
+      "visualVariable": "size",
+      "members": [
+        {
+          "sceneId": "swipe",
+          "layerId": "marks-0",
+          "sourceId": "potomac-2024",
+          "observationLabel": "2024-10-01"
+        },
+        {
+          "sceneId": "swipe",
+          "layerId": "marks-1",
+          "sourceId": "potomac-2025",
+          "observationLabel": "2025-10-01"
+        },
+        {
+          "sceneId": "synced",
+          "layerId": "marks-0",
+          "sourceId": "potomac-2024",
+          "observationLabel": "2024-10-01"
+        },
+        {
+          "sceneId": "synced",
+          "layerId": "marks-1",
+          "sourceId": "potomac-2025",
+          "observationLabel": "2025-10-01"
+        },
+        {
+          "sceneId": "slope",
+          "layerId": "marks-0",
+          "sourceId": "potomac-2024",
+          "observationLabel": "2024-10-01"
+        },
+        {
+          "sceneId": "slope",
+          "layerId": "marks-1",
+          "sourceId": "potomac-2025",
+          "observationLabel": "2025-10-01"
+        }
+      ]
+    },
+    {
+      "id": "mass",
+      "visualVariable": "size",
+      "members": [
+        {
+          "sceneId": "trials",
+          "layerId": "marks-0",
+          "sourceId": "trial-0",
+          "observationLabel": "Trial 0"
+        },
+        {
+          "sceneId": "trials",
+          "layerId": "marks-1",
+          "sourceId": "trial-1",
+          "observationLabel": "Trial 1"
+        },
+        {
+          "sceneId": "trials",
+          "layerId": "marks-2",
+          "sourceId": "trial-2",
+          "observationLabel": "Trial 2"
+        }
+      ]
+    }
+  ]
+}

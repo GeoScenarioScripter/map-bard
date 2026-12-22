@@ -1,0 +1,594 @@
+{
+  "lockVersion": "0.2.0",
+  "projectId": "v4-foundation",
+  "revision": 2,
+  "inputs": {
+    "manifestSha256": "sha256:28c6d5387e094ddc37fdfd14cde68497b3d50623c012e50dcf4c3687fc8f61b8",
+    "storySha256": "sha256:0414b1f46fab235691d72c005e2a9116cb9b286b83bb7395dab164ec90b41421",
+    "resources": [
+      {
+        "id": "potomac-2024",
+        "sha256": "sha256:517eb654caa03bc030882b50053afdf1644d1eb1166b072e92aa91c5a3daf30e"
+      },
+      {
+        "id": "potomac-2025",
+        "sha256": "sha256:36b66d57830fe99c31ad94f34abce0ce528fa02bf48688f3ffb9a7d8ee5ce788"
+      },
+      {
+        "id": "trial-0",
+        "sha256": "sha256:1530d3c2316dc12e66ef461248e83f25596d2eafaf24db78f49b62681c3e70f2"
+      },
+      {
+        "id": "trial-1",
+        "sha256": "sha256:b4ef4ce239c2143f30c1958f46972eb662cdb1354e0f485f75c885e48e38adad"
+      },
+      {
+        "id": "trial-2",
+        "sha256": "sha256:ece5a8225f6aca74b2f8ef987c013e497b5ca9f3f856d9031e58fbd4924f311b"
+      }
+    ]
+  },
+  "profiles": {
+    "potomac-2024": {
+      "geometryType": "point",
+      "featureCount": 3,
+      "attributes": [
+        {
+          "name": "station_id",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "USGS-01613000",
+            "USGS-01638500",
+            "USGS-01646500"
+          ]
+        },
+        {
+          "name": "station_name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Hancock",
+            "Point of Rocks",
+            "Little Falls"
+          ]
+        },
+        {
+          "name": "station_day",
+          "dataType": "date",
+          "measurement": "interval",
+          "sample": [
+            "2024-10-01"
+          ]
+        },
+        {
+          "name": "daily_mean_discharge",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            5580,
+            23600,
+            17300
+          ]
+        },
+        {
+          "name": "reported_value",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "5580",
+            "23600",
+            "17300"
+          ]
+        },
+        {
+          "name": "unit",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "ft^3/s"
+          ]
+        },
+        {
+          "name": "approval_status",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Approved"
+          ]
+        },
+        {
+          "name": "qualifier",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": []
+        },
+        {
+          "name": "observation_id",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "d45c708f-0c19-49c1-807a-38cb78c7ce9c",
+            "0b77a04c-06c7-4879-a3c5-94fa0449e3b0",
+            "0827c0b2-9e90-4e68-9ca3-0897d40674bd"
+          ]
+        },
+        {
+          "name": "time_series_id",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "3eb78a4c874c4716a30971ce02c5f39d",
+            "6fce477b4108481d950866411cdc1c00",
+            "2cf409b0d9694c01828f5d4ff14586a5"
+          ]
+        },
+        {
+          "name": "source_last_modified",
+          "dataType": "date",
+          "measurement": "interval",
+          "sample": [
+            "2025-03-11T06:31:13.773492+00:00",
+            "2025-02-21T21:01:18.043898+00:00",
+            "2025-03-11T06:29:47.694332+00:00"
+          ]
+        },
+        {
+          "name": "source_url",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?f=json&monitoring_location_id=USGS-01613000&parameter_code=00060&statistic_id=00003&datetime=2024-10-01&limit=10",
+            "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?f=json&monitoring_location_id=USGS-01638500&parameter_code=00060&statistic_id=00003&datetime=2024-10-01&limit=10",
+            "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?f=json&monitoring_location_id=USGS-01646500&parameter_code=00060&statistic_id=00003&datetime=2024-10-01&limit=10"
+          ]
+        },
+        {
+          "name": "source_sha256",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "sha256:921c151556099983fda9faef25220c47700f03dbedcfbf056dfb21425f03242f",
+            "sha256:592ea0eff4edb977ffbfd77b8e980784747d76dbd3eecd3078f39e9160821234",
+            "sha256:d05334b4826863dae4b730f6920f19ec2ee547f737abd00c2e0d0d1fe2262f2d"
+          ]
+        },
+        {
+          "name": "source_qualification",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Upstream power-plant effects at low flow and reservoir regulation.",
+            "Reservoir and run-of-river hydroelectric effects may affect low flow.",
+            "Water diversions and reservoir effects; not unregulated natural flow."
+          ]
+        },
+        {
+          "name": "time_basis",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Published USGS station-local daily mean; Eastern time calendar date"
+          ]
+        }
+      ],
+      "extent": [
+        -78.17788888888889,
+        38.949777777777776,
+        -77.12763888888888,
+        39.69755555555555
+      ],
+      "temporalExtent": [
+        "2024-10-01",
+        "2025-03-11T06:31:13.773492+00:00"
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "station_id": {
+          "present": 3,
+          "missing": 0
+        },
+        "station_name": {
+          "present": 3,
+          "missing": 0
+        },
+        "station_day": {
+          "present": 3,
+          "missing": 0
+        },
+        "daily_mean_discharge": {
+          "present": 3,
+          "missing": 0,
+          "min": 5580,
+          "max": 23600
+        },
+        "reported_value": {
+          "present": 3,
+          "missing": 0
+        },
+        "unit": {
+          "present": 3,
+          "missing": 0
+        },
+        "approval_status": {
+          "present": 3,
+          "missing": 0
+        },
+        "qualifier": {
+          "present": 0,
+          "missing": 3
+        },
+        "observation_id": {
+          "present": 3,
+          "missing": 0
+        },
+        "time_series_id": {
+          "present": 3,
+          "missing": 0
+        },
+        "source_last_modified": {
+          "present": 3,
+          "missing": 0
+        },
+        "source_url": {
+          "present": 3,
+          "missing": 0
+        },
+        "source_sha256": {
+          "present": 3,
+          "missing": 0
+        },
+        "source_qualification": {
+          "present": 3,
+          "missing": 0
+        },
+        "time_basis": {
+          "present": 3,
+          "missing": 0
+        }
+      }
+    },
+    "potomac-2025": {
+      "geometryType": "point",
+      "featureCount": 3,
+      "attributes": [
+        {
+          "name": "station_id",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "USGS-01646500",
+            "USGS-01638500",
+            "USGS-01613000"
+          ]
+        },
+        {
+          "name": "station_name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Little Falls",
+            "Point of Rocks",
+            "Hancock"
+          ]
+        },
+        {
+          "name": "station_day",
+          "dataType": "date",
+          "measurement": "interval",
+          "sample": [
+            "2025-10-01"
+          ]
+        },
+        {
+          "name": "daily_mean_discharge",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            1800,
+            2020,
+            580
+          ]
+        },
+        {
+          "name": "reported_value",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "1800",
+            "2020",
+            "580"
+          ]
+        },
+        {
+          "name": "unit",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "ft^3/s"
+          ]
+        },
+        {
+          "name": "approval_status",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Approved"
+          ]
+        },
+        {
+          "name": "qualifier",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": []
+        },
+        {
+          "name": "observation_id",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "813daf35-25f5-4317-b8c8-e94af9ace17f",
+            "7c15554d-c037-4d46-9682-9034b7d00c0a",
+            "9806ef56-69ba-4d13-8c85-82444ba134c0"
+          ]
+        },
+        {
+          "name": "time_series_id",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "2cf409b0d9694c01828f5d4ff14586a5",
+            "6fce477b4108481d950866411cdc1c00",
+            "3eb78a4c874c4716a30971ce02c5f39d"
+          ]
+        },
+        {
+          "name": "source_last_modified",
+          "dataType": "date",
+          "measurement": "interval",
+          "sample": [
+            "2026-01-09T18:57:21.857477+00:00",
+            "2026-01-14T18:37:02.329200+00:00",
+            "2026-01-12T18:18:15.979969+00:00"
+          ]
+        },
+        {
+          "name": "source_url",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?f=json&monitoring_location_id=USGS-01646500&parameter_code=00060&statistic_id=00003&datetime=2025-10-01&limit=10",
+            "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?f=json&monitoring_location_id=USGS-01638500&parameter_code=00060&statistic_id=00003&datetime=2025-10-01&limit=10",
+            "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?f=json&monitoring_location_id=USGS-01613000&parameter_code=00060&statistic_id=00003&datetime=2025-10-01&limit=10"
+          ]
+        },
+        {
+          "name": "source_sha256",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "sha256:0f82fd49461495e8dcd414c5466e9813309d3106c5b63f2df818829080523a37",
+            "sha256:a01412d273582a73eed70ffeeaac53935d9fe667f33558979c61ddb58708a5f5",
+            "sha256:3af4e613dc6b99a12634328cceef4f73815e39b1d12f372fac57373188040eca"
+          ]
+        },
+        {
+          "name": "source_qualification",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Water diversions and reservoir effects; not unregulated natural flow.",
+            "Reservoir and run-of-river hydroelectric effects may affect low flow.",
+            "Upstream power-plant effects at low flow and reservoir regulation."
+          ]
+        },
+        {
+          "name": "time_basis",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Published USGS station-local daily mean; Eastern time calendar date"
+          ]
+        }
+      ],
+      "extent": [
+        -78.17788888888889,
+        38.949777777777776,
+        -77.12763888888888,
+        39.69755555555555
+      ],
+      "temporalExtent": [
+        "2025-10-01",
+        "2026-01-14T18:37:02.329200+00:00"
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "station_id": {
+          "present": 3,
+          "missing": 0
+        },
+        "station_name": {
+          "present": 3,
+          "missing": 0
+        },
+        "station_day": {
+          "present": 3,
+          "missing": 0
+        },
+        "daily_mean_discharge": {
+          "present": 3,
+          "missing": 0,
+          "min": 580,
+          "max": 2020
+        },
+        "reported_value": {
+          "present": 3,
+          "missing": 0
+        },
+        "unit": {
+          "present": 3,
+          "missing": 0
+        },
+        "approval_status": {
+          "present": 3,
+          "missing": 0
+        },
+        "qualifier": {
+          "present": 0,
+          "missing": 3
+        },
+        "observation_id": {
+          "present": 3,
+          "missing": 0
+        },
+        "time_series_id": {
+          "present": 3,
+          "missing": 0
+        },
+        "source_last_modified": {
+          "present": 3,
+          "missing": 0
+        },
+        "source_url": {
+          "present": 3,
+          "missing": 0
+        },
+        "source_sha256": {
+          "present": 3,
+          "missing": 0
+        },
+        "source_qualification": {
+          "present": 3,
+          "missing": 0
+        },
+        "time_basis": {
+          "present": 3,
+          "missing": 0
+        }
+      }
+    },
+    "trial-0": {
+      "geometryType": "point",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "site",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Site A"
+          ]
+        },
+        {
+          "name": "mass",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            0
+          ]
+        }
+      ],
+      "extent": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "site": {
+          "present": 1,
+          "missing": 0
+        },
+        "mass": {
+          "present": 1,
+          "missing": 0,
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "trial-1": {
+      "geometryType": "point",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "site",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Site A"
+          ]
+        },
+        {
+          "name": "mass",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            1.23456789
+          ]
+        }
+      ],
+      "extent": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "site": {
+          "present": 1,
+          "missing": 0
+        },
+        "mass": {
+          "present": 1,
+          "missing": 0,
+          "min": 1.23456789,
+          "max": 1.23456789
+        }
+      }
+    },
+    "trial-2": {
+      "geometryType": "point",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "site",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Site A"
+          ]
+        },
+        {
+          "name": "mass",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            2
+          ]
+        }
+      ],
+      "extent": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "site": {
+          "present": 1,
+          "missing": 0
+        },
+        "mass": {
+          "present": 1,
+          "missing": 0,
+          "min": 2,
+          "max": 2
+        }
+      }
+    }
+  }
+}

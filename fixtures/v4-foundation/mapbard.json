@@ -1,0 +1,207 @@
+{
+  "formatVersion": "0.2.0",
+  "id": "v4-foundation",
+  "title": "Linked observations",
+  "intent": "Check paired readings and ordered samples.",
+  "layout": "chapter",
+  "basemap": {
+    "provider": "none"
+  },
+  "resources": {
+    "data": [
+      {
+        "id": "potomac-2024",
+        "kind": "geojson",
+        "path": "data/potomac-2024-10-01.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [
+          {
+            "name": "station_id",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "role": "identifier",
+            "level": "nominal",
+            "unit": null
+          },
+          {
+            "name": "daily_mean_discharge",
+            "observedType": "number",
+            "inferredLevel": "ratio",
+            "role": "quantity",
+            "level": "ratio",
+            "unit": "ft^3/s",
+            "label": "Daily mean discharge"
+          },
+          {
+            "name": "station_name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "role": "category",
+            "level": "nominal",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "U.S. Geological Survey daily values",
+          "url": "https://api.waterdata.usgs.gov/docs/ogcapi/",
+          "license": "U.S. public domain",
+          "qualification": "Approved station-local daily means, 2024-10-01 (Eastern time). Three distinct catchments; regulation, hydroelectric effects and diversion limit interpretation."
+        },
+        "observationLabel": "2024-10-01",
+        "name": "USGS daily mean discharge, 2024-10-01"
+      },
+      {
+        "id": "potomac-2025",
+        "kind": "geojson",
+        "path": "data/potomac-2025-10-01.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "geojson-id",
+          "scope": "source"
+        },
+        "attributes": [
+          {
+            "name": "station_id",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "role": "identifier",
+            "level": "nominal",
+            "unit": null
+          },
+          {
+            "name": "daily_mean_discharge",
+            "observedType": "number",
+            "inferredLevel": "ratio",
+            "role": "quantity",
+            "level": "ratio",
+            "unit": "ft^3/s",
+            "label": "Daily mean discharge"
+          },
+          {
+            "name": "station_name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "role": "category",
+            "level": "nominal",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "U.S. Geological Survey daily values",
+          "url": "https://api.waterdata.usgs.gov/docs/ogcapi/",
+          "license": "U.S. public domain",
+          "qualification": "Approved station-local daily means, 2025-10-01 (Eastern time). These are separate published station-day summaries, not a trend or reach water balance."
+        },
+        "observationLabel": "2025-10-01",
+        "name": "USGS daily mean discharge, 2025-10-01"
+      },
+      {
+        "id": "trial-0",
+        "kind": "geojson",
+        "path": "data/trial-0.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "property",
+          "property": "site",
+          "scope": "source"
+        },
+        "attributes": [
+          {
+            "name": "site",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "role": "identifier",
+            "level": "nominal",
+            "unit": null
+          },
+          {
+            "name": "mass",
+            "role": "quantity",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "unit": "kg"
+          }
+        ],
+        "observationLabel": "Trial 0",
+        "attribution": {
+          "label": "Synthetic test",
+          "qualification": "Test case 0"
+        }
+      },
+      {
+        "id": "trial-1",
+        "kind": "geojson",
+        "path": "data/trial-1.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "property",
+          "property": "site",
+          "scope": "source"
+        },
+        "attributes": [
+          {
+            "name": "site",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "role": "identifier",
+            "level": "nominal",
+            "unit": null
+          },
+          {
+            "name": "mass",
+            "role": "quantity",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "unit": "kg"
+          }
+        ],
+        "observationLabel": "Trial 1",
+        "attribution": {
+          "label": "Synthetic test",
+          "qualification": "Test case 1"
+        }
+      },
+      {
+        "id": "trial-2",
+        "kind": "geojson",
+        "path": "data/trial-2.geojson",
+        "crs": "EPSG:4326",
+        "featureId": {
+          "method": "property",
+          "property": "site",
+          "scope": "source"
+        },
+        "attributes": [
+          {
+            "name": "site",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "role": "identifier",
+            "level": "nominal",
+            "unit": null
+          },
+          {
+            "name": "mass",
+            "role": "quantity",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "unit": "kg"
+          }
+        ],
+        "observationLabel": "Trial 2",
+        "attribution": {
+          "label": "Synthetic test",
+          "qualification": "Test case 2"
+        }
+      }
+    ],
+    "media": []
+  }
+}

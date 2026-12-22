@@ -101,7 +101,7 @@ export function numericColorPrerequisite(
       field: 'level',
       reason: 'A numeric color needs interval or ratio measurement.',
     };
-  if (declaration.unit === null)
+  if (!declaration.unit?.trim())
     return { ok: false, field: 'unit', reason: 'A numeric color needs a declared unit.' };
   return { ok: true };
 }

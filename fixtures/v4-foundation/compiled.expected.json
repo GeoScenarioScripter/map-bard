@@ -1,0 +1,950 @@
+{
+  "compiledVersion": "0.6.0",
+  "contractVersions": {
+    "project": "0.2.0",
+    "narrative": "0.2.0",
+    "design": "0.2.0"
+  },
+  "compilerVersion": "s1-w3-a.1",
+  "input": {
+    "projectId": "v4-foundation",
+    "revision": 2,
+    "narrativeSha256": "sha256:0414b1f46fab235691d72c005e2a9116cb9b286b83bb7395dab164ec90b41421",
+    "designSha256": "sha256:0414b1f46fab235691d72c005e2a9116cb9b286b83bb7395dab164ec90b41421",
+    "manifestSha256": "sha256:28c6d5387e094ddc37fdfd14cde68497b3d50623c012e50dcf4c3687fc8f61b8",
+    "resources": [
+      {
+        "id": "potomac-2024",
+        "sha256": "sha256:517eb654caa03bc030882b50053afdf1644d1eb1166b072e92aa91c5a3daf30e"
+      },
+      {
+        "id": "potomac-2025",
+        "sha256": "sha256:36b66d57830fe99c31ad94f34abce0ce528fa02bf48688f3ffb9a7d8ee5ce788"
+      },
+      {
+        "id": "trial-0",
+        "sha256": "sha256:1530d3c2316dc12e66ef461248e83f25596d2eafaf24db78f49b62681c3e70f2"
+      },
+      {
+        "id": "trial-1",
+        "sha256": "sha256:b4ef4ce239c2143f30c1958f46972eb662cdb1354e0f485f75c885e48e38adad"
+      },
+      {
+        "id": "trial-2",
+        "sha256": "sha256:ece5a8225f6aca74b2f8ef987c013e497b5ca9f3f856d9031e58fbd4924f311b"
+      }
+    ]
+  },
+  "id": "v4-foundation",
+  "title": "Linked observations",
+  "intent": "Check paired readings and ordered samples.",
+  "theme": {
+    "preset": "editorial-light",
+    "colors": {
+      "page": "#e9e6df",
+      "ink": "#213631",
+      "muted": "#455a55",
+      "accent": "#0b3d91",
+      "card": "#fffffff0",
+      "rule": "#21363129",
+      "land": "#f2efe9",
+      "water": "#b8d4e3",
+      "landcover": "#e2e9d9",
+      "road": "#ffffff",
+      "boundary": "#9aa39f",
+      "building": "#e4dfd6",
+      "label": "#5c6a66",
+      "labelHalo": "#ffffff",
+      "hillshadeShadow": "#5b5145",
+      "hillshadeHighlight": "#ffffff",
+      "sky": "#c9dcea",
+      "horizon": "#eef2f3",
+      "fog": "#e9e6df"
+    },
+    "palette": [
+      "#edf8fb",
+      "#66c2a4",
+      "#238b45",
+      "#145a32",
+      "#0b3d20",
+      "#092913",
+      "#071b0e",
+      "#051109",
+      "#030806"
+    ],
+    "ramps": {
+      "sequential": [
+        "#edf8fb",
+        "#66c2a4",
+        "#238b45",
+        "#145a32",
+        "#0b3d20",
+        "#092913",
+        "#071b0e",
+        "#051109",
+        "#030806"
+      ],
+      "diverging": [
+        "#b2182b",
+        "#d6604d",
+        "#f4a582",
+        "#fddbc7",
+        "#f7f7f7",
+        "#d1e5f0",
+        "#92c5de",
+        "#4393c3",
+        "#2166ac"
+      ]
+    },
+    "light": {
+      "azimuth": 315,
+      "altitude": 45,
+      "intensity": 0.4,
+      "color": "#ffffff"
+    },
+    "fonts": {
+      "display": {
+        "family": "Source Serif 4",
+        "fallback": "serif",
+        "bundled": true
+      },
+      "body": {
+        "family": "Inter",
+        "fallback": "sans-serif",
+        "bundled": true
+      }
+    },
+    "type": {
+      "basePx": 17,
+      "ratio": 1.25,
+      "lineHeight": 1.6,
+      "headingWeight": 600
+    },
+    "card": {
+      "radius": 12,
+      "blur": 6,
+      "shadow": "soft",
+      "rule": "left"
+    }
+  },
+  "layout": {
+    "template": "chapter",
+    "phoneMaxWidth": 640,
+    "desktop": {
+      "card": "left-column",
+      "cardWidth": 440,
+      "gutter": 24,
+      "reserve": {
+        "edge": "left",
+        "size": 440,
+        "unit": "px"
+      },
+      "rail": "right"
+    },
+    "phone": {
+      "card": "bottom-sheet",
+      "cardWidth": 640,
+      "gutter": 12,
+      "reserve": {
+        "edge": "bottom",
+        "size": 42,
+        "unit": "vh"
+      },
+      "rail": "top"
+    }
+  },
+  "basemap": {
+    "provider": "none",
+    "projection": "mercator",
+    "sky": {
+      "sky": "#c9dcea",
+      "horizon": "#eef2f3",
+      "fog": "#e9e6df"
+    }
+  },
+  "scenes": [
+    {
+      "id": "swipe",
+      "title": "Compare daily means",
+      "narration": "These two station days do not establish a trend.",
+      "content": {},
+      "discourse": {
+        "narrativeRole": "develop",
+        "emphasis": "medium",
+        "readerAgency": "guided"
+      },
+      "camera": {
+        "center": [-77.65, 39.35],
+        "zoom": 7
+      },
+      "media": [],
+      "mediaAnchors": [],
+      "layers": [
+        {
+          "sceneId": "swipe",
+          "authoredLayerId": "marks-0",
+          "runtimeId": "mb:5:swipe:7:marks-0",
+          "sourceId": "potomac-2024",
+          "geometry": "point",
+          "technique": "graduated-symbol",
+          "backend": "maplibre",
+          "attribute": "daily_mean_discharge",
+          "scaleId": "discharge",
+          "constant": {
+            "color": "#0b3d91"
+          }
+        },
+        {
+          "sceneId": "swipe",
+          "authoredLayerId": "marks-1",
+          "runtimeId": "mb:5:swipe:7:marks-1",
+          "sourceId": "potomac-2025",
+          "geometry": "point",
+          "technique": "graduated-symbol",
+          "backend": "maplibre",
+          "attribute": "daily_mean_discharge",
+          "scaleId": "discharge",
+          "constant": {
+            "color": "#0b3d91"
+          }
+        }
+      ],
+      "annotations": [],
+      "controls": [],
+      "motion": {
+        "scrollLength": 1,
+        "trigger": 0.5,
+        "reducedMotion": "step",
+        "camera": {
+          "mode": "scrub",
+          "range": [0, 1],
+          "keyframes": [
+            {
+              "center": [-77.65, 39.35],
+              "zoom": 7,
+              "pitch": 0,
+              "bearing": 0,
+              "at": 0,
+              "easing": "linear"
+            }
+          ],
+          "final": {
+            "center": [-77.65, 39.35],
+            "zoom": 7,
+            "pitch": 0,
+            "bearing": 0
+          }
+        },
+        "layers": [],
+        "callouts": []
+      },
+      "callouts": [],
+      "comparison": {
+        "mode": "swipe",
+        "panels": [
+          {
+            "id": "panel-0",
+            "runtimeLayerId": "mb:5:swipe:7:marks-0"
+          },
+          {
+            "id": "panel-1",
+            "runtimeLayerId": "mb:5:swipe:7:marks-1"
+          }
+        ],
+        "initialFraction": 0.5
+      },
+      "chart": {
+        "kind": "bar",
+        "rows": [
+          {
+            "featureId": "USGS-01638500",
+            "label": "Point of Rocks"
+          },
+          {
+            "featureId": "USGS-01613000",
+            "label": "Hancock"
+          },
+          {
+            "featureId": "USGS-01646500",
+            "label": "Little Falls"
+          }
+        ]
+      },
+      "observations": {
+        "scaleId": "discharge",
+        "series": [
+          {
+            "runtimeLayerId": "mb:5:swipe:7:marks-0",
+            "sourceId": "potomac-2024",
+            "attribute": "daily_mean_discharge",
+            "observationLabel": "2024-10-01",
+            "points": [
+              {
+                "featureId": "USGS-01613000",
+                "at": [-78.17788888888889, 39.69755555555555],
+                "value": 5580
+              },
+              {
+                "featureId": "USGS-01638500",
+                "at": [-77.5431111111111, 39.273583333333335],
+                "value": 23600
+              },
+              {
+                "featureId": "USGS-01646500",
+                "at": [-77.12763888888888, 38.949777777777776],
+                "value": 17300
+              }
+            ]
+          },
+          {
+            "runtimeLayerId": "mb:5:swipe:7:marks-1",
+            "sourceId": "potomac-2025",
+            "attribute": "daily_mean_discharge",
+            "observationLabel": "2025-10-01",
+            "points": [
+              {
+                "featureId": "USGS-01646500",
+                "at": [-77.12763888888888, 38.949777777777776],
+                "value": 1800
+              },
+              {
+                "featureId": "USGS-01638500",
+                "at": [-77.5431111111111, 39.273583333333335],
+                "value": 2020
+              },
+              {
+                "featureId": "USGS-01613000",
+                "at": [-78.17788888888889, 39.69755555555555],
+                "value": 580
+              }
+            ]
+          }
+        ]
+      },
+      "chapter": {
+        "title": "Potomac gauges",
+        "captureId": "chapter:swipe"
+      }
+    },
+    {
+      "id": "synced",
+      "title": "Align the two maps",
+      "narration": "These two station days do not establish a trend.",
+      "content": {},
+      "discourse": {
+        "narrativeRole": "develop",
+        "emphasis": "medium",
+        "readerAgency": "guided"
+      },
+      "camera": {
+        "center": [-77.65, 39.35],
+        "zoom": 7
+      },
+      "media": [],
+      "mediaAnchors": [],
+      "layers": [
+        {
+          "sceneId": "synced",
+          "authoredLayerId": "marks-0",
+          "runtimeId": "mb:6:synced:7:marks-0",
+          "sourceId": "potomac-2024",
+          "geometry": "point",
+          "technique": "graduated-symbol",
+          "backend": "maplibre",
+          "attribute": "daily_mean_discharge",
+          "scaleId": "discharge",
+          "constant": {
+            "color": "#0b3d91"
+          }
+        },
+        {
+          "sceneId": "synced",
+          "authoredLayerId": "marks-1",
+          "runtimeId": "mb:6:synced:7:marks-1",
+          "sourceId": "potomac-2025",
+          "geometry": "point",
+          "technique": "graduated-symbol",
+          "backend": "maplibre",
+          "attribute": "daily_mean_discharge",
+          "scaleId": "discharge",
+          "constant": {
+            "color": "#0b3d91"
+          }
+        }
+      ],
+      "annotations": [],
+      "controls": [],
+      "motion": {
+        "scrollLength": 1,
+        "trigger": 0.5,
+        "reducedMotion": "step",
+        "camera": {
+          "mode": "scrub",
+          "range": [0, 1],
+          "keyframes": [
+            {
+              "center": [-77.65, 39.35],
+              "zoom": 7,
+              "pitch": 0,
+              "bearing": 0,
+              "at": 0,
+              "easing": "linear"
+            }
+          ],
+          "final": {
+            "center": [-77.65, 39.35],
+            "zoom": 7,
+            "pitch": 0,
+            "bearing": 0
+          }
+        },
+        "layers": [],
+        "callouts": []
+      },
+      "callouts": [],
+      "comparison": {
+        "mode": "synced",
+        "panels": [
+          {
+            "id": "panel-0",
+            "runtimeLayerId": "mb:6:synced:7:marks-0"
+          },
+          {
+            "id": "panel-1",
+            "runtimeLayerId": "mb:6:synced:7:marks-1"
+          }
+        ]
+      },
+      "observations": {
+        "scaleId": "discharge",
+        "series": [
+          {
+            "runtimeLayerId": "mb:6:synced:7:marks-0",
+            "sourceId": "potomac-2024",
+            "attribute": "daily_mean_discharge",
+            "observationLabel": "2024-10-01",
+            "points": [
+              {
+                "featureId": "USGS-01613000",
+                "at": [-78.17788888888889, 39.69755555555555],
+                "value": 5580
+              },
+              {
+                "featureId": "USGS-01638500",
+                "at": [-77.5431111111111, 39.273583333333335],
+                "value": 23600
+              },
+              {
+                "featureId": "USGS-01646500",
+                "at": [-77.12763888888888, 38.949777777777776],
+                "value": 17300
+              }
+            ]
+          },
+          {
+            "runtimeLayerId": "mb:6:synced:7:marks-1",
+            "sourceId": "potomac-2025",
+            "attribute": "daily_mean_discharge",
+            "observationLabel": "2025-10-01",
+            "points": [
+              {
+                "featureId": "USGS-01646500",
+                "at": [-77.12763888888888, 38.949777777777776],
+                "value": 1800
+              },
+              {
+                "featureId": "USGS-01638500",
+                "at": [-77.5431111111111, 39.273583333333335],
+                "value": 2020
+              },
+              {
+                "featureId": "USGS-01613000",
+                "at": [-78.17788888888889, 39.69755555555555],
+                "value": 580
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "slope",
+      "title": "Compare endpoints",
+      "narration": "These two station days do not establish a trend.",
+      "content": {},
+      "discourse": {
+        "narrativeRole": "develop",
+        "emphasis": "medium",
+        "readerAgency": "guided"
+      },
+      "camera": {
+        "center": [-77.65, 39.35],
+        "zoom": 7
+      },
+      "media": [],
+      "mediaAnchors": [],
+      "layers": [
+        {
+          "sceneId": "slope",
+          "authoredLayerId": "marks-0",
+          "runtimeId": "mb:5:slope:7:marks-0",
+          "sourceId": "potomac-2024",
+          "geometry": "point",
+          "technique": "graduated-symbol",
+          "backend": "maplibre",
+          "attribute": "daily_mean_discharge",
+          "scaleId": "discharge",
+          "constant": {
+            "color": "#0b3d91"
+          }
+        },
+        {
+          "sceneId": "slope",
+          "authoredLayerId": "marks-1",
+          "runtimeId": "mb:5:slope:7:marks-1",
+          "sourceId": "potomac-2025",
+          "geometry": "point",
+          "technique": "graduated-symbol",
+          "backend": "maplibre",
+          "attribute": "daily_mean_discharge",
+          "scaleId": "discharge",
+          "constant": {
+            "color": "#0b3d91"
+          }
+        }
+      ],
+      "annotations": [],
+      "controls": [],
+      "motion": {
+        "scrollLength": 1,
+        "trigger": 0.5,
+        "reducedMotion": "step",
+        "camera": {
+          "mode": "scrub",
+          "range": [0, 1],
+          "keyframes": [
+            {
+              "center": [-77.65, 39.35],
+              "zoom": 7,
+              "pitch": 0,
+              "bearing": 0,
+              "at": 0,
+              "easing": "linear"
+            }
+          ],
+          "final": {
+            "center": [-77.65, 39.35],
+            "zoom": 7,
+            "pitch": 0,
+            "bearing": 0
+          }
+        },
+        "layers": [],
+        "callouts": []
+      },
+      "callouts": [],
+      "chart": {
+        "kind": "slope",
+        "rows": [
+          {
+            "featureId": "USGS-01638500",
+            "label": "Point of Rocks"
+          },
+          {
+            "featureId": "USGS-01613000",
+            "label": "Hancock"
+          },
+          {
+            "featureId": "USGS-01646500",
+            "label": "Little Falls"
+          }
+        ]
+      },
+      "observations": {
+        "scaleId": "discharge",
+        "series": [
+          {
+            "runtimeLayerId": "mb:5:slope:7:marks-0",
+            "sourceId": "potomac-2024",
+            "attribute": "daily_mean_discharge",
+            "observationLabel": "2024-10-01",
+            "points": [
+              {
+                "featureId": "USGS-01613000",
+                "at": [-78.17788888888889, 39.69755555555555],
+                "value": 5580
+              },
+              {
+                "featureId": "USGS-01638500",
+                "at": [-77.5431111111111, 39.273583333333335],
+                "value": 23600
+              },
+              {
+                "featureId": "USGS-01646500",
+                "at": [-77.12763888888888, 38.949777777777776],
+                "value": 17300
+              }
+            ]
+          },
+          {
+            "runtimeLayerId": "mb:5:slope:7:marks-1",
+            "sourceId": "potomac-2025",
+            "attribute": "daily_mean_discharge",
+            "observationLabel": "2025-10-01",
+            "points": [
+              {
+                "featureId": "USGS-01646500",
+                "at": [-77.12763888888888, 38.949777777777776],
+                "value": 1800
+              },
+              {
+                "featureId": "USGS-01638500",
+                "at": [-77.5431111111111, 39.273583333333335],
+                "value": 2020
+              },
+              {
+                "featureId": "USGS-01613000",
+                "at": [-78.17788888888889, 39.69755555555555],
+                "value": 580
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "trials",
+      "title": "Inspect trial order",
+      "narration": "These samples are synthetic.",
+      "content": {},
+      "discourse": {
+        "narrativeRole": "develop",
+        "emphasis": "medium",
+        "readerAgency": "guided"
+      },
+      "camera": {
+        "center": [1, 2],
+        "zoom": 7
+      },
+      "media": [],
+      "mediaAnchors": [],
+      "layers": [
+        {
+          "sceneId": "trials",
+          "authoredLayerId": "marks-0",
+          "runtimeId": "mb:6:trials:7:marks-0",
+          "sourceId": "trial-0",
+          "geometry": "point",
+          "technique": "graduated-symbol",
+          "backend": "maplibre",
+          "attribute": "mass",
+          "scaleId": "mass",
+          "constant": {
+            "color": "#0b3d91"
+          }
+        },
+        {
+          "sceneId": "trials",
+          "authoredLayerId": "marks-1",
+          "runtimeId": "mb:6:trials:7:marks-1",
+          "sourceId": "trial-1",
+          "geometry": "point",
+          "technique": "graduated-symbol",
+          "backend": "maplibre",
+          "attribute": "mass",
+          "scaleId": "mass",
+          "constant": {
+            "color": "#0b3d91"
+          }
+        },
+        {
+          "sceneId": "trials",
+          "authoredLayerId": "marks-2",
+          "runtimeId": "mb:6:trials:7:marks-2",
+          "sourceId": "trial-2",
+          "geometry": "point",
+          "technique": "graduated-symbol",
+          "backend": "maplibre",
+          "attribute": "mass",
+          "scaleId": "mass",
+          "constant": {
+            "color": "#0b3d91"
+          }
+        }
+      ],
+      "annotations": [],
+      "controls": [],
+      "motion": {
+        "scrollLength": 1,
+        "trigger": 0.5,
+        "reducedMotion": "step",
+        "camera": {
+          "mode": "scrub",
+          "range": [0, 1],
+          "keyframes": [
+            {
+              "center": [1, 2],
+              "zoom": 7,
+              "pitch": 0,
+              "bearing": 0,
+              "at": 0,
+              "easing": "linear"
+            }
+          ],
+          "final": {
+            "center": [1, 2],
+            "zoom": 7,
+            "pitch": 0,
+            "bearing": 0
+          }
+        },
+        "layers": [],
+        "callouts": []
+      },
+      "callouts": [],
+      "comparison": {
+        "mode": "small-multiples",
+        "panels": [
+          {
+            "id": "panel-0",
+            "runtimeLayerId": "mb:6:trials:7:marks-2"
+          },
+          {
+            "id": "panel-1",
+            "runtimeLayerId": "mb:6:trials:7:marks-1"
+          },
+          {
+            "id": "panel-2",
+            "runtimeLayerId": "mb:6:trials:7:marks-0"
+          }
+        ]
+      },
+      "chart": {
+        "kind": "sparkline",
+        "rows": [
+          {
+            "featureId": "Site A",
+            "label": "Site A"
+          }
+        ],
+        "orderLabel": "Reverse trial order"
+      },
+      "observations": {
+        "scaleId": "mass",
+        "series": [
+          {
+            "runtimeLayerId": "mb:6:trials:7:marks-2",
+            "sourceId": "trial-2",
+            "attribute": "mass",
+            "observationLabel": "Trial 2",
+            "featureIdProperty": "site",
+            "points": [
+              {
+                "featureId": "Site A",
+                "at": [1, 2],
+                "value": 2
+              }
+            ]
+          },
+          {
+            "runtimeLayerId": "mb:6:trials:7:marks-1",
+            "sourceId": "trial-1",
+            "attribute": "mass",
+            "observationLabel": "Trial 1",
+            "featureIdProperty": "site",
+            "points": [
+              {
+                "featureId": "Site A",
+                "at": [1, 2],
+                "value": 1.23456789
+              }
+            ]
+          },
+          {
+            "runtimeLayerId": "mb:6:trials:7:marks-0",
+            "sourceId": "trial-0",
+            "attribute": "mass",
+            "observationLabel": "Trial 0",
+            "featureIdProperty": "site",
+            "points": [
+              {
+                "featureId": "Site A",
+                "at": [1, 2],
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "chapter": {
+        "title": "Synthetic samples",
+        "captureId": "chapter:trials"
+      }
+    }
+  ],
+  "scales": [
+    {
+      "id": "discharge",
+      "memberKeys": [
+        {
+          "sceneId": "swipe",
+          "layerId": "marks-0",
+          "sourceId": "potomac-2024"
+        },
+        {
+          "sceneId": "swipe",
+          "layerId": "marks-1",
+          "sourceId": "potomac-2025"
+        },
+        {
+          "sceneId": "synced",
+          "layerId": "marks-0",
+          "sourceId": "potomac-2024"
+        },
+        {
+          "sceneId": "synced",
+          "layerId": "marks-1",
+          "sourceId": "potomac-2025"
+        },
+        {
+          "sceneId": "slope",
+          "layerId": "marks-0",
+          "sourceId": "potomac-2024"
+        },
+        {
+          "sceneId": "slope",
+          "layerId": "marks-1",
+          "sourceId": "potomac-2025"
+        }
+      ],
+      "unit": "ft^3/s",
+      "title": "Daily mean discharge",
+      "unitLabel": "ft³/s",
+      "noDataLabel": "No data",
+      "noDataColor": "#9e9e9e",
+      "counts": {
+        "valid": 18,
+        "missing": 0,
+        "invalid": 0
+      },
+      "kind": "numeric-size",
+      "domain": [0, 23600],
+      "mapping": "sqrt-area",
+      "radiusRange": [0, 16],
+      "noDataRadius": 3,
+      "legend": [
+        {
+          "value": 0,
+          "radius": 0,
+          "label": "0"
+        },
+        {
+          "value": 5900,
+          "radius": 8,
+          "label": "5,900"
+        },
+        {
+          "value": 23600,
+          "radius": 16,
+          "label": "23,600"
+        }
+      ]
+    },
+    {
+      "id": "mass",
+      "memberKeys": [
+        {
+          "sceneId": "trials",
+          "layerId": "marks-0",
+          "sourceId": "trial-0"
+        },
+        {
+          "sceneId": "trials",
+          "layerId": "marks-1",
+          "sourceId": "trial-1"
+        },
+        {
+          "sceneId": "trials",
+          "layerId": "marks-2",
+          "sourceId": "trial-2"
+        }
+      ],
+      "unit": "kg",
+      "title": "Mass",
+      "unitLabel": "kg",
+      "noDataLabel": "No data",
+      "noDataColor": "#9e9e9e",
+      "counts": {
+        "valid": 3,
+        "missing": 0,
+        "invalid": 0
+      },
+      "kind": "numeric-size",
+      "domain": [0, 2],
+      "mapping": "sqrt-area",
+      "radiusRange": [0, 16],
+      "noDataRadius": 3,
+      "legend": [
+        {
+          "value": 0,
+          "radius": 0,
+          "label": "0"
+        },
+        {
+          "value": 0.5,
+          "radius": 8,
+          "label": "0.5"
+        },
+        {
+          "value": 2,
+          "radius": 16,
+          "label": "2"
+        }
+      ]
+    }
+  ],
+  "derived": [],
+  "resources": [
+    {
+      "id": "potomac-2024",
+      "kind": "data",
+      "bundlePath": "data/potomac-2024-517eb654.geojson",
+      "name": "USGS daily mean discharge, 2024-10-01",
+      "credit": "U.S. Geological Survey daily values",
+      "qualification": "Approved station-local daily means, 2024-10-01 (Eastern time). Three distinct catchments; regulation, hydroelectric effects and diversion limit interpretation."
+    },
+    {
+      "id": "potomac-2025",
+      "kind": "data",
+      "bundlePath": "data/potomac-2025-36b66d57.geojson",
+      "name": "USGS daily mean discharge, 2025-10-01",
+      "credit": "U.S. Geological Survey daily values",
+      "qualification": "Approved station-local daily means, 2025-10-01 (Eastern time). These are separate published station-day summaries, not a trend or reach water balance."
+    },
+    {
+      "id": "trial-0",
+      "kind": "data",
+      "bundlePath": "data/trial-0-1530d3c2.geojson",
+      "name": "Trial 0",
+      "credit": "Synthetic test",
+      "qualification": "Test case 0"
+    },
+    {
+      "id": "trial-1",
+      "kind": "data",
+      "bundlePath": "data/trial-1-b4ef4ce2.geojson",
+      "name": "Trial 1",
+      "credit": "Synthetic test",
+      "qualification": "Test case 1"
+    },
+    {
+      "id": "trial-2",
+      "kind": "data",
+      "bundlePath": "data/trial-2-ece5a822.geojson",
+      "name": "Trial 2",
+      "credit": "Synthetic test",
+      "qualification": "Test case 2"
+    }
+  ],
+  "requiredNetwork": []
+}

@@ -164,6 +164,14 @@ export function resolveSceneViews({
         ids,
       );
     scaleId = scale.id;
+    if (series.some((s) => s.sourceId === sourceId))
+      return fail(
+        'REFERENCE_AMBIGUOUS',
+        path,
+        'Two series name the same unfiltered source and quantity.',
+        'Use a distinct data source for each observation.',
+        ids,
+      );
     const resource = project.project.resources.data.find((r) => r.id === sourceId)!;
     const declaration = resource.attributes.find((a) => a.name === attribute)!;
     const denominator = declaration.denominator;
@@ -337,6 +345,9 @@ export function resolveSceneViews({
       sourceId,
       attribute,
       observationLabel: period,
+      ...(resource.featureId.method === 'property' && {
+        featureIdProperty: resource.featureId.property,
+      }),
       points,
     });
   }

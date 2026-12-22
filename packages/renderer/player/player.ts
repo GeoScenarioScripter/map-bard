@@ -1,6 +1,7 @@
 import type { CameraState } from '@mapbard/schema';
 import { anchorMarkup, sceneMediaMarkup } from './media.js';
 import { legendMarkup } from './legend.js';
+import { mountSceneFeatures, type FeatureEnvironment } from './features.js';
 import {
   APPROACH_MS,
   approachCamera,
@@ -31,6 +32,7 @@ export interface MotionStatus {
 }
 
 export interface PlayerOptions {
+  features?: FeatureEnvironment;
   reducedMotion?: () => boolean;
   /** Clock and frame scheduler; the browser defaults are used when omitted. */
   now?: () => number;
@@ -94,6 +96,7 @@ export function createPlayer(
   let active: CompiledScene | undefined;
   let markers: MarkerHandle[] = [];
   let disposeView: (() => void) | undefined;
+  let features: ReturnType<typeof mountSceneFeatures>;
   // Motion state of the active scene.
   let progress = 0;
   let armed = false;
@@ -210,6 +213,7 @@ export function createPlayer(
         layerValues.set(key, value);
       }
     });
+    features?.update(progress);
     if (running && scheduler.requestFrame) frameHandle = scheduler.requestFrame(render);
   }
 
@@ -221,6 +225,8 @@ export function createPlayer(
   function clearActive(): void {
     if (frameHandle !== undefined) scheduler.cancelFrame?.(frameHandle);
     frameHandle = undefined;
+    features?.dispose();
+    features = undefined;
     disposeView?.();
     disposeView = undefined;
     for (const marker of markers) marker.remove();
@@ -296,6 +302,7 @@ export function createPlayer(
         markers.push(map.addMarker(anchor, anchorHtml[index]!));
       }
       if (next.callouts.length) markers.push(map.showCallouts(next));
+      features = mountSceneFeatures(story, next, map, options.features);
       if (transition !== 'cut' && from) approach = { from, start: now(), kind: transition };
       // Fresh layers are drawn with their authored style; apply track values at once.
       shownCamera = undefined;
@@ -358,6 +365,10 @@ export function createPlayer(
     seek,
     setControl,
     setPaused,
+    resize: () => features?.resize(),
+    whenIdle: async () => {
+      await features?.whenIdle();
+    },
     dispose,
     isPaused: () => paused,
     activeSceneId: () => active?.id,

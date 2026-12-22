@@ -24,3 +24,24 @@ if (
 )
   throw new Error('Core player must not bundle three.js or meshopt');
 console.log(`Built self-contained compiled player: ${outfile}`);
+
+// Each classic script registers against the player and reuses its MapLibre instance.
+const features = await build({
+  entryPoints: {
+    'tier-compare': fileURLToPath(new URL('../player/comparison/entry.ts', import.meta.url)),
+    'tier-charts': fileURLToPath(new URL('../player/charts/entry.ts', import.meta.url)),
+  },
+  outdir: fileURLToPath(new URL('../dist/vendor/', import.meta.url)),
+  bundle: true,
+  platform: 'browser',
+  format: 'iife',
+  target: 'es2020',
+  metafile: true,
+});
+if (
+  Object.values(features.metafile.outputs).some((output) => output.imports.length) ||
+  Object.keys(features.metafile.inputs).some((name) =>
+    name.replaceAll('\\', '/').includes('/maplibre-gl/'),
+  )
+)
+  throw new Error('Scene features must be self-contained and reuse the player map');

@@ -1,4 +1,5 @@
 // Reader-facing text rules. Authored values keep their spelling; only the display form changes.
+import type { Compiled } from '@mapbard/schema';
 
 const SUPERSCRIPTS: Record<string, string> = {
   '0': '⁰',
@@ -43,4 +44,45 @@ export function formatNumber(value: number): string {
   if (Number.isInteger(value) || magnitude >= 1000) return INTEGER.format(value);
   if (magnitude >= 1) return HUNDREDTHS.format(value);
   return SMALL.format(value);
+}
+
+/** Keep legend grouping where it preserves the measurement. Never round a chart reading. */
+function exactNumber(value: number): string {
+  const label = formatNumber(value);
+  return Number(label.replaceAll(',', '')) === value ? label : String(value);
+}
+
+/**
+ * Shared plain text for a parsed scene's panel captions and accessible chart rows.
+ * The compiler already verified the pairing. Index each series by its own feature IDs,
+ * never by the order of rows in a source. Keep qualifications attached to their source.
+ */
+export function resolveViewDisplay(
+  compiled: Pick<Compiled, 'scales' | 'resources'>,
+  scene: Pick<Compiled['scenes'][number], 'observations' | 'chart'>,
+) {
+  const { observations, chart } = scene;
+  if (!observations) return;
+  const scale = compiled.scales.find((item) => item.id === observations.scaleId);
+  if (scale?.kind !== 'numeric-size' || !scale.unit) return;
+  const unitLabel = scale.unitLabel ?? formatUnit(scale.unit);
+  const series = observations.series.map(({ runtimeLayerId, sourceId, observationLabel }) => ({
+    runtimeLayerId,
+    sourceId,
+    observationLabel,
+    qualification: compiled.resources.find((r) => r.kind === 'data' && r.id === sourceId)
+      ?.qualification,
+  }));
+  const samples = chart
+    ? observations.series.map(({ points }) => new Map(points.map((p) => [p.featureId, p.value])))
+    : [];
+  const rows = (chart?.rows ?? []).map(({ featureId, label }) => ({
+    featureId,
+    label,
+    marks: series.map(({ runtimeLayerId }, i) => {
+      const value = samples[i]!.get(featureId)!;
+      return { runtimeLayerId, value, text: `${exactNumber(value)} ${unitLabel}` };
+    }),
+  }));
+  return { title: scale.title, unitLabel, series, rows };
 }

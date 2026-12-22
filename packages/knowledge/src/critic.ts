@@ -3,7 +3,7 @@
 // coordinates and stays in visual QA.
 import type { Compiled, Diagnostic, ResolvedScale } from '@mapbard/schema';
 import { contrastRatio } from './color.js';
-import { formatUnit } from './display.js';
+import { formatUnit, resolveViewDisplay } from './display.js';
 
 export type CriticFeature = { id: string; properties: Record<string, unknown> };
 export type CriticInput = {
@@ -30,13 +30,37 @@ function warning(
   return { code, severity: 'warning', artifact, path, ids, message, remedy };
 }
 
-/** Every piece of text a reader sees, with the authored path it comes from. */
+/** Reader-facing text with a source path, or its compiled path for derived labels. */
 function readerText(compiled: Compiled) {
   const texts: { path: Diagnostic['path']; text: string; ids: Diagnostic['ids'] }[] = [];
+  const sources = new Set<string>();
   compiled.scenes.forEach((scene, index) => {
     const ids = { sceneId: scene.id };
     texts.push({ path: ['scenes', index, 'title'], text: scene.title, ids });
     texts.push({ path: ['scenes', index, 'narration'], text: scene.narration, ids });
+    if (scene.chapter)
+      texts.push({ path: ['scenes', index, 'chapter', 'title'], text: scene.chapter.title, ids });
+    scene.observations?.series.forEach(({ sourceId, observationLabel }, i) => {
+      sources.add(sourceId);
+      texts.push({
+        path: ['scenes', index, 'observations', 'series', i, 'observationLabel'],
+        text: observationLabel,
+        ids: { ...ids, sourceId },
+      });
+    });
+    scene.chart?.rows.forEach(({ featureId, label }, i) =>
+      texts.push({
+        path: ['scenes', index, 'chart', 'rows', i, 'label'],
+        text: label,
+        ids: { ...ids, featureId },
+      }),
+    );
+    if (scene.chart?.kind === 'sparkline')
+      texts.push({
+        path: ['scenes', index, 'chart', 'orderLabel'],
+        text: scene.chart.orderLabel,
+        ids,
+      });
     scene.annotations.forEach((annotation, item) =>
       texts.push({
         path: ['scenes', index, 'annotations', item, 'text'],
@@ -58,12 +82,24 @@ function readerText(compiled: Compiled) {
   }
   for (const resource of compiled.resources) {
     const ids = resource.kind === 'data' ? { sourceId: resource.id } : { assetId: resource.id };
+    if (resource.kind === 'data' && sources.has(resource.id) && resource.qualification)
+      texts.push({
+        path: ['resources', resource.id, 'qualification'],
+        text: resource.qualification,
+        ids,
+      });
     for (const field of ['name', 'caption', 'credit'] as const) {
       const text = resource[field];
       if (text) texts.push({ path: ['resources', resource.id, field], text, ids });
     }
   }
   return texts;
+}
+
+function textArtifact(path: Diagnostic['path']): Diagnostic['artifact'] {
+  if (path[0] === 'resources') return 'project';
+  if (path[2] === 'observations' || (path[2] === 'chart' && path[3] === 'rows')) return 'compiled';
+  return 'narrative';
 }
 
 const SNAKE_CASE = /\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/;
@@ -93,7 +129,7 @@ export function rawIdentifierRule(compiled: Compiled): Diagnostic[] {
       findings.push(
         warning(
           'TEXT_RAW_IDENTIFIER',
-          path[0] === 'resources' ? 'project' : 'narrative',
+          textArtifact(path),
           path,
           `Reader-facing text shows the internal identifier "${token}".`,
           'Write it as words, or give the resource, attribute or scale a label or name.',
@@ -113,7 +149,7 @@ export function caretUnitRule(compiled: Compiled): Diagnostic[] {
       findings.push(
         warning(
           'TEXT_UNIT_UNFORMATTED',
-          path[0] === 'resources' ? 'project' : 'narrative',
+          textArtifact(path),
           path,
           `Reader-facing text has an unformatted unit "${match[0]}".`,
           `Write "${formatUnit(match[0])}" instead.`,
@@ -248,6 +284,43 @@ function mapping(scale: ResolvedScale): string {
 /** The same attribute compared across scenes should share one scale. */
 export function inconsistentScaleRule(compiled: Compiled): Diagnostic[] {
   const scales = new Map(compiled.scales.map((scale) => [scale.id, scale]));
+  const findings: Diagnostic[] = [];
+  // Within a linked scene even identical mappings must reference the same scale.
+  compiled.scenes.forEach((scene, index) => {
+    const observations = scene.observations;
+    if (!observations) return;
+    const { scaleId, series } = observations;
+    const scale = scales.get(scaleId);
+    const conflict = series.find(
+      ({ runtimeLayerId }) =>
+        scene.layers.find((layer) => layer.runtimeId === runtimeLayerId)?.scaleId !== scaleId,
+    );
+    if (
+      !conflict &&
+      scale?.kind === 'numeric-size' &&
+      scale.unit?.trim() &&
+      scale.unitLabel === formatUnit(scale.unit) &&
+      scale.domain[0] === 0 &&
+      scale.radiusRange[0] === 0 &&
+      (scale.domain[1] === 0 || scale.radiusRange[1] > 0)
+    )
+      return;
+    const layer = scene.layers.find((item) => item.runtimeId === conflict?.runtimeLayerId);
+    findings.push(
+      warning(
+        'SCALE_INCONSISTENT',
+        'compiled',
+        ['scenes', index, 'observations', 'scaleId'],
+        'Linked measurements need one area scale with a matching display unit and a zero baseline.',
+        'Assign the graduated layers to one shared size scale starting at zero and rebuild the story.',
+        {
+          sceneId: scene.id,
+          scaleId,
+          ...(layer && { layerId: layer.authoredLayerId, sourceId: layer.sourceId }),
+        },
+      ),
+    );
+  });
   const groups = new Map<string, { sceneId: string; layer: Layer }[]>();
   for (const scene of compiled.scenes)
     for (const layer of scene.layers) {
@@ -256,7 +329,6 @@ export function inconsistentScaleRule(compiled: Compiled): Diagnostic[] {
       const key = JSON.stringify([layer.attribute, scale.unit, scale.kind]);
       groups.set(key, [...(groups.get(key) ?? []), { sceneId: scene.id, layer }]);
     }
-  const findings: Diagnostic[] = [];
   for (const members of groups.values()) {
     const sceneIds = new Set(members.map((member) => member.sceneId));
     const scaleIds = [...new Set(members.map((member) => member.layer.scaleId!))];
@@ -282,12 +354,33 @@ export function inconsistentScaleRule(compiled: Compiled): Diagnostic[] {
   return findings;
 }
 
-/** Point and line colours against the theme's land (and water, for points). */
+/** Map marks on land and water, chart marks on the card, and view text on the card. */
 export function paletteContrastRule(compiled: Compiled): Diagnostic[] {
   const scales = new Map(compiled.scales.map((scale) => [scale.id, scale]));
   const { colors } = compiled.theme;
   const findings: Diagnostic[] = [];
   compiled.scenes.forEach((scene, sceneIndex) => {
+    const surface = scene.chart
+      ? 'chart'
+      : scene.comparison
+        ? 'comparison'
+        : scene.chapter
+          ? 'chapter'
+          : undefined;
+    if (surface) {
+      const ratio = contrastRatio(colors.ink, colors.card, colors.page);
+      if (ratio !== undefined && ratio < 4.5)
+        findings.push(
+          warning(
+            'PALETTE_CONTRAST_LOW',
+            'narrative',
+            ['scenes', sceneIndex, surface],
+            `Text has ${ratio.toFixed(2)}:1 contrast against the card. Labels need 4.5:1.`,
+            'Adjust the theme ink or card colour so labels remain readable.',
+            { sceneId: scene.id },
+          ),
+        );
+    }
     for (const layer of scene.layers) {
       if (layer.geometry === 'polygon') continue;
       const scale = layer.scaleId ? scales.get(layer.scaleId) : undefined;
@@ -299,10 +392,19 @@ export function paletteContrastRule(compiled: Compiled): Diagnostic[] {
             : [layer.constant?.color ?? colors.accent];
       const grounds: [string, string][] = [['land', colors.land]];
       if (layer.geometry === 'point') grounds.push(['water', colors.water]);
+      if (
+        scene.chart &&
+        scene.observations?.series.some((s) => s.runtimeLayerId === layer.runtimeId)
+      )
+        grounds.push(['card', colors.card]);
       let worst: { color: string; ground: string; ratio: number } | undefined;
       for (const color of marks)
         for (const [ground, background] of grounds) {
-          const ratio = contrastRatio(color, background);
+          const ratio = contrastRatio(
+            color,
+            background,
+            ground === 'card' ? colors.page : undefined,
+          );
           if (ratio !== undefined && ratio < MIN_MARK_CONTRAST && (!worst || ratio < worst.ratio))
             worst = { color, ground, ratio };
         }
@@ -313,7 +415,9 @@ export function paletteContrastRule(compiled: Compiled): Diagnostic[] {
             'design',
             ['scenes', sceneIndex, 'layers', layer.authoredLayerId],
             `${worst.color} has ${worst.ratio.toFixed(2)}:1 contrast against the ${compiled.theme.preset} ${worst.ground} colour; marks need ${MIN_MARK_CONTRAST}:1.`,
-            'Use darker (or, on a dark theme, lighter) colours, or a palette that starts away from the basemap colour.',
+            worst.ground === 'card'
+              ? 'Choose a mark colour that contrasts with the chart card as well as land and water.'
+              : 'Use darker (or, on a dark theme, lighter) colours, or a palette that starts away from the basemap colour.',
             {
               sceneId: scene.id,
               layerId: layer.authoredLayerId,
@@ -352,7 +456,7 @@ function wrappedLines(text: string, columns: number): number {
 }
 
 /**
- * Narration that would scroll inside the phone sheet: the card's height is estimated from
+ * Text that would scroll inside the phone sheet: the card's height is estimated from
  * the layout's phone frame and the theme's type scale on the reference phone, with an
  * average character width, so it flags likely overflow rather than measuring it.
  */
@@ -371,14 +475,41 @@ export function textOverflowRule(compiled: Compiled): Diagnostic[] {
   const bodyLine = body * type.lineHeight;
   const findings: Diagnostic[] = [];
   compiled.scenes.forEach((scene, index) => {
-    const titleLines = wrappedLines(scene.title, Math.floor(width / (heading * CHAR_EM)));
+    const headingColumns = Math.max(1, Math.floor(width / (heading * CHAR_EM)));
+    if (
+      scene.chapter &&
+      wrappedLines(scene.chapter.title, headingColumns) * heading * HEADING.lineHeight >
+        REFERENCE_PHONE.height - 2 * phone.gutter
+    )
+      findings.push(
+        warning(
+          'TEXT_OVERFLOW_LIKELY',
+          'narrative',
+          ['scenes', index, 'chapter', 'title'],
+          'The chapter title may exceed a full phone viewport.',
+          'Shorten the chapter title and keep supporting detail in the scene.',
+          { sceneId: scene.id },
+        ),
+      );
+    const titleLines = wrappedLines(scene.title, headingColumns);
     const paragraphs = scene.narration.split(/\n\s*\n/).filter((text) => text.trim());
-    const columns = Math.floor(width / (body * CHAR_EM));
+    const columns = Math.max(1, Math.floor(width / (body * CHAR_EM)));
     const lines = paragraphs.reduce((sum, text) => sum + wrappedLines(text, columns), 0);
+    // Lower bound on visible text. SVG sizing and font measurements belong to visual QA.
+    const chart = scene.chart && resolveViewDisplay(compiled, scene);
+    const chartLines = chart
+      ? [
+          `${chart.title} (${chart.unitLabel})`,
+          chart.series.map((s) => s.observationLabel).join(' '),
+          scene.chart?.kind === 'sparkline' ? scene.chart.orderLabel : '',
+          ...chart.rows.flatMap((row) => [row.label, row.marks.map((m) => m.text).join(' ')]),
+          ...new Set(chart.series.map((s) => s.qualification ?? '')),
+        ].reduce((sum, text) => sum + wrappedLines(text, columns), 0)
+      : 0;
     const needed =
       titleLines * heading * HEADING.lineHeight +
       heading * HEADING.margin +
-      lines * bodyLine +
+      (lines + chartLines) * bodyLine +
       Math.max(0, paragraphs.length - 1) * body * PARAGRAPH_GAP;
     if (needed <= height) return;
     const fits = Math.floor(
@@ -388,9 +519,11 @@ export function textOverflowRule(compiled: Compiled): Diagnostic[] {
       warning(
         'TEXT_OVERFLOW_LIKELY',
         'narrative',
-        ['scenes', index, 'narration'],
-        `Narration needs about ${lines} lines on a ${REFERENCE_PHONE.width} px wide phone, but the ${compiled.layout.template} sheet shows about ${Math.max(0, fits)} before it scrolls.`,
-        'Tighten the narration or split the scene in two, keeping every value, date and qualification.',
+        ['scenes', index, chart ? 'chart' : 'narration'],
+        `${chart ? 'Narration and chart text need' : 'Narration needs'} about ${lines + chartLines} lines on a ${REFERENCE_PHONE.width} px wide phone, but the ${compiled.layout.template} sheet shows about ${Math.max(0, fits)} before it scrolls.`,
+        chart
+          ? 'Check the last row and credits on phones. Shorten prose or split the scene while retaining values, dates and qualifications.'
+          : 'Tighten the narration or split the scene in two, keeping every value, date and qualification.',
         { sceneId: scene.id },
       ),
     );

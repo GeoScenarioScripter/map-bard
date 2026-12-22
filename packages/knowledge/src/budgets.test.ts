@@ -4,6 +4,37 @@ import { budgetDiagnostics, SIZE_BUDGETS, sizeKind, sizeReport } from './budgets
 const KB = 1024;
 
 describe('size budgets', () => {
+  it.each([-1, 0, 1])(
+    'counts both optional features with a %d byte offset from tier and combined limits',
+    (delta) => {
+      for (const names of [
+        ['compare', 'charts'],
+        ['charts', 'compare'],
+      ]) {
+        const file = (path: string, gzipBytes: number) => ({
+          path,
+          gzipBytes,
+          bytes: 2 * gzipBytes,
+        });
+        const report = sizeReport([
+          file('player.js', 450 * KB),
+          file(`vendor/tier-${names[0]}.js`, 350 * KB),
+          file(`vendor\\tier-${names[1]}.js`, 400 * KB + delta),
+        ]);
+        expect(report.budgets.core.ok).toBe(true);
+        expect(report.budgets.allTiers).toEqual({
+          gzipBytes: 1200 * KB + delta,
+          limit: 1200 * KB,
+          ok: delta <= 0,
+        });
+        expect(report.budgets.tiers).toHaveLength(2);
+        expect(report.budgets.tiers.filter((tier) => !tier.ok)).toHaveLength(delta > 0 ? 1 : 0);
+        const diagnostics = budgetDiagnostics(report);
+        expect(diagnostics).toHaveLength(delta > 0 ? 2 : 0);
+        for (const diagnostic of diagnostics) expect(diagnostic.message).toContain('by 1 byte.');
+      }
+    },
+  );
   it('classifies publication files', () => {
     expect(sizeKind('vendor/maplibre-gl.js')).toBe('core');
     expect(sizeKind('vendor/maplibre-gl-worker.js')).toBe('core');

@@ -6,7 +6,7 @@ import {
   type DataResource,
   type LayerBinding,
 } from '@mapbard/schema';
-export { formatNumber, formatUnit, humanizeId } from './display.js';
+export { formatNumber, formatUnit, humanizeId, resolveViewDisplay } from './display.js';
 export { contrastRatio, parseHexColor, relativeLuminance, withContrast } from './color.js';
 export {
   BUNDLED_FONTS,

@@ -3,6 +3,23 @@ import { LAYOUT_TEMPLATES, ResolvedLayoutSchema, projectJsonSchema } from '@mapb
 import { resolveLayout } from './layouts.js';
 
 describe('layout contracts', () => {
+  it.each(['split', 'chapter'] as const)(
+    'resolves %s at the inclusive 640px phone boundary',
+    (template) => {
+      const { phoneMaxWidth, phone, desktop } = resolveLayout(template);
+      expect(phoneMaxWidth).toBe(640);
+      expect(phone).toMatchObject({
+        card: 'bottom-sheet',
+        cardWidth: 640,
+        reserve: { edge: 'bottom', size: 42, unit: 'vh' },
+      });
+      expect(desktop.reserve).toEqual(
+        template === 'split'
+          ? { edge: 'left', size: 50, unit: 'vw' }
+          : { edge: 'left', size: 440, unit: 'px' },
+      );
+    },
+  );
   it('lists each template in mapbard.json and validates the resolved frames', () => {
     expect(projectJsonSchema()).toHaveProperty(
       ['definitions', 'mapbard.json', 'properties', 'layout', 'enum'],

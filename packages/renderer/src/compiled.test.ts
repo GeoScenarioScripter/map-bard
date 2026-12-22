@@ -6,6 +6,7 @@ import { Script } from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Compiled, PublicationInputs } from '@mapbard/schema';
+import { resolveLayout } from '@mapbard/knowledge';
 import { bundledFonts, renderCompiled, themeCss } from './compiled.js';
 import { writeCompiledBundle } from './write-compiled.js';
 
@@ -148,6 +149,14 @@ describe('compiled publication', () => {
         path: ['compiledVersion'],
         remedy: expect.stringContaining('mapbard build'),
       }),
+    ]);
+  });
+
+  it('cannot publish a pending view by supplying compiled input directly', () => {
+    const result = renderCompiled({ ...fixture, layout: resolveLayout('split') }, publication());
+    expect(result.ok).toBe(false);
+    expect(result.diagnostics).toMatchObject([
+      { code: 'CAPABILITY_UNSUPPORTED', artifact: 'compiled', path: ['layout'] },
     ]);
   });
 

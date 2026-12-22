@@ -98,5 +98,12 @@ describe('G2 built classic-script IIFE (build first; not a browser check)', () =
         view,
       ),
     ).toThrow(/Unsupported compiled version.*Rebuild/);
+    expect(() =>
+      api.createPlayer(
+        { ...specimen, layout: { ...specimen.layout, template: 'split' } },
+        map,
+        view,
+      ),
+    ).toThrow(/Unsupported scene view.*Rebuild/);
   });
 });

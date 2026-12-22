@@ -1,5 +1,6 @@
 import {
   CAPABILITY_IDS,
+  V4_CAPABILITY_IDS,
   CapabilityCatalogSchema,
   type CapabilityCatalog,
   type DataResource,
@@ -51,7 +52,7 @@ export {
 
 export const STAGE1_CAPABILITIES: CapabilityCatalog = CapabilityCatalogSchema.parse({
   version: '0.1.0',
-  ids: [...CAPABILITY_IDS],
+  ids: CAPABILITY_IDS.filter((id) => !V4_CAPABILITY_IDS.some((pending) => pending === id)),
 });
 
 export type CapabilityId = (typeof CAPABILITY_IDS)[number];

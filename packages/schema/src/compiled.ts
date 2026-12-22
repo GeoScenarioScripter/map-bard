@@ -24,6 +24,13 @@ import {
 import { CompiledModelSchema, CompiledModelLayerSchema } from './models.js';
 import { CompiledParticlesSchema, ParticleSourceSchema } from './particles.js';
 import { validateCompiledLayers } from './compiled-layers.js';
+import {
+  CompiledChapterSchema,
+  CompiledChartSchema,
+  CompiledComparisonSchema,
+  ObservationsSchema,
+  validateCompiledViews,
+} from './compiled-views.js';
 import { V2_TECHNIQUES, V3_TECHNIQUES } from './techniques.js';
 import { CompiledArcSchema, CompiledTripSchema } from './flows.js';
 
@@ -391,6 +398,10 @@ const CompiledShape = z
           controls: z.array(ResolvedControlSchema),
           motion: SceneMotionSchema,
           callouts: SceneCalloutsSchema,
+          comparison: CompiledComparisonSchema.optional(),
+          chart: CompiledChartSchema.optional(),
+          observations: ObservationsSchema.optional(),
+          chapter: CompiledChapterSchema.optional(),
         })
         .strict(),
     ),
@@ -458,6 +469,7 @@ export const CompiledSchema = CompiledShape.superRefine((value, ctx) => {
     }),
   );
   validateCompiledLayers(value, ctx);
+  validateCompiledViews(value, ctx);
 });
 
 export const ResolvedAssetsSchema = z.array(
@@ -471,6 +483,17 @@ export const ResolvedAssetsSchema = z.array(
     })
     .strict(),
 );
+
+export const V4_CAPABILITY_IDS = [
+  'comparison.swipe',
+  'comparison.synced',
+  'comparison.small-multiples',
+  'chart.bar',
+  'chart.slope',
+  'chart.sparkline',
+  'layout.split',
+  'layout.chapter',
+] as const;
 
 export const CAPABILITY_IDS = [
   'basemap.neutral',
@@ -513,6 +536,7 @@ export const CAPABILITY_IDS = [
   'motion.phase',
   'flow.particles',
   'object.model',
+  ...V4_CAPABILITY_IDS,
 ] as const;
 export const CapabilityCatalogSchema = z
   .object({

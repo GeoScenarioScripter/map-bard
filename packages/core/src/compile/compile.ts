@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import { resolveSceneViews } from './views.js';
 import { readGlbProfile } from '../assets/glb.js';
 import { checkModelResource, collectCompiledModels } from '../assets/budgets.js';
 import { createHash } from 'node:crypto';
@@ -6,6 +7,7 @@ import {
   CapabilityCatalogSchema,
   COMPILED_VERSION,
   CompiledSchema,
+  pendingViewDiagnostics,
   FontFamilySchema,
   LAYER_V2_FIELDS,
   PARTICLE_SLOT_LIMIT,
@@ -1603,6 +1605,18 @@ export function compileProject(
     paths.add(path);
   }
   if (diagnostics.some((entry) => entry.severity === 'error')) return { ok: false, diagnostics };
+  for (const [sceneIndex, scene] of compiledScenes.entries()) {
+    const views = resolveSceneViews({
+      project,
+      sceneIndex,
+      scene,
+      scales,
+      basemap,
+      features: featureMap,
+    });
+    if (!views.ok) return { ok: false, diagnostics: [...diagnostics, ...views.diagnostics] };
+    Object.assign(scene, views.value);
+  }
   const collected = collectCompiledModels(project.models ?? [], compiledScenes);
   diagnostics.push(...collected.diagnostics);
   if (!collected.ok) return { ok: false, diagnostics };
@@ -1642,5 +1656,7 @@ export function compileProject(
         ),
       ],
     };
+  diagnostics.push(...pendingViewDiagnostics(narrative));
+  if (diagnostics.some((d) => d.severity === 'error')) return { ok: false, diagnostics };
   return { ok: true, value: parsed.data, diagnostics };
 }

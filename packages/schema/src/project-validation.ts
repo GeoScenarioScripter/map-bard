@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { chapterCaptureId } from './compiled-views.js';
 import { LoadedModelSchema } from './models.js';
 import { AuthoredMotionSchema } from './authored-motion.js';
 import { BasemapV2Schema } from './format-v2.js';
@@ -779,7 +780,122 @@ export function validateProjectReferences(
     diagnostics,
     (sceneId) => ({ sceneId }),
   );
+  if (narrative.layout === 'chapter' && !narrative.scenes[0]?.chapter)
+    diagnostics.push(
+      issue(
+        'REFERENCE_MISSING',
+        'narrative',
+        ['scenes', 0, 'chapter'],
+        'Chapter layout needs an opening act.',
+        'Add a chapter title to the first scene.',
+        narrative.scenes[0] ? { sceneId: narrative.scenes[0].id } : {},
+      ),
+    );
   for (const [si, scene] of narrative.scenes.entries()) {
+    if (scene.chapter && narrative.layout !== 'chapter')
+      diagnostics.push(
+        issue(
+          'VALUE_INVALID',
+          'narrative',
+          ['scenes', si, 'chapter'],
+          'A chapter marker needs the chapter layout.',
+          'Choose chapter in mapbard.json or remove the marker.',
+          { sceneId: scene.id },
+        ),
+      );
+    if (scene.chapter && narrative.scenes.some((s) => s.id === chapterCaptureId(scene.id)))
+      diagnostics.push(
+        issue(
+          'ID_DUPLICATE',
+          'narrative',
+          ['scenes', si, 'chapter'],
+          'Chapter capture collides with a scene ID.',
+          'Rename the conflicting scene and update references.',
+          { sceneId: scene.id },
+        ),
+      );
+    const checkLayers = (ids: string[], field: 'comparison' | 'chart') => {
+      const seen = new Set<string>();
+      ids.forEach((layerId, i) => {
+        const layer = scene.layers.find((l) => l.id === layerId);
+        const path =
+          field === 'chart'
+            ? ['scenes', si, field, 'layerIds', i]
+            : ['scenes', si, field, 'panels', i, 'layerId'];
+        if (!layer || seen.has(layerId))
+          diagnostics.push(
+            issue(
+              layer ? 'ID_DUPLICATE' : 'REFERENCE_MISSING',
+              'narrative',
+              path,
+              'The view needs a distinct layer in this scene.',
+              'Reference each local thematic layer once.',
+              { sceneId: scene.id, layerId, ...(layer ? { sourceId: layer.dataSourceId } : {}) },
+            ),
+          );
+        seen.add(layerId);
+      });
+    };
+    const { comparison, chart } = scene;
+    if (comparison) {
+      duplicates(
+        comparison.panels,
+        'narrative',
+        ['scenes', si, 'comparison', 'panels'],
+        diagnostics,
+        () => ({ sceneId: scene.id }),
+      );
+      checkLayers(
+        comparison.panels.map((panel) => panel.layerId),
+        'comparison',
+      );
+    }
+    if (chart) {
+      checkLayers(chart.layerIds, 'chart');
+      if (
+        comparison &&
+        JSON.stringify(chart.layerIds) !== JSON.stringify(comparison.panels.map((p) => p.layerId))
+      )
+        diagnostics.push(
+          issue(
+            'REFERENCE_AMBIGUOUS',
+            'narrative',
+            ['scenes', si, 'chart', 'layerIds'],
+            'Chart and panel observations disagree.',
+            'List the panel layers in panel order.',
+            { sceneId: scene.id },
+          ),
+        );
+      const seen = new Set<string>();
+      chart.featureIds.forEach((featureId, index) => {
+        if (seen.has(featureId))
+          diagnostics.push(
+            issue(
+              'ID_DUPLICATE',
+              'narrative',
+              ['scenes', si, 'chart', 'featureIds', index],
+              'Duplicate chart feature.',
+              'List the feature once.',
+              { sceneId: scene.id, featureId },
+            ),
+          );
+        seen.add(featureId);
+      });
+      if ('labels' in chart) {
+        for (const featureId of new Set([...seen, ...Object.keys(chart.labels)]))
+          if (!seen.has(featureId) || !Object.hasOwn(chart.labels, featureId))
+            diagnostics.push(
+              issue(
+                'REFERENCE_MISSING',
+                'narrative',
+                ['scenes', si, 'chart', 'labels', featureId],
+                'Explicit chart labels must match the selected features.',
+                'Provide one label per requested feature and remove extra keys.',
+                { sceneId: scene.id, featureId },
+              ),
+            );
+      }
+    }
     checkLngLat(scene.camera.center, 'narrative', ['scenes', si, 'camera', 'center'], diagnostics, {
       sceneId: scene.id,
     });

@@ -77,6 +77,16 @@ export function createPlayer(
     throw new Error(
       `Unsupported compiled version ${story.compiledVersion}. Rebuild with mapbard build.`,
     );
+  if (
+    story.layout.template === 'split' ||
+    story.layout.template === 'chapter' ||
+    story.scenes.some(
+      (scene) => scene.comparison || scene.chart || scene.chapter || scene.observations,
+    )
+  )
+    throw new Error(
+      'Unsupported scene view. Rebuild with a player supporting this comparison, chart or layout.',
+    );
   const scheduler = { ...defaultScheduler(), ...options };
   const now = scheduler.now ?? (() => Date.now());
   const sceneById = new Map(story.scenes.map((scene) => [scene.id, scene]));

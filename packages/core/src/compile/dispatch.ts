@@ -1,4 +1,10 @@
-import { V2_TECHNIQUES, V3_TECHNIQUES, type V3Technique, type V2Technique } from '@mapbard/schema';
+import {
+  V2_TECHNIQUES,
+  V3_TECHNIQUES,
+  V4_CAPABILITY_IDS,
+  type V3Technique,
+  type V2Technique,
+} from '@mapbard/schema';
 import { AGGREGATE_READY, compileHexbin } from './aggregate.js';
 import { CHANGE_READY, compileChange } from './change.js';
 import { FLOWS_READY, compileArc, compileTrip } from './flows.js';
@@ -60,6 +66,7 @@ const NEEDS: Partial<Record<string, readonly Extension[]>> = {
  * V2 name does once one of the techniques it needs is ready, so `capabilities` never lists stubs.
  */
 export function compilerReady(name: string): boolean {
+  if (V4_CAPABILITY_IDS.some((id) => id === name || id === 'layout.' + name)) return false;
   const needs = Object.hasOwn(NEEDS, name) ? NEEDS[name] : undefined;
   return !needs || needs.some((technique) => ready.has(technique));
 }

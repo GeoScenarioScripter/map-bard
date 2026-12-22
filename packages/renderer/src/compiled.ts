@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import {
   parseCompiled,
+  pendingViewDiagnostics,
   PublicationInputsSchema,
   RenderCompiledOptionsSchema,
   type Compiled,
@@ -486,7 +487,8 @@ export function renderCompiled(
       ],
     };
   }
-  const diagnostics: Diagnostic[] = [];
+  const diagnostics = pendingViewDiagnostics(compiled);
+  if (diagnostics.length) return { ok: false, diagnostics };
   if (JSON.stringify(publication.currentInput) !== JSON.stringify(compiled.input))
     diagnostics.push(
       issue(

@@ -10,6 +10,7 @@ import {
   COMPILED_TECHNIQUES,
   LAYER_TRACK_PROPERTIES,
   LAYOUT_TEMPLATES,
+  COMPILED_VERSION,
   MotionModeSchema,
   NAMED_EASINGS,
   projectJsonSchema,
@@ -457,6 +458,7 @@ export async function run(argv: string[] = process.argv): Promise<number> {
         result: {
           // V2 techniques, their capabilities and tracks appear once their compiler step lands.
           capabilities: STAGE1_CAPABILITIES.ids.filter(compilerReady),
+          compiledVersion: COMPILED_VERSION,
           techniques: COMPILED_TECHNIQUES.filter(compilerReady),
           techniqueBackends: Object.fromEntries(
             COMPILED_TECHNIQUES.filter(compilerReady).map((name) => [
@@ -465,7 +467,7 @@ export async function run(argv: string[] = process.argv): Promise<number> {
             ]),
           ),
           themes: THEME_PRESETS,
-          layouts: LAYOUT_TEMPLATES,
+          layouts: LAYOUT_TEMPLATES.filter(compilerReady),
           motion: {
             cameraPresets: CAMERA_PRESETS,
             modes: MotionModeSchema.options,

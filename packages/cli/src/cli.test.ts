@@ -196,12 +196,56 @@ describe('CLI binary', () => {
     expect(capabilities.envelope.result.techniques).toHaveLength(1);
     expect(capabilities.envelope.truncated).toBe(true);
   });
+  it('describes V4 fields but refuses pending layouts and broken chart references', async () => {
+    const scratch = await mkdtemp(join(tmpdir(), 'mapbard-v4-'));
+    const root = join(scratch, 'project');
+    created.push(scratch);
+    expect((await cli('init', root)).code).toBe(0);
+    const path = join(root, 'mapbard.json');
+    const manifest = JSON.parse(await readFile(path, 'utf8'));
+    manifest.layout = 'split';
+    await writeFile(path, JSON.stringify(manifest));
+    expect((await cli('--project', root, 'lock')).code).toBe(0);
+    const blocked = await cli('--project', root, 'build');
+    expect(blocked.code).toBe(1);
+    expect(blocked.envelope.diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'CAPABILITY_UNSUPPORTED',
+        severity: 'error',
+        artifact: 'project',
+        path: ['layout'],
+        remedy: expect.stringContaining('sidecar'),
+      }),
+    );
+    const storyPath = join(root, 'story.json');
+    const story = JSON.parse(await readFile(storyPath, 'utf8'));
+    story.scenes[0].chart = {
+      kind: 'bar',
+      layerIds: ['foreign'],
+      featureIds: ['one'],
+      labels: { one: 'One' },
+    };
+    await writeFile(storyPath, JSON.stringify(story));
+    expect((await cli('--project', root, 'lock')).code).toBe(0);
+    const broken = await cli('--project', root, 'check');
+    expect(broken.envelope.diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'REFERENCE_MISSING',
+        path: ['scenes', 0, 'chart', 'layerIds', 0],
+        ids: { sceneId: story.scenes[0].id, layerId: 'foreign' },
+      }),
+    );
+    const schema = JSON.stringify((await cli('schema', 'story.json')).envelope.result);
+    for (const name of ['comparison', 'chart', 'chapter'])
+      expect(schema).toContain('"' + name + '"');
+  });
   it('lists every capability the compiler accepts and whether visual checks can run', async () => {
     const missing = join(tmpdir(), 'no-such-chrome.exe');
     const { envelope } = await cliWith({ MAPBARD_CHROME_PATH: missing }, 'capabilities');
     expect(envelope.ok).toBe(true);
     expect(envelope.truncated).toBe(false);
     const result = envelope.result;
+    expect(result.compiledVersion).toBe('0.6.0');
     expect(result.capabilities).toEqual(CAPABILITY_IDS.filter(compilerReady));
     expect(result.techniques).toEqual(COMPILED_TECHNIQUES.filter(compilerReady));
     expect(result.motion.layerTracks).toEqual(LAYER_TRACK_PROPERTIES.filter(compilerReady));
@@ -225,7 +269,9 @@ describe('CLI binary', () => {
     expect(Object.keys(result.techniqueBackends).sort()).toEqual([...result.techniques].sort());
     expect(result.motion.layerTracks).toEqual(expect.arrayContaining(['grow', 'morph', 'trail']));
     expect(result.themes).toEqual([...THEME_PRESETS]);
-    expect(result.layouts).toEqual([...LAYOUT_TEMPLATES]);
+    expect(result.layouts).toEqual(LAYOUT_TEMPLATES.filter(compilerReady));
+    expect(result.layouts).toEqual(['sidecar', 'overlay-cards', 'full-bleed']);
+    expect(result.capabilities.join(' ')).not.toMatch(/\b(comparison|chart|layout)\./);
     expect(result.motion.cameraPresets).toEqual([...CAMERA_PRESETS]);
     expect(result.motion.modes).toEqual(['scrub', 'play', 'loop', 'step']);
     expect(result.motion.reducedMotion).toEqual([...REDUCED_MOTION_MODES]);

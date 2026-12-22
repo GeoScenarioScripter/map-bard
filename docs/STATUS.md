@@ -1,9 +1,8 @@
 # MapBard — Status
 
 **Updated 2026-12-21. [M2 — Visual Engine](visual-engine.md) is active; its
-current plan is [V4](m2-v4.md). Stage 1 is complete. The owner approved the
-[Wave 1.3 architecture](m2-v4.md#13a--lead-architecture-decision) for
-[Wave 2.1 contract work](m2-v4.md#wave-21--contract-freeze).
+current plan is [V4](m2-v4.md). Stage 1 and the [Wave 2.1 contract](m2-v4/2.1A.md)
+are complete locally. Next is [Wave 2.2](m2-v4.md#wave-22--independent-foundations).
 The prototypes remain on separate branches.
 Earlier [M2 waves](m2-visual.md) 1–4 are complete;
 V1 closed on 2026-10-23: the owner
@@ -44,6 +43,9 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
 
+- V4 development builds emit compiled 0.6.0 and retain authored and lock format
+  0.2.0. Schema, compiler and CLI validate comparison, linked chart and chapter
+  references. The [contract handoff](m2-v4/2.1A.md) records supported inputs and test data.
 - V3 on `codex/v3-acceptance` registers self-contained local CC0-1.0 GLBs
   through `mapbard add` with `--attribution`, `--license` and `--url`.
   The 0.2.0 lock records hashes and model profiles. Compilation checks
@@ -136,7 +138,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   motion presets, modes and easings, basemaps, terrain, and whether a
   headless Chromium is available for visual checks.
 - The CLI installs the [0.4.0 authoring pack](../skills/mapbard/SKILL.md)
-  for authored format 0.2.0 and compiled spec 0.5.0. Its ten pages cover
+  for authored format 0.2.0 and compiled spec 0.5.0 in the published release
+  (0.6.0 on the development branch). Its ten pages cover
   techniques, layout, motion, cartography, diagnostics, data honesty and
   `check --visual`. V3 adds particle density, phase and model asset guidance.
   The tarball smoke checks all ten pages and builds four stories outside
@@ -185,6 +188,9 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   GPU performance is verified; physical-phone performance remains untested.
 
 ## Known issues
+
+- Comparison, chart, split and chapter requests are intentionally blocked
+  with `CAPABILITY_UNSUPPORTED` until [player integration](m2-v4.md#wave-32--player-integration).
 
 - The V3 GLB reader validates metadata and byte ranges. The browser checks
   actual decoding. Both 4,100-point stub terrain runs settled within
@@ -265,6 +271,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
 
+- 2026-12-21: Integrated [V4 Wave 2.1](m2-v4/2.1A.md) at `113fc64` with compiled 0.6.0 and guarded comparison, chart and layout contracts. Build, lint, tests, pack, four Potomac payload comparisons and desktop/phone Playwright checks passed locally. Next, branch 2.2A/B/C from the handoff.
 - 2026-12-21: Recorded owner approval of [V4 Wave 1.3](m2-v4/1.3A.md). Reviewed all three spikes, checked 202 pinned states in Chrome, reproduced the divider intercepting a tap and verified docs and source data. Next, freeze contracts in 2.1A.
 - 2026-12-21: Reproduced the three parallel [V4 Wave 1.2 spikes](m2-v4/wave-1.2.md). Build, lint, 490 tests, package smoke, eight Potomac sweeps and serial Chrome probes passed locally after timeout retries. Next, review Wave 1.3 recommendations with the owner.
 - 2026-12-21: Planned [V4](m2-v4.md) with both layouts and a dedicated Potomac comparison scene. Checked the plan structure, links, formatting and six readings against the source files and oracle. Docs only. Next, run Wave 1.2 prototypes from the verified V3 base.

@@ -1,9 +1,10 @@
 # MapBard — Status
 
 **Updated 2026-12-21. [M2 — Visual Engine](visual-engine.md) is active; its
-current plan is [V4](m2-v4.md). [Wave 1.2](m2-v4/wave-1.2.md) is complete
-locally. The [Wave 1.3 recommendations](m2-v4.md#13a--lead-architecture-decision)
-await owner review before contract work. The prototypes remain on separate branches.
+current plan is [V4](m2-v4.md). Stage 1 is complete. The owner approved the
+[Wave 1.3 architecture](m2-v4.md#13a--lead-architecture-decision) for
+[Wave 2.1 contract work](m2-v4.md#wave-21--contract-freeze).
+The prototypes remain on separate branches.
 Earlier [M2 waves](m2-visual.md) 1–4 are complete;
 V1 closed on 2026-10-23: the owner
 [scored](m2-scoring.md#owners-scores-and-named-defects) both Potomac
@@ -264,6 +265,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
 
+- 2026-12-21: Recorded owner approval of [V4 Wave 1.3](m2-v4/1.3A.md). Reviewed all three spikes, checked 202 pinned states in Chrome, reproduced the divider intercepting a tap and verified docs and source data. Next, freeze contracts in 2.1A.
 - 2026-12-21: Reproduced the three parallel [V4 Wave 1.2 spikes](m2-v4/wave-1.2.md). Build, lint, 490 tests, package smoke, eight Potomac sweeps and serial Chrome probes passed locally after timeout retries. Next, review Wave 1.3 recommendations with the owner.
 - 2026-12-21: Planned [V4](m2-v4.md) with both layouts and a dedicated Potomac comparison scene. Checked the plan structure, links, formatting and six readings against the source files and oracle. Docs only. Next, run Wave 1.2 prototypes from the verified V3 base.
 

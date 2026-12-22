@@ -44,8 +44,10 @@ Each scene and story is scored out of 100. Flagship stories need **≥ 85**.
 
 ## Rendering architecture
 
-All tiers render into one MapLibre WebGL2 context, so depth, terrain and label
-ordering compose correctly. The compiled spec stays renderer-agnostic. The
+All map tiers in a view share one MapLibre WebGL2 context, so depth, terrain and label
+ordering compose correctly. The [V4 comparison plan](m2-v4.md#13a--lead-architecture-decision)
+allows a second live context only while two flat synchronized views are active.
+Swipe and fixed small multiples share one map context. The compiled spec stays renderer-agnostic. The
 compiler picks a backend per resolved layer, and the published page loads only
 the tiers that its story uses.
 

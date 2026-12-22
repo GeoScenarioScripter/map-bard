@@ -12,6 +12,102 @@ const metrics = (tops: number[], trigger = 0.5) =>
   }));
 
 describe('scroll progress', () => {
+  it('holds the introduced scene unarmed for a late trigger, without re-entering its predecessor', () => {
+    const scenes = metrics([-3500, 400], 0);
+    const introduced = { ...scenes[1]!, followsTitle: true };
+    expect(sceneProgress([scenes[0]!, introduced], 1000)).toEqual({
+      sceneId: 's1',
+      p: 0,
+      armed: false,
+    });
+    expect(sceneProgress([scenes[0]!, { ...introduced, top: 0 }], 1000)).toEqual({
+      sceneId: 's1',
+      p: 0,
+      armed: true,
+    });
+  });
+
+  it('keeps title captures separate on forward entry, reverse, skip, direct seek and cleanup', () => {
+    const scope = {
+      innerHeight: 1000,
+      scrollY: 0,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      scrollTo({ top }: { top: number }) {
+        this.scrollY = top;
+      },
+    };
+    const rect = (top: number, height: number) => () => ({
+      top: top - scope.scrollY,
+      bottom: top + height - scope.scrollY,
+      height,
+    });
+    const before = (top: number) => (section: HTMLElement) => {
+      Object.assign(section, { getBoundingClientRect: rect(top - 1000, 1000) });
+    };
+    const scenes = ['first', 'last'].map((id) => ({
+      id,
+      chapter: { captureId: 'chapter:' + id, title: id },
+      motion: { trigger: 0.5 },
+    }));
+    const nodes = scenes.map(({ id }, i) => {
+      const top = 2000 + i * 3000;
+      return {
+        dataset: { sceneId: id },
+        before: before(top),
+        getBoundingClientRect: rect(top, 2000),
+      } as unknown as HTMLElement;
+    });
+    const remove = vi.fn();
+    const root = { dataset: {} };
+    vi.stubGlobal('document', {
+      documentElement: root,
+      createElement: () => ({
+        dataset: {},
+        classList: { add: vi.fn(), remove: vi.fn() },
+        addEventListener: vi.fn(),
+        append: vi.fn(),
+        remove,
+      }),
+    });
+    try {
+      const update = vi.fn();
+      const tracker = trackScenes({ update }, nodes, scenes, scope);
+      const go = (y: number) => {
+        scope.scrollY = y;
+        tracker.measure();
+        return tracker.chapterId();
+      };
+      expect(go(499)).toBeUndefined();
+      expect(go(500)).toBe('chapter:first');
+      expect(go(1499)).toBe('chapter:first');
+      expect(update.mock.calls).toEqual([['first', 0, false]]);
+      expect(go(1500)).toBeUndefined();
+      expect(update).toHaveBeenLastCalledWith('first', 0, true);
+      expect(go(4000)).toBe('chapter:last');
+      expect(update).toHaveBeenLastCalledWith('last', 0, false);
+      expect(go(5000)).toBeUndefined();
+      expect(update).toHaveBeenLastCalledWith('last', 0, true);
+      expect(go(4000)).toBe('chapter:last');
+      expect(go(2000)).toBeUndefined();
+      expect(go(5500)).toBeUndefined();
+      expect(update).toHaveBeenLastCalledWith('last', 0.5, true);
+      expect(tracker.pin('chapter:first', 0.5)).toBe('first');
+      expect(scope.scrollY).toBe(1000);
+      expect(tracker.chapterId()).toBe('chapter:first');
+      tracker.release();
+      expect(tracker.chapterId()).toBe('chapter:first');
+      expect(tracker.pin('last', 0.5)).toBe('last');
+      expect(scope.scrollY).toBe(5500);
+      tracker.pin('chapter:last', 0);
+      tracker.dispose();
+      expect(remove).toHaveBeenCalledTimes(2);
+      expect(root.dataset).toEqual({});
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('runs p over the card rest phase and switches scenes midway through the transit', () => {
     // Scene 0 still arriving (below its trigger line): first scene, not armed.
     expect(sceneProgress(metrics([900, 3900]), 1000)).toEqual({

@@ -3,17 +3,27 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Browser, Page } from 'playwright-core';
 import { PNG } from 'pngjs';
-import type { SceneMotion } from '@mapbard/schema';
+import type { Compiled } from '@mapbard/schema';
 import { geometryFindings, type Finding } from './occlusion.js';
 import {
   collectRects,
   enableCapture,
+  missingCredits,
+  releaseStory,
   seekStory,
   shownProgress,
   waitIdle,
   type PageGeometry,
 } from './page.js';
-import { phaseAt, samplePositions, type Phase } from './phase.js';
+import {
+  phaseAt,
+  scenePositions,
+  screenshotKey,
+  type CaptureScene,
+  type Phase,
+  type Position,
+  type ViewState,
+} from './phase.js';
 
 /**
  * offline blocks every request and reports any attempt; stub answers the declared basemap style
@@ -53,6 +63,8 @@ export function tileUrlPattern(template: string): RegExp {
 
 export type SampleFinding =
   | Finding
+  | { kind: 'view-mismatch'; detail: string }
+  | { kind: 'attribution-missing'; detail: string }
   | { kind: 'idle-timeout'; timeoutMs: number }
   | {
       kind: 'seek-mismatch';
@@ -91,6 +103,7 @@ export function drawnShare(png: Buffer): number {
  */
 export type Sample = {
   sceneId: string;
+  state?: ViewState;
   p: number;
   viewport: CaptureViewport['id'];
   phase: Phase;
@@ -112,9 +125,70 @@ export type CaptureReport = {
 
 /** The part of a publication's compiled story that capture reads. */
 export type PublishedStory = {
-  scenes: { id: string; motion: SceneMotion }[];
+  scenes: CaptureScene[];
+  resources?: Compiled['resources'];
   basemap?: unknown;
 };
+
+/** Verify the public readback after idle, so a capture cannot silently record
+ * the preceding panel or title when seek, selection or clipping fails. */
+export function viewFindings(
+  scene: CaptureScene,
+  position: Position,
+  geometry: PageGeometry,
+): SampleFinding[] {
+  const failures: SampleFinding[] = [];
+  const fail = (detail: string) => failures.push({ kind: 'view-mismatch', detail });
+  const title = position.state === 'title';
+  if (title) {
+    if (
+      geometry.chapterId !== scene.chapter?.captureId ||
+      !geometry.panels.some((item) => item.id === 'chapter-title')
+    )
+      fail('chapter heading missing');
+    if (geometry.views.length || geometry.symbols.length) fail('chapter still exposes map content');
+    return failures;
+  }
+  if (geometry.chapterId) fail('chapter still active');
+  const expected = scene.comparison?.panels ?? [];
+  if (expected.length !== geometry.views.length)
+    fail(`expected ${expected.length} panels, found ${geometry.views.length}`);
+  const fraction =
+    position.fraction ??
+    (scene.comparison?.mode === 'swipe' ? scene.comparison.initialFraction : undefined);
+  for (const [i, panel] of expected.entries()) {
+    const view = geometry.views[i];
+    if (!view || view.id !== panel.id || view.runtimeLayerId !== panel.runtimeLayerId) {
+      fail(`unexpected layer or panel for ${panel.id}`);
+      continue;
+    }
+    const { bounds, clip } = view;
+    const first = geometry.views[0]!.bounds;
+    const width =
+      fraction === undefined ? bounds.width : bounds.width * (i ? 1 - fraction : fraction);
+    const left = bounds.x + (fraction !== undefined && i ? bounds.width * fraction : 0);
+    if (
+      !(bounds.width > 0 && bounds.height > 0) ||
+      Math.abs(first.width - bounds.width) > 1 ||
+      Math.abs(first.height - bounds.height) > 1 ||
+      Math.abs(clip.x - left) > 1 ||
+      Math.abs(clip.y - bounds.y) > 1 ||
+      Math.abs(clip.width - width) > 1 ||
+      Math.abs(clip.height - bounds.height) > 1
+    )
+      fail(`wrong extent or clip for ${panel.id}`);
+  }
+  const target = position.selection;
+  if (
+    target
+      ? !geometry.selection?.pinned ||
+        target.featureId !== geometry.selection.featureId ||
+        target.runtimeLayerId !== geometry.selection.runtimeLayerId
+      : geometry.selection
+  )
+    fail(target ? `missing pin on ${target.featureId}` : 'unexpected selection');
+  return failures;
+}
 
 export async function readPublishedStory(publication: string): Promise<PublishedStory> {
   const source = await readFile(join(publication, 'compiled-data.js'), 'utf8');
@@ -179,7 +253,7 @@ async function fallback(page: Page, viewport: CaptureViewport): Promise<PageFind
   await page.evaluate(waitIdle, IDLE_TIMEOUT_MS);
   const hide = await page.addStyleTag({
     content:
-      'body > :not(#map), #map > :not(.maplibregl-canvas-container) { visibility: hidden !important; }',
+      'body > :not(#map), #map > :not(.maplibregl-canvas-container) { visibility: hidden !important; } #mb-compare .mb-marks { visibility:visible !important; }',
   });
   const drawn = drawnShare(await page.screenshot());
   await hide.evaluate((element) => (element as unknown as { remove(): void }).remove());
@@ -242,13 +316,35 @@ async function captureViewport(
       throw new Error(
         `Story failed to start: ${(await page.locator('[role="alert"]').allTextContents()).join(' ')}`,
       );
+    let firstScene = true;
     for (const scene of story.scenes)
-      for (const { p, capture } of samplePositions(scene.motion.camera)) {
-        await page.evaluate(seekStory, [scene.id, p] as [string, number]);
-        await page.locator(`[data-scene-id="${scene.id}"].is-active`).waitFor({ timeout: 10000 });
+      for (const position of scenePositions(scene)) {
+        const { p, capture, state } = position;
+        const title = state === 'title';
+        const sceneId = title ? scene.chapter!.captureId : scene.id;
+        await page.evaluate(seekStory, { ...position, sceneId });
+        await page
+          .locator(title ? '.mb-chapter.is-active' : '.scene.is-active')
+          .waitFor({ timeout: 10000 });
         const idle = await page.evaluate(waitIdle, IDLE_TIMEOUT_MS);
         const geometry: PageGeometry = await page.evaluate(collectRects);
         const findings: SampleFinding[] = geometryFindings(geometry, viewport);
+        findings.push(...viewFindings(scene, position, geometry));
+        if (firstScene && !title) {
+          const expected = (story.resources ?? []).flatMap((r) =>
+            [r.credit, r.qualification].filter((value): value is string => !!value),
+          );
+          for (const detail of await page.evaluate(missingCredits, expected))
+            findings.push({ kind: 'attribution-missing', detail });
+        }
+        if (
+          !title &&
+          options.network !== 'unavailable' &&
+          styleUrls(story).size &&
+          !(await page.locator('#mb-basemap-notice').isVisible()) &&
+          !geometry.controls.some((control) => control.id.startsWith('map-attribution'))
+        )
+          findings.push({ kind: 'attribution-missing', detail: 'map provider' });
         if (!idle) findings.unshift({ kind: 'idle-timeout', timeoutMs: IDLE_TIMEOUT_MS });
         const shown = await page.evaluate(shownProgress);
         if (!shown || shown.sceneId !== scene.id || shown.p !== p)
@@ -258,14 +354,13 @@ async function captureViewport(
             shown: shown ?? null,
           });
         const screenshot =
-          capture || findings.length
-            ? `${scene.id}-p${Math.round(p * 100)}-${viewport.id}.png`
-            : undefined;
+          capture || findings.length ? screenshotKey(scene.id, position, viewport.id) : undefined;
         if (screenshot) await page.screenshot({ path: join(options.out, screenshot) });
         samples.push({
           capture,
           sample: {
             sceneId: scene.id,
+            ...(state && { state }),
             p,
             viewport: viewport.id,
             phase: phaseAt(scene.motion.camera, p),
@@ -275,8 +370,16 @@ async function captureViewport(
           },
         });
         // In the first scene, where the rail shows (the title panel hides it).
-        if (options.network === 'unavailable' && samples.length === 1)
+        if (options.network === 'unavailable' && firstScene && !title && styleUrls(story).size)
           log.pageFindings.push(...(await fallback(page, viewport)));
+        if (!title) firstScene = false;
+        if (scene.chart || scene.comparison || scene.chapter)
+          await page.evaluate(
+            releaseStory,
+            scene.comparison?.mode === 'swipe' && !title
+              ? scene.comparison.initialFraction
+              : undefined,
+          );
       }
   } finally {
     await context.close();

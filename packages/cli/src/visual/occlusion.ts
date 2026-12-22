@@ -4,7 +4,7 @@ export type Rect = { x: number; y: number; width: number; height: number };
 export type Circle = { x: number; y: number; r: number };
 export type Named = { id: string; rect: Rect };
 export type Callout = { id: string; rect: Rect; halos: Circle[] };
-export type SymbolCircle = Circle & { id: string; bounds?: Rect };
+export type SymbolCircle = Circle & { id: string; bounds?: Rect; clip?: Rect };
 export type Viewport = { width: number; height: number };
 
 export type Finding =
@@ -25,6 +25,17 @@ export function overlapArea(a: Rect, b: Rect): number {
   const width = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
   const height = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
   return width > 0 && height > 0 ? width * height : 0;
+}
+
+function intersect(a: Rect, b: Rect): Rect {
+  const x = Math.max(a.x, b.x);
+  const y = Math.max(a.y, b.y);
+  return {
+    x,
+    y,
+    width: Math.max(0, Math.min(a.x + a.width, b.x + b.width) - x),
+    height: Math.max(0, Math.min(a.y + a.height, b.y + b.height) - y),
+  };
 }
 
 const area = (rect: Rect): number => Math.max(0, rect.width) * Math.max(0, rect.height);
@@ -178,12 +189,16 @@ export function symbolFindings({
   const findings: Finding[] = [];
   const screen = screenOf(viewport);
   for (const symbol of symbols) {
-    const box = symbol.bounds ?? {
+    const full = symbol.bounds ?? {
       x: symbol.x - symbol.r,
       y: symbol.y - symbol.r,
       width: 2 * symbol.r,
       height: 2 * symbol.r,
     };
+    // Compare both numerator and denominator against only the portion the
+    // owning panel actually draws. A neighbouring pane never owns this mark.
+    const clip = symbol.clip && intersect(symbol.clip, screen);
+    const box = clip ? intersect(full, clip) : full;
     const onScreen = overlapArea(box, screen);
     if (onScreen <= 0) continue;
     const covers = symbol.bounds && occluders ? occluders : [...panels, ...controls];
@@ -198,7 +213,8 @@ export function symbolFindings({
         });
     }
     for (const callout of callouts) {
-      const label = callout.rect;
+      const label = clip ? intersect(callout.rect, clip) : callout.rect;
+      if (!area(label)) continue;
       const depth = symbol.bounds
         ? Math.min(
             box.x + box.width - label.x,

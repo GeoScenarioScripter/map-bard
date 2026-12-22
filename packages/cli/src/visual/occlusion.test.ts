@@ -11,6 +11,20 @@ const rect = (x: number, y: number, width: number, height: number) => ({ x, y, w
 const viewport = { width: 1000, height: 800 };
 
 describe('visual QA occlusion geometry', () => {
+  const station = { id: 'left/flow#rocks', x: 101, y: 100, r: 10, clip: rect(0, 0, 100, 200) };
+  it('ignores only the portion outside the owning panel, including a fully closed swipe pane', () => {
+    const panels = [{ id: 'badge', rect: rect(100, 90, 40, 20) }];
+    const callouts = [{ id: 'other-pane', rect: panels[0]!.rect, halos: [] }];
+    const symbols = [station, { ...station, x: 115 }, { ...station, clip: rect(0, 0, 0, 200) }];
+    expect(symbolFindings({ viewport, symbols, panels, callouts })).toEqual([]);
+  });
+
+  it('fails a covered visible station even when the divider hides its centre', () => {
+    const panels = [{ id: 'badge', rect: rect(97, 90, 3, 20) }];
+    expect(symbolFindings({ viewport, symbols: [station], panels })).toEqual([
+      { kind: 'symbol-occluded', symbol: station.id, by: 'badge', covered: 0.33 },
+    ]);
+  });
   it('measures overlap and ignores touching edges', () => {
     expect(overlapArea(rect(0, 0, 10, 10), rect(5, 5, 10, 10))).toBe(25);
     expect(overlapArea(rect(0, 0, 10, 10), rect(10, 0, 10, 10))).toBe(0);

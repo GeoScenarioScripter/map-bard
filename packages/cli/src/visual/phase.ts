@@ -1,5 +1,5 @@
 import { localProgress } from '@mapbard/schema/easing';
-import type { CameraKeyframe, CameraTrack } from '@mapbard/schema';
+import type { CameraKeyframe, CameraTrack, Compiled } from '@mapbard/schema';
 
 /** `rest` while the camera holds still, `flight` while a scrub camera track moves it. */
 export type Phase = 'rest' | 'flight';
@@ -70,4 +70,53 @@ export function samplePositions(track: CameraTrack): { p: number; capture: boole
     if (!positions.has(end)) positions.set(end, false);
   }
   return [...positions].sort(([a], [b]) => a - b).map(([p, capture]) => ({ p, capture }));
+}
+
+export type CaptureScene = Pick<
+  Compiled['scenes'][number],
+  'id' | 'motion' | 'chapter' | 'comparison' | 'chart' | 'observations'
+>;
+export type ViewState = 'title' | 'divider-0' | 'divider-50' | 'divider-100' | 'selected';
+export type Position = {
+  p: number;
+  capture: boolean;
+  state?: ViewState;
+  fraction?: number;
+  selection?: { runtimeLayerId: string; featureId: string; pinned: true };
+};
+
+/** A divider moves independently of scroll. The ordinary p50 already covers
+ * the authored fraction. Keep it and add only the missing test positions. */
+export function scenePositions(scene: CaptureScene): Position[] {
+  const positions: Position[] = [];
+  if (scene.chapter) positions.push({ p: 0, capture: true, state: 'title' });
+  for (const point of samplePositions(scene.motion.camera)) {
+    positions.push(point);
+    if (point.p !== 0.5) continue;
+    const swipe = scene.comparison?.mode === 'swipe' ? scene.comparison : undefined;
+    if (swipe)
+      for (const [fraction, state] of [
+        [0, 'divider-0'],
+        [0.5, 'divider-50'],
+        [1, 'divider-100'],
+      ] as const) {
+        if (swipe.initialFraction !== fraction) positions.push({ ...point, state, fraction });
+      }
+    if (scene.chart && scene.observations)
+      positions.push({
+        ...point,
+        state: 'selected',
+        ...(swipe && { fraction: 0.5 }),
+        selection: {
+          runtimeLayerId: scene.observations.series[0]!.runtimeLayerId,
+          featureId: scene.chart.rows[0]!.featureId,
+          pinned: true,
+        },
+      });
+  }
+  return positions;
+}
+
+export function screenshotKey(sceneId: string, { p, state }: Position, viewport: string) {
+  return `${encodeURIComponent(sceneId)}-p${Math.round(p * 100)}${state ? '-' + state : ''}-${viewport}.png`;
 }

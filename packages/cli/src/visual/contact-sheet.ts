@@ -10,7 +10,7 @@ const escape = (text: string): string =>
   );
 
 /**
- * A labelled grid of the captures, one row per scene, composed in the same browser from the
+ * A labelled grid of the captures with separate title, progress and interaction rows, composed from the
  * captured PNGs so no image library is needed. Writes `contact-sheet.png` into `out`.
  */
 export async function writeContactSheet(
@@ -26,13 +26,19 @@ export async function writeContactSheet(
         data: (await readFile(join(out, capture.screenshot!))).toString('base64'),
       })),
   );
-  const rows = [...new Set(cells.map((cell) => cell.sceneId))]
-    .map((sceneId) => {
-      const row = cells
-        .filter((cell) => cell.sceneId === sceneId)
+  const groups = new Map<string, typeof cells>();
+  for (const cell of cells) {
+    const group = cell.state === 'title' ? 'title' : cell.state ? 'reader' : 'ordinary';
+    const key = group + ':' + cell.sceneId;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(cell);
+  }
+  const rows = [...groups.values()]
+    .map((group) => {
+      const row = group
         .map(
           (cell) =>
-            `<figure><img src="data:image/png;base64,${cell.data}"><figcaption>${escape(`${cell.sceneId} · p ${cell.p} · ${cell.viewport}`)}${
+            `<figure><img src="data:image/png;base64,${cell.data}"><figcaption>${escape(`${cell.sceneId} · ${cell.state ?? 'p ' + cell.p} · ${cell.viewport}`)}${
               cell.findings.length
                 ? `<b>${cell.findings.length} finding${cell.findings.length === 1 ? '' : 's'}</b>`
                 : ''

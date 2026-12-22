@@ -81,6 +81,29 @@ describe('image diff', () => {
 });
 
 describe('goldens', () => {
+  it('keeps a selected row separate from the ordinary midpoint when comparing goldens', async () => {
+    const root = await scratch();
+    const ordinary = sample('swipe', 'phone', 0.5);
+    const selected: Sample = {
+      ...ordinary,
+      state: 'selected',
+      screenshot: 'swipe-p50-selected-phone.png',
+    };
+    const captures = [ordinary, selected];
+    for (const capture of captures)
+      await writeFile(join(root, capture.screenshot!), solidPng(6, 6, [0, 0, 0]));
+    const manifest = await writeGoldens(root, root, captures, {
+      mapbard: 'test',
+      chromium: 'test',
+      platform: process.platform,
+      viewports: VIEWPORTS,
+      noise: 0,
+    });
+    await writeFile(join(root, selected.screenshot!), solidPng(6, 6, [255, 255, 255]));
+    const result = await compareGoldens(root, root, captures, manifest, new Map([['swipe', 0]]));
+    expect(result.comparisons.map((c) => c.status)).toEqual(['match', 'mismatch']);
+    expect(result.diagnostics[0]?.message).toContain('selected');
+  });
   it('sets the tolerance at three times the noise, with a floor', () => {
     expect(toleranceFor(0)).toBe(MIN_DIFF_RATIO);
     expect(toleranceFor(0.001)).toBeCloseTo(0.003);

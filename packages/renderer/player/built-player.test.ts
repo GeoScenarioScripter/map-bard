@@ -104,6 +104,6 @@ describe('G2 built classic-script IIFE (build first; not a browser check)', () =
         map,
         view,
       ),
-    ).toThrow(/Unsupported scene view.*Rebuild/);
+    ).not.toThrow();
   });
 });

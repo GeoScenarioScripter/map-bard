@@ -1,11 +1,9 @@
 # V4 foundation fixture
 
-This locked 0.2 project exercises the compiler and player before public V4
-publication opens. The [compiled reference](compiled.expected.json) is the
+This locked 0.2 project exercises the public V4 compiler and player. The [compiled reference](compiled.expected.json) is the
 0.6.0 candidate expected by the [core test](../../packages/core/src/compile/v4-foundation.test.ts)
 and consumed by the [renderer test](../../packages/renderer/player/v4-foundation.test.ts).
-Only the internal resolver builds this candidate. The normal CLI should
-report seven pending capabilities through Wave 3.1.
+Build a copy with the workspace CLI and use the offline publication to exercise all six views.
 
 | Scene    | Views                               | What to check                                                                  |
 | -------- | ----------------------------------- | ------------------------------------------------------------------------------ |

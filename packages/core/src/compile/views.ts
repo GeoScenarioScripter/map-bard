@@ -43,7 +43,7 @@ export function viewFilterDiagnostic(
   };
 }
 
-/** Resolve against checked layers/scales. Independent of the publication readiness gate. */
+/** Resolve against checked layers and scales. */
 export function resolveSceneViews({
   project,
   sceneIndex,
@@ -79,6 +79,17 @@ export function resolveSceneViews({
     ],
   });
   if (!comparison && !chart) return { ok: true, value, diagnostics };
+  if (
+    comparison &&
+    comparison.mode !== 'swipe' &&
+    (scene.callouts.length || scene.mediaAnchors.length)
+  )
+    return fail(
+      'CAPABILITY_UNSUPPORTED',
+      ['comparison'],
+      'An anchored annotation needs a single projection.',
+      'Use swipe or move anchored annotations and media to a separate scene.',
+    );
   const layerIds = viewLayerIds(authored);
   const view = comparison ? 'comparison' : 'chart';
   if (

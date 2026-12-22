@@ -94,9 +94,13 @@ export async function writeCompiledBundle(
     };
   const diagnostics: Diagnostic[] = [];
   // Feature and layer scripts share the vendor directory, never a registry.
-  const tiers = [...bundle.tiers, ...(bundle.features ?? [])].map(
+  const tiers: (readonly [string, string])[] = [...bundle.tiers, ...(bundle.features ?? [])].map(
     (tier) => [`@mapbard/renderer/vendor/tier-${tier}.js`, `vendor/tier-${tier}.js`] as const,
   );
+  for (const name of bundle.features ?? []) {
+    const path = 'vendor/style-' + name + '.css';
+    tiers.push(['@mapbard/renderer/' + path, path]);
+  }
   const fonts: [string, string][] = [];
   for (const family of bundle.fonts) {
     const file = FONT_FILES[family];

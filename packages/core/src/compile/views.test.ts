@@ -11,7 +11,7 @@ import {
   type Result,
 } from '@mapbard/schema';
 import { loadProjectV2, refreshProjectLock } from '../project/format-v2.js';
-import { compileProject, resolveProject } from './compile.js';
+import { compileProject } from './compile.js';
 
 const example = new URL('../../../../examples/projects/potomac/', import.meta.url);
 const scratch: string[] = [];
@@ -103,15 +103,18 @@ async function specimen() {
   return unwrap(await loadProjectV2(root));
 }
 
-// Exercise the complete assembly before the public readiness check, including scale selection.
+// Exercise the complete assembly including scale selection.
 function resolved(project: LoadedProject) {
-  return unwrap(parseCompiled(unwrap(resolveProject(project, STAGE1_CAPABILITIES))));
+  return unwrap(parseCompiled(unwrap(compileProject(project, STAGE1_CAPABILITIES))));
 }
 
-it('loads ordered views, verifies six observations by ID, and blocks public compilation', async () => {
+it('loads ordered views, verifies six observations by ID, and checks a restricted catalog', async () => {
   const project = await specimen();
   expect(project.narrative.scenes[0]).toMatchObject({ chart, comparison, chapter });
-  const blocked = compileProject(project, STAGE1_CAPABILITIES);
+  const blocked = compileProject(project, {
+    ...STAGE1_CAPABILITIES,
+    ids: STAGE1_CAPABILITIES.ids.filter((id) => !/^(chart|comparison|layout)\./.test(id)),
+  });
   expect(blocked.ok).toBe(false);
   expect(blocked.diagnostics.map((d) => [d.code, d.path])).toEqual(
     ['layout', 'comparison', 'chart'].map((field) => [
@@ -372,11 +375,7 @@ it.each([[7], [7, 7], [0, 0], [0, 1.23456789, 2], [3, 0, 2.5, 1]].map((values) =
       expect(scene.comparison?.panels.map((p) => p.runtimeLayerId)).toEqual(
         series.map((s) => s.runtimeLayerId),
       );
-    expect(compileProject(project, STAGE1_CAPABILITIES).diagnostics.map((d) => d.code)).toEqual(
-      values.length > 1
-        ? ['CAPABILITY_UNSUPPORTED', 'CAPABILITY_UNSUPPORTED']
-        : ['CAPABILITY_UNSUPPORTED'],
-    );
+    expect(compileProject(project, STAGE1_CAPABILITIES).ok).toBe(true);
     if (values.length === 1) {
       delete project.narrative.scenes[0]!.chart;
       const plain = unwrap(compileProject(project, STAGE1_CAPABILITIES));

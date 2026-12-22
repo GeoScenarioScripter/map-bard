@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 import {
   parseCompiled,
-  pendingViewDiagnostics,
   PublicationInputsSchema,
   RenderCompiledOptionsSchema,
   type Compiled,
@@ -142,6 +141,9 @@ export function compiledPage(compiled: Compiled) {
   const features: NonNullable<CompiledBundle['features']> = [];
   if (compiled.scenes.some((scene) => scene.comparison)) features.push('compare');
   if (compiled.scenes.some((scene) => scene.chart)) features.push('charts');
+  const styles = features
+    .map((name) => '<link rel="stylesheet" href="vendor/style-' + name + '.css">')
+    .join('');
   const compareHost = features.includes('compare') ? '<div id="mb-compare"></div>' : '';
   const scenes = compiled.scenes
     .map(
@@ -189,7 +191,7 @@ export function compiledPage(compiled: Compiled) {
     .join('');
   const html = `<!doctype html>
 <html lang="en" data-mb-theme="${compiled.theme.preset}" data-mb-layout="${compiled.layout.template}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(compiled.title)}</title><link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"></head>
+<title>${escapeHtml(compiled.title)}</title><link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css">${styles}</head>
 <body><div id="map" aria-label="Story map"></div>${compareHost}<div id="mb-rail" class="mb-rail"><aside id="legends" class="mb-legend-host" hidden></aside><aside id="controls" class="mb-controls" hidden></aside><aside id="media" class="mb-compiled-media"></aside></div><button id="mb-motion-toggle" class="mb-motion-toggle" type="button" aria-pressed="false" hidden>Pause animation</button>
 <main id="story"><header class="mb-intro"><div class="mb-intro-panel"><h1>${escapeHtml(compiled.title)}</h1><p>${escapeHtml(compiled.intent)}</p><p class="mb-scroll-hint">Scroll to explore the story</p></div></header>
 ${scenes}<footer class="mb-outro"><div class="mb-intro-panel"><p>Made with MapBard.</p>${credits || modelCredits ? `<h2>Sources and qualifications</h2><ul>${credits}${modelCredits}</ul>` : ''}</div></footer></main>
@@ -210,10 +212,12 @@ const app = `(() => {
     const panel = document.createElement('p');
     panel.setAttribute('role', 'alert');
     panel.textContent = 'Story playback failed: ' + String(error);
-    document.querySelector('#story').prepend(panel);
+    panel.className = 'mb-playback-error';
+    document.body.prepend(panel);
   };
   try {
     if (!payload || !api || !window.maplibregl || !window.MAPBARD_MAPLIBRE_WORKER || !scenes.length) throw new Error('Required player or story data is missing');
+    api.checkFeatureScripts(payload.story);
     const first = payload.story.scenes[0];
     const base = payload.story.basemap;
     const styles = typeof base === 'object' && base.provider !== 'none' ? base.styles : [];
@@ -322,7 +326,7 @@ const app = `(() => {
         };
         const frame = () => {
           const viewport = { width: innerWidth, height: innerHeight };
-          const padding = api.cameraPadding(payload.story.layout, viewport, rail.getBoundingClientRect(), bottomControls());
+          const padding = api.cameraPadding(payload.story.layout, viewport, rail.getBoundingClientRect(), bottomControls(), Boolean(root.dataset.mbLinked));
           return { padding, zoomOffset: api.zoomOffset(payload.story.layout, viewport, padding) };
         };
         // Callout labels keep clear of the card area, the rail and the map controls.
@@ -356,29 +360,58 @@ const app = `(() => {
         const onToggle = () => player.setPaused(!player.isPaused());
         toggle.addEventListener('click', onToggle);
         player.enter(first.id);
-        const tracker = api.trackScenes(player, scenes, payload.story.scenes);
+        const tracker = api.trackScenes({
+          update: (...args) => {
+            try { player.update(...args); }
+            catch (error) { showError(error); }
+          },
+        }, scenes, payload.story.scenes);
         const stopNorth = api.createNorthArrow(north, adapter);
         // Readiness hook for visual QA and the workbench; reading it never changes playback.
+        const linked = payload.story.scenes.some(s => s.comparison || s.chart || s.chapter) || payload.story.layout.template === 'split';
+        const idle = async () => {
+          if (linked) {
+            await document.fonts.ready;
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          }
+          await api.whenMapIdle(map);
+          await adapter.whenDrawn();
+          await player.whenIdle();
+          if (root.dataset.mbState === 'error') throw Error('Story playback failed');
+        };
         const story = {
           sceneIds: payload.story.scenes.map((scene) => scene.id),
           activeSceneId: () => player.activeSceneId(),
           progress: () => player.progress(),
           paused: () => player.isPaused(),
+          chapterId: tracker.chapterId,
+          panels: () => tracker.chapterId() ? [] : player.panels(),
+          selection: () => tracker.chapterId() ? null : player.selection(),
           // Shown point symbols as viewport circles, so QA can check symbols without a callout.
           symbols: () => {
+            if (tracker.chapterId()) return [];
+            const marks = player.panelSymbols();
+            if (marks) return marks;
             const box = map.getContainer().getBoundingClientRect();
             return adapter.drawnSymbols().map((symbol) => ({ ...symbol, x: symbol.x + box.left, y: symbol.y + box.top }));
           },
           // Idle also waits for each renderer tier's first drawn frame.
-          whenIdle: () => api.whenMapIdle(map).then(() => adapter.whenDrawn()).then(() => player.whenIdle()),
+          whenIdle: idle,
         };
         // Capture pages opt in before load; only they may hold a scene at a chosen progress.
         if (window.MAPBARD_CAPTURE === true) {
-          story.seek = (sceneId, p) => { tracker.pin(sceneId, p); player.seek(sceneId, p); adapter.invalidate(); };
+          story.seek = (id, p = 0) => {
+            const sceneId = tracker.pin(id, p);
+            player.seek(sceneId, tracker.chapterId() ? 0 : p);
+            adapter.invalidate();
+          };
+          story.setFraction = player.setFraction;
+          story.select = player.select;
           story.release = () => tracker.release();
         }
         window.MapBardStory = Object.freeze(story);
         const refit = () => { adapter.refit(); player.resize(); };
+        const stopLayout = linked ? api.observeLayout(scenes, refit) : undefined;
         addEventListener('resize', refit);
         // The title and credits panels own the screen: hide the rail while either crosses its middle.
         const framing = new Set();
@@ -387,9 +420,14 @@ const app = `(() => {
           root.toggleAttribute('data-mb-bookend', framing.size > 0);
         }, { rootMargin: '-50% 0px -50% 0px' });
         document.querySelectorAll('.mb-intro, .mb-outro').forEach((element) => bookends.observe(element));
-        cleanup = () => { tracker.dispose(); stopNorth(); toggle.removeEventListener('click', onToggle); toggle.hidden = true; bookends.disconnect(); removeEventListener('resize', refit); player.dispose(); adapter.dispose(); delete window.MapBardStory; };
+        cleanup = () => { stopLayout?.(); tracker.dispose(); stopNorth(); toggle.removeEventListener('click', onToggle); toggle.hidden = true; bookends.disconnect(); removeEventListener('resize', refit); player.dispose(); adapter.dispose(); delete window.MapBardStory; };
         switching = false;
-        if (root.dataset.mbState !== 'error') root.dataset.mbState = 'ready';
+        const current = cleanup;
+        const markReady = () => {
+          if (cleanup === current && root.dataset.mbState !== 'error') root.dataset.mbState = 'ready';
+        };
+        if (linked) idle().then(markReady, error => { if (cleanup === current) showError(error); });
+        else markReady();
       } catch (error) { showError(error); map.remove(); }
     });
     // Only a style that fails to load moves down the fallback chain. A tile that fails once the
@@ -507,8 +545,7 @@ export function renderCompiled(
       ],
     };
   }
-  const diagnostics = pendingViewDiagnostics(compiled);
-  if (diagnostics.length) return { ok: false, diagnostics };
+  const diagnostics: Diagnostic[] = [];
   if (JSON.stringify(publication.currentInput) !== JSON.stringify(compiled.input))
     diagnostics.push(
       issue(

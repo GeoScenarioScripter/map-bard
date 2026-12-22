@@ -1,4 +1,5 @@
 import type { CompiledScene, CompiledStory, MapAdapter } from './types.js';
+import type { Mark, Panel } from './comparison/geometry.js';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 
 /** Optional scene features are independent of the layer backend registry. */
@@ -29,6 +30,9 @@ export interface FeatureContext {
 }
 
 export interface MountedFeature {
+  panels?(): Panel[];
+  symbols?(): Mark[];
+  setFraction?(fraction: number): void;
   update(progress: number): void;
   resize(layout: FeatureLayout): void;
   setSelection(target: FeatureSelection | null): void;
@@ -62,6 +66,16 @@ export function panelRects(scene: CompiledScene, map: FeatureRect, phone: boolea
 export function registerFeature(name: FeatureName, factory: FeatureFactory): void {
   if (factories.has(name)) throw new Error(`Scene feature ${name} is already registered`);
   factories.set(name, factory);
+}
+
+/** Refuse incomplete publications before a late scene can fail during scroll. */
+export function checkFeatureScripts(story: CompiledStory) {
+  for (const scene of story.scenes) {
+    if (scene.comparison && !factories.has('compare'))
+      throw Error('Missing vendor/tier-compare.js. Rebuild this story.');
+    if (scene.chart && !factories.has('charts'))
+      throw Error('Missing vendor/tier-charts.js. Rebuild this story.');
+  }
 }
 
 export interface FeatureEnvironment extends Pick<FeatureContext, 'map' | 'data' | 'onError'> {
@@ -114,6 +128,7 @@ export function mountSceneFeatures(
       onError(error instanceof Error ? error : new Error(String(error)));
     }
   };
+  let selected: FeatureSelection | null = null;
   const select = (target: FeatureSelection | null) => {
     if (signal.aborted || failure) return;
     if (
@@ -127,7 +142,9 @@ export function mountSceneFeatures(
       onError(new Error(`Unknown selection in scene ${scene.id}`));
       return;
     }
-    dispatch((feature) => feature.setSelection(target));
+    if (selected?.pinned && target && !target.pinned) return;
+    selected = target ? { ...target } : null;
+    dispatch((feature) => feature.setSelection(selected));
   };
   const resize = () => {
     let layout: FeatureLayout | undefined;
@@ -174,6 +191,21 @@ export function mountSceneFeatures(
       dispatch((feature) => feature.update(progress));
     },
     resize,
+    select,
+    selection() {
+      if (!selected) return null;
+      const { runtimeLayerId } = selected;
+      const series = scene.observations!.series.find((s) => s.runtimeLayerId === runtimeLayerId)!;
+      const panel = scene.comparison?.panels.find((p) => p.runtimeLayerId === runtimeLayerId);
+      return { ...selected, sceneId: scene.id, sourceId: series.sourceId, panelId: panel?.id };
+    },
+    panels: () => mounted[0]?.panels?.() ?? [],
+    symbols: () => mounted[0]?.symbols?.(),
+    setFraction(fraction: number) {
+      if (!mounted[0]?.setFraction || scene.comparison?.mode !== 'swipe')
+        throw Error('No active swipe');
+      mounted[0].setFraction(fraction);
+    },
     async whenIdle() {
       if (signal.aborted) return;
       if (failure) throw failure;

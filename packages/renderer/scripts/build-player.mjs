@@ -28,6 +28,8 @@ console.log(`Built self-contained compiled player: ${outfile}`);
 // Each classic script registers against the player and reuses its MapLibre instance.
 const features = await build({
   entryPoints: {
+    'style-compare': fileURLToPath(new URL('../player/comparison/style.css', import.meta.url)),
+    'style-charts': fileURLToPath(new URL('../player/charts/style.css', import.meta.url)),
     'tier-compare': fileURLToPath(new URL('../player/comparison/entry.ts', import.meta.url)),
     'tier-charts': fileURLToPath(new URL('../player/charts/entry.ts', import.meta.url)),
   },

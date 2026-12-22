@@ -767,6 +767,14 @@ h3 {
 }
 
 /* Projected scene surfaces only opt their own controls into pointer events. */
+.mb-playback-error {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  padding: 1em;
+  color: var(--mb-ink);
+  background: var(--mb-page);
+}
 #mb-compare {
   position: fixed;
   inset: 0;

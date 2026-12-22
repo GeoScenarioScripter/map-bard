@@ -1,4 +1,4 @@
-import { resolveViewDisplay } from '@mapbard/knowledge';
+import { resolveViewDisplay } from '@mapbard/knowledge/display';
 import type { FeatureContext, FeatureSelection, MountedFeature } from '../features.js';
 import type { CompiledScene, CompiledStory } from '../types.js';
 import { linkMap } from './map.js';

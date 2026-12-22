@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { resolveViewDisplay, STAGE1_CAPABILITIES } from '@mapbard/knowledge';
 import { parseCompiled, type Compiled, type Result } from '@mapbard/schema';
 import { loadProjectV2 } from '../project/format-v2.js';
-import { compileProject, resolveProject } from './compile.js';
+import { compileProject } from './compile.js';
 import { critiqueProject } from './critique.js';
 
 const fixture = new URL('../../../../fixtures/v4-foundation/', import.meta.url);
@@ -19,11 +19,11 @@ async function load() {
   return unwrap(await loadProjectV2(fileURLToPath(fixture)));
 }
 
-it('reproduces the full renderer specimen from locked 0.2 files before the publication gate', async () => {
+it('reproduces the full renderer specimen from locked 0.2 files through the public compiler', async () => {
   const project = await load();
-  const story = unwrap(parseCompiled(unwrap(resolveProject(project, STAGE1_CAPABILITIES))));
+  const story = unwrap(parseCompiled(unwrap(compileProject(project, STAGE1_CAPABILITIES))));
   expect(story).toEqual(expected);
-  expect(unwrap(resolveProject(await load(), STAGE1_CAPABILITIES, { offline: true }))).toEqual(
+  expect(unwrap(compileProject(await load(), STAGE1_CAPABILITIES, { offline: true }))).toEqual(
     expected,
   );
   expect(critiqueProject(project, story)).toMatchObject(
@@ -74,7 +74,10 @@ it('reproduces the full renderer specimen from locked 0.2 files before the publi
     '1.23456789 kg',
     '0 kg',
   ]);
-  const blocked = compileProject(project, STAGE1_CAPABILITIES);
+  const blocked = compileProject(project, {
+    ...STAGE1_CAPABILITIES,
+    ids: STAGE1_CAPABILITIES.ids.filter((id) => !/^(chart|comparison|layout)\./.test(id)),
+  });
   expect(blocked.ok).toBe(false);
   expect(blocked.diagnostics).toHaveLength(7);
   for (const d of blocked.diagnostics)
@@ -88,7 +91,7 @@ it('uses the same observations in split and flags a conflicting display unit', a
   const project = await load();
   project.narrative.layout = 'split';
   for (const scene of project.narrative.scenes) delete scene.chapter;
-  const story = unwrap(resolveProject(project, STAGE1_CAPABILITIES));
+  const story = unwrap(compileProject(project, STAGE1_CAPABILITIES));
   expect(story.layout.template).toBe('split');
   expect(story.scenes.map((s) => s.observations)).toEqual(
     expected.scenes.map((s) => s.observations),
@@ -106,7 +109,7 @@ it('identifies the second layer when a single source is relabelled as two period
   delete p.project.resources.data[0]!.observationLabel;
   p.narrative.scenes[0]!.layers[1]!.dataSourceId = 'potomac-2024';
   p.design.sharedScales[0]!.members[1]!.sourceId = 'potomac-2024';
-  expect(resolveProject(p, STAGE1_CAPABILITIES).diagnostics).toMatchObject([
+  expect(compileProject(p, STAGE1_CAPABILITIES).diagnostics).toMatchObject([
     {
       code: 'REFERENCE_AMBIGUOUS',
       path: ['scenes', 0, 'comparison', 'panels', 1, 'layerId'],
@@ -119,7 +122,7 @@ it('identifies the second layer when a single source is relabelled as two period
 it('reports a blank unit at the declaration before assembling an invalid candidate', async () => {
   const p = await load();
   for (const source of p.project.resources.data.slice(0, 2)) source.attributes[1]!.unit = ' ';
-  expect(resolveProject(p, STAGE1_CAPABILITIES).diagnostics).toContainEqual(
+  expect(compileProject(p, STAGE1_CAPABILITIES).diagnostics).toContainEqual(
     expect.objectContaining({
       code: 'MEASUREMENT_REQUIRED',
       path: ['resources', 'data', 'potomac-2024', 'attributes', 1, 'unit'],
@@ -140,5 +143,22 @@ it('rejects broken snapshot references and conflicting observations across scene
       ['scenes', 0, 'observations', 'series', 0, 'sourceId'],
       ['scenes', 1, 'observations', 'series', 0, 'points', 2],
     ]),
+  );
+});
+
+it('requires a single projection for anchored annotations', () => {
+  const story = structuredClone(expected);
+  const callout = {
+    id: 'place',
+    text: 'Station',
+    anchor: [-77, 39] as [number, number],
+    priority: 0,
+    targets: [],
+  };
+  story.scenes[0]!.callouts.push(callout);
+  expect(parseCompiled(story).ok).toBe(true);
+  story.scenes[1]!.callouts.push(callout);
+  expect(parseCompiled(story).diagnostics).toContainEqual(
+    expect.objectContaining({ path: ['scenes', 1, 'comparison'] }),
   );
 });

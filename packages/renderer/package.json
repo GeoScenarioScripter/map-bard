@@ -40,6 +40,8 @@
     "./vendor/maplibre-gl-worker.js": "./dist/vendor/maplibre-gl-worker.js",
     "./vendor/tier-deck.js": "./dist/vendor/tier-deck.js",
     "./vendor/tier-three.js": "./dist/vendor/tier-three.js",
+    "./vendor/style-compare.css": "./dist/vendor/style-compare.css",
+    "./vendor/style-charts.css": "./dist/vendor/style-charts.css",
     "./vendor/tier-compare.js": "./dist/vendor/tier-compare.js",
     "./vendor/tier-charts.js": "./dist/vendor/tier-charts.js"
   },

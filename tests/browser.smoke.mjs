@@ -1,7 +1,7 @@
 import './three.smoke.mjs';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { cp, copyFile, mkdtemp, mkdir, readFile, rm } from 'node:fs/promises';
+import { cp, copyFile, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
@@ -169,5 +169,152 @@ test(
       await browser?.close();
       await rm(scratch, { recursive: true, force: true });
     }
+  },
+);
+
+test(
+  'V4 enters and leaves a swipe from a particle scene with optional features and provider failure',
+  { timeout: 90000 },
+  async (t) => {
+    const root = await mkdtemp(join(tmpdir(), 'mapbard-linked-'));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const project = join(root, 'project');
+    await copyExample(project);
+    const json = async (path) => JSON.parse(await readFile(path, 'utf8'));
+    const manifest = await json(join(project, 'mapbard.json'));
+    const story = await json(join(project, 'story.json'));
+    const fixture = await json(join(repository, 'fixtures/v4-foundation/story.json'));
+    const view = fixture.scenes[0];
+    delete view.chapter;
+    for (const layer of view.layers) {
+      const source = manifest.resources.data.find((d) => d.id === layer.sourceId);
+      source.attributes.push({
+        name: 'station_name',
+        observedType: 'string',
+        role: 'category',
+        level: 'nominal',
+        inferredLevel: 'nominal',
+        unit: null,
+      });
+    }
+    view.layers.unshift(...story.scenes[0].layers.slice(0, 2));
+    story.scenes.splice(2, 0, view);
+    const size = fixture.sharedScales[0];
+    size.members = size.members.filter((m) => m.sceneId === view.id);
+    story.sharedScales.push(size);
+    await writeFile(join(project, 'mapbard.json'), JSON.stringify(manifest));
+    await writeFile(join(project, 'story.json'), JSON.stringify(story));
+    await build(project, 'online');
+    await build(project, 'offline', true);
+    const browser = await launchBrowser();
+    t.after(() => browser.close());
+    for (const mode of ['offline', 'unavailable', 'stub']) {
+      const page = await browser.newPage({
+        viewport: mode === 'offline' ? { width: 1440, height: 900 } : { width: 390, height: 844 },
+        reducedMotion: mode === 'stub' ? 'reduce' : 'no-preference',
+      });
+      const errors = [],
+        remote = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.route(/^https?:/, (route) => {
+        const url = route.request().url();
+        remote.push(url);
+        if (mode !== 'stub') return route.abort();
+        const dem = url.includes('mapterhorn');
+        return route.fulfill({
+          contentType: dem ? 'image/png' : 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: dem ? FLAT_DEM : EMPTY_STYLE,
+        });
+      });
+      await page.addInitScript(() => {
+        globalThis.MAPBARD_CAPTURE = true;
+      });
+      await page.goto(
+        pathToFileURL(join(project, mode === 'offline' ? 'offline' : 'online', 'index.html')).href,
+      );
+      await page.waitForFunction(() =>
+        ['ready', 'error'].includes(globalThis.document.documentElement.dataset.mbState),
+      );
+      assert.deepEqual(await page.locator('[role=alert]').allTextContents(), []);
+      const seek = async (id) =>
+        page.evaluate(async (id) => {
+          globalThis.MapBardStory.seek(id, 0.5);
+          await globalThis.MapBardStory.whenIdle();
+        }, id);
+      await seek('compare-2025');
+      if (mode === 'offline') {
+        await page.locator('#mb-motion-toggle').click();
+        assert(await page.evaluate(() => globalThis.MapBardStory.paused()));
+      }
+      for (let i = 0; i < 2; i++) {
+        await seek('swipe');
+        assert.equal(await page.locator('.mb-chart-row').count(), 3);
+        assert.equal(await page.locator('.mb-divider').getAttribute('aria-valuenow'), '50');
+        assert.equal(await page.evaluate(() => globalThis.MapBardStory.selection()), null);
+        await page.evaluate(async () => {
+          const s = globalThis.MapBardStory;
+          s.setFraction(0);
+          s.select({
+            runtimeLayerId: s.panels()[0].runtimeLayerId,
+            featureId: 'USGS-01638500',
+            pinned: true,
+          });
+          await s.whenIdle();
+        });
+        assert.equal(await page.locator('.mb-pick').count(), 1);
+        assert.match(
+          await page.locator('[aria-pressed=true].mb-chart-row').innerText(),
+          /23,600[\s\S]*2,020/,
+        );
+        await seek('compare-2025');
+        assert.equal(await page.locator('.mb-chart-row,.mb-pane').count(), 0);
+        assert.equal(await page.evaluate(() => globalThis.MapBardStory.selection()), null);
+      }
+      if (mode === 'offline') assert.deepEqual(remote, []);
+      else assert(remote.length > 0);
+      assert.equal(
+        await page.locator('#mb-basemap-notice').count(),
+        Number(mode === 'unavailable'),
+      );
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  },
+);
+
+test(
+  'V4 publication limits capture controls to opted-in pages and reports a missing later script',
+  { timeout: 60000 },
+  async (t) => {
+    const root = await mkdtemp(join(tmpdir(), 'mapbard-public-'));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    await cp(join(repository, 'fixtures/v4-foundation'), root, { recursive: true });
+    const storyPath = join(root, 'story.json');
+    const story = JSON.parse(await readFile(storyPath, 'utf8'));
+    delete story.scenes[0].chart;
+    await writeFile(storyPath, JSON.stringify(story));
+    await build(root, 'site', true);
+    const browser = await launchBrowser();
+    t.after(() => browser.close());
+    const page = await browser.newPage();
+    await page.goto(pathToFileURL(join(root, 'site/index.html')).href);
+    await page.waitForFunction(
+      () => globalThis.document.documentElement.dataset.mbState === 'ready',
+    );
+    assert.deepEqual(
+      await page.evaluate(() =>
+        ['seek', 'release', 'select', 'setFraction'].filter(
+          (name) => name in globalThis.MapBardStory,
+        ),
+      ),
+      [],
+    );
+    await rm(join(root, 'site/vendor/tier-charts.js'));
+    await page.reload();
+    await page.waitForFunction(
+      () => globalThis.document.documentElement.dataset.mbState === 'error',
+    );
+    assert.match(await page.locator('[role=alert]').innerText(), /tier-charts.js.*Rebuild/);
   },
 );

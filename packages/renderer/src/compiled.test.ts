@@ -96,7 +96,7 @@ describe('compiled publication', () => {
     async ({ compare, charts, names }) => {
       const base = renderCompiled(fixture, publication());
       if (!base.ok) throw Error(JSON.stringify(base.diagnostics));
-      // Test the internal page/manifest builder in isolation while public V4 input remains gated.
+      // Test the internal page/manifest builder in isolation.
       const story = structuredClone(fixture);
       story.scenes[0]!.id = '"><script>oops</script>';
       for (const scene of story.scenes) {
@@ -130,6 +130,11 @@ describe('compiled publication', () => {
         );
         if (!written.ok) throw Error(JSON.stringify(written.diagnostics));
         expect(written.value.written.filter((path) => path.includes('tier-'))).toEqual(paths);
+        for (const name of ['compare', 'charts']) {
+          const path = 'vendor/style-' + name + '.css';
+          expect(written.value.written.includes(path)).toBe(names.some((n) => n === name));
+          expect(html.includes(path)).toBe(names.some((n) => n === name));
+        }
         const sandbox = {};
         new Script(await readFile(join(out, 'player.js'), 'utf8')).runInNewContext(sandbox);
         for (const path of paths) {
@@ -158,7 +163,7 @@ describe('compiled publication', () => {
     );
     // Seeking is a capture opt-in; readers' pages keep a read-only hook.
     expect(result.value.files['compiled-app.js']).toContain('window.MAPBARD_CAPTURE === true');
-    expect(result.value.files['compiled-app.js']).toContain('api.trackScenes(player, scenes');
+    expect(result.value.files['compiled-app.js']).toContain('api.trackScenes({');
     // Scene height follows scrollLength, and loops get a pause control.
     expect(result.value.files['index.html']).toContain(
       `data-scene-id="a" style="--mb-scroll-length: ${fixture.scenes[0]!.motion.scrollLength}"`,
@@ -210,12 +215,9 @@ describe('compiled publication', () => {
     ]);
   });
 
-  it('cannot publish a pending view by supplying compiled input directly', () => {
+  it('publishes split from validated compiled input', () => {
     const result = renderCompiled({ ...fixture, layout: resolveLayout('split') }, publication());
-    expect(result.ok).toBe(false);
-    expect(result.diagnostics).toMatchObject([
-      { code: 'CAPABILITY_UNSUPPORTED', artifact: 'compiled', path: ['layout'] },
-    ]);
+    expect(result.ok).toBe(true);
   });
 
   it('rejects stale authored snapshots and changed data buffers', () => {

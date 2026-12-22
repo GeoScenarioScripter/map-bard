@@ -106,6 +106,12 @@ export function validateCompiledViews(story: Compiled, ctx: z.RefinementCtx): vo
       issue(['observations'], 'Supply the resolved observations for this view.');
       return;
     }
+    if (
+      comparison &&
+      comparison.mode !== 'swipe' &&
+      (scene.callouts.length || scene.mediaAnchors.length)
+    )
+      issue(['comparison'], 'Use a single map for anchored annotations and media.');
     const map = story.basemap;
     if (
       typeof map === 'string' ||

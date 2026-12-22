@@ -7,7 +7,6 @@ import {
   CapabilityCatalogSchema,
   COMPILED_VERSION,
   CompiledSchema,
-  pendingViewDiagnostics,
   FontFamilySchema,
   LAYER_V2_FIELDS,
   PARTICLE_SLOT_LIMIT,
@@ -506,20 +505,6 @@ export function compileProject(
   capabilities: CapabilityCatalog,
   options: { offline?: boolean } = {},
 ): Result<Compiled> {
-  const resolved = resolveProject(project, capabilities, options);
-  if (!resolved.ok) return resolved;
-  const pending = pendingViewDiagnostics(project.narrative);
-  return pending.length
-    ? { ok: false, diagnostics: [...resolved.diagnostics, ...pending] }
-    : resolved;
-}
-
-/** Internal assembly, including all semantic checks. Only compileProject is public. */
-export function resolveProject(
-  project: ValidatedProject,
-  capabilities: CapabilityCatalog,
-  options: { offline?: boolean } = {},
-): Result<Compiled> {
   const diagnostics: Diagnostic[] = [];
   const parsedCatalog = CapabilityCatalogSchema.safeParse(capabilities);
   if (!parsedCatalog.success) {
@@ -586,6 +571,22 @@ export function resolveProject(
   }
   const theme = resolveTheme(authoredTheme);
   const layout = resolveLayout(narrative.layout);
+  if (layout.template === 'split' || layout.template === 'chapter')
+    capability(capabilities, `layout.${layout.template}`, diagnostics, ['layout']);
+  narrative.scenes.forEach(({ id, comparison, chart }, index) => {
+    if (comparison)
+      capability(
+        capabilities,
+        `comparison.${comparison.mode}`,
+        diagnostics,
+        ['scenes', index, 'comparison'],
+        { sceneId: id },
+      );
+    if (chart)
+      capability(capabilities, `chart.${chart.kind}`, diagnostics, ['scenes', index, 'chart'], {
+        sceneId: id,
+      });
+  });
 
   const featureMap = new Map<string, Feature[]>();
   for (const resource of project.project.resources.data) {

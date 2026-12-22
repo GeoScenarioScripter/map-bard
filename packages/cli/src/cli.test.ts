@@ -196,7 +196,7 @@ describe('CLI binary', () => {
     expect(capabilities.envelope.result.techniques).toHaveLength(1);
     expect(capabilities.envelope.truncated).toBe(true);
   });
-  it('describes V4 fields but refuses pending layouts and broken chart references', async () => {
+  it('builds split layouts and refuses broken chart references', async () => {
     const scratch = await mkdtemp(join(tmpdir(), 'mapbard-v4-'));
     const root = join(scratch, 'project');
     created.push(scratch);
@@ -206,17 +206,7 @@ describe('CLI binary', () => {
     manifest.layout = 'split';
     await writeFile(path, JSON.stringify(manifest));
     expect((await cli('--project', root, 'lock')).code).toBe(0);
-    const blocked = await cli('--project', root, 'build');
-    expect(blocked.code).toBe(1);
-    expect(blocked.envelope.diagnostics).toContainEqual(
-      expect.objectContaining({
-        code: 'CAPABILITY_UNSUPPORTED',
-        severity: 'error',
-        artifact: 'project',
-        path: ['layout'],
-        remedy: expect.stringContaining('sidecar'),
-      }),
-    );
+    expect((await cli('--project', root, 'build')).code).toBe(0);
     const storyPath = join(root, 'story.json');
     const story = JSON.parse(await readFile(storyPath, 'utf8'));
     story.scenes[0].chart = {
@@ -270,8 +260,20 @@ describe('CLI binary', () => {
     expect(result.motion.layerTracks).toEqual(expect.arrayContaining(['grow', 'morph', 'trail']));
     expect(result.themes).toEqual([...THEME_PRESETS]);
     expect(result.layouts).toEqual(LAYOUT_TEMPLATES.filter(compilerReady));
-    expect(result.layouts).toEqual(['sidecar', 'overlay-cards', 'full-bleed']);
-    expect(result.capabilities.join(' ')).not.toMatch(/\b(comparison|chart|layout)\./);
+    expect(result.layouts).toEqual(expect.arrayContaining(['split', 'chapter']));
+    expect(result.capabilities).toEqual(
+      expect.arrayContaining([
+        'comparison.swipe',
+        'comparison.synced',
+        'comparison.small-multiples',
+        'chart.bar',
+        'chart.slope',
+        'chart.sparkline',
+        'layout.split',
+        'layout.chapter',
+      ]),
+    );
+    expect(result.techniques.join(' ')).not.toMatch(/\b(comparison|chart|layout)\./);
     expect(result.motion.cameraPresets).toEqual([...CAMERA_PRESETS]);
     expect(result.motion.modes).toEqual(['scrub', 'play', 'loop', 'step']);
     expect(result.motion.reducedMotion).toEqual([...REDUCED_MOTION_MODES]);

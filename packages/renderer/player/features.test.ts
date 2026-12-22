@@ -87,7 +87,18 @@ describe('active scene features', () => {
     visit.update(0.4);
     visit.resize();
     h.contexts[1]!.select(target);
+    const snapshot = visit.selection()!;
+    expect(snapshot).toMatchObject({
+      ...target,
+      sceneId: scene.id,
+      sourceId: 'after',
+      panelId: 'after',
+    });
+    snapshot.featureId = 'changed';
+    h.contexts[0]!.select({ ...target, pinned: false });
+    expect(visit.selection()?.featureId).toBe(target.featureId);
     h.contexts[0]!.select(null);
+    expect(visit.selection()).toBeNull();
     for (const surface of [h.compare, h.charts]) {
       expect(surface.update).toHaveBeenCalledWith(0.4);
       expect(surface.resize).toHaveBeenCalledTimes(2);

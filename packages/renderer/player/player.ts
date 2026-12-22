@@ -1,7 +1,7 @@
 import type { CameraState } from '@mapbard/schema';
 import { anchorMarkup, sceneMediaMarkup } from './media.js';
 import { legendMarkup } from './legend.js';
-import { mountSceneFeatures, type FeatureEnvironment } from './features.js';
+import { mountSceneFeatures, type FeatureEnvironment, type FeatureSelection } from './features.js';
 import {
   APPROACH_MS,
   approachCamera,
@@ -78,16 +78,6 @@ export function createPlayer(
   if (story.compiledVersion !== '0.6.0')
     throw new Error(
       `Unsupported compiled version ${story.compiledVersion}. Rebuild with mapbard build.`,
-    );
-  if (
-    story.layout.template === 'split' ||
-    story.layout.template === 'chapter' ||
-    story.scenes.some(
-      (scene) => scene.comparison || scene.chart || scene.chapter || scene.observations,
-    )
-  )
-    throw new Error(
-      'Unsupported scene view. Rebuild with a player supporting this comparison, chart or layout.',
     );
   const scheduler = { ...defaultScheduler(), ...options };
   const now = scheduler.now ?? (() => Date.now());
@@ -287,7 +277,7 @@ export function createPlayer(
     const legendHtml = legendMarkup(next, story);
     for (const control of next.controls) controlFor(next, control.id);
     const previous = active;
-    const transition = settle ? 'cut' : transitionBetween(previous, next);
+    const transition = settle || next.comparison ? 'cut' : transitionBetween(previous, next);
     const from = shownCamera;
     clearActive();
     active = next;
@@ -366,6 +356,17 @@ export function createPlayer(
     setControl,
     setPaused,
     resize: () => features?.resize(),
+    panels: () => features?.panels() ?? [],
+    panelSymbols: () => features?.symbols(),
+    selection: () => features?.selection() ?? null,
+    select(target: FeatureSelection | null) {
+      if (!features) throw Error('No active linked view');
+      features.select(target);
+    },
+    setFraction(value: number) {
+      if (!features) throw Error('No active swipe');
+      features.setFraction(value);
+    },
     whenIdle: async () => {
       await features?.whenIdle();
     },

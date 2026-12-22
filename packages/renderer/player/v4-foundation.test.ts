@@ -36,7 +36,7 @@ function adapterFor(data: Record<string, unknown>) {
   return createMapLibreAdapter(story, data, map, {} as Parameters<typeof createMapLibreAdapter>[3]);
 }
 
-it('ships only the requested scripts internally and keeps both public entry points closed', () => {
+it('ships only the requested scripts and requires a feature environment at playback', () => {
   const page = compiledPage(story);
   expect(page.features).toEqual(['compare', 'charts']);
   expect(page.tiers).toEqual([]);
@@ -58,12 +58,11 @@ it('ships only the requested scripts internally and keeps both public entry poin
     dataBytes: project.dataBytes,
     assets: [],
   });
-  expect(result.ok).toBe(false);
-  expect(result.diagnostics.map((d) => d.code)).toEqual(Array(7).fill('CAPABILITY_UNSUPPORTED'));
+  expect(result.ok).toBe(true);
   const adapter = adapterFor(project.dataMap);
-  expect(() => createPlayer(story, adapter, { showScene: vi.fn(), clear: vi.fn() })).toThrow(
-    /Unsupported scene view/,
-  );
+  const player = createPlayer(story, adapter, { showScene: vi.fn(), clear: vi.fn() });
+  expect(() => player.enter('swipe')).toThrow(/Missing feature environment/);
+  expect(adapter.drawnSymbols()).toEqual([]);
   adapter.dispose();
 });
 

@@ -115,6 +115,12 @@ describe('cameraPadding', () => {
 });
 
 describe('zoomOffset', () => {
+  it('fits the split extent to the available height on short screens', () => {
+    const layout = resolveLayout('split');
+    const viewport = { width: 844, height: 390 };
+    const actual = zoomOffset(layout, viewport, { left: 422, right: 24, top: 111, bottom: 81 });
+    expect(actual).toBeCloseTo(Math.log2(198 / 852), 2);
+  });
   it('keeps the authored zoom on the reference desktop and zooms out on phones', () => {
     const layout = resolveLayout('sidecar');
     const rail = { left: 1136, top: 24, right: 1416, bottom: 400 };

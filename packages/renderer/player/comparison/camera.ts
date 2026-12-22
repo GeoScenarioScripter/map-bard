@@ -104,7 +104,13 @@ export function comparisonCamera(ctx: FeatureContext, panes: HTMLElement[]) {
     if (story.basemap !== 'neutral' && story.basemap.provider !== 'none')
       throw new Error('Multiple panels require a local flat map');
     first = rect;
-    const viewport = { width: canvas.clientWidth, height: canvas.clientHeight };
+    // Window resize can precede MapLibre's ResizeObserver. Use the same CSS
+    // viewport as the panel layout and synchronize the backing canvas before
+    // applying padding. A stale phone canvas can otherwise give negative insets.
+    const container = map.getContainer();
+    const viewport = { width: container.clientWidth, height: container.clientHeight };
+    if (canvas.clientWidth !== viewport.width || canvas.clientHeight !== viewport.height)
+      map.resize();
     padding = {
       left: first.x,
       top: first.y,

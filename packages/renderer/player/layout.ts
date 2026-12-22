@@ -111,12 +111,20 @@ export function zoomOffset(
 ): number {
   const { width, height } = REFERENCE_VIEWPORT;
   const gutter = layout.desktop.gutter;
-  const reference = cameraPadding(layout, REFERENCE_VIEWPORT, {
-    left: width - gutter - RAIL_WIDTH,
-    top: gutter,
-    right: width - gutter,
-    bottom: height - gutter,
-  });
+  // A split rail sits above the map. Treating it as a full-height column
+  // collapses the reference height and clips marks in short viewports.
+  const reference = cameraPadding(
+    layout,
+    REFERENCE_VIEWPORT,
+    layout.desktop.rail === 'top'
+      ? undefined
+      : {
+          left: width - gutter - RAIL_WIDTH,
+          top: gutter,
+          right: width - gutter,
+          bottom: height - gutter,
+        },
+  );
   const scale = Math.min(
     (viewport.width - padding.left - padding.right) / (width - reference.left - reference.right),
     (viewport.height - padding.top - padding.bottom) / (height - reference.top - reference.bottom),

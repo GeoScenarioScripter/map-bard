@@ -14,15 +14,26 @@ const PHONE_SHEET: LayoutFrame = {
   rail: 'top',
 };
 
+const COLUMN: LayoutFrame = {
+  card: 'left-column',
+  cardWidth: 440,
+  gutter: 24,
+  reserve: { edge: 'left', size: 440, unit: 'px' },
+  rail: 'right',
+};
+
 /** The screen rectangle each template keeps for its card, at desktop and phone widths. */
 export const LAYOUT_FRAMES: Record<LayoutTemplate, { desktop: LayoutFrame; phone: LayoutFrame }> = {
-  sidecar: {
+  sidecar: { desktop: COLUMN, phone: PHONE_SHEET },
+  // A chapter title is a separate stop. Data scenes retain the sidecar frame.
+  chapter: { desktop: COLUMN, phone: PHONE_SHEET },
+  split: {
     desktop: {
       card: 'left-column',
-      cardWidth: 440,
+      cardWidth: 720,
       gutter: 24,
-      reserve: { edge: 'left', size: 440, unit: 'px' },
-      rail: 'right',
+      reserve: { edge: 'left', size: 50, unit: 'vw' },
+      rail: 'top',
     },
     phone: PHONE_SHEET,
   },

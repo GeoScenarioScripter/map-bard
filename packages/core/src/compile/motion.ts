@@ -379,8 +379,8 @@ function referenceArea(layout: ResolvedLayout) {
   const { width, height } = REFERENCE_VIEWPORT;
   const gutter = frame.gutter;
   const padding = { left: gutter, right: gutter, top: gutter, bottom: gutter };
-  const reserve =
-    frame.reserve.unit === 'vh' ? (height * frame.reserve.size) / 100 : frame.reserve.size;
+  const { size, unit } = frame.reserve;
+  const reserve = unit === 'px' ? size : ((unit === 'vw' ? width : height) * size) / 100;
   if (frame.reserve.edge === 'left') padding.left = Math.max(padding.left, reserve);
   else padding.bottom = Math.max(padding.bottom, reserve);
   if (frame.rail === 'right') padding.right = Math.max(padding.right, RAIL_WIDTH + 2 * gutter);

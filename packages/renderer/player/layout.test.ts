@@ -6,6 +6,17 @@ const desktop = { width: 1440, height: 900 };
 const phone = { width: 390, height: 844 };
 
 describe('cameraPadding', () => {
+  it('reserves half the viewport width above 640px and a 42vh sheet through 640px', () => {
+    const layout = resolveLayout('split');
+    expect(cameraPadding(layout, desktop).left).toBe(720);
+    const wide = { width: 641, height: 844 };
+    expect(reservedArea(layout, wide).right).toBe(320.5);
+    expect(cameraPadding(layout, wide).left).toBe(321);
+    const narrow = { width: 640, height: 844 };
+    expect(reservedArea(layout, narrow).top).toBeCloseTo(844 * 0.58);
+    expect(cameraPadding(layout, narrow).bottom).toBe(354);
+  });
+
   it('reserves the sidecar column on desktop and the rail when it shows', () => {
     const layout = resolveLayout('sidecar');
     expect(cameraPadding(layout, desktop)).toEqual({ top: 24, right: 24, bottom: 24, left: 440 });

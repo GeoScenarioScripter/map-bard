@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import { resolveSceneViews } from './views.js';
+import { resolveSceneViews, viewFilterDiagnostic, viewLayerIds } from './views.js';
 import { readGlbProfile } from '../assets/glb.js';
 import { checkModelResource, collectCompiledModels } from '../assets/budgets.js';
 import { createHash } from 'node:crypto';
@@ -205,6 +205,7 @@ function safeResourceName(id: string): string {
 
 type LayerContext = {
   sceneId: string;
+  linked: boolean;
   layer: LayerBinding;
   resource: DataResource;
   features: Feature[];
@@ -505,6 +506,20 @@ export function compileProject(
   capabilities: CapabilityCatalog,
   options: { offline?: boolean } = {},
 ): Result<Compiled> {
+  const resolved = resolveProject(project, capabilities, options);
+  if (!resolved.ok) return resolved;
+  const pending = pendingViewDiagnostics(project.narrative);
+  return pending.length
+    ? { ok: false, diagnostics: [...resolved.diagnostics, ...pending] }
+    : resolved;
+}
+
+/** Internal assembly, including all semantic checks. Only compileProject is public. */
+export function resolveProject(
+  project: ValidatedProject,
+  capabilities: CapabilityCatalog,
+  options: { offline?: boolean } = {},
+): Result<Compiled> {
   const diagnostics: Diagnostic[] = [];
   const parsedCatalog = CapabilityCatalogSchema.safeParse(capabilities);
   if (!parsedCatalog.success) {
@@ -617,6 +632,7 @@ export function compileProject(
   const compiledScenes: Compiled['scenes'] = [];
   for (const [sceneIndex, scene] of narrative.scenes.entries()) {
     const sceneDesign = design.scenes.find((entry) => entry.sceneId === scene.id);
+    const linked = new Set(viewLayerIds(scene));
     const transition = scene.transitionIn ?? 'cut';
     capability(
       capabilities,
@@ -722,7 +738,19 @@ export function compileProject(
             ids,
           ),
         );
-      const context: LayerContext = { sceneId: scene.id, layer, resource, features };
+      const context: LayerContext = {
+        sceneId: scene.id,
+        linked: linked.has(layer.id),
+        layer,
+        resource,
+        features,
+      };
+      // Reject a linked scene's filters before they can leave the scale with no values.
+      if (linked.size && (authoredFilter || designed?.filter))
+        return {
+          ok: false,
+          diagnostics: [...diagnostics, viewFilterDiagnostic(sceneIndex, layerIndex, ids)],
+        };
       const filter = checkedFilter(
         context,
         authoredFilter,
@@ -1322,6 +1350,7 @@ export function compileProject(
         ({ sceneId, layerId, sourceId }): ScaleKey => ({ sceneId, layerId, sourceId }),
       ),
       unit: firstDeclaration?.unit ?? null,
+      zeroBasedSize: members.some((member) => member.linked),
       values,
       palette: color?.palette ?? [],
       classes: color?.classes ?? 0,
@@ -1453,6 +1482,7 @@ export function compileProject(
       title: scaleTitle(declaration, layer.encode.attribute),
       memberKeys: [{ sceneId: context.sceneId, layerId: layer.id, sourceId: resource.id }],
       unit: declaration.unit,
+      zeroBasedSize: context.linked,
       values: [
         ...valuesFor(context, diagnostics, kind !== 'category-color'),
         ...(extraScaleValues.get(key(context.sceneId, layer.id)) ?? []),
@@ -1656,7 +1686,5 @@ export function compileProject(
         ),
       ],
     };
-  diagnostics.push(...pendingViewDiagnostics(narrative));
-  if (diagnostics.some((d) => d.severity === 'error')) return { ok: false, diagnostics };
   return { ok: true, value: parsed.data, diagnostics };
 }

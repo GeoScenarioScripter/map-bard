@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
 import { URL, fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
 
 const repository = fileURLToPath(new URL('../', import.meta.url));
@@ -120,6 +121,21 @@ test(
 
       const resolve = createRequire(join(consumer, 'package.json')).resolve;
       const renderer = join(installed, '@mapbard', 'renderer');
+      // Consumers must be able to resolve the optional IIFEs even while authored views are gated.
+      const featureScripts = ['vendor/tier-compare.js', 'vendor/tier-charts.js'];
+      const registered = [];
+      const player = {
+        registerFeature(name, factory) {
+          assert.equal(typeof factory, 'function');
+          registered.push(name);
+        },
+      };
+      for (const script of featureScripts) {
+        const path = resolve(`@mapbard/renderer/${script}`);
+        assert.equal(path, join(renderer, 'dist', script));
+        runInNewContext(await readFile(path, 'utf8'), { MapBardCompiledPlayer: player });
+      }
+      assert.deepEqual(registered, ['compare', 'charts']);
       const three = resolve('@mapbard/renderer/vendor/tier-three.js');
       assert.equal(three, join(renderer, 'dist', 'vendor', 'tier-three.js'));
       const source = await readFile(three, 'utf8');
@@ -156,7 +172,12 @@ test(
         const html = await readFile(join(out, 'index.html'), 'utf8');
         const verification = JSON.parse(await readFile(join(out, 'verification.json'), 'utf8'));
         assert.deepEqual(verification.requiredNetwork, []);
-        for (const file of ['vendor/tier-deck.js', 'vendor/tier-three.js', 'compiled-models.js']) {
+        for (const file of [
+          'vendor/tier-deck.js',
+          'vendor/tier-three.js',
+          ...featureScripts,
+          'compiled-models.js',
+        ]) {
           const expected = expectedScripts.includes(file);
           assert.equal(html.includes(`<script src="${file}">`), expected, `${project}: ${file}`);
           if (expected) await access(join(out, file));

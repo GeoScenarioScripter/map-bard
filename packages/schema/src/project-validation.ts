@@ -55,6 +55,9 @@ export const PublicationInputsSchema = z
   })
   .strict();
 export const RenderCompiledOptionsSchema = z.object({}).strict();
+/** Optional scene scripts register independently of layer backends, in this order. */
+export const SceneFeatureSchema = z.enum(['compare', 'charts']);
+export type SceneFeature = z.infer<typeof SceneFeatureSchema>;
 export const CompiledBundleSchema = z
   .object({
     files: z.record(z.string()),
@@ -63,6 +66,14 @@ export const CompiledBundleSchema = z
     fonts: z.array(FontFamilySchema),
     /** Renderer tiers the story uses; the writer copies only these into vendor/. */
     tiers: z.array(z.enum(['deck', 'three'])),
+    features: z
+      .array(SceneFeatureSchema)
+      .min(1)
+      .refine((names) => {
+        const order = SceneFeatureSchema.options;
+        return names.every((name, i) => !i || order.indexOf(name) > order.indexOf(names[i - 1]!));
+      }, 'Load each optional feature once in compare, charts order.')
+      .optional(),
     modelIds: z.array(IdSchema).min(1).optional(),
     input: InputSnapshotSchema,
     diagnostics: z.array(DiagnosticSchema),

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  CompiledBundleSchema,
   parseCompiled,
   parseProjectArtifacts,
   validateProject,
@@ -29,6 +30,36 @@ function fullData(): Record<string, JsonValue> {
 function codes(result: { diagnostics: { code: string }[] }) {
   return result.diagnostics.map((diagnostic) => diagnostic.code);
 }
+
+describe('optional publication scripts', () => {
+  const bundle = {
+    files: { 'index.html': '', 'compiled-data.js': '', 'compiled-app.js': '', 'theme.css': '' },
+    input: (json('compiled.expected.json') as { input: unknown }).input,
+    mediaCopies: [],
+    fonts: [],
+    tiers: [],
+    diagnostics: [],
+    requiredNetwork: [],
+  };
+  it('keeps plain bundles unchanged and declares scene features separately from tiers', () => {
+    expect(CompiledBundleSchema.parse(bundle)).toEqual(bundle);
+    for (const features of [['compare'], ['charts'], ['compare', 'charts']]) {
+      const publication = { ...bundle, features };
+      expect(CompiledBundleSchema.parse(publication)).toEqual(publication);
+    }
+  });
+  it('rejects empty, repeated, reversed, unsafe and misplaced script names', () => {
+    for (const features of [
+      [],
+      ['compare', 'compare'],
+      ['charts', 'compare'],
+      ['../charts'],
+      ['deck'],
+    ])
+      expect(CompiledBundleSchema.safeParse({ ...bundle, features }).success).toBe(false);
+    expect(CompiledBundleSchema.safeParse({ ...bundle, tiers: ['charts'] }).success).toBe(false);
+  });
+});
 
 describe('g1-r1 project contracts', () => {
   it('accepts a loaded project with matching snapshot and byte membership', () => {

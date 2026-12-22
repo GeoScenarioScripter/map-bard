@@ -1,8 +1,8 @@
 # MapBard — Status
 
-**Updated 2026-12-21. [M2 — Visual Engine](visual-engine.md) is active; its
-current plan is [V4](m2-v4.md). Stage 1 and the [Wave 2.1 contract](m2-v4/2.1A.md)
-are complete locally. Next is [Wave 2.2](m2-v4.md#wave-22--independent-foundations).
+**Updated 2026-12-22. [M2 — Visual Engine](visual-engine.md) is active; its
+current plan is [V4](m2-v4.md). Stage 1 and Waves 2.1 and [2.2](m2-v4/wave-2.2.md)
+are complete locally. Next is [Wave 2.3](m2-v4.md#wave-23--integration).
 The prototypes remain on separate branches.
 Earlier [M2 waves](m2-visual.md) 1–4 are complete;
 V1 closed on 2026-10-23: the owner
@@ -46,6 +46,9 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 - V4 development builds emit compiled 0.6.0 and retain authored and lock format
   0.2.0. Schema, compiler and CLI validate comparison, linked chart and chapter
   references. The [contract handoff](m2-v4/2.1A.md) records supported inputs and test data.
+  [Wave 2.2](m2-v4/wave-2.2.md) adds zero-based linked scales, exact chart text,
+  critic checks and a per-scene lifecycle for optional comparison and chart scripts.
+  The scripts register stubs until Stage 3 implements drawing.
 - V3 on `codex/v3-acceptance` registers self-contained local CC0-1.0 GLBs
   through `mapbard add` with `--attribution`, `--license` and `--url`.
   The 0.2.0 lock records hashes and model profiles. Compilation checks
@@ -271,6 +274,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
 
+- 2026-12-22 Integrated [V4 Wave 2.2](m2-v4/wave-2.2.md) at `5d6ea30`. Build, lint, tests and package smoke passed locally. All 11 compiled payloads and 12 Playwright screenshots matched Wave 2.1. Next, integrate the foundation fixtures in 2.3A.
 - 2026-12-21: Integrated [V4 Wave 2.1](m2-v4/2.1A.md) at `113fc64` with compiled 0.6.0 and guarded comparison, chart and layout contracts. Build, lint, tests, pack, four Potomac payload comparisons and desktop/phone Playwright checks passed locally. Next, branch 2.2A/B/C from the handoff.
 - 2026-12-21: Recorded owner approval of [V4 Wave 1.3](m2-v4/1.3A.md). Reviewed all three spikes, checked 202 pinned states in Chrome, reproduced the divider intercepting a tap and verified docs and source data. Next, freeze contracts in 2.1A.
 - 2026-12-21: Reproduced the three parallel [V4 Wave 1.2 spikes](m2-v4/wave-1.2.md). Build, lint, 490 tests, package smoke, eight Potomac sweeps and serial Chrome probes passed locally after timeout retries. Next, review Wave 1.3 recommendations with the owner.

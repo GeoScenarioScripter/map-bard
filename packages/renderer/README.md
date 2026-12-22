@@ -27,7 +27,8 @@ if (result.ok) {
 
 `compiled` and `publication` must satisfy the contracts in
 [`@mapbard/schema`](https://www.npmjs.com/package/@mapbard/schema) (compiled
-spec 0.5.0 for renderer 0.4.0). The player draws the resolved theme and layout (with a phone
+spec 0.6.0 here, 0.5.0 in the published 0.4.0 release). Rebuild older compiled stories
+from their authored files with `mapbard build`. The player draws the resolved theme and layout (with a phone
 bottom sheet), theme-tinted basemaps with terrain, hillshade and sky, legends,
 scale bars, and callouts placed clear of panels and controls every frame.
 Scroll progress drives camera, layer and callout tracks, and readers who ask

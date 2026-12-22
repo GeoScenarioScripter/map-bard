@@ -4,7 +4,7 @@
 media markers, popups, callouts, controls and legend before binding the next
 scene. Re-entering a scene reapplies compiled defaults.
 
-The player accepts compiled spec 0.5.0. `player.update(sceneId, p, armed)` receives scroll
+The player accepts compiled spec 0.6.0. `player.update(sceneId, p, armed)` receives scroll
 progress and evaluates the scene's compiled tracks every frame (`motion.ts`).
 `scrub` follows `p`, `play` runs once after the scene reaches its trigger line,
 `loop` repeats until paused, `step` jumps to the final state. The camera goes

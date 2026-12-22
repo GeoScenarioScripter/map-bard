@@ -28,7 +28,7 @@ const editorSchema = projectJsonSchema(); // JSON Schema for mapbard.json
 `StoryV2Schema` and `storyJsonSchema()` provide the corresponding contracts for
 `story.json`. In package version 0.4.0 the authored format and lockfile remain at 0.2.0. A `flow-particles` layer requires `particles` options including a path and density binding. A `model` layer requires `model` options referencing an asset in `resources.models`. The lock can carry `modelProfiles`. Layer motion supports the `phase` property.
 
-Compiled spec 0.5.0 adds particle reaches with provenance and a table of referenced models with hashes, profiles and attribution. Supply the matching GLB bytes separately in the `modelBytes` field of `PublicationInputsSchema`. `TECHNIQUE_BACKENDS` maps every `COMPILED_TECHNIQUES` entry to
+This development branch accepts compiled spec 0.6.0. Rebuild older compiled files from the authored project with `mapbard build`. Compiled spec 0.5.0 added particle reaches with provenance and a table of referenced models with hashes, profiles and attribution. Supply the matching GLB bytes separately in the `modelBytes` field of `PublicationInputsSchema`. `TECHNIQUE_BACKENDS` maps every `COMPILED_TECHNIQUES` entry to
 its runtime tier. Lists such as
 `THEME_PRESETS`, `LAYOUT_TEMPLATES`, `CAMERA_PRESETS` and `CAPABILITY_IDS`
 are exported for tools that offer choices. For a ready-to-use CLI, see

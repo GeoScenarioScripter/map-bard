@@ -136,6 +136,21 @@ describe('compiled publication', () => {
     }
   });
 
+  it.each(['0.5.0', '9.0.0'])('rejects compiled version %s before publication', (version) => {
+    // @ts-expect-error Simulate receiving a saved document from a different compiler.
+    const result = renderCompiled({ ...fixture, compiledVersion: version }, publication());
+    expect(result.ok).toBe(false);
+    expect(result.diagnostics).toEqual([
+      expect.objectContaining({
+        severity: 'error',
+        code: 'VERSION_UNSUPPORTED',
+        artifact: 'compiled',
+        path: ['compiledVersion'],
+        remedy: expect.stringContaining('mapbard build'),
+      }),
+    ]);
+  });
+
   it('rejects stale authored snapshots and changed data buffers', () => {
     const changed = publication();
     changed.currentInput.designSha256 = digest(new TextEncoder().encode('changed'));
@@ -301,7 +316,7 @@ describe('compiled publication', () => {
   });
 });
 
-describe('renderer tiers and derived sources (compiled 0.4.0)', () => {
+describe('renderer tiers and derived sources', () => {
   /** The fixture with its first layer drawn by the deck tier (as an arc layer would be). */
   const deckStory = (): Compiled => {
     const story = structuredClone(fixture);

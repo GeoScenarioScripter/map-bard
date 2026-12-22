@@ -25,7 +25,7 @@ After any authored file or registered resource changes, run `mapbard lock` befor
 
 ## 3D, comparison and flow fields (CLI 0.4.0)
 
-The authored `formatVersion` remains `0.2.0`. Builds emit compiled `0.5.0`. Do not author compiled backends, derived sources or generated callouts.
+The authored `formatVersion` remains `0.2.0`. Builds emit compiled `0.6.0`. Do not author compiled backends, derived sources or generated callouts.
 
 | Field                                                              | Meaning                                                                                           |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |

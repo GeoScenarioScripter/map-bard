@@ -93,7 +93,7 @@ describe('G2 built classic-script IIFE (build first; not a browser check)', () =
     expect(() =>
       api.createPlayer(
         // @ts-expect-error Intentional untrusted-input version mutation.
-        { ...specimen, compiledVersion: '0.4.0' },
+        { ...specimen, compiledVersion: '0.5.0' },
         map,
         view,
       ),

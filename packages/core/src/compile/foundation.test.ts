@@ -136,7 +136,7 @@ describe('V3 preflight', () => {
     ).toBe(true);
   });
 });
-describe('compiled 0.5.0 fixtures', () => {
+describe('compiled 0.6.0 fixtures', () => {
   it.each(['panel', 'panel-meshopt'])(
     'matches the exact %s binary and supports simultaneous bindings and mixed tiers',
     async (stem) => {
@@ -215,7 +215,7 @@ describe('compiled 0.5.0 fixtures', () => {
     const track = story.scenes[0]!.motion.layers[0]!;
     track.runtimeLayerId = 'missing';
     expect(CompiledSchema.safeParse(story).success).toBe(false);
-    for (const compiledVersion of ['0.4.0', '9.0.0'])
+    for (const compiledVersion of ['0.4.0', '0.5.0', '9.0.0'])
       expect(parseCompiled({ ...story, compiledVersion }).diagnostics[0]?.remedy).toMatch(
         /Rebuild/,
       );

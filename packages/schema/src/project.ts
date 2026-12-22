@@ -5,9 +5,10 @@ export const DESIGN_VERSION = '0.1.0' as const;
 /**
  * The player contract; 0.3.0 replaced step scenes with progress tracks, 0.4.0 added layer
  * backends, derived sources, height and width scales and the grow, morph and trail tracks.
- * 0.5.0 adds optional three layers, model metadata, particle reaches and phase.
+ * 0.5.0 added optional three layers, model metadata, particle reaches and phase.
+ * 0.6.0 adds optional comparison, chart and chapter data and split layout.
  */
-export const COMPILED_VERSION = '0.5.0' as const;
+export const COMPILED_VERSION = '0.6.0' as const;
 
 export const FeatureRefSchema = z
   .string()

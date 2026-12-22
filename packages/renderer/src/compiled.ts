@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import {
-  CompiledSchema,
+  parseCompiled,
   PublicationInputsSchema,
   RenderCompiledOptionsSchema,
   type Compiled,
@@ -468,8 +468,9 @@ export function renderCompiled(
   publication: PublicationInputs,
   options: RenderCompiledOptions = {},
 ): Result<CompiledBundle> {
+  const parsed = parseCompiled(compiled);
+  if (!parsed.ok) return parsed;
   if (
-    !CompiledSchema.safeParse(compiled).success ||
     !PublicationInputsSchema.safeParse(publication).success ||
     !RenderCompiledOptionsSchema.safeParse(options).success
   ) {

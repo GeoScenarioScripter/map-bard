@@ -133,7 +133,7 @@ describe('authored V3', () => {
   });
 });
 
-describe('compiled 0.5.0', () => {
+describe('compiled 0.6.0', () => {
   it('routes every compiled technique to one backend, deck.gl only for arcs and trips', () => {
     expect(Object.keys(TECHNIQUE_BACKENDS).sort()).toEqual([...COMPILED_TECHNIQUES].sort());
     expect(

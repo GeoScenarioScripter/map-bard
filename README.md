@@ -94,6 +94,6 @@ repeats those checks before publishing with the GitHub `npm` environment secret.
 
 MapBard 0.4.0 includes the V2 techniques planned for 0.3.0. They cover columns, normalized extrusions, change symbols, hexbins, arcs, trips and the optional deck.gl tier. See the [MapLibre gallery](fixtures/visual/gallery-maplibre/README.md), [deck.gl gallery](fixtures/visual/gallery-deck/README.md) and [migration flows](examples/projects/migration-flows/README.md).
 
-The five packages and authoring pack share version 0.4.0. V3 adds `flow-particles`, `model` and `phase` tracks. See the [three.js gallery](fixtures/visual/gallery-three/README.md). Authored files stay at 0.2.0. Compiled output advances from 0.4.0 to 0.5.0. Use a matching compiler and player, and rebuild older publications from their project files. Version 0.3.0 was an intermediate changelog step only.
+The five packages and authoring pack share version 0.4.0. V3 adds `flow-particles`, `model` and `phase` tracks. See the [three.js gallery](fixtures/visual/gallery-three/README.md). Authored files stay at 0.2.0. The 0.4.0 release emits compiled spec 0.5.0. This development branch emits 0.6.0. Use a matching compiler and player, and rebuild older publications from their project files. Version 0.3.0 was an intermediate changelog step only.
 
 See [current status](docs/STATUS.md), the [V3 plan](docs/m2-v3.md) and the [roadmap](docs/ROADMAP.md).

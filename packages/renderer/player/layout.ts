@@ -49,6 +49,7 @@ export function cameraPadding(
   viewport: { width: number; height: number },
   rail?: Rect,
   controls?: Rect,
+  linked = false,
 ): Padding {
   const frame = activeFrame(layout, viewport.width);
   const gutter = frame.gutter;
@@ -56,12 +57,20 @@ export function cameraPadding(
   const reserve = reservePixels(frame.reserve, viewport);
   padding[frame.reserve.edge] = Math.max(padding[frame.reserve.edge], reserve);
   if (rail && rail.right > rail.left && rail.bottom > rail.top) {
-    if (frame.rail === 'right')
+    // In a narrow desktop window a second column would consume the entire
+    // remaining map. Keep the rail above the map as in runtime/style.css.
+    if (
+      frame.rail === 'right' &&
+      !((linked || layout.template === 'chapter') && viewport.width <= 1000)
+    )
       padding.right = Math.max(padding.right, viewport.width - rail.left + gutter);
     else padding.top = Math.max(padding.top, rail.bottom + gutter);
   }
   if (
-    frame.reserve.edge === 'bottom' &&
+    (linked ||
+      layout.template === 'split' ||
+      layout.template === 'chapter' ||
+      frame.reserve.edge === 'bottom') &&
     controls &&
     controls.right > controls.left &&
     controls.bottom > controls.top
@@ -72,7 +81,10 @@ export function cameraPadding(
     ['left', 'right', viewport.width],
     ['top', 'bottom', viewport.height],
   ] as const) {
-    const excess = padding[low] + padding[high] + MIN_VIEW - size;
+    // Never reduce the linked-scene reserve to satisfy the preferred minimum.
+    // A short landscape viewport can have less than 120px free above the sheet.
+    const minimum = linked ? 2 : MIN_VIEW;
+    const excess = padding[low] + padding[high] + minimum - size;
     if (excess > 0) {
       const total = padding[low] + padding[high];
       padding[low] = Math.max(0, padding[low] - (excess * padding[low]) / total);

@@ -6,6 +6,43 @@ const desktop = { width: 1440, height: 900 };
 const phone = { width: 390, height: 844 };
 
 describe('cameraPadding', () => {
+  it('keeps linked panels below a compact rail and above wrapped credits', () => {
+    const sidecar = resolveLayout('sidecar');
+    const narrow = { width: 641, height: 844 };
+    const rail = { left: 464, right: 617, top: 24, bottom: 154 };
+    const controls = { left: 440, right: 641, top: 765, bottom: 844 };
+    expect(cameraPadding(sidecar, narrow, rail, controls, true)).toEqual({
+      left: 440,
+      top: 178,
+      bottom: 103,
+      right: 24,
+    });
+    expect(cameraPadding(resolveLayout('split'), narrow, rail, controls, true)).toEqual({
+      left: 321,
+      top: 178,
+      bottom: 103,
+      right: 24,
+    });
+    const wide = { width: 1440, height: 900 };
+    const rightRail = { left: 1136, top: 24, right: 1416, bottom: 220 };
+    expect(cameraPadding(sidecar, wide, rightRail, undefined, true)).toEqual({
+      left: 440,
+      top: 24,
+      bottom: 24,
+      right: 328,
+    });
+  });
+
+  it('does not grow a short linked map into the sheet or the legend', () => {
+    const short = { width: 600, height: 310 };
+    const rail = { left: 12, right: 588, top: 12, bottom: 80 };
+    const controls = { left: 12, right: 588, top: 149, bottom: 175 };
+    const padding = cameraPadding(resolveLayout('split'), short, rail, controls, true);
+    expect(padding.top).toBe(92);
+    expect(padding.bottom).toBe(173);
+    expect(short.height - padding.bottom - padding.top).toBeGreaterThan(0);
+  });
+
   it('reserves half the viewport width above 640px and a 42vh sheet through 640px', () => {
     const layout = resolveLayout('split');
     expect(cameraPadding(layout, desktop).left).toBe(720);

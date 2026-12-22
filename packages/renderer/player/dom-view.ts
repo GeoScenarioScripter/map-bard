@@ -7,6 +7,50 @@ export interface DomViewHosts {
   legends: HTMLElement;
 }
 
+/** One observer per player. The rail includes the legend, media and notice.
+ * Watch the containing controls since attribution can be replaced at runtime.
+ * The next frame separates layout reads from any writes made by the player.
+ */
+export function observeLayout(scenes: readonly HTMLElement[], refit: () => void) {
+  let scheduled: number | undefined;
+  const controlHeights = new Map<Element, number>();
+  const observer = new ResizeObserver((entries) => {
+    let changed = false;
+    for (const { target, contentRect } of entries) {
+      // Zoom continuously changes scale width. Only the bottom controls'
+      // combined height affects the map reserve.
+      if (controlHeights.has(target)) {
+        if (contentRect.height === controlHeights.get(target)) continue;
+        controlHeights.set(target, contentRect.height);
+      }
+      changed = true;
+    }
+    if (!changed) return;
+    if (scheduled !== undefined) return;
+    scheduled = requestAnimationFrame(() => {
+      scheduled = undefined;
+      refit();
+    });
+  });
+  document
+    .querySelectorAll('#map .maplibregl-ctrl-bottom-right, #map .maplibregl-ctrl-bottom-left')
+    .forEach((element) => {
+      controlHeights.set(element, element.getBoundingClientRect().height);
+      observer.observe(element);
+    });
+  const rail = document.querySelector('#mb-rail');
+  if (rail) observer.observe(rail);
+  for (const scene of scenes) {
+    scene
+      .querySelectorAll('.scene-card, .mb-chart')
+      .forEach((element) => observer.observe(element));
+  }
+  return () => {
+    observer.disconnect();
+    if (scheduled !== undefined) cancelAnimationFrame(scheduled);
+  };
+}
+
 export function sliderKeyValue(
   key: string,
   current: number,
@@ -31,6 +75,24 @@ export function sliderKeyValue(
 export function createDomView(hosts: DomViewHosts): SceneView {
   return {
     showScene(scene, mediaHtml, onControl, legendHtml = '') {
+      const root = document.documentElement;
+      if (scene.comparison || scene.chart) root.dataset.mbLinked = scene.id;
+      else delete root.dataset.mbLinked;
+      const card = hosts.scenes
+        .find((element) => element.dataset.sceneId === scene.id)
+        ?.querySelector<HTMLElement>('.scene-card');
+      // A new visit starts with the heading, even after scrolling a long chart.
+      if (
+        card &&
+        (scene.comparison ||
+          scene.chart ||
+          ['chapter', 'split'].includes(root.dataset.mbLayout ?? ''))
+      ) {
+        card.scrollTop = 0;
+        card.tabIndex = 0;
+        card.setAttribute('aria-label', scene.title);
+        card.setAttribute('role', 'region');
+      }
       hosts.scenes.forEach((element) =>
         element.classList.toggle('is-active', element.dataset.sceneId === scene.id),
       );
@@ -90,6 +152,8 @@ export function createDomView(hosts: DomViewHosts): SceneView {
         hosts.controls.appendChild(label);
       }
       return () => {
+        delete root.dataset.mbLinked;
+        card?.removeAttribute('tabindex');
         for (const remove of removeListeners) remove();
         hosts.controls.replaceChildren();
         hosts.legends.replaceChildren();

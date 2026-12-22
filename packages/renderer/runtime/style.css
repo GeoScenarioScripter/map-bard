@@ -765,3 +765,164 @@ h3 {
     transition: none;
   }
 }
+
+/* Projected scene surfaces only opt their own controls into pointer events. */
+#mb-compare {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+[data-mb-bookend] #mb-compare,
+[data-mb-chapter] #story > :not(.mb-chapter),
+[data-mb-chapter] :is(#map, #mb-compare, #mb-rail, #mb-motion-toggle) {
+  visibility: hidden;
+}
+
+/* Title stops occupy one viewport each. Switch the whole frame at the
+   midpoint so reverse and direct navigation show exactly the same title. */
+.mb-chapter {
+  height: 100vh;
+}
+.mb-chapter-panel {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: auto;
+  padding: clamp(24px, 9vw, 180px);
+  color: var(--mb-ink);
+  background: var(--mb-page);
+  pointer-events: auto;
+}
+.mb-chapter.is-active .mb-chapter-panel {
+  display: grid;
+  align-content: safe center;
+  justify-items: start;
+}
+.mb-chapter-panel p {
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: var(--mb-text-small);
+  border-top: 4px solid var(--mb-accent);
+  padding-top: 1em;
+  margin: 0;
+}
+.mb-chapter-panel h2 {
+  font-size: clamp(var(--mb-text-h1-min), 6vw, 5rem);
+  max-width: min(20ch, 100%);
+  overflow-wrap: anywhere;
+  line-height: 1.08;
+  margin: 0.45em 0 0.75em;
+  text-wrap: balance;
+}
+.mb-chapter-panel button {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid var(--mb-accent);
+  min-height: 44px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+.mb-chapter-panel button:focus-visible,
+.scene-card[tabindex]:focus-visible {
+  outline: 3px solid var(--mb-accent);
+  outline-offset: -3px;
+}
+
+@media (min-width: 641px) {
+  :is([data-mb-layout='split'], [data-mb-layout='chapter']) #story {
+    width: var(--mb-reserve);
+    padding: 0 var(--mb-gutter);
+    pointer-events: auto;
+    background: var(--mb-page);
+    border-right: 1px solid var(--mb-rule);
+  }
+  :is([data-mb-layout='split'], [data-mb-layout='chapter']) :is(.scene-card, .mb-intro-panel) {
+    background: none;
+    backdrop-filter: none;
+    border: 0;
+    padding: 0;
+    width: 100%;
+    overflow-wrap: anywhere;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  :is([data-mb-layout='split'], [data-mb-layout='chapter']) .scene-card h2::before {
+    content: '';
+    display: block;
+    width: 48px;
+    height: 4px;
+    margin-bottom: 16px;
+    background: var(--mb-accent);
+  }
+  [data-mb-linked][data-mb-layout='sidecar'] .scene-card {
+    max-height: calc(100vh - 2 * var(--mb-gutter));
+  }
+  :is([data-mb-layout='split'], [data-mb-layout='chapter']) .maplibregl-ctrl-bottom-left {
+    left: var(--mb-reserve);
+  }
+  :is([data-mb-layout='split'], [data-mb-layout='chapter'], [data-mb-linked]):not(
+      [data-mb-layout='full-bleed']
+    )
+    .maplibregl-ctrl-bottom-right {
+    left: calc(var(--mb-reserve) + 128px);
+  }
+  [data-mb-linked][data-mb-layout='full-bleed'] .maplibregl-ctrl-bottom-right {
+    bottom: var(--mb-reserve);
+  }
+  [data-mb-layout='split'] .mb-rail {
+    left: calc(var(--mb-reserve) + var(--mb-gutter));
+    width: auto;
+    max-height: 26vh;
+    flex-flow: row wrap;
+  }
+  [data-mb-layout='split'] .mb-rail > * {
+    flex: 1 1 210px;
+    min-width: 0;
+  }
+}
+@media (min-width: 641px) and (max-width: 1000px) {
+  :is([data-mb-layout='chapter'], [data-mb-linked]) .mb-rail {
+    left: calc(var(--mb-reserve) + var(--mb-gutter));
+    width: auto;
+    max-height: 26vh;
+  }
+  [data-mb-linked][data-mb-layout='full-bleed'] .mb-rail {
+    left: var(--mb-gutter);
+  }
+}
+[data-mb-linked] .mb-legend-host {
+  padding: 8px 12px;
+}
+[data-mb-linked] .mb-legend--sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+[data-mb-linked] .mb-legend--sizes h3 {
+  flex: 1 1 100px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  :is([data-mb-layout='split'], [data-mb-layout='chapter'], [data-mb-linked]) .scene-card {
+    padding: 10px 12px;
+    overflow-wrap: anywhere;
+  }
+  :is([data-mb-layout='split'], [data-mb-layout='chapter'], [data-mb-linked]) .scene-narration {
+    font-size: var(--mb-text-small);
+    line-height: 1.4;
+  }
+  [data-mb-linked] .scene-card h2 {
+    margin-bottom: 6px;
+  }
+  [data-mb-linked] .mb-rail:has(> #mb-basemap-notice) {
+    max-height: 26vh;
+  }
+}

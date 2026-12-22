@@ -23,6 +23,8 @@ export type ScaleInput = {
   domain?: [number, number];
   /** Graduated size: radius of the largest symbol, in CSS pixels. */
   maxRadius?: number;
+  /** A linked view needs an area scale from zero even for one distinct magnitude. */
+  zeroBasedSize?: boolean;
   /** Height: the largest value's height in metres; the compiler always supplies one. */
   maxHeightMeters?: number;
   /** Width: the largest value's width in CSS pixels. */
@@ -480,12 +482,16 @@ export function numericSizeScale(input: ScaleInput): {
     };
   const min = usable.reduce((value, entry) => Math.min(value, entry), Infinity),
     max = usable.reduce((value, entry) => Math.max(value, entry), -Infinity);
-  const domain: [number, number] = min === max ? [min, max] : [0, max];
+  const constant = min === max && (!input.zeroBasedSize || max === 0);
+  const domain: [number, number] = constant ? [min, max] : [0, max];
   const largest = input.maxRadius ?? DEFAULT_MAX_RADIUS;
-  // One distinct value draws at half the largest radius: there is nothing to compare it with.
-  const radiusRange: [number, number] =
-    min === max ? (max === 0 ? [0, 0] : [largest / 2, largest / 2]) : [0, largest];
-  const examples = min === max ? [max] : [0, max / 4, max];
+  // Ordinary maps retain the half-radius convention for one distinct positive value.
+  const radiusRange: [number, number] = constant
+    ? max === 0
+      ? [0, 0]
+      : [largest / 2, largest / 2]
+    : [0, largest];
+  const examples = constant ? [max] : [0, max / 4, max];
   return {
     scale: {
       ...base(input, resolvedCounts),
@@ -496,7 +502,7 @@ export function numericSizeScale(input: ScaleInput): {
       noDataRadius: 3,
       legend: examples.map((value) => ({
         value,
-        radius: min === max ? radiusRange[0] : largest * Math.sqrt(value / max),
+        radius: constant ? radiusRange[0] : largest * Math.sqrt(value / max),
         label: `${formatNumber(value)}${max === 0 ? ' (zero area)' : ''}`,
       })),
     },

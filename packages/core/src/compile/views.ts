@@ -19,6 +19,30 @@ export type ViewInput = {
   features: ReadonlyMap<string, readonly Feature[]>;
 };
 
+/** Combined scenes have one validated order shared by the panels and the chart. */
+export function viewLayerIds({
+  comparison,
+  chart,
+}: ValidatedProject['narrative']['scenes'][number]) {
+  return comparison?.panels.map((p) => p.layerId) ?? chart?.layerIds ?? [];
+}
+
+export function viewFilterDiagnostic(
+  sceneIndex: number,
+  layerIndex: number,
+  ids: Diagnostic['ids'],
+): Diagnostic {
+  return {
+    severity: 'error',
+    code: 'CAPABILITY_UNSUPPORTED',
+    artifact: 'narrative',
+    path: ['scenes', sceneIndex, 'layers', layerIndex, 'filter'],
+    ids,
+    message: 'Filtered views cannot guarantee matched targets.',
+    remedy: 'Remove the filter or use separate scenes.',
+  };
+}
+
 /** Resolve against checked layers/scales. Independent of the publication readiness gate. */
 export function resolveSceneViews({
   project,
@@ -28,7 +52,8 @@ export function resolveSceneViews({
   basemap,
   features,
 }: ViewInput): Result<Fields> {
-  const { comparison, chart, chapter } = project.narrative.scenes[sceneIndex]!;
+  const authored = project.narrative.scenes[sceneIndex]!;
+  const { comparison, chart, chapter } = authored;
   const value: Fields = chapter
     ? { chapter: { ...chapter, captureId: chapterCaptureId(scene.id) } }
     : {};
@@ -54,7 +79,7 @@ export function resolveSceneViews({
     ],
   });
   if (!comparison && !chart) return { ok: true, value, diagnostics };
-  const layerIds = comparison?.panels.map((p) => p.layerId) ?? chart!.layerIds;
+  const layerIds = viewLayerIds(authored);
   const view = comparison ? 'comparison' : 'chart';
   if (
     typeof basemap === 'string' ||
@@ -83,13 +108,10 @@ export function resolveSceneViews({
   for (const [index, layer] of scene.layers.entries()) {
     const ids = { layerId: layer.authoredLayerId, sourceId: layer.sourceId };
     if (layer.filter)
-      return fail(
-        'CAPABILITY_UNSUPPORTED',
-        ['layers', index, 'filter'],
-        'Filtered views cannot guarantee matched targets.',
-        'Remove the filter or use separate scenes.',
-        ids,
-      );
+      return {
+        ok: false,
+        diagnostics: [viewFilterDiagnostic(sceneIndex, index, { sceneId: scene.id, ...ids })],
+      };
     if (
       !layerIds.includes(layer.authoredLayerId) &&
       (layer.attribute || layer.scaleId || !['point', 'line', 'fill'].includes(layer.technique))

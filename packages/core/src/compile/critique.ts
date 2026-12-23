@@ -2,7 +2,7 @@ import type { Compiled, Diagnostic, ValidatedProject } from '@mapbard/schema';
 import { critique, type CriticFeature } from '@mapbard/knowledge';
 import { sourceFeatures } from './data.js';
 
-/** Run the static critic over a compiled project; findings are warnings and never block a build. */
+/** Run the static critic on resolved reader strings and source measurements. */
 export function critiqueProject(project: ValidatedProject, compiled: Compiled): Diagnostic[] {
   const features: Record<string, CriticFeature[]> = {};
   for (const resource of project.project.resources.data) {
@@ -10,5 +10,6 @@ export function critiqueProject(project: ValidatedProject, compiled: Compiled): 
     // Data problems were already reported by the compiler.
     features[resource.id] = sourceFeatures(project, resource, []);
   }
-  return critique({ compiled, features });
+  const input = { compiled, features, project };
+  return critique(input);
 }

@@ -1,3 +1,4 @@
+import { pairObservations } from './pairing.js';
 import {
   chapterCaptureId,
   type Compiled,
@@ -137,12 +138,10 @@ export function resolveSceneViews({
   }
 
   const series: Observations['series'] = [];
-  const stations = new Map<string, { identity: unknown; at: [number, number] }>();
   const labels = new Map<string, string>();
   const selected = new Set(chart?.featureIds);
   let scaleId: string | undefined;
-  let quantity: string | undefined;
-  let identityColumn: string | undefined;
+  let first: Parameters<typeof pairObservations>[1] | undefined;
   for (const [i, layerId] of layerIds.entries()) {
     const path = comparison ? ['comparison', 'panels', i, 'layerId'] : ['chart', 'layerIds', i];
     const layer = scene.layers.find((l) => l.authoredLayerId === layerId);
@@ -184,25 +183,15 @@ export function resolveSceneViews({
         ids,
       );
     const resource = project.project.resources.data.find((r) => r.id === sourceId)!;
-    const declaration = resource.attributes.find((a) => a.name === attribute)!;
-    const denominator = declaration.denominator;
-    const key = JSON.stringify([
-      attribute,
-      declaration.unit,
-      declaration.level,
-      denominator?.sourceId,
-      denominator?.attribute,
-      denominator?.unit,
-    ]);
-    if (quantity && quantity !== key)
-      return fail(
-        'MEASUREMENT_INCOMPATIBLE',
-        path,
-        'The quantity or denominator differs across observations.',
-        'Use the same attribute, unit, measurement level and denominator.',
-        ids,
-      );
-    quantity = key;
+    const current = { resource, attribute, features: features.get(sourceId) ?? [] };
+    if (first) {
+      const problem = pairObservations(project, first, current);
+      if (problem)
+        return fail(problem.code, path, problem.message, problem.remedy, {
+          ...ids,
+          featureId: problem.featureId,
+        });
+    } else first = current;
     const period =
       project.design.sharedScales
         .find((s) => s.id === scale.id)
@@ -221,17 +210,6 @@ export function resolveSceneViews({
         ids,
       );
 
-    const identifiers = resource.attributes.filter((a) => a.role === 'identifier');
-    const identifier = identifiers[0]?.name;
-    if (layerIds.length > 1 && (identifiers.length !== 1 || (i && identifier !== identityColumn)))
-      return fail(
-        'REFERENCE_AMBIGUOUS',
-        path,
-        'Source-scoped IDs cannot establish identity across observations.',
-        'Declare one common identifier attribute on every source.',
-        ids,
-      );
-    identityColumn = identifier;
     const labelAttribute = chart && 'labelAttribute' in chart ? chart.labelAttribute : undefined;
     if (
       labelAttribute &&
@@ -247,7 +225,6 @@ export function resolveSceneViews({
 
     const points: Observations['series'][number]['points'] = [];
     const matched = new Set<string>();
-    const identities = new Set<unknown>();
     if (!features.get(sourceId)?.length)
       return fail(
         'REFERENCE_MISSING',
@@ -276,43 +253,6 @@ export function resolveSceneViews({
           'Supply one point with an observed magnitude for each feature.',
           target,
         );
-      const identity = identifier ? properties[identifier] : undefined;
-      const previous = stations.get(featureId);
-      if (
-        layerIds.length > 1 &&
-        (identities.has(identity) ||
-          !(typeof identity === 'string'
-            ? identity.trim()
-            : typeof identity === 'number' && Number.isSafeInteger(identity)))
-      )
-        return fail(
-          'REFERENCE_AMBIGUOUS',
-          path,
-          'Missing or ambiguous identifier.',
-          'Use distinct nonempty identifier values within each source.',
-          target,
-        );
-      identities.add(identity);
-      if (i && !previous)
-        return fail(
-          'REFERENCE_MISSING',
-          path,
-          'Unpaired observation.',
-          'Match every feature ID across series.',
-          target,
-        );
-      if (
-        previous &&
-        (previous.identity !== identity || previous.at[0] !== at[0] || previous.at[1] !== at[1])
-      )
-        return fail(
-          'REFERENCE_AMBIGUOUS',
-          path,
-          'A repeated feature ID has conflicting identity or location.',
-          'Verify the identifier and coordinates in both sources.',
-          target,
-        );
-      stations.set(featureId, { identity, at });
       matched.add(featureId);
       if (chart && selected.has(featureId)) {
         const label =
@@ -340,15 +280,6 @@ export function resolveSceneViews({
           ['chart', 'featureIds', index],
           'Chart target is absent.',
           'Choose an observed feature present in all series.',
-          { ...ids, featureId },
-        );
-    for (const featureId of stations.keys())
-      if (!matched.has(featureId))
-        return fail(
-          'REFERENCE_MISSING',
-          path,
-          'Missing paired feature.',
-          'Match every feature ID across series.',
           { ...ids, featureId },
         );
     series.push({

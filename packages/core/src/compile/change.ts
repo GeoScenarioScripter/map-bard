@@ -1,3 +1,4 @@
+import { pairObservations } from './pairing.js';
 import { formatNumber, formatUnit, humanizeId } from '@mapbard/knowledge';
 import {
   CHANGE_SIGNS,
@@ -256,19 +257,6 @@ export const compileChange: TechniqueCompiler = (input) => {
     return { diagnostics };
   }
   const own = resource.attributes.find((entry) => entry.name === attribute);
-  const theirs = compared.attributes.find((entry) => entry.name === attribute);
-  if (own && (!theirs || theirs.unit !== own.unit)) {
-    fail(
-      'MEASUREMENT_INCOMPATIBLE',
-      [...path, 'compare', 'sourceId'],
-      theirs
-        ? `${attribute} is in ${theirs.unit ?? 'no unit'} in ${compared.id} but ${own.unit ?? 'no unit'} in ${resource.id}.`
-        : `Compared source ${compared.id} does not declare ${attribute}.`,
-      'Declare the attribute with the same unit in both sources.',
-      { sourceId: compared.id },
-    );
-    return { diagnostics };
-  }
   // Undeclared attributes are reported by the compiler's own encoding checks.
   if (!own) return { diagnostics };
   const drawn = drawnFeatures(input);
@@ -283,6 +271,19 @@ export const compileChange: TechniqueCompiler = (input) => {
       'Compare sources that share feature IDs, or filter the layer to the matched features.',
       { sourceId: compared.id, featureId: missing[0]! },
     );
+    return { diagnostics };
+  }
+  const problem = pairObservations(
+    context.project,
+    { resource: compared, attribute, features: context.featuresOf(compared.id) },
+    { resource, attribute, features: input.features },
+    drawn.map((f) => f.id),
+  );
+  if (problem) {
+    fail(problem.code, [...path, 'compare', 'sourceId'], problem.message, problem.remedy, {
+      sourceId: compared.id,
+      featureId: problem.featureId,
+    });
     return { diagnostics };
   }
   const values = new Map<string, ChangeValue>();

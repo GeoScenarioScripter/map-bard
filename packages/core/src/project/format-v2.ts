@@ -1,9 +1,16 @@
+import { calculateEvidence, verifyEvidence, stale } from '../evidence/calculate.js';
 import { readLocalModel, modelShapeError } from './model-input.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile, realpath, open, rename, rm, lstat } from 'node:fs/promises';
 import { extname } from 'node:path';
 import {
   CompiledSchema,
+  LockV3Schema,
+  ProjectV3Schema,
+  StoryV3Schema,
+  type ProjectV3,
+  type StoryV3,
+  type LockV3,
   LockV2Schema,
   ProjectV2Schema,
   StoryV2Schema,
@@ -60,6 +67,7 @@ function problem(
 function shapeError(
   artifact: Diagnostic['artifact'],
   issues: { path: (string | number)[]; message: string; code: string; keys?: string[] }[],
+  version: Version = '0.2.0',
 ): Result<never> {
   return {
     ok: false,
@@ -69,7 +77,7 @@ function shapeError(
         artifact,
         issue.code === 'unrecognized_keys' ? [...issue.path, issue.keys?.[0] ?? ''] : issue.path,
         issue.message,
-        'Correct the field to match format 0.2.',
+        'Correct the field to match format ' + version.slice(0, 3) + '.',
       ),
     ),
   };
@@ -91,10 +99,31 @@ export function parseProjectManifestV2(raw: unknown): Result<ProjectV2> {
   return { ok: false, diagnostics: invalid.diagnostics.map((d) => modelShapeError(d, raw)) };
 }
 
+export function parseProjectManifestV3(raw: unknown): Result<ProjectV3> {
+  if (!raw || typeof raw !== 'object' || !('formatVersion' in raw) || raw.formatVersion !== '0.3.0')
+    return problem(
+      'VERSION_UNSUPPORTED',
+      'project',
+      ['formatVersion'],
+      'Project format version is unsupported.',
+      'Use format 0.3 or migrate explicitly.',
+    );
+  const parsed = ProjectV3Schema.safeParse(raw);
+  if (parsed.success) return { ok: true, value: parsed.data, diagnostics: [] };
+  return {
+    ok: false,
+    diagnostics: shapeError('project', parsed.error.issues, '0.3.0').diagnostics.map((d) =>
+      modelShapeError(d, raw),
+    ),
+  };
+}
+
+type Version = '0.2.0' | '0.3.0';
+type Lock = LockV2 | LockV3;
 type Inputs = {
   root: string;
-  manifest: ProjectV2;
-  story: StoryV2;
+  manifest: ProjectV2 | ProjectV3;
+  story: StoryV2 | StoryV3;
   dataBytes: { id: string; bytes: Uint8Array }[];
   dataMap: Record<string, JsonValue>;
   assets: LoadedProject['resolvedAssets'];
@@ -104,7 +133,11 @@ type Inputs = {
   modelProfiles: NonNullable<LockV2['modelProfiles']>;
 };
 
-async function readInputs(root: string, proposed?: Uint8Array): Promise<Result<Inputs>> {
+async function readInputs(
+  root: string,
+  version: Version,
+  proposed?: Uint8Array,
+): Promise<Result<Inputs>> {
   let projectRoot: string;
   try {
     projectRoot = await realpath(root);
@@ -146,23 +179,24 @@ async function readInputs(root: string, proposed?: Uint8Array): Promise<Result<I
       'Repair mapbard.json and story.json.',
     );
   }
-  const manifestParse = parseProjectManifestV2(manifestRaw);
+  const manifestParse =
+    version === '0.3.0' ? parseProjectManifestV3(manifestRaw) : parseProjectManifestV2(manifestRaw);
   if (!manifestParse.ok) return manifestParse;
   if (
     !storyRaw ||
     typeof storyRaw !== 'object' ||
     !('formatVersion' in storyRaw) ||
-    storyRaw.formatVersion !== '0.2.0'
+    storyRaw.formatVersion !== version
   )
     return problem(
       'VERSION_UNSUPPORTED',
       'narrative',
       ['formatVersion'],
       'Story format version is unsupported.',
-      'Use a story.json with formatVersion 0.2.0.',
+      'Use a story.json with formatVersion ' + version + '.',
     );
-  const storyParse = StoryV2Schema.safeParse(storyRaw);
-  if (!storyParse.success) return shapeError('narrative', storyParse.error.issues);
+  const storyParse = (version === '0.3.0' ? StoryV3Schema : StoryV2Schema).safeParse(storyRaw);
+  if (!storyParse.success) return shapeError('narrative', storyParse.error.issues, version);
   const manifest = manifestParse.value;
   const story = storyParse.data;
   const declarations = manifest.resources.models ?? [];
@@ -349,16 +383,21 @@ async function readInputs(root: string, proposed?: Uint8Array): Promise<Result<I
   };
 }
 
-async function prepareLock(root: string, proposed?: Uint8Array): Promise<Result<LockV2>> {
-  const input = await readInputs(root, proposed);
+export async function prepareLock(
+  root: string,
+  version: Version,
+  proposed?: Uint8Array,
+): Promise<Result<Lock>> {
+  const schema = version === '0.3.0' ? LockV3Schema : LockV2Schema;
+  const input = await readInputs(root, version, proposed);
   if (!input.ok) return input;
   const { root: projectRoot, manifest, hashes, profiles, modelProfiles } = input.value;
-  let previous: LockV2 | undefined;
+  let previous: Lock | undefined;
   try {
     const raw: unknown = JSON.parse(
       await readFile(await existingProjectFile(projectRoot, 'mapbard.lock.json'), 'utf8'),
     );
-    if (raw && typeof raw === 'object' && 'lockVersion' in raw && raw.lockVersion !== '0.2.0')
+    if (raw && typeof raw === 'object' && 'lockVersion' in raw && raw.lockVersion !== version)
       return problem(
         'VERSION_UNSUPPORTED',
         'project',
@@ -366,19 +405,25 @@ async function prepareLock(root: string, proposed?: Uint8Array): Promise<Result<
         'Lockfile version is unsupported.',
         'Use a compatible MapBard version or migrate explicitly.',
       );
-    previous = LockV2Schema.parse(raw);
+    previous = schema.parse(raw);
   } catch {
     /* An absent or malformed lock is regenerated. */
   }
+  const calculated =
+    version === '0.3.0' ? calculateEvidence(normalize(input.value, 1, {})) : undefined;
+  if (calculated && !calculated.ok) return calculated;
   const changed =
     !previous ||
+    (previous.lockVersion === '0.3.0' &&
+      canonical(previous.calculations) !== canonical(calculated?.value)) ||
     canonical(previous.inputs) !== canonical(hashes) ||
     canonical(previous.modelProfiles ?? {}) !== canonical(modelProfiles) ||
     canonical(previous.profiles) !== canonical(profiles);
   // Parsed so keys follow the schema, as the compile record writes them; otherwise `lock` and
   // `build` reorder each other's output.
-  const lock: LockV2 = LockV2Schema.parse({
-    lockVersion: '0.2.0',
+  const lock: Lock = schema.parse({
+    lockVersion: version,
+    ...(calculated ? { calculations: calculated.value } : {}),
     projectId: manifest.id,
     revision: previous ? previous.revision + (changed ? 1 : 0) : 1,
     inputs: hashes,
@@ -394,10 +439,10 @@ export async function prepareResourceRegistration(
   root: string,
   manifest: string,
 ): Promise<Result<LockV2>> {
-  return prepareLock(root, encoder.encode(manifest));
+  return prepareLock(root, '0.2.0', encoder.encode(manifest)) as Promise<Result<LockV2>>;
 }
 
-async function writeLock(root: string, lock: LockV2, expected?: Buffer): Promise<Result<LockV2>> {
+async function writeLock(root: string, lock: Lock, expected?: Buffer): Promise<Result<Lock>> {
   const target = `${root}/mapbard.lock.json`;
   const stage = `${root}/.mapbard-lock-${randomUUID()}`;
   let created = false;
@@ -446,7 +491,10 @@ async function writeLock(root: string, lock: LockV2, expected?: Buffer): Promise
 
 /** Refresh only CLI-owned derived state. Authored files are never rewritten. */
 export async function refreshProjectLock(root: string): Promise<Result<LockV2>> {
-  const prepared = await prepareLock(root);
+  return refreshLock(root, '0.2.0') as Promise<Result<LockV2>>;
+}
+export async function refreshLock(root: string, version: Version): Promise<Result<Lock>> {
+  const prepared = await prepareLock(root, version);
   if (!prepared.ok) return prepared;
   const written = await writeLock(root, prepared.value);
   return written.ok ? prepared : written;
@@ -454,16 +502,16 @@ export async function refreshProjectLock(root: string): Promise<Result<LockV2>> 
 
 /** Validate lock freshness before adapting 0.2 to the existing compiler core. */
 export async function loadProjectV2(root: string): Promise<Result<LoadedProject>> {
-  const input = await readInputs(root);
+  return loadLocked(root, '0.2.0');
+}
+export async function loadLocked(root: string, version: Version): Promise<Result<LoadedProject>> {
+  const input = await readInputs(root, version);
   if (!input.ok) return input;
   const {
     root: projectRoot,
     manifest,
     story,
     hashes,
-    dataBytes,
-    dataMap,
-    assets,
     profiles,
     models,
     modelProfiles,
@@ -486,7 +534,7 @@ export async function loadProjectV2(root: string): Promise<Result<LoadedProject>
     rawLock &&
     typeof rawLock === 'object' &&
     'lockVersion' in rawLock &&
-    rawLock.lockVersion !== '0.2.0'
+    rawLock.lockVersion !== version
   )
     return problem(
       'VERSION_UNSUPPORTED',
@@ -495,9 +543,21 @@ export async function loadProjectV2(root: string): Promise<Result<LoadedProject>
       'Lockfile version is unsupported.',
       'Use a compatible MapBard version or migrate explicitly.',
     );
-  const parsed = LockV2Schema.safeParse(rawLock);
-  if (!parsed.success) return shapeError('project', parsed.error.issues);
+  const parsed = (version === '0.3.0' ? LockV3Schema : LockV2Schema).safeParse(rawLock);
+  if (!parsed.success)
+    return parsed.error.issues.some((i) => i.path[0] === 'calculations')
+      ? { ok: false, diagnostics: [stale()] }
+      : shapeError('project', parsed.error.issues, version);
   const lock = parsed.data;
+  const loaded = normalize(
+    input.value,
+    lock.revision,
+    lock.lockVersion === '0.3.0' ? lock.calculations : {},
+  );
+  if (loaded.authoredEvidence) {
+    const verified = verifyEvidence(loaded);
+    if (!verified.ok) return verified;
+  }
   const indexed = new Map(lock.inputs.resources.map((r) => [r.id, r.sha256]));
   for (const [index, model] of models.entries()) {
     const assetId = model.resource.id;
@@ -563,10 +623,33 @@ export async function loadProjectV2(root: string): Promise<Result<LoadedProject>
         );
   }
   if (missing.length) return { ok: false, diagnostics: missing };
+  const checked = validateProject(loaded);
+  return checked.ok
+    ? { ...checked, diagnostics: [...input.diagnostics, ...checked.diagnostics] }
+    : checked;
+}
+
+function normalize(
+  input: Inputs,
+  revision: number,
+  results: LockV3['calculations'],
+): LoadedProject {
+  const {
+    root: projectRoot,
+    manifest,
+    story,
+    hashes,
+    dataBytes,
+    dataMap,
+    assets,
+    profiles,
+    models,
+  } = input;
+
   const oldProject: LoadedProject['project'] = {
     projectVersion: '0.1.0',
     id: manifest.id,
-    revision: lock.revision,
+    revision,
     artifacts: { narrative: 'story.json', design: 'story.json' },
     resources: {
       data: manifest.resources.data.map((r) => ({
@@ -612,7 +695,12 @@ export async function loadProjectV2(root: string): Promise<Result<LoadedProject>
       ...(r.at ? { location: r.at } : {}),
     })),
     scenes: story.scenes.map((scene) => ({
-      ...omitKeys(scene, ['annotations', 'layers', 'motion']),
+      ...omitKeys(scene as StoryV3['scenes'][number], [
+        'annotations',
+        'layers',
+        'motion',
+        'scenario',
+      ]),
       content: scene.content ?? {},
       discourse: scene.discourse ?? {
         narrativeRole: 'develop',
@@ -647,7 +735,18 @@ export async function loadProjectV2(root: string): Promise<Result<LoadedProject>
     dataBytes,
     resolvedAssets: assets,
     ...(models.length ? { models } : {}),
-    authoredFormat: '0.2.0',
+    authoredFormat: manifest.formatVersion,
+    ...(story.formatVersion === '0.3.0'
+      ? {
+          authoredEvidence: {
+            calculations: story.calculations ?? [],
+            results,
+            scenarios: Object.fromEntries(
+              story.scenes.flatMap((s) => (s.scenario ? [[s.id, s.scenario]] : [])),
+            ),
+          },
+        }
+      : {}),
     authoredBasemap: manifest.basemap,
     authoredMotion: {
       ...(manifest.motion ? { story: manifest.motion } : {}),
@@ -658,17 +757,14 @@ export async function loadProjectV2(root: string): Promise<Result<LoadedProject>
     },
     input: {
       projectId: manifest.id,
-      revision: lock.revision,
+      revision,
       manifestSha256: hashes.manifestSha256,
       narrativeSha256: hashes.storySha256,
       designSha256: hashes.storySha256,
       resources: hashes.resources,
     },
   };
-  const checked = validateProject(loaded);
-  return checked.ok
-    ? { ...checked, diagnostics: [...input.diagnostics, ...checked.diagnostics] }
-    : checked;
+  return loaded;
 }
 
 /** Record successful compilation after a fresh load and compile. */
@@ -676,11 +772,18 @@ export async function recordProjectCompilation(
   root: string,
   compiled: Compiled,
 ): Promise<Result<LockV2>> {
-  const loaded = await loadProjectV2(root);
+  return recordCompilation(root, compiled, '0.2.0') as Promise<Result<LockV2>>;
+}
+export async function recordCompilation(
+  root: string,
+  compiled: Compiled,
+  version: Version,
+): Promise<Result<Lock>> {
+  const loaded = await loadLocked(root, version);
   if (!loaded.ok) return loaded;
   if (
     !CompiledSchema.safeParse(compiled).success ||
-    compiled.contractVersions.project !== '0.2.0' ||
+    compiled.contractVersions.project !== version ||
     canonical(compiled.input) !== canonical(loaded.value.input)
   )
     return problem(
@@ -692,10 +795,12 @@ export async function recordProjectCompilation(
     );
   const projectRoot = loaded.value.root;
   let original: Buffer;
-  let lock: LockV2;
+  let lock: Lock;
   try {
     original = await readFile(await existingProjectFile(projectRoot, 'mapbard.lock.json'));
-    lock = LockV2Schema.parse(JSON.parse(original.toString('utf8')));
+    lock = (version === '0.3.0' ? LockV3Schema : LockV2Schema).parse(
+      JSON.parse(original.toString('utf8')),
+    );
   } catch {
     return problem(
       'INPUT_STALE',
@@ -708,6 +813,8 @@ export async function recordProjectCompilation(
   const { projectId, revision, manifestSha256, narrativeSha256, resources } = compiled.input;
   if (
     lock.projectId !== projectId ||
+    (lock.lockVersion === '0.3.0' &&
+      canonical(lock.calculations) !== canonical(loaded.value.authoredEvidence?.results)) ||
     lock.revision !== revision ||
     canonical(lock.inputs) !==
       canonical({ manifestSha256, storySha256: narrativeSha256, resources })

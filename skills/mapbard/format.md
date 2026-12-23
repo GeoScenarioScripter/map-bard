@@ -19,11 +19,15 @@ In `story.json`, each scene needs an `id`, `title`, `narration`, `layers`, `came
 
 Add the scene to `scenes`; keep `formatVersion: "0.2.0"` and `sharedScales: []` at the story root. The example is a location depiction, so it makes no claim about an attribute value. For values, bind a supported encoding and declare the attribute's real unit. Use a shared equal-interval color scale when comparing that quantity across scenes.
 
-Design fields are optional; omitted ones come from the theme. In `mapbard.json`, `theme` (`preset` plus single-token overrides), `layout` (`sidecar`, `overlay-cards` or `full-bleed`) and the basemap appearance (`tint`, `labels`, `terrain` with `exaggeration` and `hillshade`, `sky`, `projection`) shape the page; see [layout](layout.md). Layers without a data-driven or authored colour take context colours from the theme. On a size encoding or shared size scale, `maxRadius` (4–48 px, default 16) sets the largest symbol. Each scene annotation (`id`, `text`, `at`, and a `free` or `features` target) becomes a callout; earlier annotations win when space runs out. A scene's optional `motion` adds camera moves and layer and callout tracks; see [motion](motion.md). Run `mapbard capabilities` for the accepted themes, layouts, presets, modes and easings.
+Design fields are optional; omitted ones come from the theme. In `mapbard.json`, `theme` (`preset` plus single-token overrides), `layout` (`sidecar`, `overlay-cards`, `full-bleed`, `split` or `chapter`) and the basemap appearance (`tint`, `labels`, `terrain` with `exaggeration` and `hillshade`, `sky`, `projection`) shape the page; see [layout](layout.md). Layers without a data-driven or authored colour take context colours from the theme. On a size encoding or shared size scale, `maxRadius` (4–48 px, default 16) sets the largest symbol. Each scene annotation (`id`, `text`, `at`, and a `free` or `features` target) becomes a callout; earlier annotations win when space runs out. A scene's optional `motion` adds camera moves and layer and callout tracks; see [motion](motion.md). Run `mapbard capabilities` for the accepted themes, layouts, presets, modes and easings.
 
 After any authored file or registered resource changes, run `mapbard lock` before `mapbard check`. `mapbard build` refreshes the lock automatically, then compiles and publishes. An `INPUT_STALE` diagnostic from `check` means the lock no longer matches the authored inputs; inspect the edit before refreshing it.
 
-## 3D, comparison and flow fields (CLI 0.4.0)
+## Linked views and chapters
+
+A scene can include `comparison`, `chart` or both. Reference the scene's graduated-symbol layers in `comparison.panels` and `chart.layerIds`. Use `sharedScales` at the story root for multiple series. See the [complete two-day example](references/linked-views.md). A layer's `compare` block belongs to the separate `change` technique. Use `scene.chapter` only with the [chapter layout](layout.md).
+
+## 3D, change and flow fields
 
 The authored `formatVersion` remains `0.2.0`. Builds emit compiled `0.6.0`. Do not author compiled backends, derived sources or generated callouts.
 

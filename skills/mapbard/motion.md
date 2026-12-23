@@ -1,5 +1,7 @@
 # Motion
 
+Keep [comparison and chart scenes](references/linked-views.md) static. Hold the camera at zero pitch, with no layer tracks. Put any animated approach in an earlier scene. Dragging the divider changes the visible share of each observation without advancing story time.
+
 Motion is optional. Without it each camera holds still and each card rests for one viewport of scroll. Add motion when movement carries part of the claim: where a place sits in its region, the course of a river, or which feature a comparison is about. Decoration that the narration does not need slows the reader and costs frame time.
 
 ## Scene motion

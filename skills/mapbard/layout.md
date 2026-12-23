@@ -9,8 +9,14 @@ Set `layout` in `mapbard.json`. Every template turns into a bottom sheet on phon
 | `sidecar`       | A 440 px story column on the left; the map fills the rest       | The default; long narration, media, several scenes                  |
 | `overlay-cards` | 400 px cards float over the map on the left                     | Short narration and a map that should feel continuous               |
 | `full-bleed`    | A caption at the bottom (a third of the screen); map everywhere | Few words per scene and wide subjects; the map is most of the story |
+| `split`         | Story on the left half, map on the right                        | A wide chart needs space beside the map                             |
+| `chapter`       | A title stop before each act, with sidecar data scenes          | Readers need an introduction to a group of scenes                   |
 
-Legends, media and map controls sit in a rail on the right (desktop) or top (phone). Keep phone narration short: `TEXT_OVERFLOW_LIKELY` warns when a scene's narration would scroll inside the phone sheet. Tighten the words or split the scene; never drop a value, date or qualification to fit.
+`split` divides the page. To show two maps inside the map area, add a [synchronized comparison](references/linked-views.md). Check that each pane still fits the subject just above the phone breakpoint.
+
+For `chapter`, put `"chapter": {"title": "Potomac gauges"}` on the first scene in `story.json` and on each later scene that begins an act. Keep each scene's own title and map. Reserve `chapter:<sceneId>` for title captures. Remove the markers when changing layouts.
+
+Legends, media and map controls sit in a rail on the right on most desktops, and across the top for split and phones. Keep phone narration short: `TEXT_OVERFLOW_LIKELY` warns when narration or chart content may need to scroll inside the phone sheet. Tighten the words or split the scene; never drop a value, date or qualification to fit.
 
 ## Themes
 

@@ -255,6 +255,21 @@ async function synced(page) {
     assert.equal((await selection(page)).panelId, panel.id);
     await page.keyboard.press('Escape');
   }
+  // Wait for both the layout and the peer map. Idle checks the actual map
+  // projections at every station, while aligned checks the displayed marks.
+  const before = page.viewportSize();
+  const width = first.panels[0].bounds.width;
+  await page.setViewportSize({ ...before, width: before.width - 28 });
+  await page.waitForFunction(
+    (width) => globalThis.MapBardStory.panels()[0]?.bounds.width < width,
+    width,
+  );
+  await idle(page);
+  await aligned();
+  await visit(page, 'slope');
+  await page.setViewportSize(before);
+  await visit(page, 'synced');
+  assert(Math.abs((await aligned()) - original) < 1);
 }
 
 async function cycles(page, t) {

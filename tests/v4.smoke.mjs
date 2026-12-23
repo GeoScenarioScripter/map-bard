@@ -131,6 +131,7 @@ async function swipe(page, phone) {
         const box = el.getBoundingClientRect();
         const grip = globalThis.getComputedStyle(el, '::after');
         const x = box.left + parseFloat(grip.left);
+        const middle = x + parseFloat(grip.width) / 2;
         const map = globalThis.MapBardStory.panels()[0].bounds;
         return (
           globalThis.getComputedStyle(el).outlineStyle === 'none' &&
@@ -138,7 +139,8 @@ async function swipe(page, phone) {
           parseFloat(grip.outlineWidth) > 0 &&
           x >= map.x &&
           x + parseFloat(grip.width) <= map.x + map.width &&
-          globalThis.document.elementFromPoint(x + 17, box.bottom - 25) === el
+          grip.content.includes('Drag') &&
+          globalThis.document.elementFromPoint(middle, box.bottom - 25) === el
         );
       }),
       'only the grip should show focus, stay on the map and accept input at both endpoints',

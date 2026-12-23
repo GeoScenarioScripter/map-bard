@@ -158,7 +158,9 @@ export function mountComparison(ctx: FeatureContext): MountedComparison {
     });
     // Keep the grip and its focus outline inside the free map even at the
     // endpoints. The line and picking boundary stay at the true fraction.
-    const edge = Math.min(22, width / 2);
+    const gripWidth = Math.min(96, Math.max(0, width - 12));
+    divider.style.setProperty('--mb-grip-width', gripWidth + 'px');
+    const edge = Math.min(gripWidth / 2 + 6, width / 2);
     const offset =
       Math.max(0, edge - width * fraction) - Math.max(0, edge - width * (1 - fraction));
     divider.style.setProperty('--mb-grip-offset', offset + 'px');

@@ -93,27 +93,30 @@
 .mb-divider::before {
   content: '';
   position: absolute;
-  left: 21px;
+  left: 20px;
   top: 0;
   bottom: 0;
-  width: 2px;
+  width: 4px;
   background: var(--mb-ink);
-  box-shadow: 0 0 0 1px var(--mb-page);
+  box-shadow: 0 0 0 2px var(--mb-page);
+  pointer-events: none;
 }
 .mb-divider::after {
-  content: '↔';
+  content: '←  Drag  →';
   position: absolute;
   bottom: 8px;
-  left: calc(5px + var(--mb-grip-offset, 0px));
-  width: 34px;
-  height: 34px;
-  line-height: 34px;
-  border-radius: 50%;
+  left: calc(50% - var(--mb-grip-width) / 2 + var(--mb-grip-offset));
+  width: var(--mb-grip-width);
+  height: 38px;
+  font: 700 15px/38px var(--mb-body);
+  white-space: pre;
+  border-radius: 20px;
   background: var(--mb-ink);
   color: var(--mb-page);
   text-align: center;
-  font-size: 20px;
-  box-shadow: 0 0 0 1px var(--mb-page);
+  box-shadow:
+    0 0 0 2px var(--mb-page),
+    0 2px 8px #0003;
 }
 .mb-pane:focus-visible,
 .mb-reset:focus-visible,

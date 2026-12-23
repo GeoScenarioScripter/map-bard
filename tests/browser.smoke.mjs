@@ -231,6 +231,14 @@ test(
         await seek('inspect-gauges');
         assert.equal(await page.locator('.mb-chart-row').count(), 3);
         assert.equal(await page.locator('.mb-divider').getAttribute('aria-valuenow'), '50');
+        const card = page.locator('[data-scene-id="inspect-gauges"] .scene-card');
+        const scrollRange = await card.evaluate(async (el) => {
+          await globalThis.document.fonts.ready;
+          return el.scrollHeight - el.clientHeight;
+        });
+        if (mode === 'offline')
+          assert.equal(scrollRange, 0, 'desktop chart fits without a scrollbar');
+        else assert(scrollRange > 0, 'phone card must scroll to the station qualifications');
         assert.equal(await page.evaluate(() => globalThis.MapBardStory.selection()), null);
         // Click each reading for the hidden date. Its station must be marked on the visible one.
         await page.evaluate((n) => globalThis.MapBardStory.setFraction(n), fraction);

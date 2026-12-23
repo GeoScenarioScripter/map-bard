@@ -869,6 +869,9 @@ h3 {
   }
   [data-mb-linked][data-mb-layout='sidecar'] .scene-card {
     max-height: calc(100vh - 2 * var(--mb-gutter));
+    /* Allow for fractional line boxes on the last chart note without
+       creating a one-pixel scroll range. Short viewports still scroll. */
+    padding-block: 2px;
   }
   :is([data-mb-layout='split'], [data-mb-layout='chapter']) .maplibregl-ctrl-bottom-left {
     left: var(--mb-reserve);

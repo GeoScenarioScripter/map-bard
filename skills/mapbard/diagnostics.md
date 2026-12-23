@@ -1,6 +1,6 @@
 # Diagnostics
 
-`mapbard --json check` returns `{ok, command, cliVersion, diagnostics, result, truncated}`. `truncated` is true when `--limit` cut the diagnostics or a result list; raise the limit to see the rest. Each diagnostic includes a code, artifact, path, IDs when relevant, message, severity, and remedy. Errors give exit code 1; invalid CLI usage gives 2; internal failures give 3. Warnings never change the exit code unless `--fail-on-warnings` is set. Read the specific remedy before changing authored content.
+`mapbard --json check` returns `{ok, command, cliVersion, diagnostics, result, truncated}`. `truncated` is true when `--limit` cut the diagnostics or a result list; raise the limit to see the rest. Each diagnostic includes a code, artifact, path, IDs when relevant, message, severity, and remedy. Errors give exit code 1; invalid CLI usage gives 2; internal failures give 3. Warnings never change the exit code unless promoted to errors. Read the specific remedy before changing authored content.
 
 ## Project and compiler errors
 
@@ -35,9 +35,23 @@
 - `BUDGET_EXCEEDED` blocks a story above 50,000 particle slots. Increase `spacingAtMaxPx` across linked layers or shorten the path. This is separate from publication size warnings.
 - `CAPABILITY_UNSUPPORTED` can flag a globe projection, unsupported GLB content, a particle filter, stagger or a phase track on a static model. See [particles](references/flow-particles.md), [models](references/model.md) and [motion](motion.md).
 
-## Critic warnings (`check` and `build`)
+<!-- mapbard:begin evidence -->
 
-The critic reads the compiled story the way a reader would. Its findings are warnings: fix them unless you can say why the reader is not misled.
+## Numerical claims
+
+See [evidence bindings](references/evidence-bindings.md) for stale calculations, unresolved fields, unsupported measurements and literal numbers. `check --mode evidence-only` includes calculation and number checks.
+
+<!-- mapbard:end evidence -->
+
+<!-- mapbard:begin static -->
+
+## Static critic (`check` and `build`)
+
+`check --mode static` includes evidence and cartographic checks. For 0.3.0 scenes, describe the intended relationship, process or mechanism in `scenario`. Use `mapbard schema story.json` for fields. `DENOMINATOR_ARITHMETIC_MISMATCH` blocks publication. Verify that the polygon rate equals numerator divided by positive denominator times multiplier for the same feature, with documented units. Address each warning or document why the presentation remains sound.
+
+- `NARRATIVE_COMPARISON_UNENCODED` or `RELATIONSHIP_UNENCODED` calls for comparison views, shared scales or evidence matching the stated relationship.
+- For `PROCESS_EVIDENCE_INSUFFICIENT`, verify timestamps and coverage or label the motion illustrative. For `QUALIFICATION_OMITTED`, retain limits and avoid causal claims based on observational data.
+- For `RANK_UNCERTAINTY_OVERLAP`, report the plausible range. For `AGENCY_CONTROLS_MISSING`, match reader agency to working controls. For `SPATIAL_EXTENT_DISCONNECTED`, check the scene camera, filters and feature locations.
 
 | Code                       | Meaning and remedy                                                                                                                                          |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -52,17 +66,23 @@ The critic reads the compiled story the way a reader would. Its findings are war
 | `PARTICLE_PATH_DETAIL`     | Above zoom 11 verify the line against the basemap or use more detailed geometry.                                                                            |
 | `ENCODING_AREA_DISTORTED`  | Web Mercator hexbin ground areas vary by over 10% across the latitude span. Narrow the region or split it into scenes                                       |
 
+<!-- mapbard:end static -->
+
 ## Linked views and chapters
 
 Use the reported scene and layer IDs to trace the [view](references/linked-views.md) back to each source.
 
 - `REFERENCE_MISSING` can mean an unpaired feature, missing chart label, or absent opening chapter. Check all feature IDs across series and any explicit label keys. `ID_DUPLICATE` can flag a repeated panel, layer reference, row or reserved title capture ID.
 - For `REFERENCE_AMBIGUOUS`, verify one common identifier attribute and matching locations. Check for repeated sources, unassigned thematic layers or chart layers out of panel order.
-- For `SCALE_INCONSISTENT` check every size-scale member. For `MEASUREMENT_INCOMPATIBLE` compare attribute names, levels, units and denominators.
+- Check every size-scale member. For `MEASUREMENT_INCOMPATIBLE` compare attribute names, levels, units and denominators.
 - For `VALUE_INVALID` check for missing or negative magnitudes, conflicting row names or period labels, or chapter markers in another layout.
 - For `CAPABILITY_UNSUPPORTED` check the camera, layers, filters and controls. Synchronized maps and small multiples also need local flat context without anchored annotations or media.
 
+<!-- mapbard:begin visual -->
+
 ## Visual checks (`check --visual`)
+
+`check` defaults to `--mode full`. Only full mode allows `--visual`. `mapbard audit --visual --json` also runs the offline check and records `passed`, `failed` or `not-run` in `result.visual`. Check `ok` and `diagnostics` even if the project could not compile. Each bound scene adds an `evidence` frame at midpoint per viewport. Verify dialog containment, Escape dismissal and focus return.
 
 `mapbard check --visual [--network offline|stub|live|unavailable] [--update] [--frames] [--fail-on-warnings]` runs `check`, builds into `.mapbard-visual/build/` (offline by default) and opens the story in headless Chromium. It captures each scene at p = 0, 0.5 and 1 at desktop (1440 × 900) and phone (390 × 844) sizes and samples every 0.05 along each moving camera track. The result counts captures, sweep samples, findings by phase, errors and warnings; `report.json` and `contact-sheet.png` land in `.mapbard-visual/captures/`. Captures leave authored files and the lockfile unchanged.
 
@@ -74,7 +94,7 @@ Check chapter `title` frames. At scene midpoint, swipe captures cover 0%, 50% an
 | `VISUAL_RUNTIME`         | A console or page error, an offline request, a missing basemap notice, a blank map with every tile host down, or a map that never went idle. Open the build in a browser and fix the reported cause; a blank map needs local context layers                                                                       |
 | `VISUAL_GOLDEN_MISMATCH` | Offline captures differ from the project's `goldens/` beyond the tolerance. Open the diff image; if the change is intended, run `check --visual --update` and commit `goldens/`. Goldens from another OS give one warning that never gates                                                                        |
 | `VISUAL_BROWSER_MISSING` | No headless Chromium. Install Google Chrome, run `npx playwright install chromium`, or set `MAPBARD_CHROME_PATH`. `mapbard capabilities` reports whether visual checks can run                                                                                                                                    |
-| `BUDGET_EXCEEDED`        | JavaScript size warning from `build` or `check --visual`. The gzip limits are 450 KiB for core, 400 KiB each for deck.gl, comparison and charts, 200 KiB for three.js and 1,200 KiB for core with all tiers. `compiled-models.js` counts as data.                                                                 |
+| `BUDGET_EXCEEDED`        | JavaScript size warning from `build` or `check --visual`. The gzip limits are 450 KiB for core, 400 KiB each for deck.gl, comparison and charts, 15 KiB for the evidence script, 200 KiB for three.js and 1,200 KiB for core with all tiers. `compiled-models.js` counts as data.                                 |
 
 The contact sheet is advisory: look at it for crowded scenes, unreadable legends and weak framing that geometry checks cannot see, but act on diagnostics, not on taste. Run one `check --visual` at a time; parallel runs can make the map miss its idle timeout.
 
@@ -83,3 +103,5 @@ The contact sheet is advisory: look at it for crowded scenes, unreadable legends
 An offline build that removes an online basemap or terrain reports `CAPABILITY_UNSUPPORTED` as a warning. Keep local context visible. A live idle timeout remains a failed sample even if the screenshot looks complete; check tile availability and playback independently. Offline success does not establish terrain contact or live performance.
 
 After fixing an authored file, refresh the lock and check again. A successful `check` validates the project and compiler inputs; `check --visual` confirms the layout; inspect a preview to confirm the page actually communicates the intended claim.
+
+<!-- mapbard:end visual -->

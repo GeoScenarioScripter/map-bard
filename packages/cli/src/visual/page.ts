@@ -16,6 +16,8 @@ type Story = {
   selection?(): Position['selection'] | null;
   panels?(): Panel[];
   whenIdle(): Promise<void>;
+  openEvidence(id: string, surface: string): void;
+  closeEvidence(): void;
   progress(): { sceneId: string; p: number } | undefined;
   symbols?(): {
     layerId: string;
@@ -208,4 +210,57 @@ export function shownProgress(): { sceneId: string; p: number } | undefined {
 /** Opt in to the capture-only seek before the story starts. */
 export function enableCapture(): void {
   (window as unknown as { MAPBARD_CAPTURE: boolean }).MAPBARD_CAPTURE = true;
+}
+
+/** Pick a rendered chip from this scene only. Some annotations fade with progress. */
+export function openEvidence(targets: { calculationId: string; surface: string }[]) {
+  const story = (window as unknown as { MapBardStory: Story }).MapBardStory;
+  const chips = [
+    ...document.querySelectorAll<HTMLElement>(
+      '.scene.is-active .mb-evidence-chip, .mb-callout .mb-evidence-chip, #legends .mb-evidence-chip',
+    ),
+  ];
+  const target = targets.find(({ calculationId, surface }) =>
+    chips.some(
+      (chip) =>
+        chip.dataset.calculationId === calculationId &&
+        chip.dataset.surface === surface &&
+        chip.getClientRects().length &&
+        getComputedStyle(chip).visibility === 'visible',
+    ),
+  );
+  if (!target) throw Error('No visible evidence chip for this scene');
+  story.openEvidence(target.calculationId, target.surface);
+  const dialog = document.querySelector('dialog.mb-evidence-popover[open]');
+  const trigger = chips.find((chip) => chip.getAttribute('aria-expanded') === 'true');
+  if (
+    !dialog ||
+    trigger?.dataset.calculationId !== target.calculationId ||
+    trigger.dataset.surface !== target.surface ||
+    !dialog.contains(document.activeElement)
+  )
+    throw Error('Evidence dialog failed to open or receive focus');
+  const box = dialog.getBoundingClientRect();
+  return {
+    ...target,
+    contained:
+      box.width > 0 &&
+      box.height > 0 &&
+      box.left >= 0 &&
+      box.top >= 0 &&
+      box.right <= innerWidth &&
+      box.bottom <= innerHeight,
+  };
+}
+
+export function evidenceDismissed(target: { calculationId: string; surface: string }) {
+  const active = document.activeElement;
+  const closed =
+    !document.querySelector('dialog.mb-evidence-popover[open]') &&
+    active instanceof HTMLButtonElement &&
+    active.matches('.mb-evidence-chip[aria-expanded="false"]') &&
+    active.dataset.calculationId === target.calculationId &&
+    active.dataset.surface === target.surface;
+  (window as unknown as { MapBardStory: Story }).MapBardStory.closeEvidence();
+  return closed;
 }

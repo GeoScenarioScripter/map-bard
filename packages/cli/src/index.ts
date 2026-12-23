@@ -7,6 +7,8 @@ import { compilerReady } from '@mapbard/core';
 import { BASEMAP_PROVIDERS, TERRAIN_PROVIDERS, STAGE1_CAPABILITIES } from '@mapbard/knowledge';
 import {
   CAMERA_PRESETS,
+  CheckModeSchema,
+  type CheckMode,
   COMPILED_TECHNIQUES,
   LAYER_TRACK_PROPERTIES,
   LAYOUT_TEMPLATES,
@@ -24,15 +26,19 @@ import {
 import {
   add,
   build,
+  explain,
   initialize,
   installSkill,
   inspect,
   issue,
   migrateProject,
   prepare,
+  projectFormat,
+  type Format,
   refreshProjectLock,
   type Outcome,
 } from './operations.js';
+import { audit } from './audit.js';
 import { probeBrowser } from './visual/browser.js';
 import { NETWORK_MODES, type NetworkMode } from './visual/capture.js';
 import { checkVisual, VISUAL_DIRECTORY } from './visual/check.js';
@@ -47,6 +53,7 @@ const cliVersion = (
 ).version;
 type Global = { json?: boolean; limit?: string; project?: string };
 type CheckFlags = {
+  mode: CheckMode;
   visual?: boolean;
   network: NetworkMode;
   failOnWarnings?: boolean;
@@ -282,11 +289,24 @@ export async function run(argv: string[] = process.argv): Promise<number> {
   });
   program
     .command('init [dir]')
+    .addOption(
+      new Option('--format <version>', 'Authored format')
+        .choices(['0.2.0', '0.3.0'])
+        .default('0.2.0'),
+    )
     .option('--template', 'Include starter scene text')
-    .action(async (dir: string | undefined, local: { template?: boolean }, command: Command) => {
-      const options = command.optsWithGlobals() as Global;
-      await execute('init', options, () => initialize(dir ?? '.', Boolean(local.template)));
-    });
+    .action(
+      async (
+        dir: string | undefined,
+        local: { template?: boolean; format: Format },
+        command: Command,
+      ) => {
+        const options = command.optsWithGlobals() as Global;
+        await execute('init', options, () =>
+          initialize(dir ?? '.', Boolean(local.template), local.format),
+        );
+      },
+    );
   program
     .command('add <files...>')
     .option('--id <id>')
@@ -358,6 +378,9 @@ export async function run(argv: string[] = process.argv): Promise<number> {
               revision: result.value.revision,
               resources: result.value.inputs.resources.length,
               profiles: Object.keys(result.value.profiles).length,
+              ...(result.value.lockVersion === '0.3.0' && {
+                calculations: Object.keys(result.value.calculations).length,
+              }),
             }
           : undefined,
         diagnostics: result.diagnostics,
@@ -365,7 +388,27 @@ export async function run(argv: string[] = process.argv): Promise<number> {
     });
   });
   program
+    .command('explain <id>')
+    .description('Show a verified calculation and its input trace')
+    .action(async (id: string, _local: unknown, command: Command) => {
+      const options = command.optsWithGlobals() as Global;
+      await execute('explain', options, () => explain(rootOf(options), id));
+    });
+  program
+    .command('audit')
+    .description('Report binding coverage and diagnostics')
+    .option('--visual', 'Include offline desktop and phone checks')
+    .action(async (local: { visual?: boolean }, command: Command) => {
+      const options = command.optsWithGlobals() as Global;
+      await execute('audit', options, () => audit(rootOf(options), Boolean(local.visual)));
+    });
+  program
     .command('check')
+    .addOption(
+      new Option('--mode <mode>', 'Validation scope')
+        .choices(CheckModeSchema.options)
+        .default('full'),
+    )
     .option('--visual', 'Build into .mapbard-visual/ and check the story in headless Chromium')
     .addOption(
       new Option('--network <mode>', 'Network for --visual')
@@ -378,15 +421,17 @@ export async function run(argv: string[] = process.argv): Promise<number> {
     .action(async (local: CheckFlags, command: Command) => {
       const options = command.optsWithGlobals() as Global;
       const visualOnly = command.options
-        .filter((option) => option.long !== '--visual')
+        .filter((option) => option.long !== '--visual' && option.long !== '--mode')
         .map((option) => option.attributeName())
         .filter((name) => command.getOptionValueSource(name) === 'cli');
       const usage =
-        !local.visual && visualOnly.length
-          ? '--network, --fail-on-warnings, --update and --frames only apply to visual checks.'
-          : local.update && local.network !== 'offline'
-            ? 'Goldens come only from offline runs, so --update needs --network offline.'
-            : undefined;
+        local.visual && local.mode !== 'full'
+          ? 'Only full mode supports --visual.'
+          : !local.visual && visualOnly.length
+            ? '--network, --fail-on-warnings, --update and --frames only apply to visual checks.'
+            : local.update && local.network !== 'offline'
+              ? 'Goldens come only from offline runs, so --update needs --network offline.'
+              : undefined;
       if (usage) {
         emit(
           'check',
@@ -397,9 +442,11 @@ export async function run(argv: string[] = process.argv): Promise<number> {
                 'project',
                 [],
                 usage,
-                local.visual
-                  ? 'Drop --network, or drop --update.'
-                  : 'Add --visual, or drop those options.',
+                local.visual && local.mode !== 'full'
+                  ? 'Drop --visual or use --mode full.'
+                  : local.visual
+                    ? 'Drop --network, or drop --update.'
+                    : 'Add --visual, or drop those options.',
               ),
             ],
           },
@@ -418,7 +465,7 @@ export async function run(argv: string[] = process.argv): Promise<number> {
           }),
         );
       await execute('check', options, async () => {
-        const result = await prepare(rootOf(options), false, false);
+        const result = await prepare(rootOf(options), false, false, local.mode);
         return {
           result: result.compiled
             ? {
@@ -487,7 +534,8 @@ export async function run(argv: string[] = process.argv): Promise<number> {
           },
           terrain: TERRAIN_PROVIDERS,
           visual: { ...(await probeBrowser()), networks: NETWORK_MODES },
-          versions: { cli: cliVersion, format: '0.2.0' },
+          versions: { cli: cliVersion, format: '0.3.0', formats: ['0.2.0', '0.3.0'] },
+          checkModes: CheckModeSchema.options,
         },
         diagnostics: [],
       },
@@ -496,12 +544,19 @@ export async function run(argv: string[] = process.argv): Promise<number> {
   });
   program
     .command('schema [file]')
-    .action((file: string | undefined, _local: unknown, command: Command) => {
+    .addOption(
+      new Option(
+        '--format <version>',
+        'Authored format (defaults to project format or 0.2.0)',
+      ).choices(['0.2.0', '0.3.0']),
+    )
+    .action(async (file: string | undefined, local: { format?: Format }, command: Command) => {
       const options = command.optsWithGlobals() as Global;
+      const format = local.format ?? (await projectFormat(rootOf(options)));
       code = emit(
         'schema',
         {
-          result: file === 'story.json' ? storyJsonSchema() : projectJsonSchema(),
+          result: file === 'story.json' ? storyJsonSchema(format) : projectJsonSchema(format),
           diagnostics:
             file && !['story.json', 'mapbard.json'].includes(file)
               ? [
@@ -520,10 +575,13 @@ export async function run(argv: string[] = process.argv): Promise<number> {
     });
   program
     .command('migrate <src> <dest>')
-    .action(async (src: string, dest: string, _local: unknown, command: Command) => {
+    .addOption(
+      new Option('--to <version>', 'Target format (one step forward)').choices(['0.2.0', '0.3.0']),
+    )
+    .action(async (src: string, dest: string, local: { to?: Format }, command: Command) => {
       const options = command.optsWithGlobals() as Global;
       await execute('migrate', options, async () => {
-        const result = await migrateProject(src, dest);
+        const result = await migrateProject(src, dest, local.to);
         return { result: result.ok ? result.value : undefined, diagnostics: result.diagnostics };
       });
     });

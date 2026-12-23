@@ -16,13 +16,13 @@ Set `layout` in `mapbard.json`. Every template turns into a bottom sheet on phon
 
 For `chapter`, put `"chapter": {"title": "Potomac gauges"}` on the first scene in `story.json` and on each later scene that begins an act. Keep each scene's own title and map. Reserve `chapter:<sceneId>` for title captures. Remove the markers when changing layouts.
 
-Legends, media and map controls sit in a rail on the right on most desktops, and across the top for split and phones. Keep phone narration short: `TEXT_OVERFLOW_LIKELY` warns when narration or chart content may need to scroll inside the phone sheet. Tighten the words or split the scene; never drop a value, date or qualification to fit.
+Legends, media and map controls sit in a rail on the right on most desktops, and across the top for split and phones. Keep phone narration short. Check whether narration or chart content scrolls inside the phone sheet. Tighten the words or split the scene; never drop a value, date or qualification to fit.
 
 ## Themes
 
 Set `theme.preset` to one of `editorial-light` (the default; Source Serif 4 headings, Inter body), `night` (dark, Inter), `atlas` (warm paper, Source Serif 4) or `newsroom` (white, Inter headings, Source Serif 4 body). Override single tokens with `theme.colors`, `theme.ramps`, `theme.palette`, `displayFont` and `bodyFont`. Inter and Source Serif 4 (OFL) are bundled with the build. Other font names are not bundled, so readers who don't have the font installed see the generic serif or sans-serif fallback.
 
-Colours default from the theme. A data scale uses `theme.palette`, or else the preset's sequential ramp. A layer without a data-driven or authored colour gets a context colour: fills the land colour at low opacity with a boundary outline, lines the water colour, points the accent, adjusted to meet the critic's mark contrast. Use `constant.color` only on layers that support it and check `PALETTE_CONTRAST_LOW` afterward. Particle and model layers reject this override. For model scenes, inspect the materials under `theme.light` in both the closest and widest views.
+Colours default from the theme. A data scale uses `theme.palette`, or else the preset's sequential ramp. A layer without a data-driven or authored colour gets a context colour: fills the land colour at low opacity with a boundary outline, lines the water colour, points the accent, adjusted for mark contrast. Use `constant.color` only on layers that support it and check contrast afterward. Particle and model layers reject this override. For model scenes, inspect the materials under `theme.light` in both the closest and widest views.
 
 ## Basemap appearance
 

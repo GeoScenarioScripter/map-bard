@@ -56,4 +56,8 @@ Modes are `scrub` (follows scroll, the camera default), `play` (once, the data d
 
 Readers who ask for reduced motion get each scene's final view (`step`, the default), a shortened move (`shorten`) or the full move (`keep`). Keep `step` unless the move itself is the evidence; the narration must still make sense from the final view alone.
 
+<!-- mapbard:begin visual -->
+
 Run `mapbard check --visual` after adding or changing camera moves. It samples every 0.05 of scene progress along each moving `scrub` camera track and tags each finding `rest` or `flight`; see [diagnostics](diagnostics.md).
+
+<!-- mapbard:end visual -->

@@ -17,6 +17,26 @@ const scenes = new Map([
 ]);
 
 describe('visual findings as diagnostics', () => {
+  it('fails both a clipped evidence dialog and a broken interaction, even in flight', () => {
+    const report = {
+      captures: [
+        sample({
+          phase: 'flight',
+          state: 'evidence',
+          findings: [
+            { kind: 'evidence-offscreen', detail: 'rate' },
+            { kind: 'evidence-runtime', detail: 'Focus lost' },
+          ],
+        }),
+      ],
+      sweep: [],
+      pageFindings: [],
+    };
+    expect(visualDiagnostics(report, scenes)).toMatchObject([
+      { code: 'VISUAL_OCCLUSION', severity: 'error', message: expect.stringContaining('rate') },
+      { code: 'VISUAL_RUNTIME', severity: 'error', message: expect.stringContaining('Focus lost') },
+    ]);
+  });
   it('fails every rest finding and warns only for moving-map findings in flight', () => {
     const symbol = {
       kind: 'symbol-occluded',

@@ -8,6 +8,8 @@ import { geometryFindings, type Finding } from './occlusion.js';
 import {
   collectRects,
   enableCapture,
+  evidenceDismissed,
+  openEvidence,
   missingCredits,
   releaseStory,
   seekStory,
@@ -63,6 +65,8 @@ export function tileUrlPattern(template: string): RegExp {
 
 export type SampleFinding =
   | Finding
+  | { kind: 'evidence-offscreen'; detail: string }
+  | { kind: 'evidence-runtime'; detail: string }
   | { kind: 'view-mismatch'; detail: string }
   | { kind: 'attribution-missing'; detail: string }
   | { kind: 'idle-timeout'; timeoutMs: number }
@@ -126,6 +130,7 @@ export type CaptureReport = {
 /** The part of a publication's compiled story that capture reads. */
 export type PublishedStory = {
   scenes: CaptureScene[];
+  evidenceSpans?: Compiled['evidenceSpans'];
   resources?: Compiled['resources'];
   basemap?: unknown;
 };
@@ -193,7 +198,63 @@ export function viewFindings(
 export async function readPublishedStory(publication: string): Promise<PublishedStory> {
   const source = await readFile(join(publication, 'compiled-data.js'), 'utf8');
   const json = source.replace(/^window\.MAPBARD_COMPILED = /, '').replace(/;\s*$/, '');
-  return (JSON.parse(json) as { story: PublishedStory }).story;
+  // The renderer double-encodes objects containing an own "__proto__" key.
+  // Decode only JSON literals. Never execute a publication to read its data.
+  const payload: unknown =
+    json.startsWith('JSON.parse(') && json.endsWith(')')
+      ? JSON.parse(json.slice('JSON.parse('.length, -1))
+      : json;
+  if (typeof payload !== 'string') throw Error('Expected quoted publication JSON');
+  return (JSON.parse(payload) as { story: PublishedStory }).story;
+}
+
+export function sceneEvidence(story: PublishedStory, scene: CaptureScene) {
+  return (
+    story.evidenceSpans?.filter((span) =>
+      span.surface === 'legend'
+        ? scene.layers?.some((layer) =>
+            [layer.scaleId, layer.colorScaleId, layer.heightScaleId].includes(span.scaleId),
+          )
+        : span.sceneId === scene.id,
+    ) ?? []
+  );
+}
+
+async function captureEvidence(
+  page: Page,
+  options: CaptureOptions,
+  scene: CaptureScene,
+  targets: ReturnType<typeof sceneEvidence>,
+  viewport: CaptureViewport,
+): Promise<Sample> {
+  const position = { p: 0.5, state: 'evidence', capture: true } as const;
+  const screenshot = screenshotKey(scene.id, position, viewport.id);
+  const findings: SampleFinding[] = [];
+  try {
+    const target = await page.evaluate(openEvidence, targets);
+    if (!target.contained)
+      findings.push({ kind: 'evidence-offscreen', detail: target.calculationId });
+    await page.screenshot({ path: join(options.out, screenshot) });
+    await page.keyboard.press('Escape');
+    if (!(await page.evaluate(evidenceDismissed, target)))
+      findings.push({
+        kind: 'evidence-runtime',
+        detail: 'Escape did not dismiss the dialog and restore chip focus',
+      });
+  } catch (error) {
+    findings.push({ kind: 'evidence-runtime', detail: String(error) });
+    await page.screenshot({ path: join(options.out, screenshot) });
+  }
+  return {
+    sceneId: scene.id,
+    p: position.p,
+    state: position.state,
+    viewport: viewport.id,
+    phase: phaseAt(scene.motion.camera, position.p),
+    screenshot,
+    symbolsChecked: 0,
+    findings,
+  };
 }
 
 const styleUrls = (story: PublishedStory): Set<string> => {
@@ -369,6 +430,14 @@ async function captureViewport(
             findings,
           },
         });
+        if (!state && p === 0.5) {
+          const targets = sceneEvidence(story, scene);
+          if (targets.length)
+            samples.push({
+              capture: true,
+              sample: await captureEvidence(page, options, scene, targets, viewport),
+            });
+        }
         // In the first scene, where the rail shows (the title panel hides it).
         if (options.network === 'unavailable' && firstScene && !title && styleUrls(story).size)
           log.pageFindings.push(...(await fallback(page, viewport)));

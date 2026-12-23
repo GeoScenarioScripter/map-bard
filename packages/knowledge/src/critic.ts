@@ -1,13 +1,16 @@
 // Static critic rules: pure functions over the compiled spec and the project's features.
-// Each finding is a warning with a code, path, IDs and remedy; occlusion needs projected
+// Each finding has a code, path, IDs and remedy; occlusion needs projected
 // coordinates and stays in visual QA.
-import type { Compiled, Diagnostic, ResolvedScale } from '@mapbard/schema';
+import type { Compiled, Diagnostic, ResolvedScale, ValidatedProject } from '@mapbard/schema';
 import { contrastRatio } from './color.js';
 import { formatUnit, resolveViewDisplay } from './display.js';
+import { passesLayerFilter, scenarioCritic } from './scenario-critic.js';
 
 export type CriticFeature = { id: string; properties: Record<string, unknown> };
 export type CriticInput = {
   compiled: Compiled;
+  /** Normalized measurement metadata and source geometry, when available. */
+  project?: ValidatedProject;
   /** Features of every data resource, by resource ID, with resolved feature IDs. */
   features: Record<string, readonly CriticFeature[]>;
 };
@@ -167,32 +170,11 @@ function classOf(scale: NumericColor, value: number): number {
   return index;
 }
 
-function passes(layer: Layer, feature: CriticFeature): boolean {
-  const filter = layer.filter;
-  if (!filter) return true;
-  const value = feature.properties[filter.attribute];
-  if (typeof value !== typeof filter.value) return false;
-  switch (filter.op) {
-    case '==':
-      return value === filter.value;
-    case '!=':
-      return value !== filter.value;
-    case '<':
-      return (value as number) < (filter.value as number);
-    case '<=':
-      return (value as number) <= (filter.value as number);
-    case '>':
-      return (value as number) > (filter.value as number);
-    case '>=':
-      return (value as number) >= (filter.value as number);
-  }
-}
-
 function numericValues(input: CriticInput, layer: Layer): Map<string, number> {
   const values = new Map<string, number>();
   for (const feature of input.features[layer.sourceId] ?? []) {
     const value = layer.attribute ? feature.properties[layer.attribute] : undefined;
-    if (typeof value === 'number' && Number.isFinite(value) && passes(layer, feature))
+    if (typeof value === 'number' && Number.isFinite(value) && passesLayerFilter(layer, feature))
       values.set(feature.id, value);
   }
   return values;
@@ -673,5 +655,6 @@ export function critique(input: CriticInput): Diagnostic[] {
     ...depthUnseenRule(input.compiled),
     ...areaDistortedRule(input.compiled),
     ...particleRule(input.compiled),
+    ...scenarioCritic(input),
   ];
 }

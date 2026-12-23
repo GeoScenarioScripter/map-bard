@@ -33,6 +33,7 @@ export {
   type CriticFeature,
   type CriticInput,
 } from './critic.js';
+export { scenarioCritic } from './scenario-critic.js';
 export {
   SIZE_BUDGETS,
   budgetDiagnostics,

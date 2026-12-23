@@ -12,7 +12,12 @@ export const SIZE_BUDGETS = {
   coreGzip: 450 * 1024,
   allTiersGzip: 1200 * 1024,
   tierGzip: 400 * 1024,
-  tierLimits: { 'vendor/tier-three.js': 200 * 1024, 'tier-three.js': 200 * 1024 },
+  tierLimits: {
+    'vendor/tier-three.js': 200 * 1024,
+    'tier-three.js': 200 * 1024,
+    'vendor/tier-evidence.js': 15 * 1024,
+    'tier-evidence.js': 15 * 1024,
+  },
 } as const;
 
 /** core and tier count against a budget; the rest is reported only. */

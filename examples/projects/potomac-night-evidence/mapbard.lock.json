@@ -1,10 +1,10 @@
 {
   "lockVersion": "0.3.0",
   "projectId": "potomac-daily-discharge-evidence",
-  "revision": 2,
+  "revision": 4,
   "inputs": {
-    "manifestSha256": "sha256:2e21bc984d316088100958b04907149b0e2f0e90e543ff5230b5d622c04f11cd",
-    "storySha256": "sha256:86ec09c2474802d71e4ac6f4e32b99d8606155eace2b62ef13c1b98659d6a48f",
+    "manifestSha256": "sha256:be3b5e36b76be16dda338f0c980072e46ff488519e03ab8a37908e9c80291e3e",
+    "storySha256": "sha256:97162ddaf025618a360d25abb37cc9940e3b51f9e392b4a974961c3eb63a0925",
     "resources": [
       {
         "id": "potomac-2024",

@@ -79,7 +79,13 @@ export function renderTrace(story: CompiledStory, span: EvidenceSpan, body: HTML
     token.startsWith('"') ? token : token.replaceAll('_', ' '),
   );
   body.append(element('p', formula, 'formula'));
-  for (const note of new Set(result.qualifications)) body.append(element('p', note, 'note'));
+  const sources = new Map(story.resources.map((source) => [source.id, source]));
+  const shared = new Set(result.qualifications);
+  for (const { sourceId, qualification } of result.inputs) {
+    if (qualification && qualification !== sources.get(sourceId)?.qualification)
+      shared.delete(qualification);
+  }
+  for (const note of shared) body.append(element('p', note, 'note'));
 
   if (result.groups?.length) {
     body.append(element('h3', 'Groups'));
@@ -90,17 +96,29 @@ export function renderTrace(story: CompiledStory, span: EvidenceSpan, body: HTML
       );
     }
   }
-  const sources = new Map(story.resources.map((source) => [source.id, source]));
+  // A feature ID can recur in unrelated datasets. Scope chart labels to their source.
+  const labels = new Map<string, Map<string, string>>();
+  for (const scene of story.scenes) {
+    if (!scene.chart || !scene.observations) continue;
+    for (const { sourceId } of scene.observations.series) {
+      const names = labels.get(sourceId) ?? new Map<string, string>();
+      for (const row of scene.chart.rows) names.set(row.featureId, row.label);
+      labels.set(sourceId, names);
+    }
+  }
   const seen = new Set<string>();
   const list = element('ol', '');
   for (const input of result.inputs) {
     const row = element('li', '');
     // Identify the observation first. A long agency credit can be shared by
     // dozens of rows in a rank or aggregate, including both estimates and MOEs.
-    const heading = input.featureId || input.date || input.label;
-    const meta = [input.featureId && input.date, input.attribute?.replaceAll('_', ' ')].filter(
-      Boolean,
-    );
+    const label = input.featureId && labels.get(input.sourceId)?.get(input.featureId);
+    const heading = label || input.featureId || input.date || input.label;
+    const meta = [
+      label && label !== input.featureId && input.featureId,
+      input.featureId && input.date,
+      input.attribute?.replaceAll('_', ' '),
+    ].filter(Boolean);
     row.append(element('strong', heading), element('strong', quantity(input.value, input.unit)));
     if (meta.length) row.append(element('small', meta.join(' · ')));
     const source = sources.get(input.sourceId);
@@ -127,7 +145,7 @@ export function renderTrace(story: CompiledStory, span: EvidenceSpan, body: HTML
       !seen.has(input.sourceId) && source?.qualification,
     ]);
     for (const note of notes) {
-      if (note && !result.qualifications.includes(note)) row.append(element('small', note));
+      if (note && !shared.has(note)) row.append(element('small', note));
     }
     seen.add(input.sourceId);
     list.append(row);

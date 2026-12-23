@@ -4,7 +4,11 @@
   "title": "Two October days on the Potomac",
   "intent": "Compare published USGS daily mean discharge at Hancock, Point of Rocks and Little Falls on 2024-10-01 and 2025-10-01, while keeping each gauge's limits visible.",
   "theme": {
-    "preset": "night"
+    "preset": "night",
+    "light": { "color": "#ffffff", "intensity": 0.15, "azimuth": 170 },
+    "ramps": {
+      "diverging": ["#fff07a", "#f4b183", "#f6d4b8", "#59606e", "#b3cde3", "#7fb2d8", "#4f93c8"]
+    }
   },
   "basemap": {
     "provider": "openfreemap",

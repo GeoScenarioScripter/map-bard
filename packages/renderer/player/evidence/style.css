@@ -147,6 +147,10 @@ html:has(.mb-evidence-popover[open]) {
   white-space: nowrap;
 }
 @media (max-width: 720px) {
+  .mb-callout:has(.mb-evidence-chip) {
+    white-space: pre-line;
+    padding: 3px 6px;
+  }
   .mb-evidence-popover {
     inset: auto 0 0;
     width: 100%;

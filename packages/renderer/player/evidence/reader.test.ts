@@ -58,7 +58,7 @@ const result: CalculationResult = {
   formula: 'Competition rank where site_name == "a_b"',
   value: 2,
   unit: null,
-  qualifications: ['Ties share a rank'],
+  qualifications: ['Ties share a rank', 'Test observations'],
   rank: 2,
   count: 7,
   ambiguousRankRange: [1, 3],
@@ -92,6 +92,14 @@ it('shows rank uncertainty, input-level qualifications and inert untrusted sourc
   const body = new Element();
   const story = {
     resources: [],
+    scenes: ['test', 'unrelated'].map((sourceId) => ({
+      observations: { series: [{ sourceId }] },
+      chart: {
+        rows: [
+          { featureId: 'Station A', label: sourceId === 'test' ? 'River gauge' : 'Wrong station' },
+        ],
+      },
+    })),
     evidenceCatalog: { [span.calculationId]: result },
   } as unknown as Compiled;
   renderTrace(story, span, body as unknown as HTMLElement);
@@ -110,6 +118,9 @@ it('shows rank uncertainty, input-level qualifications and inert untrusted sourc
   ])
     expect(trace).toContain(text);
   expect(trace).not.toContain('javascript:');
+  expect(trace).not.toContain('Wrong station');
+  expect(trace).toMatch(/Observations · 1.*River gauge.*Station A.*Test observations/);
+  expect(trace.match(/Test observations/g)).toHaveLength(1);
   expect(() =>
     renderTrace(story, { ...span, calculationId: 'constructor' }, body as unknown as HTMLElement),
   ).toThrow(/Missing evidence/);

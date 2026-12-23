@@ -4,7 +4,7 @@
     {
       "id": "context-2024",
       "title": "The Potomac at {{bind:gauge-count}} gauges",
-      "narration": "On 2024-10-01, the daily mean at Point of Rocks was {{bind:point-of-rocks-2024}}. Column height shows discharge. Dot density follows the nearest gauge. The motion is illustrative. Select a figure to see its USGS record.",
+      "narration": "On 2024-10-01, Point of Rocks averaged {{bind:point-of-rocks-2024}}. Column height and dot density show discharge. Motion is illustrative. The photo gives context only. Select a figure for its USGS record.",
       "media": [
         {
           "assetId": "potomac-context",
@@ -297,7 +297,7 @@
       "annotations": [
         {
           "id": "hancock-2024",
-          "text": "Hancock · {{bind:hancock-2024}}",
+          "text": "Hancock\n{{bind:hancock-2024}}",
           "at": [-78.17788888888889, 39.69755555555555],
           "target": {
             "kind": "features",
@@ -307,7 +307,7 @@
         },
         {
           "id": "point-of-rocks-2024",
-          "text": "Point of Rocks · {{bind:point-of-rocks-2024}}",
+          "text": "Point of Rocks\n{{bind:point-of-rocks-2024}}",
           "at": [-77.5431111111111, 39.273583333333335],
           "target": {
             "kind": "features",
@@ -317,7 +317,7 @@
         },
         {
           "id": "little-falls-2024",
-          "text": "Little Falls · {{bind:little-falls-2024}}",
+          "text": "Little Falls\n{{bind:little-falls-2024}}",
           "at": [-77.12763888888888, 38.949777777777776],
           "target": {
             "kind": "features",

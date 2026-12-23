@@ -71,6 +71,14 @@ async function openStory(browser, file, online) {
   });
   try {
     await page.goto(pathToFileURL(file).href, { waitUntil: 'load' });
+    // The document load event precedes the first map and terrain draw.
+    // Check startup separately so the scroll measures a ready story.
+    await page.waitForFunction(
+      () => ['ready', 'error'].includes(globalThis.document.documentElement.dataset.mbState),
+      undefined,
+      { timeout: 15000 },
+    );
+    assert.equal(await page.locator('html').getAttribute('data-mb-state'), 'ready');
     await page.locator('[data-scene-id="context-2024"]').scrollIntoViewIfNeeded();
     await page.locator('[data-scene-id="context-2024"].is-active').waitFor({ timeout: 10000 });
     await page.locator('[data-scene-id="compare-2025"]').scrollIntoViewIfNeeded();

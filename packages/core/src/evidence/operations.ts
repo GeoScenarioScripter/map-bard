@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type {
   CalculationDeclaration,
   CalculationResult,
@@ -112,8 +113,9 @@ function observation(
     ...(qualification && { qualification }),
   };
 }
-function median(numbers: number[]): number {
-  numbers.sort((a, b) => a - b);
+function median(numbers: number[] | Float64Array): number {
+  if (numbers instanceof Float64Array) numbers.sort();
+  else numbers.sort((a, b) => a - b);
   const mid = Math.floor(numbers.length / 2);
   return numbers.length % 2 ? numbers[mid]! : numbers[mid - 1]! / 2 + numbers[mid]! / 2;
 }
@@ -284,6 +286,20 @@ function pair(
   );
   if (problem) throw new CalculationError(problem.code, problem.message, problem.remedy);
 }
+// Use the same calendar and explicit-offset checks as snapshot dates in the schema.
+const trendDate = z.union([z.string().date(), z.string().datetime({ offset: true })]);
+// 2,048 observations produce 2,096,128 slopes, just under 16 MiB of Float64 storage.
+const MAX_TREND_OBSERVATIONS = 2048;
+
+function trendInput(source: Source, row: Feature, attr: Declaration, date: string): EvidenceInput {
+  const value = row.properties[attr.name];
+  valid(
+    value === null || numeric(value),
+    'Expected a finite number or explicit null for ' + attr.name + ' on ' + row.id + '.',
+  );
+  return observation(source, row, attr, date);
+}
+
 function trend(
   calc: Extract<CalculationDeclaration, { op: 'trend' }>,
   project: LoadedProject,
@@ -308,8 +324,7 @@ function trend(
       if (current.resource.id !== first.resource.id)
         pair(project, first, current, featureId, attribute);
       const row = target(current, featureId);
-      reading(row, attr);
-      inputs.push(observation(current, row, attr, date));
+      inputs.push(trendInput(current, row, attr, date));
     }
   } else {
     const current = source(series.sourceId);
@@ -317,49 +332,103 @@ function trend(
     const time = column(current, series.timestampAttribute);
     // In a long series row IDs stay unique. The common identifier names the entity.
     const ids = current.resource.attributes.filter((a) => a.role === 'identifier');
-    const entity = ids.length === 1 ? ids[0]!.name : undefined;
-    const rows = current.features.filter((r) =>
-      entity
-        ? r.properties[entity] != null && String(r.properties[entity]) === featureId
-        : r.id === featureId,
-    );
-    for (const row of rows) {
-      const stamp = row.properties[time.name];
-      valid(
-        typeof stamp === 'string' &&
-          Number.isFinite(Date.parse(stamp)) &&
-          /^\d{4}-\d\d-\d\d(?:T.*(?:Z|[+-]\d\d:\d\d))?$/.test(stamp),
-        'Use ISO dates or timestamps with explicit offsets.',
+    const entity = ids[0];
+    if (!entity || ids.length !== 1)
+      throw new CalculationError(
+        'REFERENCE_AMBIGUOUS',
+        'A timestamp series needs a single entity identifier.',
+        'Declare a common identifier and a separate unique key for each observation.',
       );
-      reading(row, attr);
-      inputs.push(observation(current, row, attr, stamp));
+    const data = project.dataMap[current.resource.id];
+    valid(
+      data && typeof data === 'object' && !Array.isArray(data) && Array.isArray(data.features),
+      'Expected georeferenced observations.',
+    );
+    let location: string | undefined;
+    for (const row of current.features) {
+      const key = row.properties[entity.name];
+      if (
+        typeof key !== entity.observedType ||
+        !(typeof key === 'string'
+          ? key.trim()
+          : typeof key === 'number' && Number.isSafeInteger(key))
+      )
+        throw new CalculationError(
+          'REFERENCE_AMBIGUOUS',
+          'Missing or inconsistent entity identifier for ' + row.id + '.',
+          'Use a consistent identifier type and a distinct row ID for each period.',
+        );
+      if (String(key) !== featureId) continue;
+      const raw = data.features[row.index];
+      valid(raw && typeof raw === 'object' && !Array.isArray(raw), 'Invalid observation row.');
+      const geometry = raw.geometry;
+      valid(
+        geometry && typeof geometry === 'object' && !Array.isArray(geometry),
+        'Missing observation geometry.',
+      );
+      const coordinates = JSON.stringify([geometry.type, geometry.coordinates]);
+      if (location !== undefined && coordinates !== location)
+        throw new CalculationError(
+          'REFERENCE_AMBIGUOUS',
+          'The entity changes location across periods.',
+          'Verify the identifier and coordinates for each period.',
+        );
+      location = coordinates;
+      const stamp = trendDate.safeParse(row.properties[time.name]);
+      valid(
+        stamp.success && Number.isFinite(Date.parse(stamp.data)),
+        'Use valid ISO dates or timestamps with explicit offsets.',
+      );
+      inputs.push(trendInput(current, row, attr, stamp.data));
     }
     inputs.sort((a, b) => Date.parse(a.date!) - Date.parse(b.date!));
   }
   const dates = inputs.map((i) => Date.parse(i.date!));
+  const observed = inputs.flatMap(({ value }, i) =>
+    value === null ? [] : [{ date: dates[i]!, value }],
+  );
+  const count = observed.length;
   const required = Math.max(3, calc.minPeriods ?? 8);
   if (
-    inputs.length < required ||
+    count < required ||
     dates.some((d, i) => !Number.isFinite(d) || (i > 0 && d <= dates[i - 1]!))
   )
     throw new CalculationError(
       'PROCESS_EVIDENCE_INSUFFICIENT',
-      'Trend requires at least ' + required + ' strictly ordered periods.',
+      'Trend requires at least ' + required + ' strictly ordered periods with finite values.',
       'Provide distinct ordered periods or request a bounded comparison.',
-      'Available observations: ' +
-        (inputs.map((i) => i.date + ' = ' + i.value + ' ' + i.unit).join(', ') || 'none') +
-        '.',
+      count +
+        ' finite observations across ' +
+        inputs.length +
+        ' periods. ' +
+        inputs
+          .slice(0, 8)
+          .map((i) => i.date + ' = ' + (i.value === null ? 'missing' : i.value + ' ' + i.unit))
+          .join(', ') +
+        (inputs.length > 8 ? ' …' : '.'),
     );
-  const slopes: number[] = [];
-  for (const [i, a] of inputs.entries())
-    for (let j = i + 1; j < inputs.length; j++)
-      slopes.push((inputs[j]!.value! - a.value!) / ((dates[j]! - dates[i]!) / 86400000));
+  if (count > MAX_TREND_OBSERVATIONS)
+    throw new CalculationError(
+      'BUDGET_EXCEEDED',
+      'Exact Theil–Sen exceeds the ' + MAX_TREND_OBSERVATIONS + ' observation limit.',
+      'Choose a shorter documented period or supply a justified lower-frequency series.',
+    );
+  const slopes = new Float64Array((count * (count - 1)) / 2);
+  let index = 0;
+  for (const [i, a] of observed.entries())
+    for (let j = i + 1; j < count; j++) {
+      const b = observed[j]!;
+      const slope = (b.value - a.value) / ((b.date - a.date) / 86400000);
+      valid(numeric(slope), 'A pairwise slope is outside the finite numeric range.');
+      slopes[index++] = slope;
+    }
   const value = median(slopes);
   return {
     op: calc.op,
     value,
     unit: inputs[0]!.unit + '/day',
-    count: inputs.length,
+    count,
+    counts: { valid: count, missing: inputs.length - count, invalid: 0 },
     inputs,
     direction: value > 0 ? 'increasing' : value < 0 ? 'decreasing' : 'flat',
     formula: 'Theil–Sen median pairwise slope per elapsed day',

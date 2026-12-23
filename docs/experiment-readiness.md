@@ -339,4 +339,4 @@ _Lead merge checkpoint:_ Merge `1.3A`, `1.3B`; run full build, tests, lint, and 
 
 ## As-built notes
 
-_(Sessions append concise as-built notes here as each wave merges.)_
+- 2026-12-23 · [Wave 1.1](m3-eval/1.1A.md) integrated. Wave 1.2 starts from `b8ca64c`. Build, lint, 577 Vitest cases, four probe tests and seven Chromium tests passed across the suite and targeted rerun. The lead updated the shared critic fixture and isolated generated local directories in the deck browser test. All nine existing projects compiled to 0.7.0 with the five [baseline findings](m3-eval/decisions.md).

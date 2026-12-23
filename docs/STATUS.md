@@ -1,7 +1,7 @@
 # MapBard — Status
 
 **Updated 2026-12-23. [M2 — Visual Engine](visual-engine.md) is complete.
-Next is [M3 — Evidence-bound narration](m2-v4/4.4A.md#m3-handoff).
+[M3 — Evidence-bound narration](experiment-readiness.md) is in progress.
 [V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
@@ -53,6 +53,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
 
+- The M3 branch [defines 0.3 project and lock contracts](m3-eval/1.1A.md).
+  The compiler and player now agree on 0.7.0. Existing projects keep their authored formats.
 - MapBard 0.5.0 builds emit compiled 0.6.0 and retain authored and lock format
   0.2.0. Schema, compiler and CLI validate comparison, linked chart and chapter
   references. The [contract handoff](m2-v4/2.1A.md) records supported inputs and test data.
@@ -302,6 +304,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
+
+- 2026-12-23 Integrated [Wave 1.1](m3-eval/1.1A.md). Build, lint, nine legacy compiles and 588 tests passed including a targeted browser rerun after isolating generated output. Next, Wave 1.2 from `b8ca64c`.
 
 - 2026-12-23: Updated [experiment-readiness.md](experiment-readiness.md) for the closed M2 `0.5.0` baseline (`c808c07`, compiled `0.6.0`, 9 CI visual projects / 244 Linux goldens) and the [M3 handoff](m2-v4/4.4A.md#m3-handoff), unifying M3 product delivery (`COMPILED_VERSION` `0.7.0`, shared `views.ts`/`change.ts` `pairObservations`, bindings across prose/annotations/legends, optional `vendor/tier-evidence.js` offline popovers keeping core JS at `~421.1 KiB ≤ 450 KiB`, V3/V4-aware 6E critic rules) with the SCI Q1 paper blueprint (Figures 1–8 & Tables 1–4, honest `3` Dev [`T1`–`T3`] + `6` Held-Out [`T4`–`T9`] benchmark split, 100-mutant `validator-bench`, 702-run 5-arm ablation, longitudinal data-drift test, and blind expert + reader calibration studies) and updated [ROADMAP.md](ROADMAP.md). Formatted changed docs with Prettier and ran `git diff --check`; no code or tests changed. Next, start Stage 1 Wave 1.1 (`1.1A` M3 & audit contracts).
 

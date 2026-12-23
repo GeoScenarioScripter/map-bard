@@ -133,12 +133,15 @@ async function swipe(page, phone) {
         const x = box.left + parseFloat(grip.left);
         const map = globalThis.MapBardStory.panels()[0].bounds;
         return (
+          globalThis.getComputedStyle(el).outlineStyle === 'none' &&
+          grip.outlineStyle === 'solid' &&
+          parseFloat(grip.outlineWidth) > 0 &&
           x >= map.x &&
           x + parseFloat(grip.width) <= map.x + map.width &&
           globalThis.document.elementFromPoint(x + 17, box.bottom - 25) === el
         );
       }),
-      'the entire endpoint grip should remain on the map and accept input',
+      'only the grip should show focus, stay on the map and accept input at both endpoints',
     );
     assert.deepEqual(await selection(page), pinned);
     assert.equal(await page.locator('.mb-pick').count(), 1);

@@ -124,6 +124,10 @@
 .mb-divider:focus-visible::after {
   outline-offset: 3px;
 }
+/* The grip carries the focus ring. Outlining the full hit area crosses the date badges. */
+.mb-divider:focus-visible {
+  outline: none;
+}
 .mb-zoom {
   position: absolute;
   bottom: 5px;

@@ -1,18 +1,19 @@
 # MapBard — Status
 
-**Updated 2026-12-23. [M2 — Visual Engine](visual-engine.md) is active. Its
-current plan is [V4](m2-v4.md). Stages 1 and [2](m2-v4/2.3A.md)
+**Updated 2026-12-23. [M2 — Visual Engine](visual-engine.md) is complete.
+Next is [M3 — Evidence-bound narration](m2-v4/4.4A.md#m3-handoff).
+[V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
 [Wave 4.1](m2-v4/wave-4.1.md), [Wave 4.2](m2-v4/4.2A.md) and
 [Wave 4.3](m2-v4/wave-4.3.md) are integrated on `main` through `9b44962`.
-[Wave 4.4](m2-v4/4.4A.md) is locally verified, CI pending on the final revision.
-The [144 Hz repeat](m2-v4/4.4A.md#hardware-timing) passed. All 12 [remote jobs](m2-v4/4.4A.md#remote-checks)
-passed on `5eeab4a` after a Windows retry. The synchronized resize test
-and handoff remain local. The owner [confirmed both fixes and scored
+[Wave 4.4](m2-v4/4.4A.md) closed M2 on 2026-12-23. The local
+[144 Hz repeat](m2-v4/4.4A.md#hardware-timing) passed. All 12 [remote jobs](m2-v4/4.4A.md#final-ci)
+passed on `e4e4c0f`, including the synchronized resize test and 244 Linux
+visual comparisons. The owner [confirmed both fixes and scored
 both themes 88/100](m2-scoring.md#v4-review--wave-42).
 The [0.4.0 npm release](https://github.com/GeoScenarioScripter/map-bard/actions/runs/50773900100)
-remains current while V4 awaits [Stage 4 acceptance](m2-v4.md#stage-4--acceptance-and-handoff).
+remains current pending the separate 0.5.0 release.
 The prototypes remain on separate branches.
 Earlier [M2 waves](m2-visual.md) 1–4 are complete;
 V1 closed on 2026-10-23: the owner
@@ -285,9 +286,10 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 - [Nine Potomac phone captures](m2-v4/4.2A.md#linux-references) in the
   Playwright Noble image differ from the retained Ubuntu references in
   the V3 particle legend. All 76 new V4 references matched locally.
-  [Ubuntu passed all 244 comparisons](m2-v4/4.4A.md#remote-checks) on `5eeab4a`.
+  [Ubuntu passed all 244 comparisons](m2-v4/4.4A.md#final-ci) on `e4e4c0f`.
   Windows text differences remain non-gating. The stubbed Potomac scroll
-  timed out on Windows CI and passed on retry. The cause remains open.
+  intermittently times out. macOS and Windows hit the
+  three.js terrain refinement deadline on `36291c3`. The cause remains open.
 - The legacy Potomac fixture still uses format 0.1. CSV can be added and
   inspected, but the current compiler cannot yet render CSV layers.
 - The routine headless browser smoke test still stubs the online style so it
@@ -303,6 +305,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
 
+- 2026-12-23 Pushed `e4e4c0f` and closed [M2](m2-v4/4.4A.md#final-ci) after all 12 CI jobs passed. Next, release 0.5.0 and plan M3.
 - 2026-12-23 [V4 Wave 4.4](m2-v4/4.4A.md) passed build, lint, 583 tests, package smoke, first-slice, 496 captures and 144 Hz probes. CI passed all 12 jobs on `5eeab4a` after a Windows retry. Added synchronized resize coverage and audited M2 for M3. Next, verify the final revision in CI after an authorized push.
 - 2026-12-23 Fast-forwarded the V4 mainline from `037cd1e` through `9b44962` for the [Wave 4.4 handoff](m2-v4/wave-4.3.md#handoff). Ancestry and diff checks passed. Next, review CI and run the hardware probes on the 120 Hz machine.
 - 2026-12-23 Integrated [V4 Wave 4.3](m2-v4/wave-4.3.md) locally at `3305e72`. Build, lint, 583 tests, first-slice, package smoke and a disposable 0.5.0 rehearsal passed. All 140 publication files matched. Next, run the Wave 4.4 audit, repeat at 120 Hz and verify Ubuntu references after an authorized push.

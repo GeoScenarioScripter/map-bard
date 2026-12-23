@@ -1,6 +1,6 @@
 # M2 — Visual Engine
 
-Updated 2026-12-23. [V4](m2-v4.md) is active. See the [M2 index](m2-visual.md)
+Updated 2026-12-23. [V4](m2-v4.md) closed M2. See the [M2 index](m2-visual.md)
 and [roadmap](ROADMAP.md) for the delivery sequence.
 
 The goal is to take MapBard's published stories from "correct but plain" to

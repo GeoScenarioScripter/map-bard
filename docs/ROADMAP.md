@@ -1,11 +1,12 @@
 # MapBard — Product Roadmap
 
 Updated 2026-12-23. Current state lives in [STATUS.md](STATUS.md).
-M1 is complete. M2 is active. The [V4 execution plan](m2-v4.md) covers
+M1 and M2 are complete. [M3](#m3--evidence-bound-narration-summary) is next.
+The [V4 execution plan](m2-v4.md) covers
 swipe, synchronized maps, small multiples, linked charts, split and chapter.
-[Wave 4.4](m2-v4/4.4A.md) is locally verified, CI pending on the final revision.
-The owner scored both variants 88/100. The 144 Hz timing check passed, and
-all 12 jobs passed on the pulled `5eeab4a`. The [catalog audit](m2-v4/4.4A.md#m2-catalog-audit)
+[Wave 4.4](m2-v4/4.4A.md#final-ci) closed M2 on 2026-12-23 after all 12 jobs
+passed on `e4e4c0f`. Both variants scored 88/100 and the 144 Hz timing check
+passed. The [catalog audit](m2-v4/4.4A.md#m2-catalog-audit)
 separates remaining visual work from [M3 bindings](m2-v4/4.4A.md#m3-handoff).
 The [M2 index](m2-visual.md) records the earlier slices. V1 closed on 2026-10-23. V2 closed on 2026-11-09 (86/100
 for both Potomac variants, all eight CI jobs passing). V3's three spikes
@@ -93,16 +94,15 @@ beyond each stage's done-when list and the named owner checkpoints. See
 | #      | Milestone                 | Outcome                                                                                                                                                                                | Status       |
 | ------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | **M1** | CLI and foundation        | `mapbard` CLI and agent skill pack, format 0.2 with a CLI-managed lockfile, live preview, free online basemaps, legacy code retired, published to npm as `mapbard`. [Plan](m1-cli.md)  | **Complete** |
-| **M2** | Visual engine             | Multi-tier renderer (MapLibre + deck.gl + three.js), cinematic camera/scroll motion, technique catalog v1, layouts/themes, visual QA. [Design](visual-engine.md), [plan](m2-visual.md) | **Active**   |
+| **M2** | Visual engine             | Multi-tier renderer (MapLibre + deck.gl + three.js), cinematic camera/scroll motion, technique catalog v1, layouts/themes, visual QA. [Design](visual-engine.md), [plan](m2-visual.md) | **Complete** |
 | **M3** | Evidence-bound narration  | Computed results, `{{bindings}}` in narration/annotations, number linter, evidence popovers, staleness on data change                                                                  | Planned      |
 | **M4** | Showcase and recipes      | 3–5 flagship stories (hydrology, socioeconomic, movement/flows, urban 3D, terrain); reusable recipes; landing page                                                                     | Planned      |
 | **M5** | Local workbench           | Browser workbench over the same project: scene outline, live preview, camera capture, style tweaks, evidence inspector                                                                 | Outline      |
 | **M6** | Built-in agent            | One LLM + system prompt + dynamically loaded skills + purpose-built harness, reusing the CLI operations and the M1 skill pack                                                          | Outline      |
 | **M7** | Community center (hosted) | Upload, serve and discover stories; share and remix recipes and assets (models, icons, themes, motion presets); attribution and reuse terms                                            | Outline      |
 
-M2 and M3 can proceed in parallel on independent files. Coordinate changes
-to shared schemas, compiled versions and player entry points under the
-[V4 execution rules](m2-v4.md#execution-rules).
+Use the [M3 handoff](m2-v4/4.4A.md#m3-handoff) when planning changes to
+shared schemas, compiled versions and player entry points.
 
 ### M3 — Evidence-bound narration (summary)
 

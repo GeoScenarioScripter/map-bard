@@ -38,7 +38,7 @@ to `sidecar`, `overlay-cards` and `full-bleed`.
 
 ## Techniques and compatibility
 
-The 0.5.0 CLI and bundled authoring pack target authored format 0.2.0 and compiled spec 0.6.0. Check `npx mapbard --json capabilities` on your installation. The `result.techniqueBackends` map identifies the renderer for each technique.
+The 0.6.0 CLI and bundled authoring pack support 0.2.0 and 0.3.0 projects and emit compiled spec 0.7.0. Check `mapbard --json capabilities` on your installation. The `result.techniqueBackends` map identifies the renderer for each technique.
 
 | Backend    | Techniques and constraints                                           |
 | ---------- | -------------------------------------------------------------------- |
@@ -52,11 +52,25 @@ For `model`, register a local, self-contained GLB with `add`, supplying `--attri
 
 The `phase` track controls particle travel or rotation of parts with a spin axis.
 
+## Verify a claim
+
+Use `mapbard init my-story --format 0.3.0` for new evidence projects, or
+`mapbard migrate old-story my-story --to 0.3.0` for a 0.2.0 project.
+Define a calculation in `story.json` and bind its ID in a scene, for
+example `{{bind:point-of-rocks-change}}`. Review the sources before running
+`lock` to refresh derived results. In the project directory, run
+`mapbard explain point-of-rocks-change` for the inputs and formula or
+`mapbard --json audit --visual` for the scorecard and browser checks.
+
+`check --mode schema-only` rejects bindings and calculations.
+`evidence-only` adds calculations and literal checks, `static` adds
+the critic, and `full` (default) also permits `--visual`.
+
 ## Compare observations
 
 Look for `comparison.swipe`, `comparison.synced`, `comparison.small-multiples` and
 `chart.bar`, `chart.slope`, `chart.sparkline` in `result.capabilities`. These
-require compiled spec 0.6.0. A scene can use a comparison, a chart or both.
+were introduced in compiled spec 0.6.0. A scene can use a comparison, a chart or both.
 With both, list the chart's layers in the same order as the panels. Use
 graduated points on a shared zero-based size scale. Give each observation
 a distinct label and match sites by feature ID, identifier and location.
@@ -128,7 +142,7 @@ follow the installed skill and run `inspect`, `lock`, `check`, `check --visual`,
 - JSON output with diagnostics for scripts and coding agents (`--json`).
 - A versioned authoring guide for coding agents.
 
-The current project format is 0.2.0. Programmatic integrations can use the
+Bare `init` defaults to 0.2.0. Programmatic integrations can use the
 separate [`@mapbard/schema`](https://www.npmjs.com/package/@mapbard/schema),
 [`@mapbard/core`](https://www.npmjs.com/package/@mapbard/core),
 [`@mapbard/knowledge`](https://www.npmjs.com/package/@mapbard/knowledge), and

@@ -107,19 +107,18 @@ shared schemas, compiled versions and player entry points.
 
 ### M3 — Evidence-bound narration (summary)
 
-This is a slimmed version of the archived Stage 2. Its hand-checked oracle is
-kept as [fixtures/potomac-change/method-case.json](../fixtures/potomac-change/method-case.json).
+See the [execution plan](experiment-readiness.md), [working example](../examples/projects/potomac-evidence)
+and [hand-checked oracle](../fixtures/potomac-change/method-case.json).
 
 - A small typed operation set: value lookup, signed change, percent change,
-  ratio/normalization, rank, aggregate (sum/mean/min/max) by group. Results are
+  ratio, rank, aggregate (count/sum/mean/min/max) by group and trend. Results are
   stored in the lockfile with input hashes.
-- Bindings in narration, annotations and legends, for example
-  `{{value potomac-2025 USGS-01613000 daily_mean_discharge}}` and
-  `{{change hancock-change}}`, with number/unit formatting rules. The build
-  fills them in, so the authored text never contains a stale figure.
-- The number linter warns when narration contains a literal number that
-  matches no bound value (with tolerance and units), and `mapbard explain
-<claim>` prints the trace.
+- Define calculations in `story.json` and bind their IDs in titles, narration,
+  annotations and legends. Examples include `{{bind:point-of-rocks-change}}`
+  and `{{bind:point-of-rocks-percent|precision=1}}`.
+- The number linter warns on literal measurements matching a result within
+  display precision and blocks unsupported measurements. Use
+  `mapbard explain point-of-rocks-change` to read the trace.
 - Reader evidence popovers: clicking a bound number shows its source, operation,
   inputs and qualifications. Offline-capable, no analysis runtime in the page.
 - Staleness: a changed source hash, declaration or operation invalidates

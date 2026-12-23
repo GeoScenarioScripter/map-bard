@@ -118,6 +118,18 @@ MapBard 0.4.0 includes the V2 techniques planned for 0.3.0. They cover columns, 
 
 Version 0.4.0 shipped all five packages and the authoring pack together. V3 adds `flow-particles`, `model` and `phase` tracks. See the [three.js gallery](fixtures/visual/gallery-three/README.md). Version 0.3.0 was an intermediate changelog step only.
 
-MapBard 0.5.0 adds [swipe, synchronized maps and small multiples](#try-the-comparison-galleries), linked bar, slope and sparkline charts, and the `split` and `chapter` layouts. Authored files and locks stay at 0.2.0. The compiler and player now use compiled spec 0.6.0. Existing publications retain their own player. Rebuild from project files with matching 0.5.0 packages to use the new features.
+MapBard 0.5.0 introduced [swipe, synchronized maps and small multiples](#try-the-comparison-galleries), linked bar, slope and sparkline charts, and the `split` and `chapter` layouts. It used 0.2.0 projects and compiled spec 0.6.0. Existing publications retain their own player.
+
+## Trace a number to its source
+
+Use the 0.6.0 workspace build for [Atlas](examples/projects/potomac-evidence), [Night](examples/projects/potomac-night-evidence) or the [evidence gallery](fixtures/visual/gallery-evidence). Projects with calculations use format and lock 0.3.0. The compiler emits 0.7.0 for both 0.2.0 and 0.3.0 projects.
+
+```sh
+node packages/cli/dist/bin.js --project examples/projects/potomac-evidence explain point-of-rocks-change
+node packages/cli/dist/bin.js --project examples/projects/potomac-evidence --json audit
+node packages/cli/dist/bin.js --project examples/projects/potomac-evidence build --offline
+```
+
+Open `examples/projects/potomac-evidence/out/index.html`. At Point of Rocks, select the change of −21,580 ft³/s to compare the two daily means, their dates and the station limitations. The [binding reference](skills/mapbard/references/evidence-bindings.md) explains how to author a calculation and when to refresh the lock.
 
 See [current status](docs/STATUS.md), the [rendering design](docs/visual-engine.md#comparison) and the [roadmap](docs/ROADMAP.md).

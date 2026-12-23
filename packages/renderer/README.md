@@ -27,7 +27,7 @@ if (result.ok) {
 
 `compiled` and `publication` must satisfy the contracts in
 [`@mapbard/schema`](https://www.npmjs.com/package/@mapbard/schema) (compiled
-spec 0.6.0 for package version 0.5.0). Rebuild older compiled stories
+spec 0.7.0 for package version 0.6.0). Rebuild older compiled stories
 from their authored files with `mapbard build`. The player draws the resolved theme and layout (with a phone
 bottom sheet), theme-tinted basemaps with terrain, hillshade and sky, legends,
 scale bars, and callouts placed clear of panels and controls every frame.
@@ -50,7 +50,7 @@ Pass matching GLB bytes in `publication.modelBytes` for each model listed in `co
 
 ## Comparisons and charts
 
-With compiled spec 0.6.0, the renderer adds `vendor/tier-compare.js` and
+The renderer adds `vendor/tier-compare.js` and
 `vendor/style-compare.css` for comparisons, `vendor/tier-charts.js` and
 `vendor/style-charts.css` for charts, or both pairs for a story using both.
 The `split` and `chapter` layouts alone need neither pair. Keep all generated
@@ -66,6 +66,14 @@ The HTML chart rows expose the source readings alongside SVG marks.
 Focus a row to highlight its site, press Enter to pin it and Escape to
 clear. The [gallery walkthrough](https://github.com/GeoScenarioScripter/map-bard#try-the-comparison-galleries)
 includes keyboard and pointer controls for each map.
+
+## Evidence
+
+Stories with bound figures include `vendor/tier-evidence.js` and
+`vendor/style-evidence.css`. Select a figure with a pointer or keyboard to
+read its operation, inputs, sources and qualifications offline. Escape
+closes the dialog and returns focus. Only following a source link needs
+access to that source. Stories without bindings omit both assets.
 
 ## Bundled third-party assets
 

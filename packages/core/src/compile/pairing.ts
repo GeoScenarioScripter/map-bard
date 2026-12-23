@@ -95,7 +95,9 @@ export function pairObservations(
       seen.add(identity);
     }
   }
-  for (const featureId of ids ?? new Set([...left.keys(), ...right.keys()])) {
+  // Report the first failing feature in the source named by the panel diagnostic.
+  // Pair by ID throughout, including when the two sources use different row orders.
+  for (const featureId of ids ?? new Set([...right.keys(), ...left.keys()])) {
     const l = left.get(featureId);
     const r = right.get(featureId);
     if (!l || !r)

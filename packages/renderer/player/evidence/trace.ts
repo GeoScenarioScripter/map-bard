@@ -1,0 +1,126 @@
+import type { CalculationResult, EvidenceField, EvidenceSpan } from '@mapbard/schema';
+import type { CompiledStory } from '../types.js';
+
+const operations = {
+  value: 'Observed value',
+  change: 'Change',
+  'percent-change': 'Percentage change',
+  ratio: 'Ratio',
+  rank: 'Rank',
+  aggregate: 'Aggregate',
+  trend: 'Trend',
+};
+const fields = {
+  before: 'Before',
+  after: 'After',
+  change: 'Change',
+  percent: 'Percentage change',
+  rank: 'Rank',
+  count: 'Count',
+  moe: 'Margin of error',
+};
+
+export function fieldUnit(result: CalculationResult, field: EvidenceField) {
+  if (field === 'rank' || field === 'count') return null;
+  if (field === 'percent') return '%';
+  if (field === 'value') return result.unit;
+  return result.inputs[0]!.unit;
+}
+
+function quantity(value: number | null, unit: string | null) {
+  if (value === null) return 'Missing';
+  // Keep the stored precision, including very small nonzero slopes.
+  const text =
+    (value < 0 ? '−' : '') +
+    String(Math.abs(value)).replace(/^\d+/, (digits) =>
+      digits.replace(/\B(?=(\d{3})+(?!\d))/g, ','),
+    );
+  return text + (unit === '%' ? '%' : unit ? ' ' + unit : '');
+}
+
+function element<K extends keyof HTMLElementTagNameMap>(tag: K, text: string, name?: string) {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  if (name) item.className = 'mb-evidence-' + name;
+  return item;
+}
+
+function counts({ valid, missing, invalid }: NonNullable<CalculationResult['counts']>) {
+  return valid + ' valid · ' + missing + ' missing · ' + invalid + ' invalid';
+}
+
+export function renderTrace(story: CompiledStory, span: EvidenceSpan, body: HTMLElement) {
+  const { calculationId: id, field } = span;
+  const catalog = story.evidenceCatalog;
+  const result = catalog && Object.hasOwn(catalog, id) ? catalog[id] : undefined;
+  if (!result || !Number.isFinite(result[field]))
+    throw Error('Missing evidence. Rebuild this story.');
+  const operation = operations[result.op];
+  const name =
+    field === 'value' || fields[field] === operation
+      ? operation
+      : operation + ' · ' + fields[field];
+  const value = quantity(result[field]!, fieldUnit(result, field));
+  body.replaceChildren(element('p', name, 'label'), element('h2', value));
+  if (field !== 'value' && result.value !== null && result.op !== 'rank')
+    body.append(element('p', operation + ' · ' + quantity(result.value, result.unit)));
+  if (result.rank !== undefined)
+    body.append(element('p', 'Rank ' + result.rank + ' of ' + result.count));
+  if (result.ambiguousRankRange)
+    body.append(element('p', 'Possible ranks ' + result.ambiguousRankRange.join('–')));
+  if (result.moe !== undefined)
+    body.append(element('p', 'Margin of error ±' + quantity(result.moe, fieldUnit(result, 'moe'))));
+  if (result.direction) body.append(element('p', 'Direction · ' + result.direction));
+  if (result.counts) body.append(element('p', counts(result.counts)));
+  else if (result.rank === undefined && result.count !== undefined)
+    body.append(element('p', 'Count · ' + result.count));
+  body.append(element('p', result.formula, 'formula'));
+  for (const note of new Set(result.qualifications)) body.append(element('p', note, 'note'));
+
+  if (result.groups?.length) {
+    body.append(element('h3', 'Groups'));
+    for (const group of result.groups) {
+      body.append(
+        element('strong', group.group + ' · ' + quantity(group.value, result.unit)),
+        element('p', counts(group.counts)),
+      );
+    }
+  }
+  const sources = new Map(story.resources.map((source) => [source.id, source]));
+  const seen = new Set<string>();
+  const list = element('ol', '');
+  for (const input of result.inputs) {
+    const row = element('li', '');
+    const meta = [input.date, input.featureId, input.attribute].filter(Boolean);
+    row.append(
+      element('strong', input.label),
+      element('strong', quantity(input.value, input.unit)),
+    );
+    if (meta.length) row.append(element('small', meta.join(' · ')));
+    const source = sources.get(input.sourceId);
+    const credit = element('small', '');
+    const title = source?.name || input.sourceId;
+    if (input.url && /^https?:\/\//i.test(input.url)) {
+      const link = element('a', title + ' ↗');
+      link.href = input.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      credit.append(link);
+    } else credit.append(title);
+    const hash = element('code', 'SHA-256 ' + input.sha256.slice(7, 19));
+    hash.title = input.sha256;
+    credit.append(' · ', hash);
+    row.append(credit);
+    if (!seen.has(input.sourceId) && source?.credit) row.append(element('small', source.credit));
+    const notes = new Set([
+      input.qualification,
+      !seen.has(input.sourceId) && source?.qualification,
+    ]);
+    for (const note of notes) {
+      if (note && !result.qualifications.includes(note)) row.append(element('small', note));
+    }
+    seen.add(input.sourceId);
+    list.append(row);
+  }
+  body.append(element('h3', 'Observations · ' + result.inputs.length), list);
+}

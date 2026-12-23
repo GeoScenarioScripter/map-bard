@@ -4,7 +4,9 @@
 current plan is [V4](m2-v4.md). Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
-[Wave 4.1](m2-v4/wave-4.1.md) is integrated locally on `codex/v4-41-integration`.
+[Wave 4.1](m2-v4/wave-4.1.md) and [Wave 4.2](m2-v4/4.2A.md) are local
+on `codex/v4-42-review`. The owner [confirmed both fixes and scored
+both themes 88/100](m2-scoring.md#v4-review--wave-42).
 Stage 3 hardware timing remains open. The [0.4.0 npm release](https://github.com/GeoScenarioScripter/map-bard/actions/runs/50773900100)
 remains current while V4 awaits [Stage 4 acceptance](m2-v4.md#stage-4--acceptance-and-handoff).
 The prototypes remain on separate branches.
@@ -158,9 +160,9 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   `check --visual`. V3 adds particle density, phase and model asset guidance.
   The tarball smoke checks all ten pages and builds four stories outside
   the workspace, verifying credits, model bytes and optional tier selection.
-- Both four-scene Potomac stories use the same daily discharge data
-  and column scale. The committed Linux goldens cover both variants
-  and Allegheny Front.
+- Both five-scene Potomac stories use the same daily discharge data
+  and column scale. The Linux visual matrix covers nine projects with
+  244 references, including both V4 galleries and 36 states per river theme.
   `examples/projects/migration-flows` (newsroom, full-bleed, deck.gl
   arcs): the 30 largest 2024 ACS state-to-state flows with margins of
   error, in four scenes. The format 0.1
@@ -203,13 +205,12 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Known issues
 
-- [V4 Stage 3 timing](m2-v4/wave-3.3.md#hardware-measurements) missed the 16.7 ms p99 target.
-  Two isolated runs at 60 Hz measured 16.8–16.9 ms against a 16.9 ms blank page.
-  Repeat at the 120 Hz baseline before accepting the flagship stories.
+- [Wave 4.2 timing](m2-v4/4.2A.md#frame-timing) missed the 16.7 ms p99 target.
+  At 60 Hz the blank was 16.9 ms, interaction probes 16.8–16.9 ms and
+  full scrolls 16.9–17.0 ms. Repeat at the 120 Hz reference rate.
 
 - Both V4 Potomac examples report `TEXT_OVERFLOW_LIKELY` for the comparison.
   All six readings fit at 390 × 844. Scroll the card for the source notes.
-  The committed Linux goldens still cover the four-scene stories until Wave 4.2.
 
 - [Live terrain](m2-v4/wave-3.3.md#live-terrain-checks) was intermittent. Both Stage 2 and
   Stage 3 had requests pending after 15 s. The final Chrome sweeps passed
@@ -275,10 +276,10 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   The prior SwiftShader numbers remain valid software measurements;
   physical-phone performance remains unverified. See the reproduction
   commands in [m2-scoring.md](m2-scoring.md#hardware-performance-follow-up-2026-11-09).
-- The Linux goldens (made in the `mcr.microsoft.com/playwright:v1.64.1-noble`
-  image) matched ubuntu-latest exactly in the first `visual` CI run on
-  2026-10-23. Windows captures differ from them by 0.8–4.5% (DOM text wraps
-  differently), so local Windows checks give one non-gating warning.
+- [Nine Potomac phone captures](m2-v4/4.2A.md#linux-references) in the
+  Playwright Noble image differ from the retained Ubuntu references in
+  the V3 particle legend. All 76 new V4 references matched locally.
+  Remote CI is pending. Windows text differences remain non-gating.
 - The legacy Potomac fixture still uses format 0.1. CSV can be added and
   inspected, but the current compiler cannot yet render CSV layers.
 - The routine headless browser smoke test still stubs the online style so it
@@ -294,6 +295,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
 
+- 2026-12-22 Reviewed [V4 Wave 4.2](m2-v4/4.2A.md) locally through `00c8780`. Owner confirmed both fixes and 88/100 each. Build, lint, 583 tests, pack, first-slice and four network modes passed. Next, repeat at 120 Hz and check Ubuntu references after an authorized push.
 - 2026-12-22 Integrated [V4 Wave 4.1](m2-v4/wave-4.1.md) locally through `32fc6bd`. Both Potomac stories now have linked gauge comparisons. Build, lint, 583 tests, package smoke, first-slice, 216 captures and four live midpoint checks passed. Next, repeat the 120 Hz probes and prepare Wave 4.2 visual review.
 - 2026-12-22 Integrated V4 through `7503dee` on `main`. Verified fast-forward ancestry, a clean diff check and the frozen build. The display still runs at 60 Hz. Next, check CI and repeat the [hardware probes](m2-v4/3.3C.md#timing-protocol) at 120 Hz before Wave 4.1.
 - 2026-12-22 Integrated [V4 Wave 3.3](m2-v4/wave-3.3.md) through `51dbd1e`. Build, lint, 580 tests, pack, first-slice and 208 gallery captures passed. Rechecked the grip fix in Playwright. Both live themes passed on retry. Next, rerun the timing probes at 120 Hz.

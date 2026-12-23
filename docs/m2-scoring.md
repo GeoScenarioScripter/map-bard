@@ -1,5 +1,54 @@
 # M2 — Potomac scoring sheets
 
+## V4 review — Wave 4.2
+
+On 2026-12-22 the owner scored [Atlas](../examples/projects/potomac/README.md)
+and [Night](../examples/projects/potomac-night/README.md) **88/100 each**,
+matching V3 and three points above the target. The owner supplied totals
+only. Dashes mark unreported category scores.
+
+After building, run these commands in separate terminals and open each
+printed address. Review both wide and phone layouts with live terrain.
+
+```sh
+node packages/cli/dist/bin.js --project examples/projects/potomac preview --port 4241
+node packages/cli/dist/bin.js --project examples/projects/potomac-night preview --port 4242
+```
+
+1. Follow the river through the 2025 transition. In “How much changed here?”,
+   find Point of Rocks and compare both daily means without scrolling back.
+   Drag the divider across the gauge. Check that the chart keeps both dates.
+2. Tab to another station and press Enter. Clear with Escape. Focus the
+   divider and try Home and End. On a touch screen, tap a different station.
+   Check that the map identifies the same gauge each time.
+3. Scroll within the phone card for the source notes. Continue to Little
+   Falls, then return to the chart and check that the earlier pin is gone.
+
+| Area                         |  Points | What to look for                                                                                  | Atlas | Night |
+| ---------------------------- | ------: | ------------------------------------------------------------------------------------------------- | ----: | ----: |
+| Sense of place               |      15 | Can you locate the gauges and follow the river from Hancock to Little Falls?                      |     — |     — |
+| Encoding clarity and honesty |      20 | Are both dates, units, the common scale and the limits of two observations clear?                 |     — |     — |
+| Motion and camera            |      15 | Check the flight, shrinking columns, pause, reduced motion and transition into the top-down view. |     — |     — |
+| Attention and annotation     |      15 | Does a pinned station stay easy to find as the divider passes over it?                            |     — |     — |
+| Typography and layout        |      15 | Can you read all six values, date labels, source notes and credits on both widths?                |     — |     — |
+| Depth and atmosphere         |      10 | Check the live terrain, flow dots and distinction between earlier and later columns.              |     — |     — |
+| Performance and polish       |      10 | Check loading, scroll, drag, keyboard focus, touch and the fallback when tiles fail.              |     — |     — |
+| **Total**                    | **100** | **Target ≥ 85 per variant**                                                                       |    88 |    88 |
+
+### V4 named defects and retest
+
+- The owner found it hard to tell that the divider in “How much changed
+  here?” could be dragged. The line now has a wider contrasting edge and a
+  handle labelled “← Drag →”. Check both endpoints and the midpoint.
+- The owner reported an unnecessary scrollbar beside the illustration.
+  The Atlas card scrolled by one pixel at 1440 × 900. Space around the
+  chart now accommodates the last line without scrolling. On short screens
+  scroll within the card to reach the station qualifications.
+
+After refreshing both previews, the owner confirmed both issues resolved
+and kept **88/100 for each theme**. The [technical review](m2-v4/4.2A.md)
+tracks the remaining acceptance checks.
+
 ## V3 review — Wave 4.2 (accepted 2026-12-21)
 
 The owner accepted [atlas](../examples/projects/potomac/README.md)

@@ -6,8 +6,9 @@ Repository instructions for coding agents. Updated 2026-10-21.
 
 1. [docs/STATUS.md](docs/STATUS.md): current state, known issues, recent log.
 2. [docs/ROADMAP.md](docs/ROADMAP.md): product, principles, milestones.
-3. The active milestone plan, currently [docs/m2-v4.md](docs/m2-v4.md) (M2 slice
-   V4). See [V3](docs/m2-v3.md) and [V1 and V2](docs/m2-visual.md) for history.
+3. The active milestone plan, currently [M2 V4](docs/m2-v4.md). Read the
+   [Wave 4.4 verification and M3 handoff](docs/m2-v4/4.4A.md) for final CI status.
+   See [V3](docs/m2-v3.md) and [V1 and V2](docs/m2-visual.md) for history.
 4. [docs/visual-engine.md](docs/visual-engine.md) before touching rendering,
    the player, themes or techniques.
 

@@ -1,6 +1,10 @@
 # M2 — Visual Engine: execution plan
 
-Updated 2026-12-21. **[V4](m2-v4.md) is in planning.** V1 closed 2026-10-23
+Updated 2026-12-23. **[V4 Wave 4.4](m2-v4/4.4A.md) is locally verified,
+CI pending on the final revision.** Both Potomac variants scored 88/100.
+The 144 Hz check passed and [all 12 jobs](m2-v4/4.4A.md#remote-checks) passed
+on `5eeab4a`. See [the active plan](m2-v4.md) and [M3 handoff](m2-v4/4.4A.md#m3-handoff).
+V1 closed 2026-10-23
 and V2 closed 2026-11-09. Waves 1–4
 are complete: both Potomac variants scored 77, and the `visual` CI job
 passed with the Linux goldens matching exactly. V2's detailed section is

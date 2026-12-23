@@ -6,10 +6,12 @@ and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
 [Wave 4.1](m2-v4/wave-4.1.md), [Wave 4.2](m2-v4/4.2A.md) and
 [Wave 4.3](m2-v4/wave-4.3.md) are integrated on `main` through `9b44962`.
-[Wave 4.4](m2-v4.md#wave-44--close) is next, including the 120 Hz
-hardware repeat and review of remote CI. The owner [confirmed both fixes and scored
+[Wave 4.4](m2-v4/4.4A.md) is locally verified, CI pending on the final revision.
+The [144 Hz repeat](m2-v4/4.4A.md#hardware-timing) passed. All 12 [remote jobs](m2-v4/4.4A.md#remote-checks)
+passed on `5eeab4a` after a Windows retry. The synchronized resize test
+and handoff remain local. The owner [confirmed both fixes and scored
 both themes 88/100](m2-scoring.md#v4-review--wave-42).
-Stage 3 hardware timing remains open. The [0.4.0 npm release](https://github.com/GeoScenarioScripter/map-bard/actions/runs/50773900100)
+The [0.4.0 npm release](https://github.com/GeoScenarioScripter/map-bard/actions/runs/50773900100)
 remains current while V4 awaits [Stage 4 acceptance](m2-v4.md#stage-4--acceptance-and-handoff).
 The prototypes remain on separate branches.
 Earlier [M2 waves](m2-visual.md) 1–4 are complete;
@@ -58,7 +60,9 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   critic checks and a per-scene lifecycle for optional comparison and chart scripts.
   [Wave 2.3](m2-v4/2.3A.md) checks all view modes against a locked fixture and
   links adapter symbols to verified feature IDs, including property IDs.
-  Public builds include only the required feature scripts and styles. Try
+  Public builds include only the required feature scripts and styles.
+  The [Wave 4.4 browser test](m2-v4/4.4A.md#local-verification) checks
+  synchronized projections after resize and revisit on desktop and phone viewports. Try
   [swipe, synchronized views and small multiples](../fixtures/visual/gallery-comparison/README.md)
   with linked charts in a split layout, or [chapter stops](../fixtures/visual/gallery-chapter/README.md).
   Visual QA checks visible marks per panel, divider positions, pins and chapter titles.
@@ -207,9 +211,10 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Known issues
 
-- [Wave 4.2 timing](m2-v4/4.2A.md#frame-timing) missed the 16.7 ms p99 target.
-  At 60 Hz the blank was 16.9 ms, interaction probes 16.8–16.9 ms and
-  full scrolls 16.9–17.0 ms. Repeat at the 120 Hz reference rate.
+- [Wave 4.4 timing](m2-v4/4.4A.md#hardware-timing) passed at 144 Hz on an RTX 4070.
+  Interaction p99 was 7.1 ms and full scroll p99 was 7.1–13.8 ms. A few
+  intervals exceeded 50 ms. The [60 Hz laptop](m2-v4/4.2A.md#frame-timing)
+  still missed 16.7 ms even on the blank control.
 
 - Both V4 Potomac examples report `TEXT_OVERFLOW_LIKELY` for the comparison.
   All six readings fit at 390 × 844. Scroll the card for the source notes.
@@ -231,7 +236,6 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   its 15 s deadline during [CI](m2-v3/stage-4.md#remote-ci). It passed
   on rerun without a timeout change. Physical phone performance remains
   unverified.
-  Main retains the uncommitted dependency edits from before Stage 2.
 
 - Visual quality was below the bar (<60/100) before M2. The defects are listed in
   [visual-engine.md](visual-engine.md#why-the-current-output) (M2). Fixed
@@ -281,7 +285,9 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 - [Nine Potomac phone captures](m2-v4/4.2A.md#linux-references) in the
   Playwright Noble image differ from the retained Ubuntu references in
   the V3 particle legend. All 76 new V4 references matched locally.
-  Remote CI is pending. Windows text differences remain non-gating.
+  [Ubuntu passed all 244 comparisons](m2-v4/4.4A.md#remote-checks) on `5eeab4a`.
+  Windows text differences remain non-gating. The stubbed Potomac scroll
+  timed out on Windows CI and passed on retry. The cause remains open.
 - The legacy Potomac fixture still uses format 0.1. CSV can be added and
   inspected, but the current compiler cannot yet render CSV layers.
 - The routine headless browser smoke test still stubs the online style so it
@@ -297,6 +303,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
 
+- 2026-12-23 [V4 Wave 4.4](m2-v4/4.4A.md) passed build, lint, 583 tests, package smoke, first-slice, 496 captures and 144 Hz probes. CI passed all 12 jobs on `5eeab4a` after a Windows retry. Added synchronized resize coverage and audited M2 for M3. Next, verify the final revision in CI after an authorized push.
 - 2026-12-23 Fast-forwarded the V4 mainline from `037cd1e` through `9b44962` for the [Wave 4.4 handoff](m2-v4/wave-4.3.md#handoff). Ancestry and diff checks passed. Next, review CI and run the hardware probes on the 120 Hz machine.
 - 2026-12-23 Integrated [V4 Wave 4.3](m2-v4/wave-4.3.md) locally at `3305e72`. Build, lint, 583 tests, first-slice, package smoke and a disposable 0.5.0 rehearsal passed. All 140 publication files matched. Next, run the Wave 4.4 audit, repeat at 120 Hz and verify Ubuntu references after an authorized push.
 - 2026-12-22 Reviewed [V4 Wave 4.2](m2-v4/4.2A.md) locally through `00c8780`. Owner confirmed both fixes and 88/100 each. Build, lint, 583 tests, pack, first-slice and four network modes passed. Next, repeat at 120 Hz and check Ubuntu references after an authorized push.

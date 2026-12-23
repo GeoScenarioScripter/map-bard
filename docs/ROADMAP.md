@@ -1,8 +1,12 @@
 # MapBard — Product Roadmap
 
-Updated 2026-12-21. Current state lives in [STATUS.md](STATUS.md).
+Updated 2026-12-23. Current state lives in [STATUS.md](STATUS.md).
 M1 is complete. M2 is active. The [V4 execution plan](m2-v4.md) covers
 swipe, synchronized maps, small multiples, linked charts, split and chapter.
+[Wave 4.4](m2-v4/4.4A.md) is locally verified, CI pending on the final revision.
+The owner scored both variants 88/100. The 144 Hz timing check passed, and
+all 12 jobs passed on the pulled `5eeab4a`. The [catalog audit](m2-v4/4.4A.md#m2-catalog-audit)
+separates remaining visual work from [M3 bindings](m2-v4/4.4A.md#m3-handoff).
 The [M2 index](m2-visual.md) records the earlier slices. V1 closed on 2026-10-23. V2 closed on 2026-11-09 (86/100
 for both Potomac variants, all eight CI jobs passing). V3's three spikes
 are complete. The owner [approved the decisions](m2-v3.md#owner-review).

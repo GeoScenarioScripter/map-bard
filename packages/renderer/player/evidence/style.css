@@ -144,6 +144,7 @@ html:has(.mb-evidence-popover[open]) {
 }
 .mb-evidence-popover code {
   font-size: 12px;
+  white-space: nowrap;
 }
 @media (max-width: 720px) {
   .mb-evidence-popover {

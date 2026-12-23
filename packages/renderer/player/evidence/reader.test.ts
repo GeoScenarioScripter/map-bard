@@ -66,6 +66,8 @@ const result: CalculationResult = {
   inputs: [
     {
       sourceId: 'test',
+      featureId: 'Station A',
+      attribute: 'daily_mean',
       value: 0,
       label: 'Site',
       sha256: 'sha256:' + '2'.repeat(64),
@@ -102,6 +104,9 @@ it('shows rank uncertainty, input-level qualifications and inert untrusted sourc
     'Competition rank',
     'Ties share a rank',
     'Test observations',
+    'Station A',
+    'daily mean',
+    'Site',
   ])
     expect(trace).toContain(text);
   expect(trace).not.toContain('javascript:');

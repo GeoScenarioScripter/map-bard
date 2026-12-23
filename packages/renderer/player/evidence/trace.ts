@@ -91,11 +91,13 @@ export function renderTrace(story: CompiledStory, span: EvidenceSpan, body: HTML
   const list = element('ol', '');
   for (const input of result.inputs) {
     const row = element('li', '');
-    const meta = [input.date, input.featureId, input.attribute].filter(Boolean);
-    row.append(
-      element('strong', input.label),
-      element('strong', quantity(input.value, input.unit)),
+    // Identify the observation first. A long agency credit can be shared by
+    // dozens of rows in a rank or aggregate, including both estimates and MOEs.
+    const heading = input.featureId || input.date || input.label;
+    const meta = [input.featureId && input.date, input.attribute?.replaceAll('_', ' ')].filter(
+      Boolean,
     );
+    row.append(element('strong', heading), element('strong', quantity(input.value, input.unit)));
     if (meta.length) row.append(element('small', meta.join(' · ')));
     const source = sources.get(input.sourceId);
     const credit = element('small', '');
@@ -111,7 +113,11 @@ export function renderTrace(story: CompiledStory, span: EvidenceSpan, body: HTML
     hash.title = input.sha256;
     credit.append(' · ', hash);
     row.append(credit);
-    if (!seen.has(input.sourceId) && source?.credit) row.append(element('small', source.credit));
+    if (!seen.has(input.sourceId)) {
+      for (const line of new Set([input.label, source?.credit])) {
+        if (line && line !== heading && line !== title) row.append(element('small', line));
+      }
+    }
     const notes = new Set([
       input.qualification,
       !seen.has(input.sourceId) && source?.qualification,

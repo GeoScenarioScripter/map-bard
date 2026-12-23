@@ -41,12 +41,9 @@ async function copyExample(root) {
 }
 
 async function openStory(browser, file, online) {
-  // Keep the desktop layout but limit software rasterization in this playback
-  // and network check. The separate visual jobs exercise full-resolution pixels.
-  const page = await browser.newPage({
-    viewport: { width: 1280, height: 800 },
-    deviceScaleFactor: 0.5,
-  });
+  // Bound the terrain tile workload on software renderers. The visual jobs
+  // cover the full desktop and phone layouts separately.
+  const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
   const errors = [];
   const remote = [];
   page.on('pageerror', (error) => errors.push(error.message));

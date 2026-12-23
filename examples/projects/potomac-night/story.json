@@ -438,6 +438,83 @@
       "annotations": []
     },
     {
+      "id": "inspect-gauges",
+      "title": "How much changed here?",
+      "narration": "Choose a gauge to find it on the map. Drag the divider to compare its two daily means.",
+      "content": {
+        "semantics": "Compare the two USGS daily means at one station at a time.",
+        "location": "Potomac River, Hancock to Little Falls. Dates use station-local Eastern time.",
+        "attribute": "daily_mean_discharge in ft^3/s",
+        "relationship": "Circle areas and bar lengths share a zero baseline across both dates and all three stations."
+      },
+      "discourse": {
+        "narrativeRole": "compare",
+        "emphasis": "high",
+        "readerAgency": "guided"
+      },
+      "layers": [
+        {
+          "id": "state-context",
+          "technique": "fill",
+          "sourceId": "potomac-states-context"
+        },
+        {
+          "id": "river-context",
+          "technique": "line",
+          "sourceId": "potomac-river-context",
+          "constant": {
+            "opacity": 1
+          }
+        },
+        {
+          "id": "gauges-2024",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "daily_mean_discharge",
+            "visualVariable": "size"
+          },
+          "sourceId": "potomac-2024"
+        },
+        {
+          "id": "gauges-2025",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "daily_mean_discharge",
+            "visualVariable": "size"
+          },
+          "sourceId": "potomac-2025"
+        }
+      ],
+      "camera": {
+        "center": [-77.77, 39.33],
+        "zoom": 8.25,
+        "pitch": 0,
+        "bearing": 0
+      },
+      "transitionIn": "cut",
+      "annotations": [],
+      "comparison": {
+        "mode": "swipe",
+        "panels": [
+          {
+            "id": "before",
+            "layerId": "gauges-2024"
+          },
+          {
+            "id": "after",
+            "layerId": "gauges-2025"
+          }
+        ],
+        "initialFraction": 0.5
+      },
+      "chart": {
+        "kind": "bar",
+        "layerIds": ["gauges-2024", "gauges-2025"],
+        "featureIds": ["USGS-01613000", "USGS-01638500", "USGS-01646500"],
+        "labelAttribute": "station_name"
+      }
+    },
+    {
       "id": "limits",
       "title": "What the records mean",
       "narration": "USGS Approved daily means, for station-local dates in Eastern time, with no additional qualifier. Approval does not make the catchments interchangeable: Hancock and Point of Rocks have documented regulation or hydroelectric influences; Little Falls, documented diversions and reservoir effects.",
@@ -605,6 +682,26 @@
           "layerId": "gauges",
           "sourceId": "potomac-2025",
           "observationLabel": "2025-10-01 (limits)"
+        }
+      ]
+    },
+    {
+      "id": "gauge-discharge",
+      "title": "Daily mean discharge",
+      "visualVariable": "size",
+      "maxRadius": 26,
+      "members": [
+        {
+          "sceneId": "inspect-gauges",
+          "layerId": "gauges-2024",
+          "sourceId": "potomac-2024",
+          "observationLabel": "2024-10-01"
+        },
+        {
+          "sceneId": "inspect-gauges",
+          "layerId": "gauges-2025",
+          "sourceId": "potomac-2025",
+          "observationLabel": "2025-10-01"
         }
       ]
     }

@@ -91,6 +91,14 @@
             "unit": null
           },
           {
+            "name": "station_name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "role": "category",
+            "level": "nominal",
+            "unit": null
+          },
+          {
             "name": "daily_mean_discharge",
             "observedType": "number",
             "inferredLevel": "ratio",
@@ -124,6 +132,14 @@
             "observedType": "string",
             "inferredLevel": "nominal",
             "role": "identifier",
+            "level": "nominal",
+            "unit": null
+          },
+          {
+            "name": "station_name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "role": "category",
             "level": "nominal",
             "unit": null
           },

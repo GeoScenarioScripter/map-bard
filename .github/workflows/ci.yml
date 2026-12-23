@@ -60,6 +60,8 @@ jobs:
             path: fixtures/visual/gallery-comparison
           - project: gallery-chapter
             path: fixtures/visual/gallery-chapter
+          - project: gallery-evidence
+            path: fixtures/visual/gallery-evidence
     runs-on: ubuntu-latest
     env:
       PROJECT: ${{ matrix.path }}

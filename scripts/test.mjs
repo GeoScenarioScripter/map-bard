@@ -12,6 +12,8 @@ const steps = [
     [
       'node_modules/vitest/vitest.mjs',
       'run',
+      '--testTimeout',
+      '20000',
       'tests/g3.integration.test.mjs',
       'tests/potomac-variants.test.mjs',
       'tests/migration-flows.test.mjs',

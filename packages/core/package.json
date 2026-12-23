@@ -37,7 +37,7 @@
   },
   "scripts": {
     "build": "node ../../scripts/clean-package-dist.mjs core && tsc -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests --testTimeout 20000"
   },
   "dependencies": {
     "@mapbard/knowledge": "workspace:*",

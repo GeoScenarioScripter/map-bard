@@ -17,7 +17,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
-import { URL, fileURLToPath } from 'node:url';
+import { URL, fileURLToPath, pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
 
@@ -44,15 +44,63 @@ function run(command, args, cwd) {
 }
 
 // Copy only authored inputs, their lock and local resources. Never copy a previous build.
-async function copyExample(consumer, name, directories = []) {
+async function copyProject(consumer, name, directories = [], source = 'examples/projects/' + name) {
   const project = join(consumer, name);
-  const fixture = join(repository, 'examples', 'projects', name);
+  const fixture = join(repository, source);
   await mkdir(project);
   for (const file of ['mapbard.json', 'story.json', 'mapbard.lock.json'])
     await copyFile(join(fixture, file), join(project, file));
   for (const directory of ['data', ...directories])
     await cp(join(fixture, directory), join(project, directory), { recursive: true });
   return project;
+}
+
+// Isolate one chapter so a second scene cannot mask a missing or unnecessary dependency.
+async function singleView(consumer, id) {
+  const root = await copyProject(consumer, id, [], 'fixtures/visual/gallery-chapter');
+  const path = join(root, 'story.json');
+  const story = JSON.parse(await readFile(path, 'utf8'));
+  story.scenes = story.scenes.filter((scene) => scene.id === id);
+  if (id === 'chart') story.sharedScales = [];
+  else {
+    const scale = story.sharedScales[0];
+    scale.members = scale.members.filter((member) => member.sceneId === id);
+  }
+  await writeFile(path, JSON.stringify(story));
+  return root;
+}
+
+async function openPotomac(browser, out) {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  await page.route(/^https?:/, (route) => {
+    errors.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto(pathToFileURL(join(out, 'index.html')).href);
+  await page.waitForSelector('html[data-mb-state=ready]');
+  await page
+    .locator('[data-scene-id="inspect-gauges"]')
+    .evaluate((scene) => scene.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.locator('.mb-divider').waitFor();
+  await page.evaluate(() => globalThis.MapBardStory.whenIdle());
+  const row = page.locator('.mb-chart-row[data-feature-id="USGS-01638500"]');
+  await row.press('Enter');
+  await page.locator('.mb-divider').press('End');
+  assert.equal(await page.locator('.mb-period[data-visible=true]').innerText(), '2024-10-01');
+  assert.deepEqual(await row.locator('.mb-chart-value').allInnerTexts(), [
+    '23,600 ft³/s',
+    '2,020 ft³/s',
+  ]);
+  const selection = await page.evaluate(() => globalThis.MapBardStory.selection());
+  assert.equal(selection.featureId, 'USGS-01638500');
+  assert.equal(selection.pinned, true);
+  assert.deepEqual(await page.locator('[role=alert]').allTextContents(), []);
+  assert.deepEqual(errors, []);
 }
 
 // Read published IIFE inputs without evaluating the generated scripts.
@@ -121,8 +169,15 @@ test(
 
       const resolve = createRequire(join(consumer, 'package.json')).resolve;
       const renderer = join(installed, '@mapbard', 'renderer');
-      // Consumers must be able to resolve the optional IIFEs even while authored views are gated.
-      const featureScripts = ['vendor/tier-compare.js', 'vendor/tier-charts.js'];
+      const load = (name) => import(pathToFileURL(resolve(name)).href);
+      const { launchBrowser } = await load('mapbard');
+      const { V4_CAPABILITY_IDS } = await load('@mapbard/schema');
+      assert.equal(typeof (await load('@mapbard/core')).compileProject, 'function');
+      assert.equal(typeof (await load('@mapbard/knowledge')).resolveViewDisplay, 'function');
+      assert.equal(typeof (await load('@mapbard/renderer')).writeCompiledBundle, 'function');
+      const compare = ['vendor/tier-compare.js', 'vendor/style-compare.css'];
+      const charts = ['vendor/tier-charts.js', 'vendor/style-charts.css'];
+      const viewAssets = [...compare, ...charts];
       const registered = [];
       const player = {
         registerFeature(name, factory) {
@@ -130,10 +185,11 @@ test(
           registered.push(name);
         },
       };
-      for (const script of featureScripts) {
-        const path = resolve(`@mapbard/renderer/${script}`);
-        assert.equal(path, join(renderer, 'dist', script));
-        runInNewContext(await readFile(path, 'utf8'), { MapBardCompiledPlayer: player });
+      for (const file of viewAssets) {
+        const path = resolve(`@mapbard/renderer/${file}`);
+        assert.equal(path, join(renderer, 'dist', file));
+        if (file.endsWith('.js'))
+          runInNewContext(await readFile(path, 'utf8'), { MapBardCompiledPlayer: player });
       }
       assert.deepEqual(registered, ['compare', 'charts']);
       const three = resolve('@mapbard/renderer/vendor/tier-three.js');
@@ -164,8 +220,10 @@ test(
       }
       assert(capabilities.capabilities.includes('motion.phase'));
       assert(capabilities.motion.layerTracks.includes('phase'));
+      for (const id of V4_CAPABILITY_IDS) assert(capabilities.capabilities.includes(id), id);
+      for (const layout of ['split', 'chapter']) assert(capabilities.layouts.includes(layout));
 
-      async function build(project, expectedScripts) {
+      async function build(project, expectedAssets) {
         const result = await cli('--project', project, 'build', '--offline');
         assert.deepEqual(result.verification.requiredNetwork, []);
         const out = join(project, 'out');
@@ -175,15 +233,21 @@ test(
         for (const file of [
           'vendor/tier-deck.js',
           'vendor/tier-three.js',
-          ...featureScripts,
+          ...viewAssets,
           'compiled-models.js',
         ]) {
-          const expected = expectedScripts.includes(file);
-          assert.equal(html.includes(`<script src="${file}">`), expected, `${project}: ${file}`);
-          if (expected) await access(join(out, file));
-          else await assert.rejects(access(join(out, file)), { code: 'ENOENT' });
+          const expected = expectedAssets.includes(file);
+          const tag = file.endsWith('.css')
+            ? `<link rel="stylesheet" href="${file}">`
+            : `<script src="${file}">`;
+          assert.equal(html.includes(tag), expected, `${project}: ${file}`);
+          if (!expected) await assert.rejects(access(join(out, file)), { code: 'ENOENT' });
+          else if (viewAssets.includes(file)) {
+            const asset = await readFile(resolve(`@mapbard/renderer/${file}`));
+            assert(asset.length && asset.equals(await readFile(join(out, file))), file);
+          } else await access(join(out, file));
         }
-        if (expectedScripts.includes('vendor/tier-three.js'))
+        if (expectedAssets.includes('vendor/tier-three.js'))
           assert(
             (await readFile(join(out, 'vendor/tier-three.js'), 'utf8')) === source,
             'packed three tier',
@@ -208,16 +272,32 @@ test(
           assert.equal(skill.version, /^version:\s*(\S+)/m.exec(expected)[1]);
       }
 
-      const flows = await copyExample(consumer, 'migration-flows');
+      const flows = await copyProject(consumer, 'migration-flows');
       await build(flows, ['vendor/tier-deck.js']);
 
-      const river = await copyExample(consumer, 'potomac', ['media']);
-      const particles = await build(river, ['vendor/tier-three.js', ...featureScripts]);
+      for (const [id, assets] of [
+        ['pair', compare],
+        ['chart', charts],
+      ]) {
+        const root = await singleView(consumer, id);
+        await cli('--project', root, 'lock');
+        await build(root, assets);
+      }
+
+      const river = await copyProject(consumer, 'potomac', ['media']);
+      const particles = await build(river, ['vendor/tier-three.js', ...viewAssets]);
       const { story } = await payload(particles.out, 'compiled-data.js', 'MAPBARD_COMPILED');
       assert.equal(story.compiledVersion, '0.6.0');
       assert(story.scenes.some((scene) => scene.layers.some((layer) => layer.particles)));
 
-      const wind = await copyExample(consumer, 'allegheny-front', ['assets']);
+      const browser = await launchBrowser();
+      try {
+        await openPotomac(browser, particles.out);
+      } finally {
+        await browser.close();
+      }
+
+      const wind = await copyProject(consumer, 'allegheny-front', ['assets']);
       const models = await build(wind, ['vendor/tier-three.js', 'compiled-models.js']);
       const { story: turbines } = await payload(models.out, 'compiled-data.js', 'MAPBARD_COMPILED');
       assert(

@@ -15,7 +15,7 @@ import {
 } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import process from 'node:process';
 import { URL, fileURLToPath, pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
@@ -364,6 +364,21 @@ test(
         credits,
         /<a href="https:\/\/github\.com\/GeoScenarioScripter\/map-bard">Wind turbine by MapBard<\/a>[^<]*CC0-1\.0/,
       );
+      // Preserve the exact consumer-tested bytes only after every assertion passes.
+      if (process.env.MAPBARD_FREEZE_PACK === '1') {
+        const root = join(repository, 'out', 'm3');
+        await mkdir(root, { recursive: true });
+        const destination = join(root, 'release-' + cliVersion);
+        await mkdir(destination);
+        const sums = [];
+        for (const archive of archives) {
+          const name = basename(archive);
+          const bytes = await readFile(archive);
+          await writeFile(join(destination, name), bytes, { flag: 'wx' });
+          sums.push(createHash('sha256').update(bytes).digest('hex') + '  ' + name);
+        }
+        await writeFile(join(destination, 'SHA256SUMS'), sums.sort().join('\n') + '\n');
+      }
     } finally {
       await rm(scratch, { recursive: true, force: true });
     }

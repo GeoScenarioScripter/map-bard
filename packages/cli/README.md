@@ -31,10 +31,10 @@ npx mapbard --project my-story build
 `verification.json`. Add `--offline` to `build` to remove online sources and
 make a publication with no network requests.
 
-`npx mapbard capabilities` lists the techniques, themes (`editorial-light`,
-`night`, `atlas`, `newsroom`), layouts (`sidecar`, `overlay-cards`,
-`full-bleed`), camera presets, motion modes and easings that the project format
-accepts, and whether visual checks can run on this machine.
+`npx mapbard capabilities` lists the techniques, themes, layouts, camera
+presets, motion modes and easings that the project format accepts, and
+whether visual checks can run on this machine. V4 adds `split` and `chapter`
+to `sidecar`, `overlay-cards` and `full-bleed`.
 
 ## Techniques and compatibility
 
@@ -52,6 +52,21 @@ For `model`, register a local, self-contained GLB with `add`, supplying `--attri
 
 The `phase` track controls particle travel or rotation of parts with a spin axis.
 
+## Compare observations
+
+Look for `comparison.swipe`, `comparison.synced`, `comparison.small-multiples` and
+`chart.bar`, `chart.slope`, `chart.sparkline` in `result.capabilities`. These
+require compiled spec 0.6.0. A scene can use a comparison, a chart or both.
+With both, list the chart's layers in the same order as the panels. Use
+graduated points on a shared zero-based size scale. Give each observation
+a distinct label and match sites by feature ID, identifier and location.
+
+Swipe supports an online basemap and terrain. Synchronized maps and small
+multiples require flat local context with `basemap.provider` set to `none`.
+Keep a local reference layer, such as a river line, so readers can place
+the observations offline. For the working projects and keyboard controls,
+see the [comparison galleries](https://github.com/GeoScenarioScripter/map-bard#try-the-comparison-galleries).
+
 ## Check the page visually
 
 ```sh
@@ -63,7 +78,9 @@ npx mapbard --project my-story check --visual
 and phone sizes. It reports panels or controls covering map targets, symbols,
 models or callouts, callouts that overlap or leave the screen, console errors, and
 requests from an offline build as `VISUAL_*` diagnostics. Each camera move is
-also sampled along its path. A `contact-sheet.png` and `report.json` are written to
+also sampled along its path. For linked scenes, inspect the divider endpoints,
+selected rows and any chapter title stops in the captures. The CLI writes
+`contact-sheet.png` and `report.json` to
 `.mapbard-visual/captures/`. Checks leave the authored files and lockfile unchanged.
 
 | Option                                                       | Effect                                                                                                                                 |
@@ -77,7 +94,7 @@ It needs Google Chrome, Playwright's Chromium (`npx playwright install
 chromium`), or `MAPBARD_CHROME_PATH` pointing to a Chrome or Chromium
 executable. Without one the CLI reports `VISUAL_BROWSER_MISSING`. `build` and
 `check --visual` also report the page's JavaScript size against its budgets
-(gzip limits of 450 KiB for core, 400 KiB for deck.gl, 200 KiB for three.js and 1,200 KiB for core and tiers together) as `BUDGET_EXCEEDED` warnings.
+(gzip limits of 450 KiB for core, 400 KiB each for deck.gl, comparisons and charts, 200 KiB for three.js and 1,200 KiB for core and tiers together) as `BUDGET_EXCEEDED` warnings.
 
 Frame reports include the browser version and actual WebGL renderer. A default
 headless browser can still use SwiftShader. Those intervals include software

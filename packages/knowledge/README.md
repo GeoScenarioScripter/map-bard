@@ -30,8 +30,21 @@ critic rules (`critique`) and the publication size budgets (`sizeReport`,
 [`mapbard`](https://www.npmjs.com/package/mapbard). [Source and examples](https://github.com/GeoScenarioScripter/map-bard).
 MIT licensed.
 
+## Comparison and chart capabilities
+
+With compiled spec 0.6.0, the catalog includes `comparison.swipe`,
+`comparison.synced`, `comparison.small-multiples`, `chart.bar`, `chart.slope`,
+`chart.sparkline`, `layout.split` and `layout.chapter`. Use
+`resolveLayout('split')` for a half-width desktop column and a phone sheet.
+`resolveLayout('chapter')` supplies the frame for the map scenes between titles.
+
+`resolveViewDisplay(compiled, scene)` returns series labels, source qualifications
+and chart rows for a resolved scene with observations. Each mark includes
+its numeric value and display text with the unit. The formatter preserves
+the reading even when ordinary legend rounding would change it.
+
 ## Particle and model capabilities
 
 In package version 0.4.0, `STAGE1_CAPABILITIES.ids` includes `flow.particles`, `object.model` and `motion.phase`. The catalog's own version is independent of package and story versions. `particleRule` checks the camera's zoom range and warns when dense dots may merge (`PARTICLE_SATURATION`) or a generalized path may diverge from the mapped channel (`PARTICLE_PATH_DETAIL`).
 
-`SIZE_BUDGETS` sets gzip limits of 450 KiB for core JavaScript, 400 KiB for deck.gl, 200 KiB for three.js and 1,200 KiB for core plus both tiers. `sizeKind` counts `compiled-models.js` as data. The compiler checks separate limits for model assets.
+`SIZE_BUDGETS` sets gzip limits of 450 KiB for core JavaScript, 400 KiB each for deck.gl, comparisons and charts, 200 KiB for three.js and 1,200 KiB for core plus all optional scripts. `sizeKind` counts `compiled-models.js` as data. The compiler checks separate limits for model assets.

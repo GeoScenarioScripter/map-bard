@@ -47,6 +47,28 @@ node packages/cli/dist/bin.js --project my-story build
 
 Stop `preview` with Ctrl+C before running `build`. Open `my-story/out/index.html` to read the story. The adjacent `verification.json` lists input hashes and online hosts. Add `--offline` to `build` to remove online basemaps and terrain while keeping local layers.
 
+## Try the comparison galleries
+
+Use the workspace CLI after the build above. The published 0.4.0 CLI predates these scenes.
+
+```sh
+node packages/cli/dist/bin.js --project fixtures/visual/gallery-comparison build --offline
+node packages/cli/dist/bin.js --project fixtures/visual/gallery-chapter build --offline
+```
+
+Open each project's `out/index.html` in a WebGL2 browser. Keep the output folder together. Both galleries use fictional river data and run from disk with zero network requests.
+
+- **[Reading the river](fixtures/visual/gallery-comparison/README.md)** uses the `split` layout. Drag the divider or focus it and press the arrow keys. Home reveals day two. End reveals day one. The bars keep both readings visible. Tab to a row to locate a gauge, press Enter or tap a row or circle to pin it, and press Escape to clear.
+- Scroll to the synchronized maps and focus either pane. Arrows pan both maps, + and − zoom, and Home resets. Compare the slopes, then follow the sparkline across the three fixed panels. Its order runs downstream on a single day.
+- **[At three bends](fixtures/visual/gallery-chapter/README.md)** puts a title before each act. Choose **Explore chapter** to reach the first map. On a phone, scroll inside the card for the last row and credits. A `TEXT_OVERFLOW_LIKELY` warning prompts this check.
+
+To capture both viewport sizes, run the [visual check](packages/cli/README.md#check-the-page-visually) with Chrome or Chromium installed. Look in each project's `.mapbard-visual/captures/` for the report and contact sheet. The reference images come from Linux, so differences on other platforms can produce warnings.
+
+```sh
+node packages/cli/dist/bin.js --project fixtures/visual/gallery-comparison check --visual --network offline
+node packages/cli/dist/bin.js --project fixtures/visual/gallery-chapter check --visual --network offline
+```
+
 ## Try the three.js examples
 
 After building the workspace, run these commands from the repository root.
@@ -82,7 +104,7 @@ corepack pnpm test
 corepack pnpm lint
 ```
 
-The test suite includes a headless Chrome smoke test. Set `MAPBARD_CHROME_PATH` if Chromium or Chrome is not discoverable. The routine test stubs the online basemap style so it does not depend on public tile availability. Run `corepack pnpm test:basemap:live` for a live OpenFreeMap check and screenshot, and `corepack pnpm test:pack` to pack every publishable package, install the tarballs outside the workspace, and verify skill installation and four offline stories. `playwright-core` 1.64.1 is an Apache-2.0 development dependency.
+The test suite includes a headless Chrome smoke test. Set `MAPBARD_CHROME_PATH` if Chromium or Chrome is not discoverable. The routine test stubs the online basemap style so it does not depend on public tile availability. Run `corepack pnpm test:basemap:live` for a live OpenFreeMap check and screenshot, and `corepack pnpm test:pack` to pack every publishable package, install the tarballs outside the workspace, and verify skill installation, offline builds and the Potomac page in Chromium. `playwright-core` 1.64.1 is an Apache-2.0 development dependency.
 
 ## Packages and releases
 
@@ -94,6 +116,8 @@ repeats those checks before publishing with the GitHub `npm` environment secret.
 
 MapBard 0.4.0 includes the V2 techniques planned for 0.3.0. They cover columns, normalized extrusions, change symbols, hexbins, arcs, trips and the optional deck.gl tier. See the [MapLibre gallery](fixtures/visual/gallery-maplibre/README.md), [deck.gl gallery](fixtures/visual/gallery-deck/README.md) and [migration flows](examples/projects/migration-flows/README.md).
 
-The five packages and authoring pack share version 0.4.0. V3 adds `flow-particles`, `model` and `phase` tracks. See the [three.js gallery](fixtures/visual/gallery-three/README.md). Authored files stay at 0.2.0. The 0.4.0 release emits compiled spec 0.5.0. This development branch emits 0.6.0. Use a matching compiler and player, and rebuild older publications from their project files. Version 0.3.0 was an intermediate changelog step only.
+Version 0.4.0 shipped all five packages and the authoring pack together. V3 adds `flow-particles`, `model` and `phase` tracks. See the [three.js gallery](fixtures/visual/gallery-three/README.md). Version 0.3.0 was an intermediate changelog step only.
 
-See [current status](docs/STATUS.md), the [V3 plan](docs/m2-v3.md) and the [roadmap](docs/ROADMAP.md).
+The [V4 plan](docs/m2-v4.md) targets 0.5.0 (unreleased) with linked charts, comparisons and two new layouts. Authored files and locks stay at 0.2.0. The published 0.4.0 compiler emits spec 0.5.0 and this workspace emits 0.6.0. Use a matching compiler and player. Existing publications retain their own player. Rebuild from project files to pick up new features.
+
+See [current status](docs/STATUS.md), the [rendering design](docs/visual-engine.md#comparison) and the [roadmap](docs/ROADMAP.md).

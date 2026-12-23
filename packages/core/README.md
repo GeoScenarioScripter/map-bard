@@ -25,6 +25,15 @@ if (!result.ok) console.error(result.diagnostics);
 
 In package version 0.4.0, `compileProject` converts authored format 0.2.0 to compiled spec 0.5.0. This development branch emits 0.6.0. It resolves themes, layout, scales, legends, callouts and motion. Derived sources preserve input hashes and parameters for joins, hexbins and particle reaches. Generated change labels carry their inputs. Authors remain responsible for claims in narration.
 
+For scenes with `comparison` or `chart`, `compileProject` resolves an ordered
+`observations` table. Each series points to a distinct source, a runtime layer
+and a labelled observation. A chart row selects a feature by ID. Reordering a
+file preserves the pairing. Across series the compiler checks matching IDs,
+a common identifier column with unique values, and exact longitude and latitude.
+It rejects missing observations, conflicting identities and mismatched
+quantities, units or denominators. A single zero-based circle-area scale
+applies to all series. Nonnegative, finite measurements are required.
+
 For `flow-particles`, the compiler resolves the reach assignment and shared density domain. For `model`, it checks point features and named parts, resolves physical dimensions in metres and checks asset budgets. Only referenced models enter the compiled model table.
 
 `critiqueProject` returns warnings for reader-facing problems such as

@@ -1,8 +1,7 @@
 # M2 — Visual Engine
 
-Updated 2026-10-21. Status: **active**. This is the design reference; the
-order of work is in [m2-visual.md](m2-visual.md). Part of the
-[roadmap](ROADMAP.md).
+Updated 2026-12-23. [V4](m2-v4.md) is active. See the [M2 index](m2-visual.md)
+and [roadmap](ROADMAP.md) for the delivery sequence.
 
 The goal is to take MapBard's published stories from "correct but plain" to
 newsroom-grade: a real basemap, terrain and depth, cinematic camera motion,
@@ -10,6 +9,8 @@ animated data, 3D, and a deliberate typographic layout. All of it stays
 open-source, deterministic and checkable.
 
 ## Why: the current output
+
+These findings describe the original page. See the [current story](../examples/projects/potomac/README.md) for the redesigned comparison.
 
 The product owner scored the Stage 1 Potomac page below 60/100. A browser review
 on 2026-10-20 confirmed these concrete problems:
@@ -55,51 +56,46 @@ the tiers that its story uses.
  story.json ──compile──▶ compiled spec (techniques, scales, tracks, backends)
                                 │
                      player (TypeScript, IIFE chunks)
-   ┌──────────────┬─────────────┴──────────┬────────────────────┬──────────────┐
+   ┌──────────────┬─────────────┴───────────┬────────────────────┬──────────────┐
    │ Tier 0       │ Tier 1                  │ Tier 2             │ Overlay      │
    │ MapLibre 6   │ deck.gl 9 (interleaved) │ three.js custom    │ HTML/SVG     │
-   │ basemap,     │ 3D thematic, flows,     │ layer: particles,  │ cards, call- │
-   │ terrain,     │ aggregation, GPU        │ glTF models,       │ outs, legends│
-   │ globe, sky,  │ transitions, trips      │ shaders, lights    │ inline charts│
-   │ simple layers│                         │                    │              │
+   │ basemap,     │ arcs, trips             │ layer for flow     │ cards,       │
+   │ terrain,     │                         │ particles and      │ callouts,    │
+   │ symbols, 3D  │                         │ GLB models         │ legends,     │
+   │ columns      │                         │                    │ charts       │
    └──────────────┴─────────────────────────┴────────────────────┴──────────────┘
 ```
 
-| Tier         | Library (license)                                               | Integration                                                                                                                                                     |
-| ------------ | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0 — Base map | MapLibre GL JS 6.x (BSD-3-Clause), upgraded from 4.7 in M1      | Style from the basemap provider, `raster-dem` terrain + hillshade, globe projection, sky/fog, native fill/line/circle/symbol layers                             |
-| 1 — Data 3D  | deck.gl 9.x (MIT) via `@deck.gl/maplibre` interleaved mode      | Shares the WebGL2 context and inserts layers into the style below labels. Note: with terrain on, z=0 data renders at sea level unless draped (TerrainExtension) |
-| 2 — Scene 3D | three.js (MIT) via MapLibre `CustomLayerInterface`              | A small in-house adapter places objects by lng/lat/alt (`MercatorCoordinate`), syncs the camera matrix, and handles lights and raycast picking                  |
-| Overlay      | DOM/SVG; Observable Plot (ISC) is a candidate for inline charts | Annotation layout engine, legends, cards; positioned from map projection each frame                                                                             |
+| Tier         | Library (license)                 | Integration                                                                                          |
+| ------------ | --------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| 0 — Base map | MapLibre GL JS 6.x (BSD-3-Clause) | Provider styles, terrain, globe, sky, fills, lines, symbols, columns, extrusions and hexbins         |
+| 1 — Data 3D  | deck.gl 9.x (MIT)                 | Interleaved arcs and timestamped trips share the map context. Both require Mercator without terrain. |
+| 2 — Scene 3D | three.js (MIT)                    | A MapLibre custom layer draws flow particles and GLB models in Mercator, with optional terrain.      |
+| Overlay      | HTML and SVG                      | Callouts, legends, cards, projected comparison circles and accessible inline charts                  |
 
-**Threebox is not adopted.** Its maintained fork (`threebox-plugin` 2.2.7) was
-last released in June 2022. It targets Mapbox GL JS v2, which is no longer
-open source, and it has no MapLibre support. We will build the narrow adapter
-we need on MapLibre's documented three.js custom-layer pattern, borrowing
-threebox's ideas: geographic object placement, model loading and picking.
+**Threebox decision.** The team chose a small three.js custom layer because
+the Threebox fork targeted Mapbox GL JS v2 and lacked MapLibre support.
+The adapter handles geographic placement and model loading in MapLibre's
+existing WebGL2 context.
 
-**Bundle strategy:** the build continues to emit classic IIFE scripts, so
-stories still open from `file://`. The player core stays small. Separate chunks
-(`tier-deck.js`, `tier-three.js`, `charts.js`) are written only when the compiled
-story needs them. Budgets: core ≤ 450 KB gzip of JavaScript including MapLibre
-and its worker (raised from 300 KB on 2026-10-22, since MapLibre 6.1 alone is
-384 KB), ≤ 1.2 MB gzip with all tiers. CI reports the size per story.
+**Bundle strategy.** Classic IIFE scripts let readers open a publication from
+`file://`. The build adds `tier-deck.js`, `tier-three.js`,
+`tier-compare.js` and `tier-charts.js` under `vendor/` as needed. Comparisons
+and charts each bring their own stylesheet. The [gzip budgets](../packages/knowledge/src/budgets.ts)
+are 450 KiB for core including MapLibre and its worker, 400 KiB per optional
+script except 200 KiB for three.js, and 1,200 KiB combined.
 
 ## Motion model: scroll-driven tracks
 
-The current step-only scene switching is replaced by **progress-driven
-tracks**. Each scene exposes scroll progress `p ∈ [0, 1]` (our own
-IntersectionObserver plus scroll module; scrollama, last released in 2022, is
-dropped). The compiler resolves authored motion into typed tracks:
+The player evaluates **progress-driven tracks**. Each scene exposes scroll
+progress `p ∈ [0, 1]`. The compiler resolves authored motion into typed tracks.
 
-- **Camera tracks:** keyframes of center/zoom/pitch/bearing (and altitude on
-  globe), with easing, interpolated by `p`. There are also presets: `orbit`,
-  `fly-along <line feature>` (follows a river/route), `reveal-from-overview`,
-  `push-in <feature>`.
-- **Layer property tracks:** opacity, extrusion scale, line reveal fraction
-  (draw-on), trail time (TripsLayer), particle rate, highlight strength.
-- **Data transitions:** between scenes that share a layer and scale, values
-  interpolate on the GPU (deck.gl transitions), so 2024 → 2025 visibly falls.
+- **Camera tracks** interpolate center, zoom, pitch and bearing. Presets
+  include `orbit`, `fly-along`, `reveal-from-overview` and `push-in`.
+- **Layer tracks** control opacity, line reveal, highlight, growth, morph,
+  trail and phase. For example, the Potomac morph carries the 2024 column
+  heights into 2025 on a common scale. The comparison follows in its own
+  scene with static marks.
 - **Modes:** `scrub` (tied to scroll), `play` (triggered timeline with duration),
   `loop` (ambient: particles, orbit, pulse) or `step` (instant final state).
   Every track declares its final state.
@@ -144,9 +140,10 @@ outruns its narration.
 
 ## Technique catalog v1
 
-Every technique ships with: a schema entry, compiler resolution with
-prerequisites and diagnostics, a player implementation, a legend form, a
-screenshot test and a skill reference page with "when to use / when not to".
+This catalog includes design targets. Check `mapbard --json capabilities` for
+the installed build's supported techniques, backends, layouts and feature IDs.
+Each implemented technique needs a contract, compiler diagnostics, a renderer,
+a reader-facing key where applicable, a screenshot test and authoring guidance.
 
 ### Base map and context (Tier 0)
 
@@ -162,28 +159,28 @@ screenshot test and a skill reference page with "when to use / when not to".
 
 ### Thematic encodings (Tiers 0–1)
 
-| Technique                 | Notes                                                                                                                            |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Choropleth                | quantile / natural breaks (Jenks) / equal / manual breaks; sequential and diverging (midpoint required)                          |
-| Bivariate choropleth      | 3×3 with square legend                                                                                                           |
-| Proportional symbols      | sqrt-area scaling, nested-circle legend, overlap ordering                                                                        |
-| Change symbols            | before → after dumbbell/arrow glyphs, signed delta colour (diverging), percent-change labels; first-class for comparison stories |
-| 3D columns                | deck.gl `ColumnLayer` at points; linear height (bar semantics); animated growth                                                  |
-| Extruded polygons         | 3D choropleth; critic requires normalized/intensive attribute or explicit override                                               |
-| Hexbin / grid aggregation | 2D or 3D (deck.gl `HexagonLayer`/`GridLayer`, H3 hexagons)                                                                       |
-| Heatmap                   | Density with documented bandwidth                                                                                                |
-| Dot density               | Generated dots per unit with disclosed dot value                                                                                 |
-| Contours / isolines       | deck.gl `ContourLayer` from points                                                                                               |
+| Technique            | Notes                                                                                                                            |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Choropleth           | quantile / natural breaks (Jenks) / equal / manual breaks; sequential and diverging (midpoint required)                          |
+| Bivariate choropleth | 3×3 with square legend                                                                                                           |
+| Proportional symbols | sqrt-area scaling, nested-circle legend, overlap ordering                                                                        |
+| Change symbols       | before → after dumbbell/arrow glyphs, signed delta colour (diverging), percent-change labels; first-class for comparison stories |
+| 3D columns           | MapLibre columns at points with linear height and animated growth                                                                |
+| Extruded polygons    | 3D choropleth; critic requires normalized/intensive attribute or explicit override                                               |
+| Hexbin               | Compiler-generated cells displayed by MapLibre                                                                                   |
+| Heatmap              | Density with documented bandwidth                                                                                                |
+| Dot density          | Generated dots per unit with disclosed dot value                                                                                 |
+| Contours / isolines  | deck.gl `ContourLayer` from points                                                                                               |
 
 ### Lines, flows and movement (Tiers 1–2)
 
-| Technique            | Notes                                                                                      |
-| -------------------- | ------------------------------------------------------------------------------------------ |
-| Animated line reveal | Draw-on along a path, driven by progress                                                   |
-| Flow particles       | Particles moving along line geometry; speed/density bound to a value (three.js or deck.gl) |
-| Arcs / great circles | OD flows with width/colour by volume (`ArcLayer`, `GreatCircleLayer`)                      |
-| Trips                | Animated trails over time (`TripsLayer`)                                                   |
-| Glowing paths        | Bloom-style emphasis for the narrative's focal route                                       |
+| Technique            | Notes                                                                                    |
+| -------------------- | ---------------------------------------------------------------------------------------- |
+| Animated line reveal | Draw-on along a path, driven by progress                                                 |
+| Flow particles       | Density encodes a value along the path. Speed and direction are illustrative (three.js). |
+| Arcs / great circles | OD flows with width/colour by volume (`ArcLayer`, `GreatCircleLayer`)                    |
+| Trips                | Animated trails over time (`TripsLayer`)                                                 |
+| Glowing paths        | Bloom-style emphasis for the narrative's focal route                                     |
 
 ### 3D objects (Tier 2)
 
@@ -210,8 +207,29 @@ Models, icons, textures, themes, palettes and motion presets are all
 
 ### Comparison
 
-Swipe (before/after slider), side-by-side synced maps, small multiples, and
-morph transitions between periods on one map.
+Use [swipe](../examples/projects/potomac/story.json) to compare two dates
+at the same point. The divider clips two sets of projected SVG circles over
+one WebGL2 map. Both dates use the same projection even as terrain settles.
+Only marks inside their own clip respond. Moving the divider leaves the
+camera and chart values unchanged. Swipe can use an online provider and terrain.
+
+Synchronized maps and small multiples require flat local context
+(`basemap.provider` set to `none`). Put anchored callouts and media in
+swipe or a separate scene with one projection.
+
+| Mode              | Reader action                             | Rendering cost                                                                                    |
+| ----------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `synced`          | Pan or zoom either pane, then reset both. | A second live MapLibre context exists for this scene. One controller updates both cameras.        |
+| `small-multiples` | Scan two to four equal fixed panels.      | One map renders local context. Canvas copies share its extent, with separate SVG marks per panel. |
+
+Comparisons and linked charts require a static top-down Mercator scene.
+Use `graduated-symbol` points with a single zero-based area scale. Only
+constant point, line or fill layers can supply additional context. Keep
+filters, authored controls, camera moves and layer animation in separate
+scenes. The [compiler](../packages/core/src/compile/views.ts) checks each
+series against the same quantity, unit, measurement level and denominator.
+Across distinct sources it pairs feature IDs only after checking the common
+identifier field and matching coordinates. Missing observations fail validation.
 
 ### Attention and annotation (Overlay)
 
@@ -223,15 +241,24 @@ nested circles, bivariate squares, column height keys).
 
 ### Media and charts
 
-A hero intro with full-bleed image/video and a title sequence; media anchored
-to map features; inline charts (sparkline, slope chart, bar) that highlight
-linked features on hover.
+Media can appear in a panel or at a map feature. The catalog also proposes a full-bleed media intro. For linked observations,
+the [comparison gallery](../fixtures/visual/gallery-comparison/README.md)
+pairs grouped bars with swipe, two-endpoint slopes with synchronized maps,
+and an ordered sparkline with fixed panels. The sparkline needs at least
+three series and a label explaining the order. A chart can also stand alone.
+
+Each HTML row contains exact readings alongside SVG marks. Focus or hover
+to locate a site, press Enter or tap to pin it, and use Escape to clear.
+A tap on a visible map circle links back to the same row. Series follow
+the declared layer order, with the same order on the map and chart.
 
 ## Layouts, themes and typography
 
-- **Layout templates:** `sidecar` (current), `overlay-cards`, `full-bleed`
-  (immersive map, minimal text), `split` (50/50) and `chapter` (title cards
-  between acts). Mobile-first: each defines its narrow-screen form.
+- **Layout templates.** Alongside `sidecar`, `overlay-cards` and `full-bleed`,
+  `split` reserves half the desktop width for text and charts. At widths
+  through 640 CSS pixels the card becomes a 42vh bottom sheet and a pair
+  of synchronized maps stacks vertically. [Chapter](../fixtures/visual/gallery-chapter/README.md)
+  introduces each act with a separate title stop before the sidecar scene.
 - **Theme presets:** `editorial-light`, `night`, `atlas` (warm paper),
   `newsroom` (high contrast). Tokens cover palette, ramps, type scale, card
   style and basemap tint.
@@ -262,11 +289,13 @@ diagnostic with a remedy:
 ## Visual QA pipeline
 
 `mapbard check --visual` runs the published story in headless Chromium through
-Playwright (Apache-2.0). Lightweight Playwright smoke tests arrive in M1. WebGL
-uses SwiftShader in CI and the GPU locally.
+Playwright (Apache-2.0). Captures use SwiftShader. Check the reported WebGL
+renderer before interpreting separate frame measurements.
 
-- It captures each scene at progress 0, 0.5 and 1 at desktop (1440×900) and
-  phone (390×844), and writes a contact sheet PNG for human/agent review.
+- Capture each scene at progress 0, 0.5 and 1 at desktop (1440×900) and
+  phone (390×844). Include divider positions at 0%, 50% and 100%, a selected
+  chart row and each chapter title where applicable. [Visual QA](m2-v4/3.3A.md)
+  checks symbols only inside their panel's clip.
 - **Golden screenshots** per showcase story, with perceptual-diff tolerance;
   updated deliberately with `--update`.
 - **Runtime checks:** no console errors, the expected network hosts only
@@ -277,37 +306,37 @@ uses SwiftShader in CI and the GPU locally.
 
 ## Acceptance demo: Potomac, redesigned
 
-1. **Intro:** dark or atlas basemap, terrain with hillshade over the Potomac
-   valley, a slow push-in from the Chesapeake region, and a title sequence.
-2. **2024:** the camera flies along the river from Hancock to Little Falls.
-   3D columns rise at the three gauges (linear height in ft³/s) with bound
-   callouts. Flow particles along the river run at a density set by
-   discharge.
-3. **2025:** a GPU transition shrinks the columns and thins the particles.
-   Change symbols show −5,000, −21,580 and −15,500 ft³/s (−90%, −91%, −90%).
-   Swipe comparison is available.
-4. **Limits:** spotlight on Little Falls with diversion and regulation
-   annotations; the particles calm, and qualifications are visible.
+1. The camera flies from Hancock to Little Falls. The 2024 columns encode
+   daily mean discharge. Particle density uses the nearest gauge along the
+   path. Travel speed and reach assignment are illustrative.
+2. The 2025 columns shrink and the particles thin. Translucent 2024 columns
+   preserve the comparison.
+3. Swipe and grouped bars keep both readings available. At Point of Rocks,
+   compare 23,600 ft³/s on 2024-10-01 with 2,020 ft³/s on 2025-10-01.
+4. The camera moves to Little Falls for the limits on interpretation.
+5. A top-down view returns to all three stations with area-scaled change symbols.
 
-All values come from the existing oracle in
-[fixtures/potomac-change](../fixtures/potomac-change/method-case.json). The demo
-needs M3 bindings for the callouts, or uses literal text until M3 lands.
+The [data oracle](../fixtures/potomac-change/method-case.json) records the
+two source dates. Narrative bindings remain M3 work.
 
 ## Delivery slices
 
-| Slice                  | Contents                                                                                                                                                                    | Done when                                                                  |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| V1 (closed 2026-10-23) | Tier-0 polish: theming/tint, terrain, globe, sky; progress-driven motion and camera tracks; layouts/themes; legends and callout engine; visual QA pipeline and critic rules | Potomac with terrain, motion and fixed encoding scores ≥ 75; QA runs in CI |
-| V2                     | Tier 1 deck.gl: columns, extrusions, change symbols, proportional symbols, arcs, trips, hexbin; GPU data transitions                                                        | Potomac columns + transitions; one flows example; budgets met              |
-| V3                     | Tier 2 three.js: adapter, flow particles, glTF models, lighting                                                                                                             | Potomac particles; a model scene; 60 fps on reference laptop               |
-| V4                     | Comparison and charts: swipe, synced maps, small multiples, inline charts                                                                                                   | Potomac swipe; one chart-linked scene; Potomac scores ≥ 85                 |
+| Slice                  | Contents                                                                                                                                                                    | Done when                                                                        |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| V1 (closed 2026-10-23) | Tier-0 polish: theming/tint, terrain, globe, sky; progress-driven motion and camera tracks; layouts/themes; legends and callout engine; visual QA pipeline and critic rules | Potomac with terrain, motion and fixed encoding scores ≥ 75; QA runs in CI       |
+| V2                     | MapLibre columns, extrusions, change symbols and hexbins, deck.gl arcs and trips                                                                                            | Potomac columns and transitions, one flows example, budgets met                  |
+| V3                     | Tier 2 three.js adapter, flow particles, glTF models and lighting                                                                                                           | Potomac particles, a model scene, 60 fps on the reference laptop                 |
+| V4                     | Swipe, synchronized maps, small multiples, linked charts, split and chapter                                                                                                 | [Acceptance matrix](m2-v4.md#v4-is-done-when) including both Potomac scores ≥ 85 |
 
 ## Reliable tiles
 
-Stories use a provider fallback chain (for example OpenFreeMap → VersaTiles),
-load timeouts, and graceful degradation to authored local context layers with a
-visible notice when tiles fail. Custom or self-hosted style URLs are
-first-class. Visual QA includes a "tiles unavailable" run.
+An online story declares its hosts in `verification.json`. When the configured
+providers fail, readers retain local context, observations and credits with
+a visible notice. Use `check --visual --network unavailable` to test that path.
+`build --offline` removes online basemaps and terrain altogether. It makes
+a local publication with zero network requests. Include local context layers
+so the reader can still recognize the geography. Neither mode compensates for
+a disabled WebGL2 context or missing required scripts.
 
 ## Open questions
 

@@ -212,7 +212,7 @@ test(
       await build(flows, ['vendor/tier-deck.js']);
 
       const river = await copyExample(consumer, 'potomac', ['media']);
-      const particles = await build(river, ['vendor/tier-three.js']);
+      const particles = await build(river, ['vendor/tier-three.js', ...featureScripts]);
       const { story } = await payload(particles.out, 'compiled-data.js', 'MAPBARD_COMPILED');
       assert.equal(story.compiledVersion, '0.6.0');
       assert(story.scenes.some((scene) => scene.layers.some((layer) => layer.particles)));

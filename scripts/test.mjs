@@ -18,6 +18,7 @@ const steps = [
       'tests/v3-foundation.test.mjs',
       'tests/v3-stories.test.mjs',
       'tests/v4-galleries.test.mjs',
+      'tests/v4-stories.test.mjs',
       // Agent worktrees under .claude/ hold their own copies of these tests.
       '--exclude',
       '**/.claude/**',

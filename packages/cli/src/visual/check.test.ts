@@ -89,12 +89,12 @@ describe('check --visual', () => {
       }),
       expect.objectContaining({
         severity: 'error',
-        path: ['scenes', 2],
+        path: ['scenes', 3],
         ids: { sceneId: 'limits' },
       }),
     ]);
     expect(outcome.result).toMatchObject({
-      scenes: 4,
+      scenes: 5,
       visual: {
         network: 'offline',
         captures: 1,

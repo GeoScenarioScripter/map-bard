@@ -174,37 +174,13 @@ test(
 );
 
 test(
-  'V4 enters and leaves a swipe from a particle scene with optional features and provider failure',
+  'Potomac enters and leaves the gauge comparison from both sides, even with provider failure',
   { timeout: 90000 },
   async (t) => {
     const root = await mkdtemp(join(tmpdir(), 'mapbard-linked-'));
     t.after(() => rm(root, { recursive: true, force: true }));
     const project = join(root, 'project');
     await copyExample(project);
-    const json = async (path) => JSON.parse(await readFile(path, 'utf8'));
-    const manifest = await json(join(project, 'mapbard.json'));
-    const story = await json(join(project, 'story.json'));
-    const fixture = await json(join(repository, 'fixtures/v4-foundation/story.json'));
-    const view = fixture.scenes[0];
-    delete view.chapter;
-    for (const layer of view.layers) {
-      const source = manifest.resources.data.find((d) => d.id === layer.sourceId);
-      source.attributes.push({
-        name: 'station_name',
-        observedType: 'string',
-        role: 'category',
-        level: 'nominal',
-        inferredLevel: 'nominal',
-        unit: null,
-      });
-    }
-    view.layers.unshift(...story.scenes[0].layers.slice(0, 2));
-    story.scenes.splice(2, 0, view);
-    const size = fixture.sharedScales[0];
-    size.members = size.members.filter((m) => m.sceneId === view.id);
-    story.sharedScales.push(size);
-    await writeFile(join(project, 'mapbard.json'), JSON.stringify(manifest));
-    await writeFile(join(project, 'story.json'), JSON.stringify(story));
     await build(project, 'online');
     await build(project, 'offline', true);
     const browser = await launchBrowser();
@@ -248,27 +224,48 @@ test(
         await page.locator('#mb-motion-toggle').click();
         assert(await page.evaluate(() => globalThis.MapBardStory.paused()));
       }
-      for (let i = 0; i < 2; i++) {
-        await seek('swipe');
+      for (const { fraction, hidden, visible, destination } of [
+        { fraction: 0, hidden: 2024, visible: 2025, destination: 'limits' },
+        { fraction: 1, hidden: 2025, visible: 2024, destination: 'compare-2025' },
+      ]) {
+        await seek('inspect-gauges');
         assert.equal(await page.locator('.mb-chart-row').count(), 3);
         assert.equal(await page.locator('.mb-divider').getAttribute('aria-valuenow'), '50');
         assert.equal(await page.evaluate(() => globalThis.MapBardStory.selection()), null);
-        await page.evaluate(async () => {
-          const s = globalThis.MapBardStory;
-          s.setFraction(0);
-          s.select({
-            runtimeLayerId: s.panels()[0].runtimeLayerId,
-            featureId: 'USGS-01638500',
-            pinned: true,
-          });
-          await s.whenIdle();
-        });
-        assert.equal(await page.locator('.mb-pick').count(), 1);
-        assert.match(
-          await page.locator('[aria-pressed=true].mb-chart-row').innerText(),
-          /23,600[\s\S]*2,020/,
+        // Click each reading for the hidden date. Its station must be marked on the visible one.
+        await page.evaluate((n) => globalThis.MapBardStory.setFraction(n), fraction);
+        const data = await readFile(
+          join(project, 'data', `potomac-${hidden}-10-01.geojson`),
+          'utf8',
         );
-        await seek('compare-2025');
+        for (const { id, properties } of JSON.parse(data).features) {
+          const row = page.locator(`.mb-chart-row[data-feature-id="${id}"]`);
+          const reading = row.locator(`.mb-chart-reading[data-source-id="potomac-${hidden}"]`);
+          const value = properties.daily_mean_discharge;
+          assert.equal(
+            await reading.locator('.mb-chart-value').innerText(),
+            value.toLocaleString('en-US') + ' ft³/s',
+          );
+          const bar = await reading.locator('rect').boundingBox();
+          const track = await reading.locator('svg').boundingBox();
+          assert(Math.abs(bar.width - track.width * (value / 23600)) < 0.1);
+          await reading.click();
+          const selected = await page.evaluate(() => globalThis.MapBardStory.selection());
+          assert.equal(selected.featureId, id);
+          assert.equal(selected.sourceId, 'potomac-' + hidden);
+          assert.equal(await row.getAttribute('aria-pressed'), 'true');
+          const ring = page.locator('.mb-pick');
+          assert.equal(await ring.count(), 1);
+          const pane = page.locator('.mb-pane').filter({ has: ring });
+          assert.equal(await pane.getAttribute('aria-label'), `${visible}-10-01`);
+          const mark = await pane.locator(`circle[data-feature-id="${id}"]`).boundingBox();
+          const cue = await ring.boundingBox();
+          assert(Math.abs(cue.x + cue.width / 2 - mark.x - mark.width / 2) < 1);
+          assert(Math.abs(cue.y + cue.height / 2 - mark.y - mark.height / 2) < 1);
+        }
+        // A stationary pointer over the returning chart would trigger a fresh hover.
+        await page.mouse.move(2, 2);
+        await seek(destination);
         assert.equal(await page.locator('.mb-chart-row,.mb-pane').count(), 0);
         assert.equal(await page.evaluate(() => globalThis.MapBardStory.selection()), null);
       }

@@ -50,14 +50,6 @@ async function specimen() {
   );
   manifest.resources = { data, media: [] };
   for (const resource of data) {
-    resource.attributes.push({
-      name: 'station_name',
-      observedType: 'string',
-      role: 'category',
-      level: 'nominal',
-      inferredLevel: 'nominal',
-      unit: null,
-    });
     const collection = JSON.parse(await readFile(new URL(resource.path, example), 'utf8'));
     if (resource.id === 'potomac-2025') collection.features.reverse();
     await writeFile(join(root, resource.path), JSON.stringify(collection));
@@ -506,7 +498,8 @@ it('diagnoses broken authored references, controls, coverage and incompatible sc
   );
   check(
     (p) => {
-      p.project.resources.data[0]!.attributes.pop();
+      const source = p.project.resources.data[0]!;
+      source.attributes = source.attributes.filter((a) => a.name !== chart.labelAttribute);
     },
     'REFERENCE_MISSING',
     'labelAttribute',

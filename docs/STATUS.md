@@ -1,11 +1,12 @@
 # MapBard — Status
 
-**Updated 2026-12-22. [M2 — Visual Engine](visual-engine.md) is active; its
+**Updated 2026-12-23. [M2 — Visual Engine](visual-engine.md) is active. Its
 current plan is [V4](m2-v4.md). Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
-[Wave 4.1](m2-v4/wave-4.1.md) and [Wave 4.2](m2-v4/4.2A.md) are local
-on `codex/v4-42-review`. The owner [confirmed both fixes and scored
+[Wave 4.1](m2-v4/wave-4.1.md), [Wave 4.2](m2-v4/4.2A.md) and
+[Wave 4.3](m2-v4/wave-4.3.md) are integrated locally on
+`codex/v4-43-integration`. The owner [confirmed both fixes and scored
 both themes 88/100](m2-scoring.md#v4-review--wave-42).
 Stage 3 hardware timing remains open. The [0.4.0 npm release](https://github.com/GeoScenarioScripter/map-bard/actions/runs/50773900100)
 remains current while V4 awaits [Stage 4 acceptance](m2-v4.md#stage-4--acceptance-and-handoff).
@@ -153,13 +154,13 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   `capabilities` lists capability IDs, compiled techniques, themes, layouts,
   motion presets, modes and easings, basemaps, terrain, and whether a
   headless Chromium is available for visual checks.
-- The CLI installs the [0.4.0 authoring pack](../skills/mapbard/SKILL.md)
-  for authored format 0.2.0 and compiled spec 0.5.0 in the published release
-  (0.6.0 on the development branch). Its ten pages cover
-  techniques, layout, motion, cartography, diagnostics, data honesty and
-  `check --visual`. V3 adds particle density, phase and model asset guidance.
-  The tarball smoke checks all ten pages and builds four stories outside
-  the workspace, verifying credits, model bytes and optional tier selection.
+- The development CLI installs the [0.5.0 authoring pack](../skills/mapbard/SKILL.md)
+  for authored format 0.2.0 and compiled spec 0.6.0. It adds a
+  [worked USGS comparison](../skills/mapbard/references/linked-views.md).
+  The published 0.4.0 CLI ships pack 0.4.0 and emits compiled spec 0.5.0.
+  The [installed-package test](m2-v4/4.3C.md) checks all 11 guide pages,
+  builds six offline stories outside the workspace and opens Potomac
+  in Chromium to verify keyboard selection and both readings.
 - Both five-scene Potomac stories use the same daily discharge data
   and column scale. The Linux visual matrix covers nine projects with
   244 references, including both V4 galleries and 36 states per river theme.
@@ -295,6 +296,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
 
+- 2026-12-23 Integrated [V4 Wave 4.3](m2-v4/wave-4.3.md) locally at `3305e72`. Build, lint, 583 tests, first-slice, package smoke and a disposable 0.5.0 rehearsal passed. All 140 publication files matched. Next, run the Wave 4.4 audit, repeat at 120 Hz and verify Ubuntu references after an authorized push.
 - 2026-12-22 Reviewed [V4 Wave 4.2](m2-v4/4.2A.md) locally through `00c8780`. Owner confirmed both fixes and 88/100 each. Build, lint, 583 tests, pack, first-slice and four network modes passed. Next, repeat at 120 Hz and check Ubuntu references after an authorized push.
 - 2026-12-22 Integrated [V4 Wave 4.1](m2-v4/wave-4.1.md) locally through `32fc6bd`. Both Potomac stories now have linked gauge comparisons. Build, lint, 583 tests, package smoke, first-slice, 216 captures and four live midpoint checks passed. Next, repeat the 120 Hz probes and prepare Wave 4.2 visual review.
 - 2026-12-22 Integrated V4 through `7503dee` on `main`. Verified fast-forward ancestry, a clean diff check and the frozen build. The display still runs at 60 Hz. Next, check CI and repeat the [hardware probes](m2-v4/3.3C.md#timing-protocol) at 120 Hz before Wave 4.1.

@@ -91,13 +91,28 @@ describe('compiled publication', () => {
     { compare: true, charts: false, names: ['compare'] },
     { compare: false, charts: true, names: ['charts'] },
     { compare: true, charts: true, names: ['compare', 'charts'] },
+    { compare: true, charts: true, names: ['compare', 'charts', 'evidence'] },
+    { compare: false, charts: false, names: ['evidence'] },
   ])(
-    'ships only requested optional scripts for compare=$compare and charts=$charts',
+    'ships only $names for compare=$compare and charts=$charts',
     async ({ compare, charts, names }) => {
       const base = renderCompiled(fixture, publication());
       if (!base.ok) throw Error(JSON.stringify(base.diagnostics));
       // Test the internal page/manifest builder in isolation.
       const story = structuredClone(fixture);
+      story.evidenceCatalog = {};
+      if (names.includes('evidence')) {
+        const { id, sha256 } = fixture.input.resources[0]!;
+        story.evidenceCatalog['site'] = {
+          op: 'value',
+          value: 0,
+          unit: null,
+          formula: 'Value',
+          specSha256: sha256,
+          qualifications: [],
+          inputs: [{ sourceId: id, sha256, value: 0, unit: null, label: 'One' }],
+        };
+      }
       story.scenes[0]!.id = '"><script>oops</script>';
       for (const scene of story.scenes) {
         if (compare)
@@ -130,7 +145,7 @@ describe('compiled publication', () => {
         );
         if (!written.ok) throw Error(JSON.stringify(written.diagnostics));
         expect(written.value.written.filter((path) => path.includes('tier-'))).toEqual(paths);
-        for (const name of ['compare', 'charts']) {
+        for (const name of ['compare', 'charts', 'evidence']) {
           const path = 'vendor/style-' + name + '.css';
           expect(written.value.written.includes(path)).toBe(names.some((n) => n === name));
           expect(html.includes(path)).toBe(names.some((n) => n === name));
@@ -157,6 +172,8 @@ describe('compiled publication', () => {
     expect(result.value.files['index.html']).toContain('player.js');
     expect(result.value.files['index.html']).toContain('mb-legend-host');
     expect(result.value.files['compiled-app.js']).toContain('createMapLibreAdapter');
+    expect(result.value.files['compiled-app.js']).not.toMatch(/evidence|reader/i);
+    expect(result.value.files['index.html']).not.toContain('evidence');
     expect(result.value.files['compiled-app.js']).toContain('map.scrollZoom.disable()');
     expect(result.value.files['compiled-app.js']).toContain(
       'window.MapBardStory = Object.freeze(story)',

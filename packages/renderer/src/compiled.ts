@@ -18,6 +18,12 @@ const safeJson = (value: unknown): string =>
     unsafeScript,
     (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`,
   );
+// JSON keys are data. In an object literal, "__proto__" would instead set the
+// prototype and silently lose an otherwise valid calculation or source ID.
+function scriptPayload(value: unknown): string {
+  const json = safeJson(value);
+  return json.includes('"__proto__":') ? `JSON.parse(${safeJson(json)})` : json;
+}
 const escapeHtml = (value: string): string =>
   value.replace(
     /[&<>"']/g,
@@ -141,6 +147,7 @@ export function compiledPage(compiled: Compiled) {
   const features: NonNullable<CompiledBundle['features']> = [];
   if (compiled.scenes.some((scene) => scene.comparison)) features.push('compare');
   if (compiled.scenes.some((scene) => scene.chart)) features.push('charts');
+  if (Object.keys(compiled.evidenceCatalog ?? {}).length) features.push('evidence');
   const styles = features
     .map((name) => '<link rel="stylesheet" href="vendor/style-' + name + '.css">')
     .join('');
@@ -199,7 +206,8 @@ ${scenes}<footer class="mb-outro"><div class="mb-intro-panel"><p>Made with MapBa
   return { html, tiers, ...(features.length ? { features } : {}) };
 }
 
-const app = `(() => {
+// Evidence decorates the existing scene view and callout adapter only for bound stories.
+const app = (evidence: boolean) => `(() => {
   'use strict';
   const payload = window.MAPBARD_COMPILED;
   const api = window.MapBardCompiledPlayer;
@@ -217,7 +225,12 @@ const app = `(() => {
   };
   try {
     if (!payload || !api || !window.maplibregl || !window.MAPBARD_MAPLIBRE_WORKER || !scenes.length) throw new Error('Required player or story data is missing');
-    api.checkFeatureScripts(payload.story);
+    api.checkFeatureScripts(payload.story);${
+      evidence
+        ? `
+    if (!api.createEvidence) throw Error('Missing vendor/tier-evidence.js. Rebuild this story.');`
+        : ''
+    }
     const first = payload.story.scenes[0];
     const base = payload.story.basemap;
     const styles = typeof base === 'object' && base.provider !== 'none' ? base.styles : [];
@@ -356,7 +369,12 @@ const app = `(() => {
             return { map: area, panels: api.panelRects(scene, area, innerWidth <= payload.story.layout.phoneMaxWidth), chart };
           },
         };
-        const player = api.createPlayer(payload.story, adapter, view, { reducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches, onMotionChange, features });
+        ${
+          evidence
+            ? `const reader = api.createEvidence(payload.story, scenes, adapter, view);
+        `
+            : ''
+        }const player = api.createPlayer(payload.story, ${evidence ? 'reader.adapter, reader.view' : 'adapter, view'}, { reducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches, onMotionChange, features });
         const onToggle = () => player.setPaused(!player.isPaused());
         toggle.addEventListener('click', onToggle);
         player.enter(first.id);
@@ -400,7 +418,18 @@ const app = `(() => {
         };
         // Capture pages opt in before load; only they may hold a scene at a chosen progress.
         if (window.MAPBARD_CAPTURE === true) {
-          story.seek = (id, p = 0) => {
+          ${
+            evidence
+              ? `story.openEvidence = reader.openEvidence;
+          story.closeEvidence = reader.closeEvidence;
+          `
+              : ''
+          }story.seek = (id, p = 0) => {${
+            evidence
+              ? `
+            reader.closeEvidence();`
+              : ''
+          }
             const sceneId = tracker.pin(id, p);
             player.seek(sceneId, tracker.chapterId() ? 0 : p);
             adapter.invalidate();
@@ -420,7 +449,7 @@ const app = `(() => {
           root.toggleAttribute('data-mb-bookend', framing.size > 0);
         }, { rootMargin: '-50% 0px -50% 0px' });
         document.querySelectorAll('.mb-intro, .mb-outro').forEach((element) => bookends.observe(element));
-        cleanup = () => { stopLayout?.(); tracker.dispose(); stopNorth(); toggle.removeEventListener('click', onToggle); toggle.hidden = true; bookends.disconnect(); removeEventListener('resize', refit); player.dispose(); adapter.dispose(); delete window.MapBardStory; };
+        cleanup = () => { stopLayout?.(); tracker.dispose(); stopNorth(); toggle.removeEventListener('click', onToggle); toggle.hidden = true; bookends.disconnect(); removeEventListener('resize', refit); player.dispose(); ${evidence ? 'reader.dispose(); ' : ''}adapter.dispose(); delete window.MapBardStory; };
         switching = false;
         const current = cleanup;
         const markReady = () => {
@@ -793,8 +822,8 @@ export function renderCompiled(
       ? { 'compiled-models.js': 'window.MAPBARD_MODELS = ' + safeJson(models) + ';\n' }
       : {}),
     'index.html': html,
-    'compiled-data.js': `window.MAPBARD_COMPILED = ${safeJson({ story: compiled, data: payload })};\n`,
-    'compiled-app.js': app,
+    'compiled-data.js': `window.MAPBARD_COMPILED = ${scriptPayload({ story: compiled, data: payload })};\n`,
+    'compiled-app.js': app(scripts.features?.includes('evidence') ?? false),
     'theme.css': themeCss(compiled),
   };
   return {

@@ -30,8 +30,10 @@ const features = await build({
   entryPoints: {
     'style-compare': fileURLToPath(new URL('../player/comparison/style.css', import.meta.url)),
     'style-charts': fileURLToPath(new URL('../player/charts/style.css', import.meta.url)),
+    'style-evidence': fileURLToPath(new URL('../player/evidence/style.css', import.meta.url)),
     'tier-compare': fileURLToPath(new URL('../player/comparison/entry.ts', import.meta.url)),
     'tier-charts': fileURLToPath(new URL('../player/charts/entry.ts', import.meta.url)),
+    'tier-evidence': fileURLToPath(new URL('../player/evidence/entry.ts', import.meta.url)),
   },
   outdir: fileURLToPath(new URL('../dist/vendor/', import.meta.url)),
   bundle: true,

@@ -43,7 +43,9 @@
     "./vendor/style-compare.css": "./dist/vendor/style-compare.css",
     "./vendor/style-charts.css": "./dist/vendor/style-charts.css",
     "./vendor/tier-compare.js": "./dist/vendor/tier-compare.js",
-    "./vendor/tier-charts.js": "./dist/vendor/tier-charts.js"
+    "./vendor/tier-charts.js": "./dist/vendor/tier-charts.js",
+    "./vendor/tier-evidence.js": "./dist/vendor/tier-evidence.js",
+    "./vendor/style-evidence.css": "./dist/vendor/style-evidence.css"
   },
   "scripts": {
     "build": "node ../../scripts/clean-package-dist.mjs renderer && tsc -p tsconfig.json && tsc -p player/tsconfig.json && node scripts/build-player.mjs && node scripts/build-tier-deck.mjs && node scripts/build-tier-three.mjs && node scripts/build-maplibre.mjs",

@@ -32,10 +32,46 @@ compiled scales and routes layers by backend. The app passes the payload from
 `compiled-models.js` as `options.models` when a scene needs a model. The
 three.js tier uses `phase` to advance particles or rotate named model parts.
 
+## Comparison and chart lifetime
+
+The build emits `vendor/tier-compare.js` and `vendor/tier-charts.js` independently.
+Each calls `registerFeature` with its factory after the core player loads.
+`checkFeatureScripts` checks all scenes at startup. [features.ts](features.ts)
+mounts the comparison and then the chart, forwards measured CSS rectangles,
+and shares selection between them. A selection carries `runtimeLayerId`,
+`featureId` and `pinned`. The observations identify the paired site. A preview
+cannot replace a pin. Escape clears it. Exit and rollback abort listeners
+before disposal and release pending waits.
+
+- [Swipe](comparison/index.ts) clips two SVG layers on one projection. Picking
+  tests the pointer against the panel clip before the circle. The divider moves
+  one percentage point at a time by keyboard and reaches both endpoints.
+- [Synchronized maps](comparison/camera.ts) temporarily add a second WebGL2
+  context. One controller batches gestures from either pane per animation
+  frame and sets both cameras. The idle check rejects projection drift above
+  one CSS pixel. The controller removes the peer on exit.
+- Small multiples use the same controller to copy the flat local background
+  from the first pane during the map's render event. The grid has two columns
+  except for a pair on phones, which stacks. Provider imagery is excluded.
+- [Chart buttons](charts/chart.ts) carry accessible labels, exact readings and
+  SVG marks. The [single-map adapter](charts/map.ts) handles picking for a
+  standalone chart. Combined scenes receive picks from the comparison.
+- [Chapter titles](chapter.ts) get their own scroll stops. A title has a
+  `chapter:<sceneId>` capture ID and no visible panels or symbols. The
+  adjacent scene retains its original ID and trigger.
+
+## Capture and layout
+
 For deterministic screenshots, set `window.MAPBARD_CAPTURE = true` before
 page load. Call `window.MapBardStory.seek(sceneId, p)` and await
 `window.MapBardStory.whenIdle()` to allow the map and active tiers to draw.
-Call `window.MapBardStory.release()` to return to scroll tracking.
+On a swipe scene, use `setFraction(0)` or `setFraction(1)` on that same hook
+to capture an endpoint. Use `select({ runtimeLayerId, featureId, pinned: true })`
+for the selected state. Await `whenIdle()` after each change. Match each
+`symbols()` circle to its own `panels()` clip in viewport CSS pixels.
+Restore the authored fraction and call `select(null)` before `release()`
+resumes scroll tracking. A failed required view rejects the idle wait.
+See the [offline gallery commands](../../../README.md#try-the-comparison-galleries).
 
 Annotations render as compiled callouts in a DOM overlay inside the map
 container. They include labels for screen readers, decorative SVG

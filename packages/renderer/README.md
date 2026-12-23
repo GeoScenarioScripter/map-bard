@@ -33,7 +33,7 @@ bottom sheet), theme-tinted basemaps with terrain, hillshade and sky, legends,
 scale bars, and callouts placed clear of panels and controls every frame.
 Scroll progress drives camera, layer and callout tracks, and readers who ask
 for reduced motion get the scene's configured reduced-motion policy. The page exposes
-`data-mb-state` and a read-only `window.MapBardStory` hook for testing. Most authors
+`data-mb-state` and a `window.MapBardStory` hook for testing. Most authors
 should use [`mapbard build`](https://www.npmjs.com/package/mapbard), which handles
 validation, source files, and offline mode for them. [Source and examples](https://github.com/GeoScenarioScripter/map-bard).
 MIT licensed.
@@ -47,6 +47,25 @@ The player loads only the tiers a story uses. Scripts are local IIFEs so a story
 - `flow-particles` and `model` share a three.js custom layer backend with Mercator terrain support. A `phase` track drives particle travel and rotating model parts.
 
 Pass matching GLB bytes in `publication.modelBytes` for each model listed in `compiled.models`. The renderer verifies the SHA-256 digests, includes model credits and embeds the assets in `compiled-models.js`. A particle-only story omits this file.
+
+## Comparisons and charts
+
+With compiled spec 0.6.0, the renderer adds `vendor/tier-compare.js` and
+`vendor/style-compare.css` for comparisons, `vendor/tier-charts.js` and
+`vendor/style-charts.css` for charts, or both pairs for a story using both.
+The `split` and `chapter` layouts alone need neither pair. Keep all generated
+files together when copying a publication.
+
+Use a browser with WebGL2 enabled. Swipe clips two sets of SVG circles
+over one map and can use terrain. Synchronized maps use two live WebGL
+contexts while visible. Small multiples copy a single local render into
+fixed panels. Both multi-map modes require a flat local basemap. A missing
+script or lost comparison context can prevent playback even offline.
+
+The HTML chart rows expose the source readings alongside SVG marks.
+Focus a row to highlight its site, press Enter to pin it and Escape to
+clear. The [gallery walkthrough](https://github.com/GeoScenarioScripter/map-bard#try-the-comparison-galleries)
+includes keyboard and pointer controls for each map.
 
 ## Bundled third-party assets
 

@@ -1,0 +1,398 @@
+import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { afterEach, it, expect } from 'vitest';
+import { STAGE1_CAPABILITIES } from '@mapbard/knowledge';
+import {
+  type Result,
+  type CalculationDeclaration,
+  ProjectV3Schema,
+  StoryV3Schema,
+} from '@mapbard/schema';
+import {
+  compileProject,
+  loadProjectAny,
+  loadProjectV2,
+  loadProjectV3,
+  migrateProject,
+  refreshProjectLockV3,
+  recordProjectCompilationV3,
+  explainClaim,
+} from '../index.js';
+
+const sample = fileURLToPath(new URL('../../../../examples/projects/potomac/', import.meta.url));
+const roots: string[] = [];
+afterEach(async () => {
+  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+});
+function unwrap<T>(result: Result<T>) {
+  if (!result.ok) throw Error(JSON.stringify(result.diagnostics));
+  return result.value;
+}
+const read = async (path: string) => JSON.parse(await readFile(path, 'utf8'));
+const save = (path: string, value: unknown) => writeFile(path, JSON.stringify(value));
+const sourceId = 'potomac-2024',
+  other = 'potomac-2025',
+  attribute = 'daily_mean_discharge',
+  featureId = 'USGS-01638500';
+const change = {
+  id: 'change',
+  op: 'change',
+  attribute,
+  featureId,
+  beforeSourceId: sourceId,
+  afterSourceId: other,
+} as const;
+const rank = { id: 'position', op: 'rank', sourceId, attribute, featureId, order: 'desc' } as const;
+async function fixture() {
+  const root = await mkdtemp(join(tmpdir(), 'mapbard-evidence-'));
+  roots.push(root);
+  const projectFile = join(root, 'mapbard.json'),
+    storyFile = join(root, 'story.json'),
+    lockFile = join(root, 'mapbard.lock.json');
+  const manifest = ProjectV3Schema.parse({
+    ...(await read(join(sample, 'mapbard.json'))),
+    formatVersion: '0.3.0',
+  });
+  manifest.resources.media = [];
+  manifest.resources.data = manifest.resources.data.filter((d) => [sourceId, other].includes(d.id));
+  const [first, last] = manifest.resources.data;
+  first!.path = 'a.geojson';
+  last!.path = 'b.geojson';
+  const before = await read(join(sample, 'data/potomac-2024-10-01.geojson'));
+  const after = await read(join(sample, 'data/potomac-2025-10-01.geojson'));
+  after.features.reverse();
+  last!.featureId = { method: 'property', property: 'station_id', scope: 'source' };
+  const story = StoryV3Schema.parse({
+    formatVersion: '0.3.0',
+    scenes: [
+      {
+        id: 'scene',
+        title: 'Observed change',
+        narration: '2024-10-01 and 2025, USGS-01638500',
+        scenario: { process: { kind: 'change' } },
+        annotations: [{ id: 'note', text: 'Note', at: [-77, 39], target: { kind: 'free' } }],
+        camera: { center: [-77, 39], zoom: 7 },
+        layers: [sourceId, other].map((id) => ({
+          id,
+          sourceId: id,
+          technique: 'graduated-symbol',
+          encode: { attribute, visualVariable: 'size' },
+        })),
+      },
+    ],
+    sharedScales: [
+      {
+        id: 'scale',
+        title: 'Daily means',
+        visualVariable: 'size',
+        members: manifest.resources.data.map((d) => ({
+          sceneId: 'scene',
+          layerId: d.id,
+          sourceId: d.id,
+          observationLabel: d.observationLabel,
+        })),
+      },
+    ],
+  });
+  async function lock(calculations: CalculationDeclaration[] = [change]) {
+    await save(projectFile, manifest);
+    await save(storyFile, { ...story, calculations });
+    await save(join(root, first!.path), before);
+    await save(join(root, last!.path), after);
+    return refreshProjectLockV3(root);
+  }
+  return {
+    root,
+    storyFile,
+    projectFile,
+    lockFile,
+    first: first!,
+    last: last!,
+    before,
+    after,
+    manifest,
+    scene: story.scenes[0]!,
+    scale: story.sharedScales[0]!,
+    lock,
+  };
+}
+it('migrates a complete V2 project non-destructively and keeps the readers distinct', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'mapbard-migrate-'));
+  roots.push(root);
+  const original = await readFile(join(sample, 'mapbard.json'), 'utf8');
+  expect(unwrap(await migrateProject(sample, root, '0.3.0'))).toMatchObject({
+    from: '0.2.0',
+    to: '0.3.0',
+  });
+  expect((await loadProjectV2(root)).ok).toBe(false);
+  expect(unwrap(await loadProjectAny(root)).authoredFormat).toBe('0.3.0');
+  expect((await migrateProject(sample, root)).ok).toBe(false);
+  expect(await readFile(join(sample, 'mapbard.json'), 'utf8')).toEqual(original);
+});
+it('matches every Potomac oracle row by identifier, including per-station qualifications', async () => {
+  const f = await fixture();
+  const oracle = await read(
+    fileURLToPath(new URL('../../../../fixtures/potomac-change/method-case.json', import.meta.url)),
+  );
+  const calculations = oracle.rows.map(({ stationId: id }: { stationId: string }) => ({
+    ...change,
+    id,
+    featureId: id,
+  }));
+  const lock = unwrap(await f.lock(calculations));
+  expect(unwrap(await refreshProjectLockV3(f.root))).toEqual(lock);
+  const loaded = unwrap(await loadProjectV3(f.root));
+  for (const r of oracle.rows) {
+    const result = unwrap(explainClaim(loaded, r.stationId));
+    expect(result).toMatchObject({
+      value: r.expectedDifference,
+      before: r.before,
+      after: r.after,
+      unit: oracle.method.unit,
+    });
+    expect(result.qualifications).toContain(r.observations[0].qualification);
+    expect(result.inputs[0]?.url).toBe(r.observations[0].sourceUrl);
+  }
+  for (const prop of ['station_id', 'coordinates']) {
+    const old = structuredClone(f.before.features[1]);
+    if (prop === 'station_id') f.before.features[1].properties.station_id = 'different';
+    else f.before.features[1].geometry.coordinates[0] += 1;
+    expect((await f.lock()).diagnostics[0]?.code).toBe('REFERENCE_AMBIGUOUS');
+    f.before.features[1] = old;
+  }
+});
+it('binds all reader surfaces with UTF-16 spans, preserves authored text and records compilation', async () => {
+  const f = await fixture();
+  f.scene.title = '🌊 {{bind:__proto__}}';
+  f.scene.narration += ' {{bind:change|field=before|unit=false}} → {{bind:change|field=after}}';
+  f.scene.annotations[0]!.text = '{{bind:change|field=percent|precision=1}}';
+  f.scale.title = '{{bind:change}}';
+  unwrap(await f.lock([change, rank, { ...change, id: '__proto__' }]));
+  const loaded = unwrap(await loadProjectAny(f.root));
+  const compiled = unwrap(compileProject(loaded, STAGE1_CAPABILITIES));
+  expect(compiled.scenes[0]).toMatchObject({
+    title: '🌊 −21,580 ft³/s',
+    scenario: f.scene.scenario,
+  });
+  expect(compiled.scenes[0]?.narration).toContain('23,600 → 2,020 ft³/s');
+  expect(compiled.scenes[0]?.annotations[0]?.text).toBe('−91.4%');
+  expect(compiled.scales[0]?.title).toBe('−21,580 ft³/s');
+  expect(compiled.evidenceSpans?.map((s) => s.surface)).toEqual([
+    'title',
+    'narration',
+    'narration',
+    'annotation',
+    'legend',
+  ]);
+  expect(compiled.evidenceSpans?.[0]?.start).toBe(3);
+  expect(Object.keys(compiled.evidenceCatalog!)).toEqual(['__proto__', 'change']);
+  expect(loaded.narrative.scenes[0]?.title).toBe(f.scene.title);
+  const recorded = unwrap(await recordProjectCompilationV3(f.root, compiled));
+  expect(recorded.lastCompileInputs).toEqual(recorded.inputs);
+  expect(unwrap(await refreshProjectLockV3(f.root))).toEqual(recorded);
+});
+it('recomputes arithmetic, metadata and membership at load and compile', async () => {
+  const f = await fixture();
+  const lock = unwrap(await f.lock());
+  const loaded = unwrap(await loadProjectV3(f.root));
+  lock.calculations.change!.value = 77;
+  await save(f.lockFile, lock);
+  expect((await loadProjectV3(f.root)).diagnostics[0]?.code).toBe('COMPUTATION_STALE');
+  loaded.authoredEvidence!.results = lock.calculations;
+  expect(compileProject(loaded, STAGE1_CAPABILITIES).diagnostics[0]?.code).toBe(
+    'COMPUTATION_STALE',
+  );
+  unwrap(await refreshProjectLockV3(f.root));
+  f.first.attribution.qualification = 'Revised qualification';
+  await save(f.projectFile, f.manifest);
+  expect((await loadProjectV3(f.root)).diagnostics[0]?.code).toBe('COMPUTATION_STALE');
+  const revised = unwrap(await refreshProjectLockV3(f.root)).calculations.change!;
+  expect(revised.specSha256).not.toEqual(lock.calculations.change!.specSha256);
+  expect(revised.qualifications).toContain('Revised qualification');
+  f.before.features[1].properties[attribute] = 100;
+  await save(join(f.root, f.first.path), f.before);
+  expect((await loadProjectV3(f.root)).diagnostics[0]?.code).toBe('COMPUTATION_STALE');
+  expect(unwrap(await refreshProjectLockV3(f.root)).calculations.change?.value).toBe(1920);
+});
+it('classifies matched and unsupported literals while ignoring dates and verified spans', async () => {
+  const f = await fixture();
+  f.first.attributes[2]!.confidenceLevel = 90;
+  f.scene.narration += ' {{bind:change}} 90% 3 sites 2,020 ft³/s 2,020 km 98,765';
+  unwrap(await f.lock());
+  const loaded = unwrap(await loadProjectV3(f.root));
+  expect(compileProject(loaded, STAGE1_CAPABILITIES).diagnostics.map((d) => d.code)).toEqual([
+    'CLAIM_NUMBER_UNBOUND',
+    'CLAIM_NUMBER_CONTRADICTED',
+    'CLAIM_NUMBER_CONTRADICTED',
+  ]);
+  expect(compileProject(loaded, STAGE1_CAPABILITIES, { mode: 'schema-only' }).ok).toBe(true);
+  for (const token of [
+    '{{bind:missing}}',
+    '{{bind:change|precision=5}}',
+    '{{bind:change|field=moe}}',
+    '{{bind:change',
+    '{{bind:change|unit=true|unit=false}}',
+  ]) {
+    loaded.narrative.scenes[0]!.title = token;
+    expect(compileProject(loaded, STAGE1_CAPABILITIES).diagnostics[0]?.code).toBe(
+      'BINDING_UNRESOLVED',
+    );
+  }
+});
+it('enforces change and ratio units, absolute baselines and zero policy', async () => {
+  const f = await fixture();
+  const percent = { ...change, op: 'percent-change' } as const;
+  const ratio = {
+    id: 'ratio',
+    op: 'ratio',
+    numerator: { attribute, sourceId: other },
+    denominator: { attribute, sourceId },
+    featureId,
+    unit: '%',
+    multiplier: 100,
+  } as const;
+  const initial = unwrap(
+    await f.lock([percent, ratio, { op: 'value', id: 'v', sourceId, attribute, featureId }]),
+  ).calculations;
+  expect(initial.v?.value).toBe(23600);
+  expect(initial.ratio?.value).toBeCloseTo(8.559);
+  f.before.features[1].properties[attribute] = -100;
+  expect(unwrap(await f.lock([percent])).calculations.change?.value).toBe(2120);
+  expect((await f.lock([ratio])).diagnostics[0]?.code).toBe('MEASUREMENT_INCOMPATIBLE');
+  f.before.features[1].properties[attribute] = 0;
+  f.scene.title = '{{bind:change}}';
+  expect(unwrap(await f.lock([percent])).calculations.change?.value).toBeNull();
+  expect(
+    compileProject(unwrap(await loadProjectV3(f.root)), STAGE1_CAPABILITIES).diagnostics[0]?.code,
+  ).toBe('BINDING_UNRESOLVED');
+  for (const r of [f.first, f.last])
+    Object.assign(r.attributes[2]!, { level: 'interval', unit: 'degC' });
+  expect((await f.lock([percent])).diagnostics[0]?.code).toBe('MEASUREMENT_INCOMPATIBLE');
+  expect(unwrap(await f.lock()).calculations.change).not.toHaveProperty('percent');
+});
+
+it('ranks ties with competition ranks, counts valid observations and bounds overlapping intervals', async () => {
+  const f = await fixture();
+  f.first.attributes.push({ ...f.first.attributes[2]!, name: 'moe', confidenceLevel: 90 });
+  for (const [i, row] of f.before.features.entries()) {
+    row.properties.moe = 10;
+    row.properties[attribute] = [30, 30, 20][i];
+  }
+  const calc = { ...rank, moeAttribute: 'moe' };
+  const lower = { ...calc, featureId: 'USGS-01646500', id: 'lower' };
+  const result = unwrap(await f.lock([calc, lower])).calculations;
+  expect(result.position).toMatchObject({ rank: 1, count: 3, moe: 10, ambiguousRankRange: [1, 3] });
+  expect(result.lower).toMatchObject({ rank: 3, count: 3, ambiguousRankRange: [1, 3] });
+  f.before.features[0].properties[attribute] = null;
+  expect(unwrap(await f.lock([lower])).calculations.lower).toMatchObject({ rank: 2, count: 2 });
+});
+it('keeps missing and invalid values separate, supports grouped filtering and rejects intensive sums', async () => {
+  const f = await fixture();
+  const sum = { id: 'sum', op: 'aggregate', agg: 'sum', attribute, sourceId } as const;
+  expect((await f.lock([sum])).diagnostics[0]?.code).toBe('MEASUREMENT_INCOMPATIBLE');
+  f.first.attributes[2]!.additive = true;
+  f.before.features[0].properties[attribute] = null;
+  const all = unwrap(
+    await f.lock(
+      (['sum', 'count', 'min', 'max', 'mean', 'median'] as const).map((agg) => ({
+        ...sum,
+        id: agg,
+        agg,
+        groupBy: 'station_name',
+      })),
+    ),
+  ).calculations;
+  expect(all.sum).toMatchObject({ value: 40900, counts: { valid: 2, missing: 1, invalid: 0 } });
+  expect(all.sum?.groups?.[0]).toMatchObject({ group: 'Hancock', value: null });
+  expect(all.count?.value).toBe(2);
+  expect(all.mean?.value).toBe(20450);
+  expect(all.median?.value).toBe(20450);
+  expect(all.min?.value).toBe(17300);
+  expect(all.max?.value).toBe(23600);
+  const filtered = unwrap(await f.lock([{ ...sum, filter: { attribute, op: '>', value: 20000 } }]));
+  expect(filtered.calculations.sum?.value).toBe(23600);
+  f.before.features[2].properties[attribute] = 'invalid';
+  expect(unwrap(await f.lock()).calculations.change?.value).toBe(-21580);
+  expect(unwrap(await f.lock([sum])).calculations.sum?.counts).toEqual({
+    valid: 1,
+    missing: 1,
+    invalid: 1,
+  });
+});
+it('requires enough ordered snapshots, then measures the Theil–Sen slope using elapsed days', async () => {
+  const f = await fixture();
+  const snapshots = [
+    { sourceId, date: '2024-10-01' },
+    { sourceId: other, date: '2025-10-01' },
+  ];
+  const trend = { op: 'trend', id: 'trend', attribute, featureId, series: { snapshots } } as const;
+  const rejected = await f.lock([trend]);
+  expect(rejected).toMatchObject({
+    ok: false,
+    diagnostics: [
+      { code: 'PROCESS_EVIDENCE_INSUFFICIENT', availableFacts: expect.stringContaining('23600') },
+    ],
+  });
+  const third = { ...f.last, id: 'third', path: 'third.geojson', observationLabel: '2026-10-01' };
+  f.manifest.resources.data.push(third);
+  const data = structuredClone(f.after);
+  data.features[1].properties[attribute] = 1700;
+  await save(join(f.root, third.path), data);
+  snapshots.push({ sourceId: third.id, date: third.observationLabel });
+  expect((await f.lock([trend])).ok).toBe(false);
+  const result = unwrap(await f.lock([{ ...trend, minPeriods: 3 }])).calculations.trend;
+  expect(result).toMatchObject({
+    value: -30,
+    direction: 'decreasing',
+    unit: 'ft^3/s/day',
+    count: 3,
+  });
+  snapshots.reverse();
+  expect((await f.lock([{ ...trend, minPeriods: 3 }])).diagnostics[0]?.code).toBe(
+    'PROCESS_EVIDENCE_INSUFFICIENT',
+  );
+});
+it('uses a stable entity identifier and distinct CSV property IDs for timestamp series', async () => {
+  const f = await fixture();
+  const csv = {
+    ...f.first,
+    id: 'csv',
+    path: 'rows.csv',
+    kind: 'csv' as const,
+    featureId: { method: 'property' as const, scope: 'source' as const, property: 'key' },
+  };
+  csv.attributes.push({
+    name: 'day',
+    level: 'nominal',
+    inferredLevel: 'nominal',
+    observedType: 'date',
+    role: 'category',
+    unit: null,
+  });
+  f.manifest.resources.data.push(csv);
+  await writeFile(
+    join(f.root, csv.path),
+    [
+      'lon,lat,key,station_id,day,' + attribute,
+      '1,2,c,S,2024-01-03,12',
+      '1,2,a,S,2024-01-01,2',
+      '1,2,b,S,2024-01-02,4',
+    ].join('\n'),
+  );
+  const result = unwrap(
+    await f.lock([
+      {
+        op: 'trend',
+        id: 'trend',
+        attribute,
+        featureId: 'S',
+        series: { sourceId: 'csv', timestampAttribute: 'day' },
+        minPeriods: 3,
+      },
+    ]),
+  ).calculations.trend;
+  expect(result).toMatchObject({ value: 5, direction: 'increasing', count: 3 });
+  expect(result?.inputs.map((i) => i.featureId)).toEqual(['a', 'b', 'c']);
+});

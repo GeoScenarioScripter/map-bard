@@ -26,3 +26,14 @@ export { POINT_SYMBOL_RADIUS, POINT_SYMBOL_STROKE, pointSymbolRadius } from './c
 export function loadNarrative(input: unknown): GeoNarrative {
   return parseGeoNarrative(input);
 }
+
+export {
+  loadProjectAny,
+  loadProjectV3,
+  refreshProjectLockV3,
+  recordProjectCompilationV3,
+  prepareResourceRegistrationV3,
+} from './project/format-v3.js';
+export { parseProjectManifestV3 } from './project/format-v2.js';
+export { explainClaim } from './evidence/calculate.js';
+export { lintNumbers } from './evidence/lint.js';

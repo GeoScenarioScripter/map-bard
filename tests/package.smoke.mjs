@@ -287,7 +287,7 @@ test(
       const river = await copyProject(consumer, 'potomac', ['media']);
       const particles = await build(river, ['vendor/tier-three.js', ...viewAssets]);
       const { story } = await payload(particles.out, 'compiled-data.js', 'MAPBARD_COMPILED');
-      assert.equal(story.compiledVersion, '0.6.0');
+      assert.equal(story.compiledVersion, '0.7.0');
       assert(story.scenes.some((scene) => scene.layers.some((layer) => layer.particles)));
 
       const browser = await launchBrowser();

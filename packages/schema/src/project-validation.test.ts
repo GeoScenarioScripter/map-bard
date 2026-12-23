@@ -43,7 +43,13 @@ describe('optional publication scripts', () => {
   };
   it('keeps plain bundles unchanged and declares scene features separately from tiers', () => {
     expect(CompiledBundleSchema.parse(bundle)).toEqual(bundle);
-    for (const features of [['compare'], ['charts'], ['compare', 'charts']]) {
+    for (const features of [
+      ['compare'],
+      ['charts'],
+      ['compare', 'charts'],
+      ['evidence'],
+      ['compare', 'charts', 'evidence'],
+    ]) {
       const publication = { ...bundle, features };
       expect(CompiledBundleSchema.parse(publication)).toEqual(publication);
     }
@@ -53,6 +59,8 @@ describe('optional publication scripts', () => {
       [],
       ['compare', 'compare'],
       ['charts', 'compare'],
+      ['evidence', 'charts'],
+      ['evidence', 'evidence'],
       ['../charts'],
       ['deck'],
     ])

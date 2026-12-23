@@ -235,7 +235,7 @@ describe('CLI binary', () => {
     expect(envelope.ok).toBe(true);
     expect(envelope.truncated).toBe(false);
     const result = envelope.result;
-    expect(result.compiledVersion).toBe('0.6.0');
+    expect(result.compiledVersion).toBe('0.7.0');
     expect(result.capabilities).toEqual(CAPABILITY_IDS.filter(compilerReady));
     expect(result.techniques).toEqual(COMPILED_TECHNIQUES.filter(compilerReady));
     expect(result.motion.layerTracks).toEqual(LAYER_TRACK_PROPERTIES.filter(compilerReady));

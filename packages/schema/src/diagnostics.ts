@@ -38,6 +38,19 @@ export const DiagnosticSchema = z
       'VISUAL_BROWSER_MISSING',
       'VISUAL_GOLDEN_MISMATCH',
       'BUDGET_EXCEEDED',
+      // Evidence bindings, numerical integrity and scenario alignment.
+      'BINDING_UNRESOLVED',
+      'COMPUTATION_STALE',
+      'CLAIM_NUMBER_UNBOUND',
+      'CLAIM_NUMBER_CONTRADICTED',
+      'RANK_UNCERTAINTY_OVERLAP',
+      'QUALIFICATION_OMITTED',
+      'DENOMINATOR_ARITHMETIC_MISMATCH',
+      'SPATIAL_EXTENT_DISCONNECTED',
+      'NARRATIVE_COMPARISON_UNENCODED',
+      'RELATIONSHIP_UNENCODED',
+      'PROCESS_EVIDENCE_INSUFFICIENT',
+      'AGENCY_CONTROLS_MISSING',
     ]),
     severity: z.enum(['error', 'warning']),
     artifact: z.enum(['project', 'narrative', 'design', 'data', 'media', 'compiled', 'export']),
@@ -51,10 +64,12 @@ export const DiagnosticSchema = z
         assetId: IdSchema.optional(),
         scaleId: IdSchema.optional(),
         annotationId: IdSchema.optional(),
+        calculationId: IdSchema.optional(),
       })
       .strict(),
     message: z.string().min(1),
     remedy: z.string().min(1),
+    availableFacts: z.string().min(1).optional(),
     counts: z
       .object({
         missing: z.number().int().nonnegative().optional(),

@@ -46,7 +46,7 @@ describe('V2 technique dispatch (step 5.1)', () => {
   it('compiles V1 layers with the maplibre backend and no derived sources', async () => {
     const result = compileProject(await fixture(), STAGE1_CAPABILITIES);
     if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
-    expect(result.value.compiledVersion).toBe('0.6.0');
+    expect(result.value.compiledVersion).toBe('0.7.0');
     expect(result.value.derived).toEqual([]);
     const backends = result.value.scenes.flatMap((scene) => scene.layers.map((l) => l.backend));
     expect(new Set(backends)).toEqual(new Set(['maplibre']));

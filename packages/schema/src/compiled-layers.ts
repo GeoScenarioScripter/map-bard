@@ -133,7 +133,7 @@ export function validateCompiledLayers(story: Compiled, ctx: RefinementCtx): voi
         issue(at, 'Technique, source and option blocks must agree.');
       if (backend !== 'three') return;
       if (
-        story.contractVersions.project !== '0.2.0' ||
+        story.contractVersions.project === '0.1.0' ||
         layer.column ||
         layer.morph ||
         layer.change ||
@@ -145,7 +145,7 @@ export function validateCompiledLayers(story: Compiled, ctx: RefinementCtx): voi
         layer.constant?.color !== undefined ||
         layer.constant?.radius !== undefined
       )
-        issue(at, 'Three layers take only their own options and opacity in format 0.2.');
+        issue(at, 'Three layers take only their own options and opacity in format 0.2 or later.');
       if (model) {
         used.add(model.assetId);
         const asset = models.get(model.assetId);

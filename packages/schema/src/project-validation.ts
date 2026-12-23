@@ -3,6 +3,8 @@ import { chapterCaptureId } from './compiled-views.js';
 import { LoadedModelSchema } from './models.js';
 import { AuthoredMotionSchema } from './authored-motion.js';
 import { BasemapV2Schema } from './format-v2.js';
+import { AttributeDeclarationV3Schema } from './format-v3.js';
+import { AuthoredEvidenceSchema } from './evidence.js';
 import { GeoNarrativeSchema, SCHEMA_VERSION, type GeoNarrative } from './geo-narrative.js';
 import { CompiledSchema, ResolvedAssetsSchema, type Compiled } from './compiled.js';
 import { DesignSchema, type Design } from './design.js';
@@ -11,11 +13,13 @@ import { DiagnosticSchema, type Diagnostic, type Result } from './diagnostics.js
 import {
   COMPILED_VERSION,
   DESIGN_VERSION,
+  DataResourceSchema,
   IdSchema,
   InputSnapshotSchema,
   JsonValueSchema,
   PROJECT_VERSION,
   ProjectSchema,
+  type DataResource,
   type JsonValue,
   type Project,
 } from './project.js';
@@ -29,10 +33,16 @@ export type ParsedProjectArtifacts = { project: Project; narrative: GeoNarrative
 // every Uint8Array, matching instanceof rather than narrowing its generic.
 const ByteArraySchema: z.ZodType<Uint8Array> = z.instanceof(Uint8Array);
 const DataBytesSchema = z.array(z.object({ id: IdSchema, bytes: ByteArraySchema }).strict());
+// The normalized manifest keeps measurement metadata without changing the 0.1 or 0.2 readers.
+const LoadedManifestSchema = ProjectSchema.extend({
+  resources: ProjectSchema.shape.resources.extend({
+    data: z.array(DataResourceSchema.extend({ attributes: z.array(AttributeDeclarationV3Schema) })),
+  }),
+});
 export const LoadedProjectSchema = z
   .object({
     root: z.string(),
-    project: ProjectSchema,
+    project: LoadedManifestSchema,
     narrative: GeoNarrativeSchema,
     design: DesignSchema,
     dataMap: z.record(JsonValueSchema),
@@ -40,7 +50,8 @@ export const LoadedProjectSchema = z
     dataBytes: DataBytesSchema,
     resolvedAssets: ResolvedAssetsSchema,
     models: z.array(LoadedModelSchema).optional(),
-    authoredFormat: z.literal('0.2.0').optional(),
+    authoredFormat: z.enum(['0.2.0', '0.3.0']).optional(),
+    authoredEvidence: AuthoredEvidenceSchema.optional(),
     authoredBasemap: BasemapV2Schema.optional(),
     authoredMotion: AuthoredMotionSchema.optional(),
   })
@@ -56,7 +67,7 @@ export const PublicationInputsSchema = z
   .strict();
 export const RenderCompiledOptionsSchema = z.object({}).strict();
 /** Optional scene scripts register independently of layer backends, in this order. */
-export const SceneFeatureSchema = z.enum(['compare', 'charts']);
+export const SceneFeatureSchema = z.enum(['compare', 'charts', 'evidence']);
 export type SceneFeature = z.infer<typeof SceneFeatureSchema>;
 export const CompiledBundleSchema = z
   .object({
@@ -72,7 +83,7 @@ export const CompiledBundleSchema = z
       .refine((names) => {
         const order = SceneFeatureSchema.options;
         return names.every((name, i) => !i || order.indexOf(name) > order.indexOf(names[i - 1]!));
-      }, 'Load each optional feature once in compare, charts order.')
+      }, 'Load each optional feature once in compare, charts, evidence order.')
       .optional(),
     modelIds: z.array(IdSchema).min(1).optional(),
     input: InputSnapshotSchema,
@@ -220,13 +231,20 @@ export function parseProjectArtifacts(input: {
   narrative: unknown;
   design: unknown;
 }): Result<ParsedProjectArtifacts> {
+  return parseArtifacts(input, ProjectSchema);
+}
+
+function parseArtifacts(
+  input: { project: unknown; narrative: unknown; design: unknown },
+  manifestSchema: z.ZodType<Project>,
+): Result<ParsedProjectArtifacts> {
   const diagnostics = [
     ...version(input.project, 'projectVersion', PROJECT_VERSION, 'project'),
     ...version(input.narrative, 'schemaVersion', SCHEMA_VERSION, 'narrative'),
     ...version(input.design, 'designVersion', DESIGN_VERSION, 'design'),
   ];
   if (diagnostics.length) return { ok: false, diagnostics };
-  const project = parseShape(input.project, ProjectSchema, 'project');
+  const project = parseShape(input.project, manifestSchema, 'project');
   const narrative = parseShape(input.narrative, GeoNarrativeSchema, 'narrative');
   const design = parseShape(input.design, DesignSchema, 'design');
   diagnostics.push(...project.diagnostics, ...narrative.diagnostics, ...design.diagnostics);
@@ -1229,16 +1247,82 @@ export function validateProjectReferences(
     : { ok: true, value: artifacts, diagnostics };
 }
 
+/** Reference checks shared by loaded projects and callers validating before locking. */
+export function validateCalculationReferences(
+  data: Pick<DataResource, 'id' | 'attributes'>[],
+  declarations: NonNullable<LoadedProject['authoredEvidence']>['calculations'],
+): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const sources = new Map(
+    data.map(({ id, attributes }) => [id, new Set(attributes.map((a) => a.name))]),
+  );
+  declarations.forEach((calc, index) => {
+    const check = (sourceId: string, attribute: string | undefined, ...path: Path) => {
+      const attributes = sources.get(sourceId);
+      if (!attributes || (attribute && !attributes.has(attribute)))
+        diagnostics.push(
+          issue(
+            'REFERENCE_MISSING',
+            'narrative',
+            ['calculations', index, ...path],
+            attributes
+              ? `Unknown attribute ${attribute} on ${sourceId}.`
+              : `Unknown source ${sourceId}.`,
+            'Reference a registered source and its declared attributes.',
+            { sourceId, calculationId: calc.id },
+          ),
+        );
+    };
+    switch (calc.op) {
+      case 'ratio':
+        for (const key of ['numerator', 'denominator'] as const)
+          check(calc[key].sourceId, calc[key].attribute, key);
+        break;
+      case 'change':
+      case 'percent-change':
+        for (const key of ['beforeSourceId', 'afterSourceId'] as const)
+          check(calc[key], calc.attribute, key);
+        break;
+      case 'trend':
+        if ('snapshots' in calc.series)
+          calc.series.snapshots.forEach(({ sourceId }, i) =>
+            check(sourceId, calc.attribute, 'series', 'snapshots', i),
+          );
+        else {
+          check(calc.series.sourceId, calc.attribute, 'attribute');
+          check(
+            calc.series.sourceId,
+            calc.series.timestampAttribute,
+            'series',
+            'timestampAttribute',
+          );
+        }
+        break;
+      default:
+        check(calc.sourceId, calc.attribute, sources.has(calc.sourceId) ? 'attribute' : 'sourceId');
+        if (calc.op !== 'value' && calc.filter)
+          check(calc.sourceId, calc.filter.attribute, 'filter', 'attribute');
+        if (calc.op === 'rank' && calc.moeAttribute)
+          check(calc.sourceId, calc.moeAttribute, 'moeAttribute');
+        if (calc.op === 'aggregate' && calc.groupBy) check(calc.sourceId, calc.groupBy, 'groupBy');
+    }
+  });
+  return diagnostics;
+}
+
 export function validateProject(input: unknown): Result<ValidatedProject> {
   const raw =
     input && typeof input === 'object' && !Array.isArray(input)
       ? (input as Record<string, unknown>)
       : {};
-  const artifacts = parseProjectArtifacts({
-    project: raw.project,
-    narrative: raw.narrative,
-    design: raw.design,
-  });
+  const artifacts = parseArtifacts(
+    {
+      project: raw.project,
+      narrative: raw.narrative,
+      design: raw.design,
+    },
+    raw.authoredFormat === '0.3.0' ? LoadedManifestSchema : ProjectSchema,
+  );
   if (!artifacts.ok) return artifacts;
   const loaded = parseShape(input, LoadedProjectSchema, 'project');
   if (!loaded.ok) return loaded;
@@ -1246,6 +1330,48 @@ export function validateProject(input: unknown): Result<ValidatedProject> {
   if (!references.ok) return references;
   const diagnostics: Diagnostic[] = [];
   const { project, input: snapshot } = loaded.value;
+  const { authoredEvidence, authoredFormat, narrative } = loaded.value;
+  if ((authoredFormat === '0.3.0') !== !!authoredEvidence)
+    diagnostics.push(
+      issue(
+        'VERSION_UNSUPPORTED',
+        'project',
+        ['authoredEvidence'],
+        'Evidence declarations and lock results must accompany format 0.3 only.',
+        'Reload the authored project and its matching lock.',
+      ),
+    );
+  if (authoredEvidence) {
+    diagnostics.push(
+      ...validateCalculationReferences(project.resources.data, authoredEvidence.calculations),
+    );
+    const { calculations, results } = authoredEvidence;
+    if (
+      Object.keys(results).length !== calculations.length ||
+      calculations.some(({ id, op }) => !Object.hasOwn(results, id) || results[id]?.op !== op)
+    )
+      diagnostics.push(
+        issue(
+          'COMPUTATION_STALE',
+          'project',
+          ['mapbard.lock.json', 'calculations'],
+          'Calculation membership or operations differ from the story.',
+          'Run mapbard lock to recalculate the story.',
+        ),
+      );
+    for (const sceneId of Object.keys(authoredEvidence.scenarios))
+      if (!narrative.scenes.some((scene) => scene.id === sceneId))
+        diagnostics.push(
+          issue(
+            'REFERENCE_MISSING',
+            'narrative',
+            ['authoredEvidence', 'scenarios', sceneId],
+            'Scenario refers to an unknown scene.',
+            'Use a scene ID in this story.',
+            { sceneId },
+          ),
+        );
+  }
   if (snapshot.projectId !== project.id || snapshot.revision !== project.revision)
     diagnostics.push(
       issue(

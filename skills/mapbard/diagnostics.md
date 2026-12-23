@@ -52,9 +52,21 @@ The critic reads the compiled story the way a reader would. Its findings are war
 | `PARTICLE_PATH_DETAIL`     | Above zoom 11 verify the line against the basemap or use more detailed geometry.                                                                            |
 | `ENCODING_AREA_DISTORTED`  | Web Mercator hexbin ground areas vary by over 10% across the latitude span. Narrow the region or split it into scenes                                       |
 
+## Linked views and chapters
+
+Use the reported scene and layer IDs to trace the [view](references/linked-views.md) back to each source.
+
+- `REFERENCE_MISSING` can mean an unpaired feature, missing chart label, or absent opening chapter. Check all feature IDs across series and any explicit label keys. `ID_DUPLICATE` can flag a repeated panel, layer reference, row or reserved title capture ID.
+- For `REFERENCE_AMBIGUOUS`, verify one common identifier attribute and matching locations. Check for repeated sources, unassigned thematic layers or chart layers out of panel order.
+- For `SCALE_INCONSISTENT` check every size-scale member. For `MEASUREMENT_INCOMPATIBLE` compare attribute names, levels, units and denominators.
+- For `VALUE_INVALID` check for missing or negative magnitudes, conflicting row names or period labels, or chapter markers in another layout.
+- For `CAPABILITY_UNSUPPORTED` check the camera, layers, filters and controls. Synchronized maps and small multiples also need local flat context without anchored annotations or media.
+
 ## Visual checks (`check --visual`)
 
-`mapbard check --visual [--network offline|stub|live|unavailable] [--update] [--frames] [--fail-on-warnings]` runs `check`, builds into `.mapbard-visual/build/` (offline by default) and opens the story in headless Chromium. It captures each scene at p = 0, 0.5 and 1 at desktop (1440 × 900) and phone (390 × 844) sizes and samples every 0.05 along each moving camera track. The result counts captures, sweep samples, findings by phase, errors and warnings; `report.json` and `contact-sheet.png` land in `.mapbard-visual/captures/`. It never edits the project or its lockfile.
+`mapbard check --visual [--network offline|stub|live|unavailable] [--update] [--frames] [--fail-on-warnings]` runs `check`, builds into `.mapbard-visual/build/` (offline by default) and opens the story in headless Chromium. It captures each scene at p = 0, 0.5 and 1 at desktop (1440 × 900) and phone (390 × 844) sizes and samples every 0.05 along each moving camera track. The result counts captures, sweep samples, findings by phase, errors and warnings; `report.json` and `contact-sheet.png` land in `.mapbard-visual/captures/`. Captures leave authored files and the lockfile unchanged.
+
+Check chapter `title` frames. At scene midpoint, swipe captures cover 0%, 50% and 100% using the ordinary frame when it already shows that fraction. A separate `selected` frame pins the first chart row, with swipe at 50% where applicable. Review periods, visible symbols, selection, attribution and the shared legend. Test other rows and scrolling in preview, especially after `TEXT_OVERFLOW_LIKELY`. Save the report and contact sheet before switching network modes.
 
 | Code                     | Meaning and remedy                                                                                                                                                                                                                                                                                                |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -62,7 +74,7 @@ The critic reads the compiled story the way a reader would. Its findings are war
 | `VISUAL_RUNTIME`         | A console or page error, an offline request, a missing basemap notice, a blank map with every tile host down, or a map that never went idle. Open the build in a browser and fix the reported cause; a blank map needs local context layers                                                                       |
 | `VISUAL_GOLDEN_MISMATCH` | Offline captures differ from the project's `goldens/` beyond the tolerance. Open the diff image; if the change is intended, run `check --visual --update` and commit `goldens/`. Goldens from another OS give one warning that never gates                                                                        |
 | `VISUAL_BROWSER_MISSING` | No headless Chromium. Install Google Chrome, run `npx playwright install chromium`, or set `MAPBARD_CHROME_PATH`. `mapbard capabilities` reports whether visual checks can run                                                                                                                                    |
-| `BUDGET_EXCEEDED`        | JavaScript size warning from `build` or `check --visual`. The gzip limits are 450 KiB for core, 400 KiB for deck.gl, 200 KiB for three.js and 1,200 KiB for core with all tiers. `compiled-models.js` counts as data.                                                                                             |
+| `BUDGET_EXCEEDED`        | JavaScript size warning from `build` or `check --visual`. The gzip limits are 450 KiB for core, 400 KiB each for deck.gl, comparison and charts, 200 KiB for three.js and 1,200 KiB for core with all tiers. `compiled-models.js` counts as data.                                                                 |
 
 The contact sheet is advisory: look at it for crowded scenes, unreadable legends and weak framing that geometry checks cannot see, but act on diagnostics, not on taste. Run one `check --visual` at a time; parallel runs can make the map miss its idle timeout.
 

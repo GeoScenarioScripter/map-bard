@@ -1,0 +1,52 @@
+{
+  "manifestVersion": 1,
+  "mapbard": "0.4.0",
+  "chromium": "156.0.8078.4",
+  "platform": "linux",
+  "viewports": [
+    {
+      "id": "desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "threshold": 0.1,
+  "maxDiffRatio": 0.0005,
+  "noise": {
+    "runs": 5,
+    "maxDiffRatio": 0,
+    "factor": 3,
+    "minimum": 0.0005
+  },
+  "captures": [
+    "channel-p0-desktop.png",
+    "channel-p0-phone.png",
+    "channel-p100-desktop.png",
+    "channel-p100-phone.png",
+    "channel-p50-desktop.png",
+    "channel-p50-phone.png",
+    "chart-p0-desktop.png",
+    "chart-p0-phone.png",
+    "chart-p0-title-desktop.png",
+    "chart-p0-title-phone.png",
+    "chart-p100-desktop.png",
+    "chart-p100-phone.png",
+    "chart-p50-desktop.png",
+    "chart-p50-phone.png",
+    "chart-p50-selected-desktop.png",
+    "chart-p50-selected-phone.png",
+    "pair-p0-desktop.png",
+    "pair-p0-phone.png",
+    "pair-p0-title-desktop.png",
+    "pair-p0-title-phone.png",
+    "pair-p100-desktop.png",
+    "pair-p100-phone.png",
+    "pair-p50-desktop.png",
+    "pair-p50-phone.png"
+  ]
+}

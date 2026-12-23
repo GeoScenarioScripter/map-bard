@@ -56,6 +56,10 @@ jobs:
             path: fixtures/visual/gallery-deck
           - project: gallery-three
             path: fixtures/visual/gallery-three
+          - project: gallery-comparison
+            path: fixtures/visual/gallery-comparison
+          - project: gallery-chapter
+            path: fixtures/visual/gallery-chapter
     runs-on: ubuntu-latest
     env:
       PROJECT: ${{ matrix.path }}
@@ -82,6 +86,13 @@ jobs:
           fi
           node -e "const e=JSON.parse(require('fs').readFileSync('offline.json','utf8'));for(const d of e.diagnostics)console.log(d.severity.toUpperCase(),d.code,d.message);console.log(JSON.stringify(e.result?.visual?.goldens??null))"
           exit "${status:-0}"
+      # The next check replaces captures/ even when the offline check wrote diffs.
+      - name: Preserve offline captures
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -d "$PROJECT/.mapbard-visual/captures" ]; then
+            mv "$PROJECT/.mapbard-visual/captures" "$PROJECT/.mapbard-visual/offline-captures"
+          fi
       - name: Tiles-unavailable check
         if: ${{ !cancelled() }}
         run: |

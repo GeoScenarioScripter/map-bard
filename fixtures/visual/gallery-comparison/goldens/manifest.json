@@ -1,0 +1,56 @@
+{
+  "manifestVersion": 1,
+  "mapbard": "0.4.0",
+  "chromium": "156.0.8078.4",
+  "platform": "linux",
+  "viewports": [
+    {
+      "id": "desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "threshold": 0.1,
+  "maxDiffRatio": 0.0005,
+  "noise": {
+    "runs": 5,
+    "maxDiffRatio": 0,
+    "factor": 3,
+    "minimum": 0.0005
+  },
+  "captures": [
+    "profile-p0-desktop.png",
+    "profile-p0-phone.png",
+    "profile-p100-desktop.png",
+    "profile-p100-phone.png",
+    "profile-p50-desktop.png",
+    "profile-p50-phone.png",
+    "profile-p50-selected-desktop.png",
+    "profile-p50-selected-phone.png",
+    "swipe-p0-desktop.png",
+    "swipe-p0-phone.png",
+    "swipe-p100-desktop.png",
+    "swipe-p100-phone.png",
+    "swipe-p50-desktop.png",
+    "swipe-p50-divider-0-desktop.png",
+    "swipe-p50-divider-0-phone.png",
+    "swipe-p50-divider-100-desktop.png",
+    "swipe-p50-divider-100-phone.png",
+    "swipe-p50-phone.png",
+    "swipe-p50-selected-desktop.png",
+    "swipe-p50-selected-phone.png",
+    "synced-p0-desktop.png",
+    "synced-p0-phone.png",
+    "synced-p100-desktop.png",
+    "synced-p100-phone.png",
+    "synced-p50-desktop.png",
+    "synced-p50-phone.png",
+    "synced-p50-selected-desktop.png",
+    "synced-p50-selected-phone.png"
+  ]
+}

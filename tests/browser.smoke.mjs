@@ -41,7 +41,12 @@ async function copyExample(root) {
 }
 
 async function openStory(browser, file, online) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  // Keep the desktop layout but limit software rasterization in this playback
+  // and network check. The separate visual jobs exercise full-resolution pixels.
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 800 },
+    deviceScaleFactor: 0.5,
+  });
   const errors = [];
   const remote = [];
   page.on('pageerror', (error) => errors.push(error.message));

@@ -57,6 +57,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   The compiler and player now agree on 0.7.0. Existing projects keep their authored formats.
   The libraries support [seven operations](m3-eval/1.2B.md), [scenario checks](m3-eval/1.2A.md)
   and [offline evidence](m3-eval/1.2C.md) on four text surfaces.
+  [CLI checks, audit and explanation](m3-eval/1.3A.md) are available for the
+  [two Potomac editions and evidence gallery](m3-eval/1.3B.md).
 - MapBard 0.5.0 builds emit compiled 0.6.0 and retain authored and lock format
   0.2.0. Schema, compiler and CLI validate comparison, linked chart and chapter
   references. The [contract handoff](m2-v4/2.1A.md) records supported inputs and test data.
@@ -307,6 +309,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
 
+- 2026-12-23 Integrated [Wave 1.3](m3-eval/1.3A.md) through `f426675`. Build, lint, 640 Vitest cases, four probes, seven browser tests, four reader themes and 200 Linux captures passed. Next, Wave 1.4 acceptance.
 - 2026-12-23 Integrated [Wave 1.2](m3-eval/decisions.md#wave-12). Build, lint, package and integration tests, browser reruns and 244 Ubuntu references passed. Windows CI needs a fresh run. Next, Wave 1.3 from `bfaf65f`.
 - 2026-12-23 Integrated [Wave 1.1](m3-eval/1.1A.md). Build, lint, nine legacy compiles and 588 tests passed including a targeted browser rerun after isolating generated output. Next, Wave 1.2 from `b8ca64c`.
 

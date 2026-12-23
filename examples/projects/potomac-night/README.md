@@ -4,7 +4,11 @@ The night variant of the [Potomac example](../potomac/README.md). It shares that
 
 ## V3 river particles
 
-Warm dots over the dark river show the same nearest-gauge readings and use the same density scale as [the atlas variant](../potomac/README.md#v3-river-particles). Speed and direction are illustrative. Dots thin with the columns in 2025 and disappear for the final two scenes.
+Warm dots over the dark river show the same nearest-gauge readings and use the same density scale as [the atlas variant](../potomac/README.md#v3-river-particles). Speed and direction are illustrative. Dots thin with the columns in 2025 and disappear for the final three scenes.
+
+## V4 gauge comparison
+
+The third scene pairs the 2024-10-01 and 2025-10-01 readings at each USGS gauge. Drag the divider or use its arrow keys. Choose a station row to highlight the gauge. Both dates stay in the chart as you move the divider. The [atlas controls and scale](../potomac/README.md#v4-gauge-comparison) apply here too. Circle area and bar length share the same range of 0 to 23,600 ft³/s. Scroll the phone card to read the station-day qualifications.
 
 ### V2 review fixes (2026-11-08)
 

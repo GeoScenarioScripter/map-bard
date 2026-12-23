@@ -65,9 +65,9 @@ describe('W4-B real publication regression through public APIs', () => {
     if (!written.ok) return;
     const mediaPath = loaded.resolvedAssets[0]!.bundlePath;
     expect(written.value.written).toContain(mediaPath);
-    expect(await readFile(join(output, mediaPath))).toEqual(
-      await readFile(join(project, 'media/potomac-context.jpg')),
-    );
+    const published = await readFile(join(output, mediaPath));
+    const original = await readFile(join(project, 'media/potomac-context.jpg'));
+    expect(published.equals(original)).toBe(true);
     await expect(readFile(join(output, 'mapbard.project.json'))).rejects.toThrow();
     expect(
       await Promise.all(

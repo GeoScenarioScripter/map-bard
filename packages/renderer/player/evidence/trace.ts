@@ -74,7 +74,11 @@ export function renderTrace(story: CompiledStory, span: EvidenceSpan, body: HTML
   if (result.counts) body.append(element('p', counts(result.counts)));
   else if (result.rank === undefined && result.count !== undefined)
     body.append(element('p', 'Count · ' + result.count));
-  body.append(element('p', result.formula, 'formula'));
+  // Keep filter literals verbatim while making column names readable.
+  const formula = result.formula.replace(/"(?:[^"\\]|\\.)*"|\b\w+_\w+\b/g, (token) =>
+    token.startsWith('"') ? token : token.replaceAll('_', ' '),
+  );
+  body.append(element('p', formula, 'formula'));
   for (const note of new Set(result.qualifications)) body.append(element('p', note, 'note'));
 
   if (result.groups?.length) {

@@ -55,7 +55,7 @@ it('keeps the desktop dialog on screen and clear of the active figure', () => {
 const result: CalculationResult = {
   op: 'rank',
   specSha256: 'sha256:' + '1'.repeat(64),
-  formula: 'Competition rank',
+  formula: 'Competition rank where site_name == "a_b"',
   value: 2,
   unit: null,
   qualifications: ['Ties share a rank'],
@@ -101,7 +101,7 @@ it('shows rank uncertainty, input-level qualifications and inert untrusted sourc
     'Possible ranks 1–3',
     'Margin of error ±0.2 people',
     '0 people',
-    'Competition rank',
+    'Competition rank where site name == \\"a_b\\"',
     'Ties share a rank',
     'Test observations',
     'Station A',

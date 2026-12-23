@@ -106,7 +106,13 @@ Replace `gauges/story.json` with this file.
 
 ## Verify the interaction
 
-Run `mapbard lock`, `mapbard check` and `mapbard check --visual --network offline` inside the project. Inspect the [capture states](../diagnostics.md) and open `mapbard preview`. Check both desktop and phone widths. The example retains the full USGS qualifications, so expect `TEXT_OVERFLOW_LIKELY` and scroll the phone sheet to check the last row and both notes.
+Run `mapbard lock` and `mapbard check`, then open `mapbard preview`. Check both desktop and phone widths. Scroll the phone sheet to check the final row and both USGS notes.
+
+<!-- mapbard:begin visual -->
+
+Run `mapbard check --visual --network offline` and inspect the [capture states](../diagnostics.md).
+
+<!-- mapbard:end visual -->
 
 - Tab to the divider. Right or Up increases the first share, Left or Down decreases it. Home and End reach 0% and 100%. Check that dragging changes only the reveal. Both periods and exact chart values should remain legible at the endpoints.
 - Tab through chart rows or hover to preview a station. Press Enter or Space to pin it, Escape to clear it. Tap a reading and a visible mapped symbol. Check that each selects the correct station without moving the divider. Compare all six values against the two files by ID, including Point of Rocks in the first row.

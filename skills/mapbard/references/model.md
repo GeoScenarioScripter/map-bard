@@ -70,8 +70,14 @@ have separate credits.
   missing dimensions and warns with the count. Nonpositive or nonnumeric
   measurements and a layer with no eligible points fail compilation.
 
-Refresh the lock after editing inputs and run `check --visual`. Inspect
+Refresh the lock after editing inputs and run `mapbard check`. Inspect
 both phone and desktop. Pitch the camera to show height, zoom in enough
 to resolve the smaller objects and check the silhouettes against the
 ground. Verify that the base, hub and rotor stay attached at both ends
 of the observed size range.
+
+<!-- mapbard:begin visual -->
+
+Run `mapbard check --visual` and review the model bounds on both screen sizes.
+
+<!-- mapbard:end visual -->

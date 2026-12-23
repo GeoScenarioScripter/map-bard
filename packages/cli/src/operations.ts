@@ -7,13 +7,18 @@ import { fileURLToPath } from 'node:url';
 import {
   compileProject,
   critiqueProject,
+  explainClaim,
   ingestDataFile,
   loadProjectV2,
+  loadProjectV3,
   readLocalModel,
   parseProjectManifestV2,
+  parseProjectManifestV3,
   migrateProject,
-  refreshProjectLock,
+  refreshProjectLock as refreshProjectLockV2,
+  refreshProjectLockV3,
   recordProjectCompilation,
+  recordProjectCompilationV3,
   registerMedia,
   slugify,
 } from '@mapbard/core';
@@ -24,7 +29,15 @@ import {
   type SizeReport,
 } from '@mapbard/knowledge';
 import { renderCompiled, writeCompiledBundle } from '@mapbard/renderer';
-import { type Diagnostic, type ProjectV2, type StoryV2, type ModelResource } from '@mapbard/schema';
+import {
+  type CheckMode,
+  type Diagnostic,
+  type ProjectV2,
+  type ProjectV3,
+  type StoryV2,
+  type StoryV3,
+  type ModelResource,
+} from '@mapbard/schema';
 import { Registration } from './registration.js';
 
 export const issue = (
@@ -39,12 +52,54 @@ export type Outcome = { result?: unknown; diagnostics: Diagnostic[] };
 /** Names that become IDs and project paths stay printable ASCII to avoid encoding surprises. */
 const asciiName = (name: string): boolean => /^[\x20-\x7e]+$/.test(name);
 const jsonFile = async <T>(path: string): Promise<T> =>
-  JSON.parse(await readFile(path, 'utf8')) as T;
+  JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await readFile(path))) as T;
 const saveJson = async (path: string, value: unknown): Promise<void> => {
   await writeFile(path, `${JSON.stringify(value, null, 2)}\n`);
 };
 
-export async function initialize(directory: string, template: boolean): Promise<Outcome> {
+export type Format = ProjectV2['formatVersion'] | ProjectV3['formatVersion'];
+
+/** Read only regular files for dispatch. The selected core reader diagnoses invalid inputs. */
+export async function projectFile<T>(root: string, file: 'mapbard.json' | 'story.json') {
+  const path = join(root, file);
+  try {
+    if ((await lstat(path)).isFile()) return await jsonFile<T>(path);
+  } catch {
+    // Core reports missing, malformed and unreadable project files.
+  }
+  return undefined;
+}
+
+export async function projectFormat(root: string): Promise<Format> {
+  const manifest = await projectFile<{ formatVersion?: unknown }>(root, 'mapbard.json');
+  return manifest?.formatVersion === '0.3.0' ? '0.3.0' : '0.2.0';
+}
+
+async function loadLocked(root: string) {
+  return (await projectFormat(root)) === '0.3.0' ? loadProjectV3(root) : loadProjectV2(root);
+}
+
+export async function refreshProjectLock(root: string) {
+  return (await projectFormat(root)) === '0.3.0'
+    ? refreshProjectLockV3(root)
+    : refreshProjectLockV2(root);
+}
+
+export async function explain(root: string, id: string): Promise<Outcome> {
+  const loaded = await loadLocked(root);
+  if (!loaded.ok) return { diagnostics: loaded.diagnostics };
+  const claim = explainClaim(loaded.value, id);
+  return {
+    result: claim.ok ? claim.value : undefined,
+    diagnostics: [...loaded.diagnostics, ...claim.diagnostics],
+  };
+}
+
+export async function initialize(
+  directory: string,
+  template: boolean,
+  formatVersion: Format = '0.2.0',
+): Promise<Outcome> {
   const root = resolve(directory);
   if (!asciiName(basename(root)))
     return {
@@ -76,16 +131,16 @@ export async function initialize(directory: string, template: boolean): Promise<
   }
   await mkdir(root, { recursive: true });
   const id = slugify(basename(root));
-  const manifest: ProjectV2 = {
-    formatVersion: '0.2.0',
+  const manifest: ProjectV2 | ProjectV3 = {
+    formatVersion,
     id,
     title: template ? 'My first map story' : id,
     intent: 'Describe the geographic story.',
     basemap: { provider: 'openfreemap', style: 'positron', fallback: ['versatiles'] },
     resources: { data: [], media: [] },
   };
-  const story: StoryV2 = {
-    formatVersion: '0.2.0',
+  const story: StoryV2 | StoryV3 = {
+    formatVersion,
     scenes: [
       {
         id: 'introduction',
@@ -161,10 +216,14 @@ export async function add(
 ): Promise<Outcome> {
   const manifestPath = join(root, 'mapbard.json');
   let original: Buffer;
-  let manifest: ProjectV2;
+  let manifest: ProjectV2 | ProjectV3;
   try {
     original = await readFile(manifestPath);
-    const parsed = parseProjectManifestV2(JSON.parse(original.toString('utf8')));
+    const raw = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(original)) as {
+      formatVersion?: unknown;
+    };
+    const parsed =
+      raw?.formatVersion === '0.3.0' ? parseProjectManifestV3(raw) : parseProjectManifestV2(raw);
     if (!parsed.ok) return { diagnostics: parsed.diagnostics };
     manifest = parsed.value;
   } catch {
@@ -406,9 +465,9 @@ export async function add(
 }
 
 export async function inspect(root: string, resourceId?: string): Promise<Outcome> {
-  const loaded = await loadProjectV2(root);
+  const loaded = await loadLocked(root);
   if (!loaded.ok) return { diagnostics: loaded.diagnostics };
-  const manifest = await jsonFile<ProjectV2>(join(root, 'mapbard.json'));
+  const manifest = await jsonFile<ProjectV2 | ProjectV3>(join(root, 'mapbard.json'));
   const lock = await jsonFile<{ profiles: Record<string, unknown> }>(
     join(root, 'mapbard.lock.json'),
   );
@@ -496,14 +555,37 @@ export async function inspect(root: string, resourceId?: string): Promise<Outcom
   return { result, diagnostics: loaded.diagnostics };
 }
 
-export async function prepare(root: string, offline: boolean, refresh: boolean) {
+export async function prepare(
+  root: string,
+  offline: boolean,
+  refresh: boolean,
+  mode: CheckMode = 'full',
+) {
+  // Reject before loading, since the locked reader recomputes every declaration.
+  if (mode === 'schema-only') {
+    const story = await projectFile<StoryV3>(root, 'story.json');
+    const declarations = story?.calculations?.length;
+    if (declarations || (story && /\{\{bind\b/u.test(JSON.stringify(story)))) {
+      return {
+        diagnostics: [
+          issue(
+            'CAPABILITY_UNSUPPORTED',
+            'narrative',
+            declarations ? ['calculations'] : [],
+            'Calculations and binding tokens are disabled in schema-only mode.',
+            'Remove calculations and bindings or use an evidence-enabled mode.',
+          ),
+        ],
+      };
+    }
+  }
   if (refresh) {
     const lock = await refreshProjectLock(root);
     if (!lock.ok) return { diagnostics: lock.diagnostics };
   }
-  const loaded = await loadProjectV2(root);
+  const loaded = await loadLocked(root);
   if (!loaded.ok) return { diagnostics: loaded.diagnostics };
-  const manifest = await jsonFile<ProjectV2>(join(root, 'mapbard.json'));
+  const manifest = loaded.value.project;
   const attribution: Diagnostic[] = [...manifest.resources.data, ...manifest.resources.media]
     .filter((resource) => resource.attribution.label === 'Attribution pending')
     .map((resource) =>
@@ -516,7 +598,10 @@ export async function prepare(root: string, offline: boolean, refresh: boolean) 
       ),
     );
   // Placeholder credits block publishing, but compile anyway so every problem is reported at once.
-  const compiled = compileProject(loaded.value, STAGE1_CAPABILITIES, { offline });
+  const compiled = compileProject(loaded.value, STAGE1_CAPABILITIES, {
+    offline,
+    ...(mode === 'schema-only' && { mode }),
+  });
   // Revalidation may find the same per-model budget warning during load and compilation.
   const diagnostics = [
     ...loaded.diagnostics,
@@ -530,13 +615,13 @@ export async function prepare(root: string, offline: boolean, refresh: boolean) 
         ),
     ),
   ];
-  if (!compiled.ok || attribution.length) return { diagnostics: [...attribution, ...diagnostics] };
-  // Critic warnings never block publishing; they are reported with the compile diagnostics.
-  const critic = critiqueProject(loaded.value, compiled.value);
+  if (!compiled.ok) return { loaded: loaded.value, diagnostics: [...attribution, ...diagnostics] };
+  const critic =
+    mode === 'static' || mode === 'full' ? critiqueProject(loaded.value, compiled.value) : [];
   return {
     loaded: loaded.value,
     compiled: compiled.value,
-    diagnostics: [...diagnostics, ...critic],
+    diagnostics: [...attribution, ...diagnostics, ...critic],
   };
 }
 
@@ -583,7 +668,12 @@ export async function build(
   { refresh = true, record = true }: { refresh?: boolean; record?: boolean } = {},
 ): Promise<Outcome> {
   const prepared = await prepare(root, offline, refresh);
-  if (!prepared.compiled || !prepared.loaded) return { diagnostics: prepared.diagnostics };
+  if (
+    !prepared.compiled ||
+    !prepared.loaded ||
+    prepared.diagnostics.some((d) => d.severity === 'error')
+  )
+    return { diagnostics: prepared.diagnostics };
   const modelBytes: { id: string; bytes: Uint8Array }[] = [];
   for (const { id, sha256 } of prepared.compiled.models ?? []) {
     const matches = prepared.loaded.models?.filter((m) => m.resource.id === id) ?? [];
@@ -691,7 +781,7 @@ export async function build(
     // An unused registration still participates in the input snapshot. Verify the
     // whole project again after staging, even for a read-only visual check.
     if (prepared.loaded.models?.length) {
-      const current = await loadProjectV2(root);
+      const current = await loadLocked(root);
       if (!current.ok) failure = current.diagnostics;
       else if (!isDeepStrictEqual(current.value.input, prepared.compiled.input)) {
         const changed = prepared.loaded.models.find(
@@ -723,7 +813,11 @@ export async function build(
     await rename(staging, out);
     installed = true;
     if (record) {
-      const recorded = await recordProjectCompilation(root, prepared.compiled);
+      const recordCompilation =
+        prepared.loaded.authoredFormat === '0.3.0'
+          ? recordProjectCompilationV3
+          : recordProjectCompilation;
+      const recorded = await recordCompilation(root, prepared.compiled);
       if (!recorded.ok) {
         failure = recorded.diagnostics;
         throw Error('Could not record compilation');
@@ -790,4 +884,4 @@ export async function build(
   };
 }
 
-export { migrateProject, refreshProjectLock };
+export { migrateProject };

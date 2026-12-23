@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { cp, mkdtemp, readFile, rm, writeFile, copyFile, readdir, mkdir } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL, URL } from 'node:url';
 import { promisify } from 'node:util';
@@ -696,7 +696,9 @@ async function deckStory(browser, viewport, scratch, project, scene) {
   const root = join(scratch, viewport.id + '-' + scene);
   await cp(join(repository, project), root, {
     recursive: true,
-    filter: (path) => !path.endsWith('goldens'),
+    // A developer's previous captures or custom output directory are not project inputs.
+    filter: (path) =>
+      !['goldens', 'out', '.mapbard-visual', '.mapbard-preview'].includes(basename(path)),
   });
   const { stdout } = await run(process.execPath, [
     join(repository, 'packages/cli/dist/bin.js'),

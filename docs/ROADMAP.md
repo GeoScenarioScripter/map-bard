@@ -37,8 +37,9 @@ basemaps, terrain, 3D and motion. Every figure in it is bound to the data that
 produced it.
 
 Product comes first. The research thread (a paper on geographic narrative
-representation) is deferred, not abandoned. The fixtures, diagnostics and
-reproducible builds we keep producing are its future evaluation material.
+representation) is planned in [experiment-readiness.md](experiment-readiness.md)
+without holding back product development. The fixtures, diagnostics and
+reproducible builds we keep producing are its evaluation material.
 
 ### Who it serves first
 
@@ -95,7 +96,7 @@ beyond each stage's done-when list and the named owner checkpoints. See
 | ------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | **M1** | CLI and foundation        | `mapbard` CLI and agent skill pack, format 0.2 with a CLI-managed lockfile, live preview, free online basemaps, legacy code retired, published to npm as `mapbard`. [Plan](m1-cli.md)  | **Complete** |
 | **M2** | Visual engine             | Multi-tier renderer (MapLibre + deck.gl + three.js), cinematic camera/scroll motion, technique catalog v1, layouts/themes, visual QA. [Design](visual-engine.md), [plan](m2-visual.md) | **Complete** |
-| **M3** | Evidence-bound narration  | Computed results, `{{bindings}}` in narration/annotations, number linter, evidence popovers, staleness on data change                                                                  | Planned      |
+| **M3** | Evidence-bound narration  | Computed results, `{{bindings}}` in narration/annotations/legends, number linter, evidence popovers, staleness on data change. [M3 & validation plan](experiment-readiness.md)         | Next         |
 | **M4** | Showcase and recipes      | 3–5 flagship stories (hydrology, socioeconomic, movement/flows, urban 3D, terrain); reusable recipes; landing page                                                                     | Planned      |
 | **M5** | Local workbench           | Browser workbench over the same project: scene outline, live preview, camera capture, style tweaks, evidence inspector                                                                 | Outline      |
 | **M6** | Built-in agent            | One LLM + system prompt + dynamically loaded skills + purpose-built harness, reusing the CLI operations and the M1 skill pack                                                          | Outline      |
@@ -153,5 +154,7 @@ Potomac story is redesigned first as the M2 acceptance demo.
 ## Deferred
 
 General raster analytics, unrestricted generated code execution, branching
-story trees, real-time collaboration, multiple built-in LLM providers, pricing
-and payments, and the research evaluation pilot (it will reuse M1–M4 fixtures).
+story trees, real-time collaboration, multiple built-in LLM providers, and
+pricing and payments. The research evaluation protocol is planned in
+[experiment-readiness.md](experiment-readiness.md) and executes its full runs
+alongside M2–M4 without delaying product milestones.

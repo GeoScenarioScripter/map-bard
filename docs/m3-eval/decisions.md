@@ -1,5 +1,12 @@
 # Experiment execution decisions
 
+## Wave 1.2
+
+- An independent GIS and statistics agent reviewed the integrated code. The team reproduced and fixed three errors. Trend now uses elapsed days between valid measurements and retains missing periods as nulls. Normalized pairs must share their multiplier and operands. Text surrounding a binding cannot supply a different sign, digits or conflicting recognized unit. The review also caught missing normalization references, impossible dates, shifted long-series stations and leading decimal literals. See `d48dc54` and `05c77b5`. The exact slope calculation has a 2,048-observation guard. A larger input receives a budget diagnostic.
+- Grouped aggregates expose both an overall result and group details. The default scalar binding refers to the overall result. Use a filter for a claim about a single group. Keep original units in the lock and display units in the published trace.
+- The first integration exposed a change in which feature a failed V4 pairing identified. The check now visits the offending source's keys first and still joins strictly by ID. Build and lint passed. The combined run passed 622 Vitest cases, four probe tests and seven browser tests. A simultaneous rebuild removed the assets during the separate evidence smoke, which passed on all four themes when rerun after the build. After review, 205 core tests and 13 publication, compatibility and station tests passed.
+- The pinned Noble container matched 229/244 images. Its 15 phone particle-legend differences match the [V3 discrepancy](../m2-v3/stage-4.md#remote-ci). All 244 passed on the [canonical Ubuntu runners](https://github.com/GeoScenarioScripter/map-bard/actions/runs/51363089584). Core measured 421,226 bytes gzip. The evidence script measured 4,517 bytes and the stylesheet 1,180 at gzip level 9. The Windows job saw a meshopt frame mismatch. Keep thresholds and references intact and check the release candidate on all platforms.
+
 ## 2026-12-23 · Stage 1
 
 - Use the [execution plan](../experiment-readiness.md) and branch from `c808c07`. The owner delegated technical decisions and requested expert agent review. Record those assessments as agent reviews. Human participant results, external rater reliability and ethics approval require their own evidence.

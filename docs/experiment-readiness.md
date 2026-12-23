@@ -340,3 +340,4 @@ _Lead merge checkpoint:_ Merge `1.3A`, `1.3B`; run full build, tests, lint, and 
 ## As-built notes
 
 - 2026-12-23 · [Wave 1.1](m3-eval/1.1A.md) integrated. Wave 1.2 starts from `b8ca64c`. Build, lint, 577 Vitest cases, four probe tests and seven Chromium tests passed across the suite and targeted rerun. The lead updated the shared critic fixture and isolated generated local directories in the deck browser test. All nine existing projects compiled to 0.7.0 with the five [baseline findings](m3-eval/decisions.md).
+- 2026-12-23 · Wave 1.2 merged [critic](m3-eval/1.2A.md), [core](m3-eval/1.2B.md), [reader](m3-eval/1.2C.md) and [review fixes](m3-eval/decisions.md#wave-12). Wave 1.3 starts from `bfaf65f`. The [Ubuntu visual matrix](https://github.com/GeoScenarioScripter/map-bard/actions/runs/51363089584) passed all nine projects on `d79c29a`. The later review fixes affect V3 evidence. Recheck on the final release candidate.

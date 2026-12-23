@@ -1,0 +1,197 @@
+{
+  "formatVersion": "0.3.0",
+  "scenes": [
+    {
+      "id": "destinations",
+      "title": "{{bind:destination-count}} destinations from California",
+      "narration": "These moves are among the largest interstate flows in the 2024 American Community Survey. An estimated {{bind:texas-estimate}} moved to Texas (90% margin of error ±{{bind:texas-moe|unit=false}}). Select a figure to see the source.",
+      "content": {
+        "semantics": "People who lived in another state one year earlier, by origin and destination state.",
+        "location": "The 50 states and DC, between 2020 state centers of population.",
+        "geometry": "One arc per origin and destination pair.",
+        "attribute": "movers in people, with 90% margins of error"
+      },
+      "discourse": {
+        "narrativeRole": "establish",
+        "emphasis": "medium",
+        "readerAgency": "guided"
+      },
+      "layers": [
+        {
+          "id": "states",
+          "technique": "fill",
+          "sourceId": "states-context"
+        },
+        {
+          "id": "flows",
+          "technique": "arc",
+          "sourceId": "state-flows",
+          "encode": {
+            "attribute": "movers",
+            "visualVariable": "width"
+          },
+          "filter": {
+            "attribute": "origin",
+            "op": "==",
+            "value": "California"
+          }
+        }
+      ],
+      "camera": {
+        "center": [-96.5, 38],
+        "zoom": 3.6,
+        "pitch": 20
+      },
+      "transitionIn": "cut",
+      "annotations": [
+        {
+          "id": "california-texas",
+          "text": "Texas · {{bind:texas-estimate|unit=false}} ±{{bind:texas-moe|unit=false}}",
+          "at": [-97.3287, 30.9096],
+          "target": {
+            "kind": "features",
+            "sourceId": "state-flows",
+            "featureIds": ["california-to-texas"]
+          }
+        }
+      ],
+      "scenario": {
+        "relationship": {
+          "kind": "flow"
+        },
+        "mechanism": "descriptive"
+      }
+    },
+    {
+      "id": "nevada-rank",
+      "title": "Where does Nevada rank?",
+      "narration": "By estimate, Nevada ranks {{bind:nevada-rank|field=rank}} of {{bind:nevada-rank|field=count}}. Its estimate of {{bind:nevada-estimate}} has a 90% margin of error of ±{{bind:nevada-rank|field=moe|unit=false}}. Other intervals overlap Nevada’s. Open the rank to see the possible range.",
+      "content": {
+        "semantics": "The same flows, ranked by estimate.",
+        "attribute": "movers in people, with 90% margins of error",
+        "relationship": "Overlapping survey margins leave the order of the state flows uncertain."
+      },
+      "discourse": {
+        "narrativeRole": "develop",
+        "emphasis": "high",
+        "readerAgency": "guided"
+      },
+      "layers": [
+        {
+          "id": "states",
+          "technique": "fill",
+          "sourceId": "states-context"
+        },
+        {
+          "id": "flows",
+          "technique": "arc",
+          "sourceId": "state-flows",
+          "encode": {
+            "attribute": "movers",
+            "visualVariable": "width"
+          },
+          "filter": {
+            "attribute": "origin",
+            "op": "==",
+            "value": "California"
+          }
+        }
+      ],
+      "camera": {
+        "center": [-115.3, 38.4],
+        "zoom": 4.5,
+        "pitch": 15
+      },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "california-nevada",
+          "text": "Nevada · {{bind:nevada-estimate|unit=false}} ±{{bind:nevada-rank|field=moe|unit=false}}",
+          "at": [-116.1738, 37.0159],
+          "target": {
+            "kind": "features",
+            "sourceId": "state-flows",
+            "featureIds": ["california-to-nevada"]
+          }
+        }
+      ],
+      "scenario": {
+        "relationship": {
+          "kind": "rank"
+        },
+        "mechanism": "descriptive"
+      }
+    }
+  ],
+  "sharedScales": [
+    {
+      "id": "movers-width",
+      "title": "{{bind:destination-count}} flows from California",
+      "members": [
+        {
+          "sceneId": "destinations",
+          "layerId": "flows",
+          "sourceId": "state-flows",
+          "observationLabel": "ACS 2024"
+        },
+        {
+          "sceneId": "nevada-rank",
+          "layerId": "flows",
+          "sourceId": "state-flows",
+          "observationLabel": "ACS 2024 (ranked)"
+        }
+      ],
+      "visualVariable": "width",
+      "maxWidth": 10
+    }
+  ],
+  "calculations": [
+    {
+      "id": "destination-count",
+      "op": "aggregate",
+      "sourceId": "state-flows",
+      "agg": "count",
+      "attribute": "movers",
+      "filter": {
+        "attribute": "origin",
+        "op": "==",
+        "value": "California"
+      }
+    },
+    {
+      "id": "texas-estimate",
+      "op": "value",
+      "sourceId": "state-flows",
+      "featureId": "california-to-texas",
+      "attribute": "movers"
+    },
+    {
+      "id": "texas-moe",
+      "op": "value",
+      "sourceId": "state-flows",
+      "featureId": "california-to-texas",
+      "attribute": "movers_moe"
+    },
+    {
+      "id": "nevada-estimate",
+      "op": "value",
+      "sourceId": "state-flows",
+      "featureId": "california-to-nevada",
+      "attribute": "movers"
+    },
+    {
+      "id": "nevada-rank",
+      "op": "rank",
+      "sourceId": "state-flows",
+      "featureId": "california-to-nevada",
+      "attribute": "movers",
+      "order": "desc",
+      "filter": {
+        "attribute": "origin",
+        "op": "==",
+        "value": "California"
+      },
+      "moeAttribute": "movers_moe"
+    }
+  ]
+}

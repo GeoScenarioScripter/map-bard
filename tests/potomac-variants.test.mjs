@@ -8,37 +8,26 @@ const night = resolve('examples/projects/potomac-night');
 
 const json = async (root, file) => JSON.parse(await readFile(join(root, file), 'utf8'));
 
-/** Paths where two JSON values differ, as dotted strings. */
-function differences(a, b, path = []) {
-  if (Object.is(a, b)) return [];
-  if (a && b && typeof a === 'object' && typeof b === 'object') {
-    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-    return [...keys].flatMap((key) => differences(a[key], b[key], [...path, key]));
-  }
-  return [path.join('.')];
-}
-
-/** Theme, basemap style and layer colours may differ; nothing else. */
-const ALLOWED = [/^theme(\.|$)/, /^basemap\.style$/, /^scenes\.\d+\.layers\.\d+\.constant\.color$/];
-
 describe('Potomac variants', () => {
-  it('share every resource byte for byte', async () => {
+  it('share the story and every resource byte for byte', async () => {
+    expect(await readFile(join(atlas, 'story.json'))).toEqual(
+      await readFile(join(night, 'story.json')),
+    );
     const hashes = async (root) => (await json(root, 'mapbard.lock.json')).inputs.resources;
     const shared = await hashes(atlas);
     expect(shared.length).toBeGreaterThan(0);
     expect(await hashes(night)).toEqual(shared);
   });
 
-  it('differ only in theme, basemap style and layer colours', async () => {
-    for (const file of ['mapbard.json', 'story.json']) {
-      const changed = differences(await json(atlas, file), await json(night, file));
-      expect(changed.filter((path) => !ALLOWED.some((rule) => rule.test(path)))).toEqual([]);
-    }
-    const [atlasManifest, nightManifest] = await Promise.all([
-      json(atlas, 'mapbard.json'),
-      json(night, 'mapbard.json'),
-    ]);
+  it('differ only in theme and basemap style', async () => {
+    const atlasManifest = await json(atlas, 'mapbard.json');
+    const nightManifest = await json(night, 'mapbard.json');
     expect([atlasManifest.theme.preset, nightManifest.theme.preset]).toEqual(['atlas', 'night']);
+    expect(nightManifest).toEqual({
+      ...atlasManifest,
+      theme: nightManifest.theme,
+      basemap: { ...atlasManifest.basemap, style: nightManifest.basemap.style },
+    });
   });
 
   // V2 acceptance (docs/m2-visual.md, O): 2024 columns, 2025 change columns that morph from
@@ -80,7 +69,7 @@ describe('Potomac variants', () => {
       ]);
       // Every scene that draws heights pitches its camera at rest.
       for (const scene of story.scenes)
-        if (gauges[scene.id].encode.visualVariable === 'height')
+        if (scene.layers.some((layer) => layer.encode?.visualVariable === 'height'))
           expect(scene.camera.pitch).toBeGreaterThan(0);
       // The 2024 columns rise downstream, one after another.
       const grow = story.scenes[0].motion.layers.find((track) => track.property === 'grow');

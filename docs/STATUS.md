@@ -3,8 +3,9 @@
 **Updated 2026-12-22. [M2 — Visual Engine](visual-engine.md) is active; its
 current plan is [V4](m2-v4.md). Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
-and [3.3](m2-v4/wave-3.3.md) are integrated locally. Both live sweeps passed on retry.
-Stage 3 hardware timing remains open.
+and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
+Stage 3 hardware timing remains open. The [0.4.0 npm release](https://github.com/GeoScenarioScripter/map-bard/actions/runs/50773900100)
+remains current while V4 awaits [Stage 4 acceptance](m2-v4.md#stage-4--acceptance-and-handoff).
 The prototypes remain on separate branches.
 Earlier [M2 waves](m2-visual.md) 1–4 are complete;
 V1 closed on 2026-10-23: the owner
@@ -286,6 +287,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
 
+- 2026-12-22 Integrated V4 through `7503dee` on `main`. Verified fast-forward ancestry, a clean diff check and the frozen build. The display still runs at 60 Hz. Next, check CI and repeat the [hardware probes](m2-v4/3.3C.md#timing-protocol) at 120 Hz before Wave 4.1.
 - 2026-12-22 Integrated [V4 Wave 3.3](m2-v4/wave-3.3.md) through `51dbd1e`. Build, lint, 580 tests, pack, first-slice and 208 gallery captures passed. Rechecked the grip fix in Playwright. Both live themes passed on retry. Next, rerun the timing probes at 120 Hz.
 - 2026-12-22 Enabled public V4 playback in [Wave 3.2](m2-v4/3.2A.md) at `eba4154`. Build, lint, tests, pack, first-slice and all 12 compatibility screenshots passed. Next, run the parallel 3.3 proof sessions.
 - 2026-12-22 Merged [V4 Wave 3.1](m2-v4.md#wave-31--three-parallel-implementations) at `70b2410`. Build, lint, 556 Vitest, three probe and four browser tests, pack and first-slice passed. All 12 Playwright screenshots matched 2.3. Next, connect public playback in 3.2.

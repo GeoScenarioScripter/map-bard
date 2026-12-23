@@ -12,8 +12,7 @@ and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed o
 passed on `e4e4c0f`, including the synchronized resize test and 244 Linux
 visual comparisons. The owner [confirmed both fixes and scored
 both themes 88/100](m2-scoring.md#v4-review--wave-42).
-The [0.4.0 npm release](https://github.com/GeoScenarioScripter/map-bard/actions/runs/50773900100)
-remains current pending the separate 0.5.0 release.
+The [0.5.0 release](m2-v4/4.4A.md#npm-release) covers the CLI and all four libraries.
 The prototypes remain on separate branches.
 Earlier [M2 waves](m2-visual.md) 1–4 are complete;
 V1 closed on 2026-10-23: the owner
@@ -54,7 +53,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
 
-- V4 development builds emit compiled 0.6.0 and retain authored and lock format
+- MapBard 0.5.0 builds emit compiled 0.6.0 and retain authored and lock format
   0.2.0. Schema, compiler and CLI validate comparison, linked chart and chapter
   references. The [contract handoff](m2-v4/2.1A.md) records supported inputs and test data.
   [Wave 2.2](m2-v4/wave-2.2.md) adds zero-based linked scales, exact chart text,
@@ -160,10 +159,9 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   `capabilities` lists capability IDs, compiled techniques, themes, layouts,
   motion presets, modes and easings, basemaps, terrain, and whether a
   headless Chromium is available for visual checks.
-- The development CLI installs the [0.5.0 authoring pack](../skills/mapbard/SKILL.md)
+- The 0.5.0 CLI installs the [0.5.0 authoring pack](../skills/mapbard/SKILL.md)
   for authored format 0.2.0 and compiled spec 0.6.0. It adds a
   [worked USGS comparison](../skills/mapbard/references/linked-views.md).
-  The published 0.4.0 CLI ships pack 0.4.0 and emits compiled spec 0.5.0.
   The [installed-package test](m2-v4/4.3C.md) checks all 11 guide pages,
   builds six offline stories outside the workspace and opens Potomac
   in Chromium to verify keyboard selection and both readings.
@@ -175,7 +173,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   error, in four scenes. The format 0.1
   `first-slice` project remains as a migration regression fixture.
 - A root README has a five-minute human and coding-agent quickstart.
-- The 0.4.0 release includes `mapbard`, `@mapbard/core`, `@mapbard/schema`,
+- The 0.5.0 release includes `mapbard`, `@mapbard/core`, `@mapbard/schema`,
   `@mapbard/knowledge` and `@mapbard/renderer`.
   Each has a README, changelog, MIT license, explicit
   published files, exports and Node engine. Changesets, three-OS CI and a
@@ -305,7 +303,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
 
-- 2026-12-23 Pushed `e4e4c0f` and closed [M2](m2-v4/4.4A.md#final-ci) after all 12 CI jobs passed. Next, release 0.5.0 and plan M3.
+- 2026-12-23 Pushed `e4e4c0f` and closed [M2](m2-v4/4.4A.md#final-ci) after all 12 CI jobs passed. Applied the [0.5.0 release](m2-v4/4.4A.md#npm-release) across all five packages. Local build and installed tarball checks passed. Next, plan M3.
 - 2026-12-23 [V4 Wave 4.4](m2-v4/4.4A.md) passed build, lint, 583 tests, package smoke, first-slice, 496 captures and 144 Hz probes. CI passed all 12 jobs on `5eeab4a` after a Windows retry. Added synchronized resize coverage and audited M2 for M3. Next, verify the final revision in CI after an authorized push.
 - 2026-12-23 Fast-forwarded the V4 mainline from `037cd1e` through `9b44962` for the [Wave 4.4 handoff](m2-v4/wave-4.3.md#handoff). Ancestry and diff checks passed. Next, review CI and run the hardware probes on the 120 Hz machine.
 - 2026-12-23 Integrated [V4 Wave 4.3](m2-v4/wave-4.3.md) locally at `3305e72`. Build, lint, 583 tests, first-slice, package smoke and a disposable 0.5.0 rehearsal passed. All 140 publication files matched. Next, run the Wave 4.4 audit, repeat at 120 Hz and verify Ubuntu references after an authorized push.

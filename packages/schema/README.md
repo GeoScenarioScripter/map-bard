@@ -26,9 +26,9 @@ const editorSchema = projectJsonSchema(); // JSON Schema for mapbard.json
 ```
 
 `StoryV2Schema` and `storyJsonSchema()` provide the corresponding contracts for
-`story.json`. In package version 0.4.0 the authored format and lockfile remain at 0.2.0. A `flow-particles` layer requires `particles` options including a path and density binding. A `model` layer requires `model` options referencing an asset in `resources.models`. The lock can carry `modelProfiles`. Layer motion supports the `phase` property.
+`story.json`. A `flow-particles` layer requires `particles` options including a path and density binding. A `model` layer requires `model` options referencing an asset in `resources.models`. The lock can carry `modelProfiles`. Layer motion supports the `phase` property.
 
-Compiled spec 0.6.0 adds linked observations and chapter capture IDs. The authored format and lockfile stay at 0.2.0. The optional scene fields have dedicated contracts.
+Package version 0.5.0 uses compiled spec 0.6.0, which adds linked observations and chapter capture IDs. The authored format and lockfile stay at 0.2.0. The optional scene fields have dedicated contracts.
 
 - `ComparisonSchema` takes two panels for `swipe` or `synced` and two to four for `small-multiples`. Only swipe takes `initialFraction`, required from 0 through 1.
 - `ChartSchema` takes ordered `layerIds` and `featureIds` and either a `labelAttribute` or a `labels` map. A bar chart accepts one or more series, a slope exactly two, and a sparkline at least three with an `orderLabel`.

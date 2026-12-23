@@ -23,7 +23,7 @@ if (!result.ok) console.error(result.diagnostics);
 
 `loadProjectV2` reads `mapbard.json`, `story.json` and `mapbard.lock.json`. Use `refreshProjectLock` after reviewing input changes. For local CC0-1.0 GLBs, the lock records the file digest and a profile including named nodes, bounds, triangles and textures. A stale digest or profile produces `INPUT_STALE`.
 
-In package version 0.4.0, `compileProject` converts authored format 0.2.0 to compiled spec 0.5.0. This development branch emits 0.6.0. It resolves themes, layout, scales, legends, callouts and motion. Derived sources preserve input hashes and parameters for joins, hexbins and particle reaches. Generated change labels carry their inputs. Authors remain responsible for claims in narration.
+In package version 0.5.0, `compileProject` converts authored format 0.2.0 to compiled spec 0.6.0. It resolves themes, layout, scales, legends, callouts and motion. Derived sources preserve input hashes and parameters for joins, hexbins and particle reaches. Generated change labels carry their inputs. Authors remain responsible for claims in narration.
 
 For scenes with `comparison` or `chart`, `compileProject` resolves an ordered
 `observations` table. Each series points to a distinct source, a runtime layer

@@ -38,7 +38,7 @@ to `sidecar`, `overlay-cards` and `full-bleed`.
 
 ## Techniques and compatibility
 
-The 0.4.0 CLI and bundled authoring pack target authored format 0.2.0 and compiled spec 0.5.0. Development builds emit compiled spec 0.6.0 from the same authored format. Check `npx mapbard --json capabilities` on your installation. The `result.techniqueBackends` map identifies the renderer for each technique.
+The 0.5.0 CLI and bundled authoring pack target authored format 0.2.0 and compiled spec 0.6.0. Check `npx mapbard --json capabilities` on your installation. The `result.techniqueBackends` map identifies the renderer for each technique.
 
 | Backend    | Techniques and constraints                                           |
 | ---------- | -------------------------------------------------------------------- |

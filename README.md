@@ -49,7 +49,7 @@ Stop `preview` with Ctrl+C before running `build`. Open `my-story/out/index.html
 
 ## Try the comparison galleries
 
-Use the workspace CLI after the build above. The published 0.4.0 CLI predates these scenes.
+Use the workspace CLI after the build above, or replace `node packages/cli/dist/bin.js` with `npx mapbard@0.5.0`.
 
 ```sh
 node packages/cli/dist/bin.js --project fixtures/visual/gallery-comparison build --offline
@@ -118,6 +118,6 @@ MapBard 0.4.0 includes the V2 techniques planned for 0.3.0. They cover columns, 
 
 Version 0.4.0 shipped all five packages and the authoring pack together. V3 adds `flow-particles`, `model` and `phase` tracks. See the [three.js gallery](fixtures/visual/gallery-three/README.md). Version 0.3.0 was an intermediate changelog step only.
 
-The [V4 plan](docs/m2-v4.md) targets 0.5.0 (unreleased) with linked charts, comparisons and two new layouts. Authored files and locks stay at 0.2.0. The published 0.4.0 compiler emits spec 0.5.0 and this workspace emits 0.6.0. Use a matching compiler and player. Existing publications retain their own player. Rebuild from project files to pick up new features.
+MapBard 0.5.0 adds [swipe, synchronized maps and small multiples](#try-the-comparison-galleries), linked bar, slope and sparkline charts, and the `split` and `chapter` layouts. Authored files and locks stay at 0.2.0. The compiler and player now use compiled spec 0.6.0. Existing publications retain their own player. Rebuild from project files with matching 0.5.0 packages to use the new features.
 
 See [current status](docs/STATUS.md), the [rendering design](docs/visual-engine.md#comparison) and the [roadmap](docs/ROADMAP.md).

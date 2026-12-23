@@ -4,6 +4,7 @@
 current plan is [V4](m2-v4.md). Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
+[Wave 4.1](m2-v4/wave-4.1.md) is integrated locally on `codex/v4-41-integration`.
 Stage 3 hardware timing remains open. The [0.4.0 npm release](https://github.com/GeoScenarioScripter/map-bard/actions/runs/50773900100)
 remains current while V4 awaits [Stage 4 acceptance](m2-v4.md#stage-4--acceptance-and-handoff).
 The prototypes remain on separate branches.
@@ -74,7 +75,9 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   animated workloads with blank-page frame intervals.
 - [Potomac atlas](../examples/projects/potomac/README.md) and
   [night](../examples/projects/potomac-night/README.md) animate discharge
-  density and column height together. [Allegheny Front](../examples/projects/allegheny-front/README.md)
+  density and column height together. On the V4 integration branch, both now let readers
+  compare the same station across two dates using a swipe divider and linked bars.
+  [Allegheny Front](../examples/projects/allegheny-front/README.md)
   compares three credited USWTDB records at a common ground scale with
   100 m reference rings. All three projects build online and offline.
 
@@ -202,7 +205,11 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 - [V4 Stage 3 timing](m2-v4/wave-3.3.md#hardware-measurements) missed the 16.7 ms p99 target.
   Two isolated runs at 60 Hz measured 16.8–16.9 ms against a 16.9 ms blank page.
-  Repeat at the 120 Hz baseline before proceeding to the flagship stories.
+  Repeat at the 120 Hz baseline before accepting the flagship stories.
+
+- Both V4 Potomac examples report `TEXT_OVERFLOW_LIKELY` for the comparison.
+  All six readings fit at 390 × 844. Scroll the card for the source notes.
+  The committed Linux goldens still cover the four-scene stories until Wave 4.2.
 
 - [Live terrain](m2-v4/wave-3.3.md#live-terrain-checks) was intermittent. Both Stage 2 and
   Stage 3 had requests pending after 15 s. The final Chrome sweeps passed
@@ -287,6 +294,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
 
+- 2026-12-22 Integrated [V4 Wave 4.1](m2-v4/wave-4.1.md) locally through `32fc6bd`. Both Potomac stories now have linked gauge comparisons. Build, lint, 583 tests, package smoke, first-slice, 216 captures and four live midpoint checks passed. Next, repeat the 120 Hz probes and prepare Wave 4.2 visual review.
 - 2026-12-22 Integrated V4 through `7503dee` on `main`. Verified fast-forward ancestry, a clean diff check and the frozen build. The display still runs at 60 Hz. Next, check CI and repeat the [hardware probes](m2-v4/3.3C.md#timing-protocol) at 120 Hz before Wave 4.1.
 - 2026-12-22 Integrated [V4 Wave 3.3](m2-v4/wave-3.3.md) through `51dbd1e`. Build, lint, 580 tests, pack, first-slice and 208 gallery captures passed. Rechecked the grip fix in Playwright. Both live themes passed on retry. Next, rerun the timing probes at 120 Hz.
 - 2026-12-22 Enabled public V4 playback in [Wave 3.2](m2-v4/3.2A.md) at `eba4154`. Build, lint, tests, pack, first-slice and all 12 compatibility screenshots passed. Next, run the parallel 3.3 proof sessions.

@@ -9,7 +9,8 @@ import {
 import { failure } from '../project/types.js';
 import { fieldUnit } from './bindings.js';
 
-const numbers = /(?<![\w.])[+−-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][+-]?\d+)?(?!\d)/gu;
+const numbers =
+  /(?<![\w.])[+−-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?(?!\d)/gu;
 const dates = /\b\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)?)?\b/g;
 const stationIds = /\b[A-Za-z]\w*-(?:\w+-)*\d\w*\b/g;
 const blank = (s: string) => ' '.repeat(s.length);
@@ -75,6 +76,8 @@ export function lintNumbers(project: LoadedProject, compiled: Compiled): Diagnos
     }
   }
   const candidates = [...known].sort((a, b) => b.length - a.length);
+  const unitAfter = (rest: string) =>
+    candidates.find((u) => rest.startsWith(u) && !/^\w/.test(rest.slice(u.length)));
   const spans = compiled.evidenceSpans ?? [];
   function inspect(
     text: string,
@@ -83,14 +86,38 @@ export function lintNumbers(project: LoadedProject, compiled: Compiled): Diagnos
     matches: (span: EvidenceSpan) => boolean,
   ) {
     let literal = text;
-    for (const { start, end } of spans.filter(matches))
+    for (const { start, end, calculationId, field } of spans.filter(matches)) {
+      // Check the edges before masking. A verified number can still be turned
+      // into a different claim by surrounding it with literal signs or digits.
+      const prefix = text.slice(0, start);
+      const suffix = text.slice(end);
+      const span = text.slice(start, end);
+      const expected = fieldUnit(compiled.evidenceCatalog![calculationId]!, field);
+      const unit = unitAfter(formatUnit(suffix.trimStart()));
+      if (
+        /[+−-]\s*$|\d[.,]?$/.test(prefix) ||
+        /^(?:[.,]?\d|[eE][+-]?\d)/.test(suffix) ||
+        (unit && /\d$/.test(span) && unit !== expected)
+      ) {
+        diagnostics.push(
+          failure(
+            'CLAIM_NUMBER_CONTRADICTED',
+            ids.scaleId || ids.annotationId ? 'design' : 'narrative',
+            path,
+            'Text next to the binding changes its number or unit.',
+            'Remove literal signs and digits next to the binding and use its declared unit.',
+            { ...ids, calculationId },
+          ),
+        );
+      }
       literal = literal.slice(0, start) + ' '.repeat(end - start) + literal.slice(end);
+    }
     literal = formatUnit(literal.replace(dates, blank).replace(stationIds, blank));
     for (const match of literal.matchAll(numbers)) {
       const token = match[0].replace('−', '-').replaceAll(',', '');
       const value = Number(token);
       const rest = literal.slice(match.index! + match[0].length).trimStart();
-      const unit = candidates.find((u) => rest.startsWith(u) && !/^\w/.test(rest.slice(u.length)));
+      const unit = unitAfter(rest);
       if ((!unit && exempt.has(value)) || (unit === '%' && confidence.has(value))) continue;
       const [mantissa, exponent = '0'] = token.toLowerCase().split('e');
       const tolerance = 0.5 * 10 ** (Number(exponent) - (mantissa!.split('.')[1]?.length ?? 0));

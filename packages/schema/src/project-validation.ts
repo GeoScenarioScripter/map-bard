@@ -19,7 +19,6 @@ import {
   JsonValueSchema,
   PROJECT_VERSION,
   ProjectSchema,
-  type DataResource,
   type JsonValue,
   type Project,
 } from './project.js';
@@ -1249,13 +1248,32 @@ export function validateProjectReferences(
 
 /** Reference checks shared by loaded projects and callers validating before locking. */
 export function validateCalculationReferences(
-  data: Pick<DataResource, 'id' | 'attributes'>[],
+  data: Pick<LoadedProject['project']['resources']['data'][number], 'id' | 'attributes'>[],
   declarations: NonNullable<LoadedProject['authoredEvidence']>['calculations'],
 ): Diagnostic[] {
   const diagnostics: Diagnostic[] = [];
   const sources = new Map(
     data.map(({ id, attributes }) => [id, new Set(attributes.map((a) => a.name))]),
   );
+  // Validate normalization references even when no polygon or calculation consumes them.
+  data.forEach(({ id, attributes }, i) => {
+    attributes.forEach((declaration, j) => {
+      for (const key of ['numerator', 'denominator'] as const) {
+        const ref = declaration[key];
+        if (!ref || sources.get(ref.sourceId)?.has(ref.attribute)) continue;
+        diagnostics.push(
+          issue(
+            'REFERENCE_MISSING',
+            'project',
+            ['resources', 'data', i, 'attributes', j, key],
+            `Unknown ${key} ${ref.sourceId}.${ref.attribute} for ${declaration.name}.`,
+            'Reference a registered source and a declared attribute.',
+            { sourceId: id },
+          ),
+        );
+      }
+    });
+  });
   declarations.forEach((calc, index) => {
     const check = (sourceId: string, attribute: string | undefined, ...path: Path) => {
       const attributes = sources.get(sourceId);

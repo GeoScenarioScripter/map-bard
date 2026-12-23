@@ -1,12 +1,18 @@
-import type { DataResource, Diagnostic, ValidatedProject } from '@mapbard/schema';
+import type { Diagnostic, ValidatedProject } from '@mapbard/schema';
 import type { Feature } from './data.js';
 
 interface ObservationSet {
-  resource: DataResource;
+  resource: ValidatedProject['project']['resources']['data'][number];
   attribute: string;
   features: readonly Feature[];
 }
 type PairProblem = Pick<Diagnostic, 'code' | 'message' | 'remedy'> & { featureId?: string };
+
+// A column in each period's own file can describe the same operand. An external
+// reference must still name the same source on both sides of the comparison.
+function sameSource(a: string | undefined, b: string | undefined, first: string, next: string) {
+  return a === first || b === next ? a === first && b === next : a === b;
+}
 
 function location(
   project: ValidatedProject,
@@ -49,14 +55,28 @@ export function pairObservations(
       (a.name !== b.name ||
         a.unit !== b.unit ||
         a.level !== b.level ||
-        a.denominator?.sourceId !== b.denominator?.sourceId ||
+        (a.multiplier ?? 1) !== (b.multiplier ?? 1) ||
+        a.numerator?.attribute !== b.numerator?.attribute ||
+        !sameSource(
+          a.numerator?.sourceId,
+          b.numerator?.sourceId,
+          first.resource.id,
+          next.resource.id,
+        ) ||
+        !sameSource(
+          a.denominator?.sourceId,
+          b.denominator?.sourceId,
+          first.resource.id,
+          next.resource.id,
+        ) ||
         a.denominator?.attribute !== b.denominator?.attribute ||
         a.denominator?.unit !== b.denominator?.unit))
   ) {
     return {
       code: 'MEASUREMENT_INCOMPATIBLE',
-      message: 'The quantity or denominator differs across observations.',
-      remedy: 'Use the same attribute, unit, measurement level and denominator.',
+      message: 'The quantity or normalization differs across observations.',
+      remedy:
+        'Match the attribute, unit, measurement level, numerator, denominator and multiplier.',
     };
   }
   const identifiers = [first, next].map((set) =>

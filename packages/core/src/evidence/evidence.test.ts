@@ -241,6 +241,40 @@ it('classifies matched and unsupported literals while ignoring dates and verifie
     );
   }
 });
+it('rejects signs, digits and wrong units outside a binding, and lints leading decimals', async () => {
+  const f = await fixture();
+  unwrap(await f.lock());
+  const project = unwrap(await loadProjectV3(f.root));
+  const claim = '{{bind:change|field=before|unit=false}}';
+  for (const title of ['−' + claim, '1' + claim, claim + '.5', claim + ' km', '.75 ft³/s']) {
+    project.narrative.scenes[0]!.title = title;
+    const result = compileProject(project, STAGE1_CAPABILITIES);
+    expect(result.ok, title).toBe(false);
+    expect(result.diagnostics[0]?.code).toBe('CLAIM_NUMBER_CONTRADICTED');
+  }
+  project.narrative.scenes[0]!.title = claim + ' ft³/s';
+  unwrap(compileProject(project, STAGE1_CAPABILITIES));
+});
+
+it('requires declared normalization operands and a common rate basis across periods', async () => {
+  const f = await fixture();
+  for (const source of [f.first, f.last]) {
+    const quantity = source.attributes.find((a) => a.name === attribute)!;
+    for (const name of ['volume', 'seconds']) source.attributes.push({ ...quantity, name });
+    quantity.numerator = { sourceId: source.id, attribute: 'volume' };
+    quantity.denominator = { sourceId: source.id, attribute: 'seconds', unit: 's' };
+    quantity.multiplier = 100;
+  }
+  const rate = f.last.attributes.find((a) => a.name === attribute)!;
+  rate.multiplier = 10000;
+  expect((await f.lock()).diagnostics[0]?.code).toBe('MEASUREMENT_INCOMPATIBLE');
+  rate.multiplier = 100;
+  rate.numerator!.attribute = 'unknown';
+  expect((await f.lock()).diagnostics[0]?.code).toBe('REFERENCE_MISSING');
+  rate.numerator!.attribute = 'seconds';
+  expect((await f.lock()).diagnostics[0]?.code).toBe('MEASUREMENT_INCOMPATIBLE');
+});
+
 it('enforces change and ratio units, absolute baselines and zero policy', async () => {
   const f = await fixture();
   const percent = { ...change, op: 'percent-change' } as const;

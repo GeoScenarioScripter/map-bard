@@ -1,5 +1,23 @@
 # mapbard
 
+## 0.6.0
+
+### Minor Changes
+
+- 25c10a7: Bind published figures to verified observations. Opt into project and lock format
+  0.3.0 for seven calculations, checked prose, scenario diagnostics and an optional
+  offline evidence reader. The CLI adds check modes, explain, audit and copy migration.
+  Existing 0.1 and 0.2 inputs remain readable. Rebuild from authored files with
+  matching packages to use compiled spec 0.7.0.
+
+### Patch Changes
+
+- Updated dependencies [25c10a7]
+  - @mapbard/schema@0.6.0
+  - @mapbard/knowledge@0.6.0
+  - @mapbard/core@0.6.0
+  - @mapbard/renderer@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes

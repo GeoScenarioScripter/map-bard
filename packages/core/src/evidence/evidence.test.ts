@@ -430,3 +430,132 @@ it('uses a stable entity identifier and distinct CSV property IDs for timestamp 
   expect(result).toMatchObject({ value: 5, direction: 'increasing', count: 3 });
   expect(result?.inputs.map((i) => i.featureId)).toEqual(['a', 'b', 'c']);
 });
+
+it.each(['snapshots', 'timestamps'])(
+  'keeps null periods in %s and fits only finite annual observations',
+  async (kind) => {
+    const f = await fixture();
+    const annual = Array.from({ length: 15 }, (_, i) => {
+      const date = 2000 + i + '-01-01';
+      const value =
+        i === 3 || i === 9 ? null : 4 + ((Date.parse(date) - Date.UTC(2000, 0, 1)) / 86400000) * 2;
+      const row = {
+        type: 'Feature',
+        id: featureId,
+        geometry: { type: 'Point', coordinates: [0, 1] },
+        properties: { station_id: featureId, day: date, [attribute]: value },
+      };
+      return { date, value, row };
+    });
+    const snapshots = annual.map(({ date }, i) => ({ date, sourceId: 'year-' + i }));
+    const series =
+      kind === 'snapshots' ? { snapshots } : { sourceId: 'daily', timestampAttribute: 'day' };
+    if (kind === 'snapshots') {
+      for (const [i, { sourceId: id, date }] of snapshots.entries()) {
+        const path = id + '.geojson';
+        f.manifest.resources.data.push({ ...f.first, id, path, observationLabel: date });
+        await save(join(f.root, path), { type: 'FeatureCollection', features: [annual[i]!.row] });
+      }
+    } else {
+      const path = 'daily.geojson';
+      f.manifest.resources.data.push({
+        ...f.first,
+        id: 'daily',
+        path,
+        attributes: [
+          ...f.first.attributes,
+          {
+            name: 'day',
+            level: 'nominal',
+            inferredLevel: 'nominal',
+            role: 'category',
+            observedType: 'date',
+            unit: null,
+          },
+        ],
+      });
+      await save(join(f.root, path), {
+        type: 'FeatureCollection',
+        features: annual.map(({ row }, i) => ({ ...row, id: String(i) })).reverse(),
+      });
+    }
+    const declaration = { op: 'trend', id: 'annual', attribute, featureId, series } as const;
+    const result = unwrap(await f.lock([declaration])).calculations.annual!;
+    expect(result).toMatchObject({
+      value: 2,
+      count: 13,
+      direction: 'increasing',
+      counts: { valid: 13, missing: 2, invalid: 0 },
+    });
+    expect(result.inputs.map(({ date, value }) => ({ date, value }))).toEqual(
+      annual.map(({ date, value }) => ({ date, value })),
+    );
+    expect(unwrap(explainClaim(unwrap(await loadProjectV3(f.root)), 'annual'))).toEqual(result);
+    expect((await f.lock([{ ...declaration, minPeriods: 14 }])).diagnostics[0]).toMatchObject({
+      code: 'PROCESS_EVIDENCE_INSUFFICIENT',
+      availableFacts: expect.stringContaining('13 finite'),
+    });
+    if (kind === 'snapshots') {
+      const row = annual[3]!.row;
+      await save(join(f.root, 'year-3.geojson'), {
+        type: 'FeatureCollection',
+        features: [{ ...row, properties: { ...row.properties, [attribute]: 'missing' } }],
+      });
+      expect((await f.lock([declaration])).diagnostics[0]?.code).toBe('VALUE_INVALID');
+      snapshots[3]!.date = '2003-02-31';
+      expect((await f.lock([declaration])).diagnostics[0]?.path).toContain('series');
+    }
+  },
+);
+
+it('refuses impossible dates, malformed readings, unstable IDs, location changes and oversized trends', async () => {
+  const f = await fixture();
+  const path = 'annual.geojson';
+  f.manifest.resources.data.push({
+    ...f.first,
+    id: 'annual',
+    path,
+    attributes: [
+      ...f.first.attributes,
+      {
+        name: 'day',
+        level: 'nominal',
+        inferredLevel: 'nominal',
+        role: 'category',
+        observedType: 'date',
+        unit: null,
+      },
+    ],
+  });
+  const declaration = {
+    op: 'trend',
+    id: 'trend',
+    attribute,
+    featureId: '12',
+    series: { sourceId: 'annual', timestampAttribute: 'day' },
+    minPeriods: 3,
+  } as const;
+  async function issue(override: Record<string, unknown>, position = 0, length = 3) {
+    const rows = Array.from({ length }, (_, i) => ({
+      type: 'Feature',
+      id: i,
+      geometry: { type: 'Point', coordinates: [i === 0 ? position : 0, 1] },
+      properties: {
+        station_id: '12',
+        day: new Date(Date.UTC(2000, 0, i + 1)).toISOString(),
+        [attribute]: i,
+        ...(i === 0 ? override : {}),
+      },
+    }));
+    await save(join(f.root, path), { type: 'FeatureCollection', features: rows });
+    return (await f.lock([declaration])).diagnostics[0];
+  }
+  expect((await issue({ day: '2000-02-31' }))?.code).toBe('VALUE_INVALID');
+  expect((await issue({ [attribute]: '0' }))?.code).toBe('VALUE_INVALID');
+  expect((await issue({ station_id: 12 }))?.code).toBe('REFERENCE_AMBIGUOUS');
+  expect((await issue({}, 1))?.code).toBe('REFERENCE_AMBIGUOUS');
+  expect(await issue({}, 0, 2049)).toMatchObject({
+    code: 'BUDGET_EXCEEDED',
+    remedy: expect.stringContaining('period'),
+  });
+});

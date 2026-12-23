@@ -79,20 +79,26 @@ async function openStory(browser, file, online) {
       { timeout: 15000 },
     );
     assert.equal(await page.locator('html').getAttribute('data-mb-state'), 'ready');
-    await page.locator('[data-scene-id="context-2024"]').scrollIntoViewIfNeeded();
-    await page.locator('[data-scene-id="context-2024"].is-active').waitFor({ timeout: 10000 });
-    await page.locator('[data-scene-id="compare-2025"]').scrollIntoViewIfNeeded();
-    await page.locator('[data-scene-id="compare-2025"].is-active').waitFor({ timeout: 10000 });
-    // The map settles only once MapLibre's worker has loaded the story's sources, which a
-    // browser can refuse from file:// without a console error that names the cause.
-    await page.evaluate(() =>
-      Promise.race([
-        globalThis.MapBardStory.whenIdle(),
-        new Promise((_, reject) =>
-          globalThis.setTimeout(() => reject(new Error('Map never settled')), 15000),
-        ),
-      ]),
-    );
+    // An active card does not mean its map worker has loaded the sources from file://.
+    // Verify each scene has drawn before asking the next one to replace its terrain.
+    for (const id of ['context-2024', 'compare-2025']) {
+      const scene = `[data-scene-id="${id}"]`;
+      await page.locator(scene).scrollIntoViewIfNeeded();
+      await page.locator(scene + '.is-active').waitFor({ timeout: 10000 });
+      await page.evaluate(
+        (sceneId) =>
+          Promise.race([
+            globalThis.MapBardStory.whenIdle(),
+            new Promise((_, reject) =>
+              globalThis.setTimeout(
+                () => reject(new Error(`Map never settled in ${sceneId}`)),
+                15000,
+              ),
+            ),
+          ]),
+        id,
+      );
+    }
     assert.equal(await page.locator('[role="alert"]').count(), 0);
     assert.match(
       await page.locator('.mb-legend--particles').textContent(),

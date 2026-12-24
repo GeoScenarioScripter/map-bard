@@ -53,6 +53,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
 
+- The [Stage 2 benchmark](m3-eval/decisions.md#wave-21) covers nine tasks with hidden scoring and revisions, plus 120 paired defects covering all 44 diagnostic codes.
+
 - The M3 branch [defines 0.3 project and lock contracts](m3-eval/1.1A.md).
   The compiler and player now agree on 0.7.0. Existing projects keep their authored formats.
   The libraries support [seven operations](m3-eval/1.2B.md), [scenario checks](m3-eval/1.2A.md)
@@ -216,6 +218,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Known issues
 
+- The [frozen 0.6.0 validator](m3-eval/2.1C.md) returned three malformed shared-scale diagnostics. Local fix `7676484` passed the strict rerun. The [120 Hz Intel Arc repeat](m3-eval/decisions.md#local-timing) passed locally. The 144 Hz RTX 4070 check remains outstanding.
+
 - [M3 on Intel Arc at 60 Hz](m3-eval/1.4A.md#hardware-timing) measured a 16.9 ms blank p99 and 16.9–17.1 ms full scroll. Verify the 0.6.0 candidate on the 144 Hz RTX 4070 before release or timing claims. The [agent review](m2-scoring.md#m3-review--wave-14) also identifies two minor callout limitations.
 
 - [Wave 4.4 timing](m2-v4/4.4A.md#hardware-timing) passed at 144 Hz on an RTX 4070.
@@ -307,6 +311,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   beyond M1 on 2026-10-21. The direct CLI trial passed.
 
 ## Log
+
+- 2026-12-23 Integrated [Wave 2.1](m3-eval/decisions.md#wave-21) through `edcea36`. Build, lint, 650 Vitest cases, browser and probe checks, frozen replay, strict source rerun and local 120 Hz timing passed. Next, Wave 2.2 corpus audit.
 
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.

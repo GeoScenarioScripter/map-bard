@@ -2,6 +2,30 @@
 
 ## Wave 2.1
 
+### Integration
+
+- Merged [2.1A](2.1A.md), [2.1B](2.1B.md) and [2.1C](2.1C.md) in order at `9790be2`, `0882b9e` and `d2ea0d3`. Stage 2 has 177 numeric reference claims and nine single-field counterfactuals. Each revision names one target claim. Recompute all affected quantities before evaluating drift. A changed estimate can reorder other ranks.
+- The lead installed the five SHA-verified tarballs with npm offline in an isolated consumer. Export `eval/validator-bench`, `fixtures` and `examples/projects` from `3ce0053` into the consumer, then run `node eval/validator-bench/run.mjs --record` there. The Windows Chrome 159.0.8154.113 result matched the [committed observations](../../eval/validator-bench/observations.json) byte for byte. Keep the original exploratory labels (108/113), reviewed code detections (120/120) and conforming detections (118/120) together. Five additional codes reduced micro precision to 0.96. All 120 control checks were clear across 11 reused templates.
+- The regression test failed on the original schema because `ids.observationLabel` is unknown. Local source fix `7676484` restricts IDs to the scene, layer, source and scale. Keep the five tested Stage 1 packages intact for Stage 3. The fix is unpublished. Never substitute the source run for the frozen observations.
+
+- The local rerun with `node eval/validator-bench/run.mjs --record --strict-diagnostics` passed 120/120 by either measure. Observations SHA-256 `df13227a2c16e757f27eb9111e9e80c9ffd091bade39c85351ea65bbc7377f8f`. Precision remained 0.96. Windows build, lint, 650 Vitest tests, four probes, seven browser tests, four evidence themes and two scoring tests passed. The first sandboxed test run could not create a Windows junction. The unrestricted rerun passed. Generated worktrees had quadrupled Vitest discovery. Excluding ignored `out/` restores one run per test.
+
+### Local timing
+
+Windows reported Intel Arc 140V at 120 Hz on this run. Chrome 159.0.8154.113 reported the same rate and ANGLE D3D11. The [Stage 1 procedure](1.4A.md#hardware-timing) ran alone after regression testing. Reports are retained locally under `out/m3/timing-VlwXA7/data.json`. All 12 interaction workloads passed with 240 frames each. Blank, scroll, swipe and synced p99 were all 8.5 ms. Cold start to idle on desktop and phone took 513.1 and 563.2 ms for foundation and 513.6 and 497.3 ms for comparison. The RTX 4070 at 144 Hz remains outstanding.
+
+| Full story             | Desktop p99 ms | Phone p99 ms | Intervals over 50 ms, desktop / phone |
+| ---------------------- | -------------: | -----------: | ------------------------------------: |
+| Potomac                |            8.6 |          8.5 |                                 0 / 0 |
+| Potomac Night          |            8.5 |          8.6 |                                 1 / 0 |
+| Comparison             |            8.5 |          8.5 |                                 1 / 0 |
+| Chapter                |            8.5 |          8.5 |                                 0 / 0 |
+| Potomac Evidence       |            8.5 |          8.5 |                                 0 / 0 |
+| Potomac Night Evidence |            8.5 |          8.5 |                                 0 / 1 |
+| Evidence gallery       |            8.5 |          8.5 |                                 0 / 0 |
+
+### Design
+
 - Start all three worktrees at `de1f478`. It records the successful CI run on `133eb11`. The five archives match the [Stage 1 checksums](release-0.6.0.sha256). Leave the release and timing exception unchanged.
 - The original public-domain / CC0 wording conflicts with the requested sources. [WGMS](https://wgms.ch/data-exploration/) specifies CC BY 4.0 and requires original subset credits. [Eurostat statistics](https://ec.europa.eu/eurostat/help/copyright-notice) require acknowledgement and have exceptions. [GISCO statistical polygons](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units) carry a separate commercial restriction. Prefer public-domain and CC0 inputs, allow documented open redistribution with attribution, exclude noncommercial or unclear grants and retain the license and source of every derivative. Keep third-party terms separate from the software license. This is a change to the plan, subject to the delegated audit.
 - Stage only the task's intent, the common quality brief and the contents of its `data/` directory (as `raw/`) for authors across all arms. Preserve credits and measurement limitations. Keep oracle, trap, revision, preparation, test and audit files outside every author workspace. The held-out designation describes access during the experiment. Public descriptions of the domains already exist.

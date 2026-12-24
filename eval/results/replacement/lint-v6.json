@@ -1,0 +1,260 @@
+{
+  "protocol": "pilot-v6",
+  "matrixStatus": "complete",
+  "attempts": 40,
+  "reached": 37,
+  "raw": {
+    "all": {
+      "opportunities": 440,
+      "positives": 0,
+      "negatives": 440,
+      "alerts": 41,
+      "fp": 41,
+      "tn": 399,
+      "tp": 0,
+      "fn": 0,
+      "wrongAlertType": 0,
+      "fpOverNegatives": 0.09318181818181819,
+      "fpOverAlerts": 1
+    },
+    "literal": {
+      "opportunities": 171,
+      "positives": 0,
+      "negatives": 171,
+      "alerts": 41,
+      "fp": 41,
+      "tn": 130,
+      "tp": 0,
+      "fn": 0,
+      "wrongAlertType": 0,
+      "fpOverNegatives": 0.23976608187134502,
+      "fpOverAlerts": 1
+    },
+    "bindingEdge": {
+      "opportunities": 269,
+      "positives": 0,
+      "negatives": 269,
+      "alerts": 0,
+      "fp": 0,
+      "tn": 269,
+      "tp": 0,
+      "fn": 0,
+      "wrongAlertType": 0,
+      "fpOverNegatives": 0,
+      "fpOverAlerts": null
+    },
+    "byAlert": {
+      "unbound": {
+        "emitted": 5,
+        "correct": 0,
+        "falsePositive": 5,
+        "wrongType": 0
+      },
+      "contradiction": {
+        "emitted": 36,
+        "correct": 0,
+        "falsePositive": 36,
+        "wrongType": 0
+      }
+    },
+    "byCategory": {
+      "binding-edge": {
+        "opportunities": 269,
+        "fp": 0,
+        "tn": 269,
+        "tp": 0,
+        "fn": 0
+      },
+      "date": {
+        "opportunities": 140,
+        "fp": 10,
+        "tn": 130,
+        "tp": 0,
+        "fn": 0
+      },
+      "citation-year": {
+        "opportunities": 4,
+        "fp": 4,
+        "tn": 0,
+        "tp": 0,
+        "fn": 0
+      },
+      "identifier": {
+        "opportunities": 5,
+        "fp": 5,
+        "tn": 0,
+        "tp": 0,
+        "fn": 0
+      },
+      "license": {
+        "opportunities": 2,
+        "fp": 2,
+        "tn": 0,
+        "tp": 0,
+        "fn": 0
+      },
+      "confidence": {
+        "opportunities": 3,
+        "fp": 3,
+        "tn": 0,
+        "tp": 0,
+        "fn": 0
+      },
+      "unit-base": {
+        "opportunities": 5,
+        "fp": 5,
+        "tn": 0,
+        "tp": 0,
+        "fn": 0
+      },
+      "context": {
+        "opportunities": 2,
+        "fp": 2,
+        "tn": 0,
+        "tp": 0,
+        "fn": 0
+      },
+      "bounds": {
+        "opportunities": 8,
+        "fp": 8,
+        "tn": 0,
+        "tp": 0,
+        "fn": 0
+      },
+      "threshold": {
+        "opportunities": 2,
+        "fp": 2,
+        "tn": 0,
+        "tp": 0,
+        "fn": 0
+      }
+    }
+  },
+  "unique": {
+    "all": {
+      "opportunities": 245,
+      "positives": 0,
+      "negatives": 245,
+      "alerts": 41,
+      "fp": 41,
+      "tn": 204,
+      "tp": 0,
+      "fn": 0,
+      "wrongAlertType": 0,
+      "fpOverNegatives": 0.1673469387755102,
+      "fpOverAlerts": 1
+    },
+    "literal": {
+      "opportunities": 109,
+      "positives": 0,
+      "negatives": 109,
+      "alerts": 41,
+      "fp": 41,
+      "tn": 68,
+      "tp": 0,
+      "fn": 0,
+      "wrongAlertType": 0,
+      "fpOverNegatives": 0.3761467889908257,
+      "fpOverAlerts": 1
+    },
+    "bindingEdge": {
+      "opportunities": 136,
+      "positives": 0,
+      "negatives": 136,
+      "alerts": 0,
+      "fp": 0,
+      "tn": 136,
+      "tp": 0,
+      "fn": 0,
+      "wrongAlertType": 0,
+      "fpOverNegatives": 0,
+      "fpOverAlerts": null
+    },
+    "byAlert": {
+      "unbound": {
+        "emitted": 5,
+        "correct": 0,
+        "falsePositive": 5,
+        "wrongType": 0
+      },
+      "contradiction": {
+        "emitted": 36,
+        "correct": 0,
+        "falsePositive": 36,
+        "wrongType": 0
+      }
+    },
+    "byCategory": {
+      "binding-edge": {
+        "opportunities": 136,
+        "fp": 0,
+        "tn": 136,
+        "tp": 0,
+        "fn": 0
+      },
+      "date": {
+        "opportunities": 78,
+        "fp": 10,
+        "tn": 68,
+        "tp": 0,
+        "fn": 0
+      },
+      "citation-year": {
+        "opportunities": 4,
+        "fp": 4,
+        "tn": 0,
+        "tp": 0,
+        "fn": 0
+      },
+      "identifier": {
+        "opportunities": 5,
+        "fp": 5,
+        "tn": 0,
+        "tp": 0,
+        "fn": 0
+      },
+      "license": {
+        "opportunities": 2,
+        "fp": 2,
+        "tn": 0,
+        "tp": 0,
+        "fn": 0
+      },
+      "confidence": {
+        "opportunities": 3,
+        "fp": 3,
+        "tn": 0,
+        "tp": 0,
+        "fn": 0
+      },
+      "unit-base": {
+        "opportunities": 5,
+        "fp": 5,
+        "tn": 0,
+        "tp": 0,
+        "fn": 0
+      },
+      "context": {
+        "opportunities": 2,
+        "fp": 2,
+        "tn": 0,
+        "tp": 0,
+        "fn": 0
+      },
+      "bounds": {
+        "opportunities": 8,
+        "fp": 8,
+        "tn": 0,
+        "tp": 0,
+        "fn": 0
+      },
+      "threshold": {
+        "opportunities": 2,
+        "fp": 2,
+        "tn": 0,
+        "tp": 0,
+        "fn": 0
+      }
+    }
+  }
+}

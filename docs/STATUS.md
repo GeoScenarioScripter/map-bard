@@ -1,7 +1,7 @@
 # MapBard — Status
 
 **Updated 2026-12-24. [M2 — Visual Engine](visual-engine.md) is complete.
-[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. [Wave 3.2](m3-eval/3.2A.md) completed the pilot with 0/25 usable publications. [P5](m3-eval/3.4A.md) completed 25 cells with six offline browser passes. Stage 3 is open.
+[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. [Wave 3.2](m3-eval/3.2A.md) completed the pilot with 0/25 usable publications. [P5](m3-eval/3.4A.md) completed 25 cells with six offline browser passes. [P6](m3-eval/3.5A.md) passed all 25 offline browser checks. Stage 3 remains open after 41 false number alerts.
 [V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
@@ -53,7 +53,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
 
-- [Replacement pilots](m3-eval/3.3A.md) support separate qualification, deadline tracking and per-slot matrices. The [single revised capacity trial](m3-eval/3.4A.md#separate-capacity-measurement) submitted and passed offline browser checks.
+- [Replacement pilots](m3-eval/3.3A.md) support separate qualification, deadline tracking and per-slot matrices. The [single revised capacity trial](m3-eval/3.4A.md#separate-capacity-measurement) submitted and passed offline browser checks. [P6](m3-eval/3.5A.md) adds verified per-arm syntax references, a larger transcript, a private capture gallery and source review of number alerts.
 
 - [Isolated authoring and evaluation](m3-eval/3.1A.md), [blind review, offline reader instruments and synthetic analysis](m3-eval/3.1B.md) have passed local rehearsals. No confirmatory data or protocol tag yet.
 
@@ -222,7 +222,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Known issues
 
-- [P5 remains below the pilot gate](m3-eval/3.4A.md). No matched held-out comparison across all arms, confirmed lint exposure or neutral pack. Bailian reported account arrears. The owner approved M1–M6 subject to access checks. No freeze or Stage 4.
+- [P6 fails the zero-false-positive gate](m3-eval/3.5A.md#number-review). Drafts triggered 41 false alerts, and visible layout differences compromise blind review. The count evidence view can show “Missing” for valid rows. C1 fairness approval and M1–M6 access checks remain open. No freeze or Stage 4.
 
 - [P1 failed the pilot gate](m3-eval/3.2A.md). No author-requested checks, eligible number-lint observations or comparable maps. Thirteen interrupted replies lack usage. Keep P1 separate from later cohorts.
 
@@ -319,6 +319,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   beyond M1 on 2026-10-21. The direct CLI trial passed.
 
 ## Log
+
+- 2026-12-24 [Wave 3.5](m3-eval/3.5A.md) completed the T4-first P6 pilot. Full tests, 57 evaluation tests, 25 offline checks, corpus audit and gallery checks passed. Next, address metadata false positives and review condition cues before another freeze decision.
 
 - 2026-12-24 [Scenario review](m3-eval/scenario-selection.md) recommends T4 first and T4, T6 and T9 for paper figures. Checked three design studies in Chromium, the 125-file audit and four audit tests. Next, review the capture plan before a new pilot. Stage 3 remains open.
 - 2026-12-24 [Waves 3.3–3.4](m3-eval/3.4A.md) qualified P5, audited 25 cells and measured one separate Codex trial. Build, lint, full tests, 51 evaluation tests, corpus audit and Docker Playwright passed. Next, review the revised protocol and confirm access and budget before a new pilot.

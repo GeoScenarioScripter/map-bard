@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { PNG } from 'playwright-core/lib/utilsBundle';
+import { digest, inventory, json, read, repo, save } from '../../harness/inputs.mjs';
+import { audit } from '../../rubric/neutrality.mjs';
+import { auditPack } from './audit-pack.mjs';
+
+// Rehearse the pack against synthetic rows in the shape returned by summarize().
+function fixture() {
+  const base = mkdtempSync(join(tmpdir(), 'inspection-'));
+  const root = join(base, 'cohort');
+  const dest = join(base, 'audit');
+  mkdirSync(root);
+  const rows = [];
+  for (const task of ['T1', 'T4', 'T5', 'T7', 'T8']) {
+    for (const arm of ['C1', 'C2', 'C2.5', 'C3', 'C4']) {
+      const dir = join(root, task + '-' + arm);
+      mkdirSync(dir);
+      const run = join(dir, 'run.json');
+      save(run, { task, arm });
+      const row = { task, arm, recordSha256: digest(run), outcomeSha256: null, build: false };
+      rows.push(row);
+      if (rows.length > 2) continue;
+      const screens = join(dir, 'screens');
+      mkdirSync(screens);
+      const captures = [];
+      for (const [width, height] of [
+        [1440, 900],
+        [390, 844],
+      ]) {
+        for (const [state, protocol] of [
+          ['rest', 'file:'],
+          ['scroll', 'file:'],
+          ['rest', 'http:'],
+        ]) {
+          if (arm === 'C2' && width === 390 && protocol === 'http:') continue;
+          const screen = String(captures.length).padStart(4, '0') + '.png';
+          const frame = new PNG({ width, height });
+          frame.data.fill(255);
+          frame.data[0] = captures.length;
+          writeFileSync(join(screens, screen), PNG.sync.write(frame, { colorType: 2 }));
+          captures.push({ state, protocol, screen, viewport: { width, height } });
+        }
+      }
+      const path = join(dir, 'outcome.json');
+      save(path, { task, captures });
+      row.outcomeSha256 = digest(path);
+    }
+  }
+  const matrix = join(root, 'matrix.json');
+  save(matrix, rows);
+  const summary = {
+    slot: 'P5',
+    finished: true,
+    faults: 0,
+    lateDispatches: 0,
+    rows,
+    matrixSha256: digest(matrix),
+  };
+  return { root, dest, summary };
+}
+
+test('preserve failed renders, flag missing and partial outputs and verify the private pack', () => {
+  const { root, dest, summary } = fixture();
+  const originals = inventory(root);
+  const result = auditPack(root, dest, summary);
+  assert.deepEqual(result, json(join(dest, 'summary.json')));
+  assert.deepEqual(inventory(root), originals);
+  assert.equal(result.capturedImages, 7);
+  assert.equal(result.placeholderImages, 93);
+  assert.equal(result.placeholderSpecimens, 23);
+  assert.equal(result.partialSpecimens, 1);
+  assert.equal(result.ratings, false);
+  assert.match(result.visibleContent, /requires separate/);
+  const pack = join(dest, 'pack');
+  const key = Object.values(json(join(pack, 'private.json')));
+  const complete = key.find((r) => !r.missingFrames.length);
+  assert.equal(complete.built, false);
+  assert.equal(complete.visualReview, 'pending');
+  assert.equal(complete.coverageAdjudicated, false);
+  assert.deepEqual(
+    complete.files.map(
+      ({ file }) => PNG.sync.read(readFileSync(join(pack, 'review', file))).data[0],
+    ),
+    [0, 2, 3, 5],
+  );
+  const partial = key.find((r) => !r.missing && r.missingFrames.length);
+  assert.deepEqual(partial.missingFrames, [{ view: 'phone', protocol: 'http:' }]);
+  for (const [view, width, height] of [
+    ['desktop', 1440, 900],
+    ['phone', 390, 844],
+  ]) {
+    const bytes = readFileSync(join(dest, 'missing-' + view + '.png'));
+    assert.equal(bytes[25], 2);
+    const frame = PNG.sync.read(bytes);
+    assert.deepEqual([frame.width, frame.height], [width, height]);
+    assert(frame.data.every((v) => v === 255));
+  }
+  assert.doesNotMatch(read(join(pack, 'review', 'index.html')), /missing|placeholder|P5|pending/);
+  assert.throws(() => auditPack(root, dest, summary), /EEXIST/);
+  writeFileSync(join(pack, 'review', complete.files[0].file), 'tampered');
+  assert.throws(() => audit(pack));
+});
+
+test('reject changed records, unsafe frame names, incomplete runs and repository output', () => {
+  const { root, dest, summary } = fixture();
+  assert.throws(() => auditPack(root, repo, summary), /outside all git/);
+  assert.throws(() => auditPack(root, dest, { ...summary, finished: false }), /invalid pilot/);
+  const outcomePath = join(root, 'T1-C1', 'outcome.json');
+  const outcome = json(outcomePath);
+  outcome.captures[0].screen = '../outside.png';
+  save(outcomePath, outcome);
+  assert.throws(() => auditPack(root, dest, summary), /strictly equal/);
+  summary.rows[0].outcomeSha256 = digest(outcomePath);
+  assert.throws(() => auditPack(root, dest + '-unsafe', summary), /outside\.png/);
+  save(join(root, 'T1-C1', 'run.json'), {});
+  assert.throws(() => auditPack(root, dest + '-changed', summary), /strictly equal/);
+});

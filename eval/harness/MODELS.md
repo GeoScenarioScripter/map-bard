@@ -1,9 +1,9 @@
 # Model registry and inference boundary
 
-These are candidate pins. There is no protocol tag or permission to spend money.
+These are candidate pins. There is no protocol tag or authorization for paid confirmatory runs.
 An agent review of the design cannot attest to provider access or human observations.
 
-## Local pilot only
+## P1 local pilot
 
 Use [Qwen2.5 Coder 7B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/tree/13fb94bfda8c8cf22497dc57b78f391a9acb426a)
 (Apache-2.0) with [llama.cpp b13681](https://github.com/ggml-org/llama.cpp/releases/tag/b13681)
@@ -27,6 +27,44 @@ The pilot uses greedy sampling and a JSON action grammar. The broker retains
 instructions and task text, then the most recent complete pairs within 27,000
 UTF-8 bytes including a 64-byte allowance per message. Log discarded pair counts.
 Each response has a 4,096-token cap. Malformed actions consume a turn.
+
+## Replacement pilots
+
+Use the [prospective procedure](../../docs/m3-eval/3.3A.md) and keep every
+qualification, partial attempt and matrix in its own new external directory.
+Work from the [verified runtime](../../docs/m3-eval/3.1A.md#runtime).
+
+| Slot | Author                   | Host configuration                           |
+| ---- | ------------------------ | -------------------------------------------- |
+| P2   | deepseek-v4.1-flash-1214 | Beijing Bailian, first choice                |
+| P3   | deepseek-v4.1-flash-1017 | Same account, only after P2 quota exhaustion |
+| P4   | glm-5.4                  | Same account, only after P3 quota exhaustion |
+| P5   | gpt-6.1-terra            | Delegated Codex CLI 0.160.1, low effort      |
+
+For P2–P4 supply DASHSCOPE_API_KEY through the host environment and set
+MAPBARD_PAID_SLOT to the exact slot. Use the [Beijing DashScope endpoint](https://help.aliyun.com/zh/model-studio/regions)
+with non-thinking JSON output, temperature zero and up to 4,096 output tokens.
+Confirm [pricing and allowance](https://help.aliyun.com/zh/model-studio/model-pricing)
+for the account first. Bailian can automatically charge after free usage.
+An HTTP quota error stops a cohort. Launch a new one only after independently
+qualifying the next slot. The harness never switches silently. Reconcile
+actual CNY charges separately. Unknown USD is null.
+
+For P5 set MAPBARD_DELEGATED_SLOT to P5 and MAPBARD_CODEX to the absolute
+path of the signed-in CLI executable. Use a fresh read-only process per turn
+with the bounded transcript and no direct project access. Never pass a
+provider key to this process. Treat the CLI model ID as requested, with
+provider-managed sampling and context. Count CLI-reported tokens separately.
+
+For any replacement use the same SLOT and set MAPBARD_QUALIFICATION to
+the absolute path of QUALIFICATION after the neutral trial. Use the lowercase
+SHA-256 of its run.json for DIGEST. The matrix runs five concurrent processes
+per period and stops after any period with a worker fault.
+
+```sh
+node eval/harness/qualify.mjs SLOT QUALIFICATION
+node eval/harness/pilot-matrix.mjs SLOT MATRIX DIGEST
+```
 
 ## Proposed confirmatory matrix
 
@@ -56,3 +94,14 @@ Omit those observations from USD efficiency ratios pending a compute cost basis.
 Report censored or missing usage explicitly. Never turn missing data into a zero.
 Paid transport requires an explicit slot opt-in in addition to the protocol guard
 and host credentials. Keep credentials outside working trees and author containers.
+
+### Catalog review on 2026-12-24
+
+The public [Anthropic rates](https://platform.claude.com/docs/en/about-claude/pricing)
+and the two OpenAI model pages above agree with all four short-context price
+triples. Opus 5.5 is listed as legacy. Both pinned Qwen revision pages resolve.
+The owner approved all three proposed pairs subject to access checks.
+Neither API key was configured in process, user or machine environment
+variables. There was no listener on port 18931 at review time.
+The Codex subscription cannot verify API entitlements. No live M1–M6 requests,
+server attestation, hardware qualification or provider billing review took place.

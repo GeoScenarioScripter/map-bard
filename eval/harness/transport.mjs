@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import process from 'node:process';
 import { Buffer } from 'node:buffer';
+import { request } from 'node:http';
 import { URL } from 'node:url';
 
 const slots = JSON.parse(readFileSync(new URL('./models.json', import.meta.url), 'utf8'));
@@ -40,7 +41,7 @@ async function verifyPilot(pin, signal) {
     await globalThis.fetch(local + '/props', { signal, redirect: 'error' })
   ).json();
   assert.equal(props.model_path, process.env.MAPBARD_PILOT_FILE, 'unexpected served model');
-  assert.match(props.build_info, /\b13681\b/);
+  assert.match(props.build_info, /^b13681\b/);
   const hash = createHash('sha256');
   for await (const bytes of createReadStream(props.model_path, { signal })) hash.update(bytes);
   assert.equal(hash.digest('hex'), pin.sha256);
@@ -88,6 +89,24 @@ export function decode(slot, response) {
   return { action, model: pin.id, inputTokens, outputTokens, cachedTokens, usd, finishReason };
 }
 
+// Slow CPU inference can exceed fetch's response-header timeout. Keep the
+// author's wall-clock deadline across prompt ingestion and generation.
+async function localRequest(endpoint, headers, body, signal) {
+  const response = await new Promise((resolve, reject) => {
+    const req = request(endpoint, { method: 'POST', headers, signal }, resolve);
+    req.on('error', reject);
+    req.end(JSON.stringify(body));
+  });
+  assert.equal(response.statusCode, 200, 'local model HTTP ' + response.statusCode);
+  response.setEncoding('utf8');
+  let data = '';
+  for await (const part of response) {
+    data += part;
+    assert(data.length <= 4 * 1024 * 1024, 'unexpected reply size');
+  }
+  return JSON.parse(data);
+}
+
 let verified;
 export async function generate({ slot, messages, signal }) {
   const pin = resolveModel(slot);
@@ -121,6 +140,10 @@ export async function generate({ slot, messages, signal }) {
         body = { model, messages: kept, max_completion_tokens: 4096, store: false };
       }
     } else assert.equal(pin.provider, 'local');
+  }
+  if (endpoint.startsWith(local + '/')) {
+    const result = await localRequest(endpoint, headers, body, signal);
+    return { ...decode(slot, result), truncatedPairs };
   }
   const response = await globalThis.fetch(endpoint, {
     method: 'POST',

@@ -125,6 +125,8 @@ describe('check --visual', () => {
     expect(outcome.diagnostics[0]?.code).toBe('INPUT_STALE');
   });
 
+  // The capture is a stub, but all four publications are real. A busy Intel macOS
+  // runner exceeded the single-test default and started cleanup during a write.
   it('writes goldens with --update, then gates offline runs on them', async () => {
     const root = await project();
     let colour: [number, number, number] = [40, 80, 120];
@@ -172,7 +174,7 @@ describe('check --visual', () => {
     // Stub and live runs use other basemaps than the goldens, so they never compare.
     const stub = await checkVisual(root, { network: 'stub' }, pngCapture);
     expect(stub.result).toMatchObject({ visual: { goldens: { status: 'skipped' } } });
-  });
+  }, 60_000);
 
   it('reports a missing browser as a diagnostic, not a crash', async () => {
     await expect(

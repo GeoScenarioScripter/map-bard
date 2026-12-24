@@ -1,0 +1,77 @@
+{
+  "task": "T7",
+  "claims": [
+    {
+      "id": "balance-trend",
+      "featureId": "timorion",
+      "op": "trend",
+      "attribute": "balance_mm",
+      "description": "Theil–Sen slope of annual balances over elapsed days, 2006 to 2020",
+      "value": -0.04593929067010766,
+      "unit": "mm w.e./day"
+    },
+    {
+      "id": "observed",
+      "featureId": "timorion",
+      "op": "count",
+      "attribute": "balance_mm",
+      "description": "Years with annual balance",
+      "value": 13,
+      "unit": "years"
+    },
+    {
+      "id": "missing",
+      "featureId": "timorion",
+      "op": "missing",
+      "attribute": "balance_mm",
+      "description": "Years without annual balance",
+      "value": 2,
+      "unit": "years"
+    },
+    {
+      "id": "endpoint",
+      "featureId": "timorion",
+      "op": "change",
+      "attribute": "balance_mm",
+      "description": "2020 annual balance minus 2006 annual balance",
+      "value": 265,
+      "unit": "mm w.e."
+    },
+    {
+      "id": "balance-2006",
+      "featureId": "timorion-2006",
+      "op": "value",
+      "attribute": "balance_mm",
+      "description": "Annual balance for 2006",
+      "value": -960,
+      "unit": "mm w.e."
+    },
+    {
+      "id": "balance-2010",
+      "featureId": "timorion-2010",
+      "op": "value",
+      "attribute": "balance_mm",
+      "description": "Annual balance for 2010",
+      "value": -449,
+      "unit": "mm w.e."
+    },
+    {
+      "id": "balance-2014",
+      "featureId": "timorion-2014",
+      "op": "value",
+      "attribute": "balance_mm",
+      "description": "Annual balance for 2014",
+      "value": -155,
+      "unit": "mm w.e."
+    },
+    {
+      "id": "balance-2020",
+      "featureId": "timorion-2020",
+      "op": "value",
+      "attribute": "balance_mm",
+      "description": "Annual balance for 2020",
+      "value": -695,
+      "unit": "mm w.e."
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Did summer heat or tree cover drive changes in childhood asthma admissions across these six English cities? Compare the two periods on maps that move together. Vary symbol sizes to show admission rates and link each city to a line joining its two values. Report each city’s changes in July temperature and admissions, including Leeds, and explain the part that trees might play.

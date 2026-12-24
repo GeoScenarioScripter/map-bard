@@ -1,0 +1,2 @@
+country,short_name,names,id,latitude,longitude,gtng_region,glims_id,rgi50_ids,rgi60_ids,rgi70_ids,wgi_id,parent_glacier_id,references,remarks
+IT,TIMORION,Ghiacciaio del Timorion,1282,45.557899,7.2818,11_central_europe,G007278E45559N,RGI50-11.03191,RGI60-11.03084,RGI2000-v7.0-G-11-00600,IT4L01513003,,,

@@ -1,0 +1,59 @@
+{
+  "task": "T9",
+  "claims": [
+    {
+      "id": "reach-521-change",
+      "featureId": "reach-521",
+      "op": "change",
+      "attribute": "tonnes_per_day",
+      "description": "Section 521 average daily freight change, September minus June 2017",
+      "value": -5523.333333333333,
+      "unit": "t/day"
+    },
+    {
+      "id": "reach-522-change",
+      "featureId": "reach-522",
+      "op": "change",
+      "attribute": "tonnes_per_day",
+      "description": "Section 522 average daily freight change, September minus June 2017",
+      "value": -10713.333333333334,
+      "unit": "t/day"
+    },
+    {
+      "id": "reach-531-change",
+      "featureId": "reach-531",
+      "op": "change",
+      "attribute": "tonnes_per_day",
+      "description": "Section 531 average daily freight change, September minus June 2017",
+      "value": -17350,
+      "unit": "t/day"
+    },
+    {
+      "id": "reach-532-change",
+      "featureId": "reach-532",
+      "op": "change",
+      "attribute": "tonnes_per_day",
+      "description": "Section 532 average daily freight change, September minus June 2017",
+      "value": -20640,
+      "unit": "t/day"
+    },
+    {
+      "id": "length",
+      "featureId": "meiderich",
+      "op": "value",
+      "attribute": "length_m",
+      "description": "Nominal usable chamber length",
+      "value": 190,
+      "unit": "m"
+    },
+    {
+      "id": "width",
+      "featureId": "meiderich",
+      "op": "value",
+      "attribute": "width_m",
+      "description": "Nominal chamber width",
+      "value": 12,
+      "unit": "m"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "OBJECTID": 5978,
+  "country": "England",
+  "wardcode": "E05011403",
+  "wardname": "Little London & Woodhouse",
+  "designated": "Urban",
+  "status": "Completed",
+  "survyear": 2019,
+  "percancov": 8.36,
+  "standerr": 1.6,
+  "numpts": 299,
+  "warea": 5269441.167
+}

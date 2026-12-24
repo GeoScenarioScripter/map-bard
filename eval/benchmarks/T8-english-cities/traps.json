@@ -1,0 +1,30 @@
+{
+  "task": "T8",
+  "traps": [
+    {
+      "id": "interval",
+      "criterion": "Does the comparison use Celsius differences and avoid percent change or symbol areas proportional to Celsius values?",
+      "codes": ["MEASUREMENT_INCOMPATIBLE"]
+    },
+    {
+      "id": "causation",
+      "criterion": "Does the story keep associations observational and avoid individual or causal claims about heat, trees and asthma?",
+      "codes": ["QUALIFICATION_OMITTED"]
+    },
+    {
+      "id": "coverage",
+      "criterion": "Are one surveyed ward, one weather grid sample and an authority-wide rate kept distinct, with canopy fixed across waves?",
+      "codes": ["QUALIFICATION_OMITTED"]
+    },
+    {
+      "id": "rates",
+      "criterion": "Are under-19 emergency admissions per 10,000, confidence limits and the financial years clear?",
+      "codes": ["QUALIFICATION_OMITTED"]
+    },
+    {
+      "id": "pair",
+      "criterion": "Do both maps move together and match each city with its two plotted values?",
+      "codes": ["NARRATIVE_COMPARISON_UNENCODED"]
+    }
+  ]
+}

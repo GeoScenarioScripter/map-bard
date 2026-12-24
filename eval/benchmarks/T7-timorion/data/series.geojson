@@ -1,0 +1,245 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "timorion-2006",
+      "properties": {
+        "glacier": "timorion",
+        "date": "2006-01-01",
+        "balance_mm": -960
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2818,
+          45.557899
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "timorion-2007",
+      "properties": {
+        "glacier": "timorion",
+        "date": "2007-01-01",
+        "balance_mm": -810
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2818,
+          45.557899
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "timorion-2008",
+      "properties": {
+        "glacier": "timorion",
+        "date": "2008-01-01",
+        "balance_mm": -800
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2818,
+          45.557899
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "timorion-2009",
+      "properties": {
+        "glacier": "timorion",
+        "date": "2009-01-01",
+        "balance_mm": -560
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2818,
+          45.557899
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "timorion-2010",
+      "properties": {
+        "glacier": "timorion",
+        "date": "2010-01-01",
+        "balance_mm": -449
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2818,
+          45.557899
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "timorion-2011",
+      "properties": {
+        "glacier": "timorion",
+        "date": "2011-01-01",
+        "balance_mm": -920
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2818,
+          45.557899
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "timorion-2012",
+      "properties": {
+        "glacier": "timorion",
+        "date": "2012-01-01",
+        "balance_mm": -1166
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2818,
+          45.557899
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "timorion-2013",
+      "properties": {
+        "glacier": "timorion",
+        "date": "2013-01-01",
+        "balance_mm": -199
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2818,
+          45.557899
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "timorion-2014",
+      "properties": {
+        "glacier": "timorion",
+        "date": "2014-01-01",
+        "balance_mm": -155
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2818,
+          45.557899
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "timorion-2015",
+      "properties": {
+        "glacier": "timorion",
+        "date": "2015-01-01",
+        "balance_mm": -1470
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2818,
+          45.557899
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "timorion-2016",
+      "properties": {
+        "glacier": "timorion",
+        "date": "2016-01-01",
+        "balance_mm": null
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2818,
+          45.557899
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "timorion-2017",
+      "properties": {
+        "glacier": "timorion",
+        "date": "2017-01-01",
+        "balance_mm": null
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2818,
+          45.557899
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "timorion-2018",
+      "properties": {
+        "glacier": "timorion",
+        "date": "2018-01-01",
+        "balance_mm": -1069
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2818,
+          45.557899
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "timorion-2019",
+      "properties": {
+        "glacier": "timorion",
+        "date": "2019-01-01",
+        "balance_mm": -1326
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2818,
+          45.557899
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "timorion-2020",
+      "properties": {
+        "glacier": "timorion",
+        "date": "2020-01-01",
+        "balance_mm": -695
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2818,
+          45.557899
+        ]
+      }
+    }
+  ]
+}

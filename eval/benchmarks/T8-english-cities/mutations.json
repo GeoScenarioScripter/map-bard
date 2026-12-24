@@ -1,0 +1,11 @@
+{
+  "task": "T8",
+  "kind": "synthetic-revision",
+  "file": "data/2023.geojson",
+  "featureId": "E08000035",
+  "attribute": "temperature_c",
+  "before": 15.63,
+  "after": 18.63,
+  "claimId": "E08000035-temperature",
+  "revisedValue": 1.15
+}

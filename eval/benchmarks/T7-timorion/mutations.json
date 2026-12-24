@@ -1,0 +1,11 @@
+{
+  "task": "T7",
+  "kind": "synthetic-revision",
+  "file": "data/series.geojson",
+  "featureId": "timorion-2015",
+  "attribute": "balance_mm",
+  "before": -1470,
+  "after": -470,
+  "claimId": "balance-trend",
+  "revisedValue": 0.02293099971287052
+}

@@ -1,0 +1,155 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "E06000018",
+      "properties": {
+        "city": "Nottingham",
+        "july": 2023,
+        "financial_year": "2023/24",
+        "temperature_c": 15.79,
+        "admissions_per_10k": 14.4062564313645,
+        "lower_95_per_10k": 11.782639101719,
+        "upper_95_per_10k": 17.439806166567003,
+        "ward": "Bridge",
+        "ward_code": "E05001828",
+        "canopy_pct": 11,
+        "canopy_se_pp": 1.4,
+        "survey_year": 2022
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.15,
+          52.95
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "E06000023",
+      "properties": {
+        "city": "Bristol",
+        "july": 2023,
+        "financial_year": "2023/24",
+        "temperature_c": 16.3,
+        "admissions_per_10k": 18.3953153263636,
+        "lower_95_per_10k": 15.805925445080899,
+        "upper_95_per_10k": 21.2878308070497,
+        "ward": "Central",
+        "ward_code": "E05010892",
+        "canopy_pct": 10,
+        "canopy_se_pp": 1.63,
+        "survey_year": 2018
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.59,
+          51.45
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "E08000003",
+      "properties": {
+        "city": "Manchester",
+        "july": 2023,
+        "financial_year": "2023/24",
+        "temperature_c": 15.12,
+        "admissions_per_10k": 19.7142508943101,
+        "lower_95_per_10k": 17.5202218633086,
+        "upper_95_per_10k": 22.2633153951337,
+        "ward": "Deansgate",
+        "ward_code": "E05011361",
+        "canopy_pct": 2.67,
+        "canopy_se_pp": 0.94,
+        "survey_year": null
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -2.24,
+          53.48
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "E08000021",
+      "properties": {
+        "city": "Newcastle upon Tyne",
+        "july": 2023,
+        "financial_year": "2023/24",
+        "temperature_c": 14.51,
+        "admissions_per_10k": 19.4319648048253,
+        "lower_95_per_10k": 15.891205210560802,
+        "upper_95_per_10k": 22.8142903657274,
+        "ward": "Monument",
+        "ward_code": "E05011453",
+        "canopy_pct": 11.3,
+        "canopy_se_pp": 1.58,
+        "survey_year": 2020
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.61,
+          54.97
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "E08000025",
+      "properties": {
+        "city": "Birmingham",
+        "july": 2023,
+        "financial_year": "2023/24",
+        "temperature_c": 15.88,
+        "admissions_per_10k": 23.0798236831498,
+        "lower_95_per_10k": 21.38182549066,
+        "upper_95_per_10k": 24.8080793420698,
+        "ward": "Ladywood",
+        "ward_code": "E05011151",
+        "canopy_pct": 14.6,
+        "canopy_se_pp": 1.58,
+        "survey_year": 2019
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.9,
+          52.48
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "E08000035",
+      "properties": {
+        "city": "Leeds",
+        "july": 2023,
+        "financial_year": "2023/24",
+        "temperature_c": 15.63,
+        "admissions_per_10k": 7.57875134658171,
+        "lower_95_per_10k": 6.32566093635724,
+        "upper_95_per_10k": 8.88466653779672,
+        "ward": "Little London & Woodhouse",
+        "ward_code": "E05011403",
+        "canopy_pct": 8.36,
+        "canopy_se_pp": 1.6,
+        "survey_year": 2019
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.55,
+          53.8
+        ]
+      }
+    }
+  ]
+}

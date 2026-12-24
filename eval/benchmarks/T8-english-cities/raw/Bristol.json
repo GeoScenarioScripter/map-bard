@@ -1,0 +1,13 @@
+{
+  "OBJECTID": 5523,
+  "country": "England",
+  "wardcode": "E05010892",
+  "wardname": "Central",
+  "designated": "Urban",
+  "status": "Completed",
+  "survyear": 2018,
+  "percancov": 10,
+  "standerr": 1.63,
+  "numpts": 341,
+  "warea": 2233070.987
+}

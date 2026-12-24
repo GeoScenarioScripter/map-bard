@@ -1,5 +1,12 @@
 # Experiment execution decisions
 
+## Wave 2.1
+
+- Start all three worktrees at `de1f478`. It records the successful CI run on `133eb11`. The five archives match the [Stage 1 checksums](release-0.6.0.sha256). Leave the release and timing exception unchanged.
+- The original public-domain / CC0 wording conflicts with the requested sources. [WGMS](https://wgms.ch/data-exploration/) specifies CC BY 4.0 and requires original subset credits. [Eurostat statistics](https://ec.europa.eu/eurostat/help/copyright-notice) require acknowledgement and have exceptions. [GISCO statistical polygons](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units) carry a separate commercial restriction. Prefer public-domain and CC0 inputs, allow documented open redistribution with attribution, exclude noncommercial or unclear grants and retain the license and source of every derivative. Keep third-party terms separate from the software license. This is a change to the plan, subject to the delegated audit.
+- Stage only the task's intent, the common quality brief and the contents of its `data/` directory (as `raw/`) for authors across all arms. Preserve credits and measurement limitations. Keep oracle, trap, revision, preparation, test and audit files outside every author workspace. The held-out designation describes access during the experiment. Public descriptions of the domains already exist.
+- Use the stricter count in the §4 blueprint, at least 100 seeded mutants in addition to controls. Score actual diagnostics against the seeded code and retain additional findings. Count a clean case with any finding as flagged. Keep the nine CI projects' [known warnings](#2026-12-23--stage-1) separate from clean controls. Include both story defects and environmental or publication faults in the inventory and identify the latter explicitly.
+
 ## Wave 1.4
 
 - The product checkpoint uses two independent agent assessments as delegated. Each edition clears 88 after a revision. [Record the ratings](../m2-scoring.md#m3-review--wave-14) separately from external raters, consent and reader data.

@@ -4,6 +4,6 @@
 
 The [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) public-domain river line is generalized for regional viewing. Endpoints approximate the statistical boundaries. Start and end fractions measure distance along this drawn line from Mannheim. Use the line for orientation only.
 
-[www.elwis.de](https://www.elwis.de/DE/Service/Daten-und-Fakten/Technische-Daten/GDWS-Muenster.pdf?__blob=publicationFile&v=1), WSV, GDWS Münster, technical table for the Rhine–Herne Canal, 2003 reference conditions. Published usable length, width and lift in metres. [Wikidata Q2239492](https://www.wikidata.org/wiki/Q2239492), CC0, gives the location. The lock is on the canal.
+[www.elwis.de](https://www.elwis.de/DE/Service/Daten-und-Fakten/Technische-Daten/GDWS-Muenster.pdf?__blob=publicationFile&v=1), WSV, GDWS Münster, technical table for the Rhine–Herne Canal, 2003 reference conditions. Published usable length, width and lift in metres. [Wikidata Q2239492](https://www.wikidata.org/wiki/Q2239492), CC0, gives the location. The lock is on the canal. Keep WSV technical values unchanged and credit www.elwis.de. The CC0 dedication below covers the diagram only.
 
 The original [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) diagram in chamber.glb uses metres with the long side along X and height along Y. Its clear rectangle represents the listed chamber dimensions. The vertical span illustrates the listed lift. Wall thickness, colour, base and orientation are schematic. The model is unsuitable for navigation or engineering.

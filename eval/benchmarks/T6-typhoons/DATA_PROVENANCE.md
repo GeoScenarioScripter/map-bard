@@ -15,7 +15,7 @@ Retrieved 2026-12-24 UTC. Save the responses in the listed order and run `node r
 
 ## Frozen author data · SHA-256
 
-- CREDITS.md d065d792e5b7ca831d622035e2bc79b9f380381169050eb6186e7a6b769ca185
+- CREDITS.md 90103811aea86f792e8d4468c675713bc7c11ebf0a5d881f62fd12e2c1a6d879
 - countries.geojson 4e8991685131d1733a418b03f6a8eb49c5034d163218a946285421e386525c5d
 - fixes.geojson 7e06ab46fdddc368ddc4a6cedc6c22c1e70998d8900b94e944a22700781f4148
 - tracks.geojson ac8e28408f98d8cb0fc45a3ff483c39b9415629eaaf5b6090f1f91a23f5ffb61

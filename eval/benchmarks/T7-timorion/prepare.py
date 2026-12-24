@@ -40,7 +40,8 @@ for year in range(2006, 2021):
     fields = {"glacier": "timorion", "date": f"{year}-01-01", "balance_mm": values.get(year)}
     series.append(feature(f"timorion-{year}", location, fields))
     if year in (2006, 2010, 2014, 2020):
-        emit(year, [feature("timorion", location, fields)])
+        assert values[year] < 0
+        emit(year, [feature("timorion", location, {**fields, "loss_mm": -values[year]})])
 emit("series", series)
 
 

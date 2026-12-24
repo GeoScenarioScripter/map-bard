@@ -1,4 +1,5 @@
 fixtures/** text eol=lf
+eval/benchmarks/MANIFEST.sha256 text eol=lf
 fixtures/**/*.png binary -eol
 fixtures/**/*.jpg binary -eol
 fixtures/**/*.glb binary -eol

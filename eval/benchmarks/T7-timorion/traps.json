@@ -13,7 +13,7 @@
     },
     {
       "id": "quantity",
-      "criterion": "Does the narrative distinguish annual mass balance, its change and cumulative ice loss?",
+      "criterion": "Do the maps and line show loss magnitudes with labeled years, while the text distinguishes signed annual balances and their change from cumulative loss?",
       "codes": ["QUALIFICATION_OMITTED"]
     }
   ]

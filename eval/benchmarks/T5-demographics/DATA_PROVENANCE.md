@@ -15,7 +15,7 @@ Retrieved 2026-12-24 UTC. Save the responses in the listed order and run `node r
 
 ## Frozen author data · SHA-256
 
-- CREDITS.md 9a2a7f98c887577567064cbc9bbceb620cb37f8d416eeee3a57859890d825583
+- CREDITS.md f4bb78490b9ede0ec5d32f8575f26c7e2db43e7e2639c87157d0e48b83944b70
 - regions.geojson da2a6b298fbe13678fd6075cbe8b820fe3e961e8e2d29fa12f17cc8f5c4b3be9
 
 The hidden revision is a synthetic single-field change for drift testing only. It is not an agency correction.

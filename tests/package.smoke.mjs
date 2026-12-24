@@ -15,7 +15,7 @@ import {
 } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import process from 'node:process';
 import { URL, fileURLToPath, pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
@@ -101,6 +101,34 @@ async function openPotomac(browser, out) {
   assert.equal(selection.pinned, true);
   assert.deepEqual(await page.locator('[role=alert]').allTextContents(), []);
   assert.deepEqual(errors, []);
+  await page.close();
+}
+
+async function openEvidence(browser, out) {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route(/^https?:/, (route) => {
+    errors.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto(pathToFileURL(join(out, 'index.html')).href);
+  await page.waitForSelector('html[data-mb-state=ready]');
+  const section = page.locator('[data-scene-id="compare-2025"]');
+  await section.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const chip = section.getByRole('button', { name: /−21,580 ft³\/s/ });
+  await chip.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Evidence' });
+  await dialog.waitFor();
+  const trace = await dialog.innerText();
+  for (const fact of ['23,600 ft³/s', '2,020 ft³/s', 'USGS-01638500', 'SHA-256']) {
+    assert(trace.includes(fact), fact);
+  }
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  assert(await chip.evaluate((button) => button === button.ownerDocument.activeElement));
+  assert.deepEqual(errors, []);
+  await page.close();
 }
 
 // Read published IIFE inputs without evaluating the generated scripts.
@@ -178,6 +206,7 @@ test(
       const compare = ['vendor/tier-compare.js', 'vendor/style-compare.css'];
       const charts = ['vendor/tier-charts.js', 'vendor/style-charts.css'];
       const viewAssets = [...compare, ...charts];
+      const evidenceAssets = ['vendor/tier-evidence.js', 'vendor/style-evidence.css'];
       const registered = [];
       const player = {
         registerFeature(name, factory) {
@@ -234,6 +263,7 @@ test(
           'vendor/tier-deck.js',
           'vendor/tier-three.js',
           ...viewAssets,
+          ...evidenceAssets,
           'compiled-models.js',
         ]) {
           const expected = expectedAssets.includes(file);
@@ -242,7 +272,7 @@ test(
             : `<script src="${file}">`;
           assert.equal(html.includes(tag), expected, `${project}: ${file}`);
           if (!expected) await assert.rejects(access(join(out, file)), { code: 'ENOENT' });
-          else if (viewAssets.includes(file)) {
+          else if (viewAssets.includes(file) || evidenceAssets.includes(file)) {
             const asset = await readFile(resolve(`@mapbard/renderer/${file}`));
             assert(asset.length && asset.equals(await readFile(join(out, file))), file);
           } else await access(join(out, file));
@@ -287,12 +317,29 @@ test(
       const river = await copyProject(consumer, 'potomac', ['media']);
       const particles = await build(river, ['vendor/tier-three.js', ...viewAssets]);
       const { story } = await payload(particles.out, 'compiled-data.js', 'MAPBARD_COMPILED');
-      assert.equal(story.compiledVersion, '0.6.0');
+      assert.equal(story.compiledVersion, '0.7.0');
       assert(story.scenes.some((scene) => scene.layers.some((layer) => layer.particles)));
 
+      const bound = await copyProject(consumer, 'potomac-evidence', ['media']);
+      const trace = await cli('--project', bound, 'explain', 'point-of-rocks-change');
+      assert.equal(trace.value, -21580);
+      assert.deepEqual(
+        trace.inputs.map((input) => input.value),
+        [23600, 2020],
+      );
+      const audit = await cli('--project', bound, 'audit');
+      assert.equal(audit.boundCalculations, 7);
+      assert.equal(audit.bindings, 10);
+      assert.equal(audit.visual, 'not-run');
+      const publication = await build(bound, [
+        'vendor/tier-three.js',
+        ...viewAssets,
+        ...evidenceAssets,
+      ]);
       const browser = await launchBrowser();
       try {
         await openPotomac(browser, particles.out);
+        await openEvidence(browser, publication.out);
       } finally {
         await browser.close();
       }
@@ -317,6 +364,21 @@ test(
         credits,
         /<a href="https:\/\/github\.com\/GeoScenarioScripter\/map-bard">Wind turbine by MapBard<\/a>[^<]*CC0-1\.0/,
       );
+      // Preserve the exact consumer-tested bytes only after every assertion passes.
+      if (process.env.MAPBARD_FREEZE_PACK === '1') {
+        const root = join(repository, 'out', 'm3');
+        await mkdir(root, { recursive: true });
+        const destination = join(root, 'release-' + cliVersion);
+        await mkdir(destination);
+        const sums = [];
+        for (const archive of archives) {
+          const name = basename(archive);
+          const bytes = await readFile(archive);
+          await writeFile(join(destination, name), bytes, { flag: 'wx' });
+          sums.push(createHash('sha256').update(bytes).digest('hex') + '  ' + name);
+        }
+        await writeFile(join(destination, 'SHA256SUMS'), sums.sort().join('\n') + '\n');
+      }
     } finally {
       await rm(scratch, { recursive: true, force: true });
     }

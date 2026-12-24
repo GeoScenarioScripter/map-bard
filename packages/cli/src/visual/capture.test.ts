@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { PNG } from 'pngjs';
-import { flatTerrainTile, tileUrlPattern, viewFindings } from './capture.js';
+import { flatTerrainTile, tileUrlPattern, viewFindings, sceneEvidence } from './capture.js';
 import { readFileSync } from 'node:fs';
 import { scenePositions, screenshotKey, type CaptureScene } from './phase.js';
 import { missingCredits, releaseStory, seekStory } from './page.js';
@@ -11,6 +11,20 @@ const fixture = new URL(
 );
 const scenes: CaptureScene[] = JSON.parse(readFileSync(fixture, 'utf8')).scenes;
 const swipe = scenes[0]!;
+it('limits evidence captures to the active scene and its visible scales', () => {
+  const scaleId = swipe.layers!.find((layer) => layer.scaleId)!.scaleId!;
+  const fields = { field: 'value', calculationId: 'sample', start: 0, end: 1 } as const;
+  const legend = { surface: 'legend', scaleId, ...fields } as const;
+  const title = { surface: 'title', sceneId: swipe.id, ...fields } as const;
+  const story = {
+    scenes,
+    evidenceSpans: [legend, title, { ...legend, scaleId: 'other' }, { ...title, sceneId: 'other' }],
+  };
+  expect(sceneEvidence(story, swipe)).toEqual([legend, title]);
+  expect(screenshotKey(swipe.id, { capture: true, p: 0.5, state: 'evidence' }, 'phone')).toBe(
+    'swipe-p50-evidence-phone.png',
+  );
+});
 const keys = (scene: CaptureScene) =>
   scenePositions(scene).map((position) => screenshotKey(scene.id, position, 'phone'));
 

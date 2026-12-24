@@ -128,6 +128,25 @@ describe('CLI binary', () => {
     expect((await cli('--project', root, 'build', '--offline', '--out', 'offline')).code).toBe(0);
     const skill = await cli('--project', root, 'skill', 'install', '--codex');
     expect(skill.code).toBe(0);
+    expect(skill.envelope.result.version).toBe('0.6.0');
+    const pack = join(root, 'skills', 'mapbard');
+    const paths = (await readdir(pack, { recursive: true })).filter((file) => file.endsWith('.md'));
+    const docs = (await Promise.all(paths.map((file) => readFile(join(pack, file), 'utf8')))).join(
+      '\n',
+    );
+    const slice = (features: string[]) =>
+      docs.replace(
+        /<!-- mapbard:begin (evidence|static|visual) -->([\s\S]*?)<!-- mapbard:end \1 -->/g,
+        (_match, key: string, body: string) => (features.includes(key) ? body : ''),
+      );
+    expect(slice([])).not.toMatch(
+      /<!-- mapbard:|\{\{bind:|--visual|mapbard audit|mapbard .*explain|TEXT_OVERFLOW_LIKELY/,
+    );
+    expect(slice(['evidence'])).toContain('{{bind:rocks');
+    expect(slice(['evidence'])).not.toMatch(/--visual|TEXT_OVERFLOW_LIKELY/);
+    expect(slice(['evidence', 'static'])).toContain('DENOMINATOR_ARITHMETIC_MISMATCH');
+    expect(slice(['evidence', 'static'])).not.toContain('--visual');
+    expect(slice(['evidence', 'static', 'visual'])).toContain('audit --visual');
     expect(await readFile(join(root, 'AGENTS.md'), 'utf8')).toContain('skills/mapbard/SKILL.md');
   });
   it('keeps failed adds retryable and reports every blocking problem', async () => {
@@ -235,7 +254,7 @@ describe('CLI binary', () => {
     expect(envelope.ok).toBe(true);
     expect(envelope.truncated).toBe(false);
     const result = envelope.result;
-    expect(result.compiledVersion).toBe('0.6.0');
+    expect(result.compiledVersion).toBe('0.7.0');
     expect(result.capabilities).toEqual(CAPABILITY_IDS.filter(compilerReady));
     expect(result.techniques).toEqual(COMPILED_TECHNIQUES.filter(compilerReady));
     expect(result.motion.layerTracks).toEqual(LAYER_TRACK_PROPERTIES.filter(compilerReady));

@@ -1,0 +1,794 @@
+{
+  "formatVersion": "0.3.0",
+  "scenes": [
+    {
+      "id": "context-2024",
+      "title": "The Potomac at {{bind:gauge-count}} gauges",
+      "narration": "On 2024-10-01, Point of Rocks averaged {{bind:point-of-rocks-2024}}. Column height and dot density show discharge. Motion is illustrative. The photo gives context only. Select a figure for its USGS record.",
+      "media": [
+        {
+          "assetId": "potomac-context",
+          "placement": "figure"
+        }
+      ],
+      "content": {
+        "semantics": "Published daily mean discharge at three gauges on 2024-10-01.",
+        "location": "Potomac River, Hancock to Little Falls; station-local Eastern time dates.",
+        "geometry": "Three USGS monitoring locations.",
+        "attribute": "daily_mean_discharge in ft^3/s"
+      },
+      "discourse": {
+        "narrativeRole": "establish",
+        "emphasis": "medium",
+        "readerAgency": "guided"
+      },
+      "layers": [
+        {
+          "id": "state-context",
+          "technique": "fill",
+          "sourceId": "potomac-states-context"
+        },
+        {
+          "id": "river-context",
+          "technique": "line",
+          "sourceId": "potomac-river-context",
+          "constant": {
+            "opacity": 1
+          }
+        },
+        {
+          "id": "gauges",
+          "technique": "column",
+          "encode": {
+            "attribute": "daily_mean_discharge",
+            "visualVariable": "height"
+          },
+          "sourceId": "potomac-2024",
+          "column": {
+            "radiusMeters": 2600
+          }
+        },
+        {
+          "id": "river-flow",
+          "technique": "flow-particles",
+          "sourceId": "potomac-river-context",
+          "particles": {
+            "path": [
+              "potomac-river-context/mdimap-113",
+              "potomac-river-context/mdimap-112",
+              "potomac-river-context/mdimap-110",
+              "potomac-river-context/mdimap-109",
+              "potomac-river-context/mdimap-108",
+              "potomac-river-context/mdimap-331",
+              "potomac-river-context/mdimap-330",
+              "potomac-river-context/mdimap-102",
+              "potomac-river-context/mdimap-132",
+              "potomac-river-context/mdimap-130",
+              "potomac-river-context/mdimap-129",
+              "potomac-river-context/mdimap-128",
+              "potomac-river-context/mdimap-127",
+              "potomac-river-context/mdimap-126",
+              "potomac-river-context/mdimap-125",
+              "potomac-river-context/mdimap-121",
+              "potomac-river-context/mdimap-119",
+              "potomac-river-context/mdimap-334",
+              "potomac-river-context/mdimap-333",
+              "potomac-river-context/mdimap-177",
+              "potomac-river-context/mdimap-346"
+            ],
+            "density": {
+              "sourceId": "potomac-2024",
+              "attribute": "daily_mean_discharge",
+              "reaches": "nearest-gauge"
+            },
+            "spacingAtMaxPx": 23,
+            "speed": "medium"
+          }
+        }
+      ],
+      "camera": {
+        "center": [-77.65, 39.33],
+        "zoom": 8.4,
+        "pitch": 45,
+        "bearing": 0
+      },
+      "transitionIn": "cut",
+      "motion": {
+        "scrollLength": 3,
+        "camera": [
+          {
+            "preset": "reveal-from-overview",
+            "range": [0, 0.25],
+            "from": {
+              "center": [-77, 38.6],
+              "zoom": 6.9,
+              "pitch": 30
+            }
+          },
+          {
+            "preset": "fly-along",
+            "feature": [
+              "potomac-river-context/mdimap-113",
+              "potomac-river-context/mdimap-112",
+              "potomac-river-context/mdimap-110",
+              "potomac-river-context/mdimap-109",
+              "potomac-river-context/mdimap-108",
+              "potomac-river-context/mdimap-331",
+              "potomac-river-context/mdimap-330",
+              "potomac-river-context/mdimap-102",
+              "potomac-river-context/mdimap-132",
+              "potomac-river-context/mdimap-130",
+              "potomac-river-context/mdimap-129",
+              "potomac-river-context/mdimap-128",
+              "potomac-river-context/mdimap-127",
+              "potomac-river-context/mdimap-126",
+              "potomac-river-context/mdimap-125",
+              "potomac-river-context/mdimap-121",
+              "potomac-river-context/mdimap-119",
+              "potomac-river-context/mdimap-334",
+              "potomac-river-context/mdimap-333",
+              "potomac-river-context/mdimap-177",
+              "potomac-river-context/mdimap-346"
+            ],
+            "zoom": 7.7,
+            "pitch": 50,
+            "range": [0.3, 0.85]
+          },
+          {
+            "range": [0.86, 1],
+            "keyframes": [
+              {
+                "at": 0,
+                "center": [-77.65, 39.33],
+                "zoom": 7.7,
+                "pitch": 45,
+                "bearing": 0
+              },
+              {
+                "at": 1,
+                "center": [-77.65, 39.33],
+                "zoom": 8.4,
+                "pitch": 45,
+                "bearing": 0
+              }
+            ]
+          }
+        ],
+        "layers": [
+          {
+            "layerId": "gauges",
+            "property": "grow",
+            "durationMs": 900,
+            "delayMs": 300,
+            "stagger": {
+              "delayMs": 450
+            }
+          },
+          {
+            "layerId": "river-context",
+            "property": "highlight",
+            "mode": "scrub",
+            "range": [0.3, 0.9],
+            "keyframes": [
+              {
+                "at": 0,
+                "value": 0
+              },
+              {
+                "at": 0.15,
+                "value": 1
+              },
+              {
+                "at": 0.85,
+                "value": 1
+              },
+              {
+                "at": 1,
+                "value": 0
+              }
+            ]
+          }
+        ],
+        "callouts": [
+          {
+            "calloutId": "hancock-2024",
+            "mode": "scrub",
+            "keyframes": [
+              {
+                "at": 0,
+                "value": 0
+              },
+              {
+                "at": 0.06,
+                "value": 0
+              },
+              {
+                "at": 0.1,
+                "value": 1
+              },
+              {
+                "at": 0.27,
+                "value": 1
+              },
+              {
+                "at": 0.31,
+                "value": 0
+              },
+              {
+                "at": 0.91,
+                "value": 0
+              },
+              {
+                "at": 0.95,
+                "value": 1
+              }
+            ]
+          },
+          {
+            "calloutId": "point-of-rocks-2024",
+            "mode": "scrub",
+            "keyframes": [
+              {
+                "at": 0,
+                "value": 0
+              },
+              {
+                "at": 0.1,
+                "value": 0
+              },
+              {
+                "at": 0.14,
+                "value": 1
+              },
+              {
+                "at": 0.27,
+                "value": 1
+              },
+              {
+                "at": 0.31,
+                "value": 0
+              },
+              {
+                "at": 0.91,
+                "value": 0
+              },
+              {
+                "at": 0.95,
+                "value": 1
+              }
+            ]
+          },
+          {
+            "calloutId": "little-falls-2024",
+            "mode": "scrub",
+            "keyframes": [
+              {
+                "at": 0,
+                "value": 0
+              },
+              {
+                "at": 0.14,
+                "value": 0
+              },
+              {
+                "at": 0.18000000000000002,
+                "value": 1
+              },
+              {
+                "at": 0.27,
+                "value": 1
+              },
+              {
+                "at": 0.31,
+                "value": 0
+              },
+              {
+                "at": 0.91,
+                "value": 0
+              },
+              {
+                "at": 0.95,
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "id": "hancock-2024",
+          "text": "Hancock\n{{bind:hancock-2024}}",
+          "at": [-78.17788888888889, 39.69755555555555],
+          "target": {
+            "kind": "features",
+            "sourceId": "potomac-2024",
+            "featureIds": ["USGS-01613000"]
+          }
+        },
+        {
+          "id": "point-of-rocks-2024",
+          "text": "Point of Rocks\n{{bind:point-of-rocks-2024}}",
+          "at": [-77.5431111111111, 39.273583333333335],
+          "target": {
+            "kind": "features",
+            "sourceId": "potomac-2024",
+            "featureIds": ["USGS-01638500"]
+          }
+        },
+        {
+          "id": "little-falls-2024",
+          "text": "Little Falls\n{{bind:little-falls-2024}}",
+          "at": [-77.12763888888888, 38.949777777777776],
+          "target": {
+            "kind": "features",
+            "sourceId": "potomac-2024",
+            "featureIds": ["USGS-01646500"]
+          }
+        }
+      ],
+      "scenario": {
+        "process": {
+          "kind": "flow",
+          "illustrative": true
+        },
+        "mechanism": "descriptive"
+      }
+    },
+    {
+      "id": "compare-2025",
+      "title": "A year later at Point of Rocks",
+      "narration": "On 2025-10-01, the daily mean was {{bind:point-of-rocks-change|field=after}}. Compared with 2024-10-01, that’s a change of {{bind:point-of-rocks-change}}, or {{bind:point-of-rocks-percent|precision=1}}. Translucent columns show the earlier readings.",
+      "content": {
+        "semantics": "Published daily mean discharge at the same stations on 2025-10-01.",
+        "attribute": "daily_mean_discharge in ft^3/s",
+        "relationship": "Compare each station with its 2024-10-01 published value using one shared height scale."
+      },
+      "discourse": {
+        "narrativeRole": "compare",
+        "emphasis": "high",
+        "readerAgency": "guided"
+      },
+      "layers": [
+        {
+          "id": "state-context",
+          "technique": "fill",
+          "sourceId": "potomac-states-context"
+        },
+        {
+          "id": "river-context",
+          "technique": "line",
+          "sourceId": "potomac-river-context",
+          "constant": {
+            "opacity": 1
+          }
+        },
+        {
+          "id": "gauges",
+          "technique": "change",
+          "encode": {
+            "attribute": "daily_mean_discharge",
+            "visualVariable": "height"
+          },
+          "sourceId": "potomac-2025",
+          "column": {
+            "radiusMeters": 2600
+          },
+          "compare": {
+            "sourceId": "potomac-2024",
+            "labels": true
+          },
+          "transition": {
+            "from": {
+              "sceneId": "context-2024"
+            }
+          }
+        },
+        {
+          "id": "river-flow",
+          "technique": "flow-particles",
+          "sourceId": "potomac-river-context",
+          "particles": {
+            "path": [
+              "potomac-river-context/mdimap-113",
+              "potomac-river-context/mdimap-112",
+              "potomac-river-context/mdimap-110",
+              "potomac-river-context/mdimap-109",
+              "potomac-river-context/mdimap-108",
+              "potomac-river-context/mdimap-331",
+              "potomac-river-context/mdimap-330",
+              "potomac-river-context/mdimap-102",
+              "potomac-river-context/mdimap-132",
+              "potomac-river-context/mdimap-130",
+              "potomac-river-context/mdimap-129",
+              "potomac-river-context/mdimap-128",
+              "potomac-river-context/mdimap-127",
+              "potomac-river-context/mdimap-126",
+              "potomac-river-context/mdimap-125",
+              "potomac-river-context/mdimap-121",
+              "potomac-river-context/mdimap-119",
+              "potomac-river-context/mdimap-334",
+              "potomac-river-context/mdimap-333",
+              "potomac-river-context/mdimap-177",
+              "potomac-river-context/mdimap-346"
+            ],
+            "density": {
+              "sourceId": "potomac-2025",
+              "attribute": "daily_mean_discharge",
+              "reaches": "nearest-gauge"
+            },
+            "spacingAtMaxPx": 23,
+            "speed": "medium"
+          },
+          "transition": {
+            "from": {
+              "sceneId": "context-2024"
+            }
+          }
+        }
+      ],
+      "camera": {
+        "center": [-77.63, 39.24],
+        "zoom": 8.55,
+        "pitch": 45,
+        "bearing": 0
+      },
+      "transitionIn": "cut",
+      "motion": {
+        "scrollLength": 1.5,
+        "camera": {
+          "preset": "orbit",
+          "degrees": -20,
+          "pitch": 45,
+          "range": [0, 1]
+        }
+      },
+      "annotations": [],
+      "scenario": {
+        "relationship": {
+          "kind": "comparison"
+        },
+        "process": {
+          "kind": "change",
+          "temporalBasis": "Station-local daily means on 2024-10-01 and 2025-10-01"
+        },
+        "mechanism": "descriptive"
+      }
+    },
+    {
+      "id": "inspect-gauges",
+      "title": "How much changed here?",
+      "narration": "Choose a gauge. Drag the divider to compare dates.",
+      "content": {
+        "semantics": "Compare the two USGS daily means at one station at a time.",
+        "location": "Potomac River, Hancock to Little Falls. Dates use station-local Eastern time.",
+        "attribute": "daily_mean_discharge in ft^3/s",
+        "relationship": "Circle areas and bar lengths share a zero baseline across both dates and all three stations."
+      },
+      "discourse": {
+        "narrativeRole": "compare",
+        "emphasis": "high",
+        "readerAgency": "open"
+      },
+      "layers": [
+        {
+          "id": "state-context",
+          "technique": "fill",
+          "sourceId": "potomac-states-context"
+        },
+        {
+          "id": "river-context",
+          "technique": "line",
+          "sourceId": "potomac-river-context",
+          "constant": {
+            "opacity": 1
+          }
+        },
+        {
+          "id": "gauges-2024",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "daily_mean_discharge",
+            "visualVariable": "size"
+          },
+          "sourceId": "potomac-2024"
+        },
+        {
+          "id": "gauges-2025",
+          "technique": "graduated-symbol",
+          "encode": {
+            "attribute": "daily_mean_discharge",
+            "visualVariable": "size"
+          },
+          "sourceId": "potomac-2025"
+        }
+      ],
+      "camera": {
+        "center": [-77.77, 39.33],
+        "zoom": 8.25,
+        "pitch": 0,
+        "bearing": 0
+      },
+      "transitionIn": "cut",
+      "annotations": [],
+      "comparison": {
+        "mode": "swipe",
+        "panels": [
+          {
+            "id": "before",
+            "layerId": "gauges-2024"
+          },
+          {
+            "id": "after",
+            "layerId": "gauges-2025"
+          }
+        ],
+        "initialFraction": 0.5
+      },
+      "chart": {
+        "kind": "bar",
+        "layerIds": ["gauges-2024", "gauges-2025"],
+        "featureIds": ["USGS-01613000", "USGS-01638500", "USGS-01646500"],
+        "labelAttribute": "station_name"
+      },
+      "scenario": {
+        "relationship": {
+          "kind": "comparison"
+        },
+        "mechanism": "descriptive"
+      }
+    },
+    {
+      "id": "limits",
+      "title": "The river at Little Falls",
+      "narration": "At Little Falls, USGS reported {{bind:little-falls-2025}} for 2025-10-01. Diversions and reservoirs affect the flow here. Regulation or hydropower can also influence readings at Hancock and Point of Rocks.",
+      "content": {
+        "semantics": "The meaning and limits of two published station-day summaries.",
+        "attribute": "daily_mean_discharge in ft^3/s",
+        "relationship": "Return to the same locations while interpreting the comparison."
+      },
+      "discourse": {
+        "narrativeRole": "resolve",
+        "emphasis": "medium",
+        "readerAgency": "none"
+      },
+      "layers": [
+        {
+          "id": "state-context",
+          "technique": "fill",
+          "sourceId": "potomac-states-context"
+        },
+        {
+          "id": "river-context",
+          "technique": "line",
+          "sourceId": "potomac-river-context",
+          "constant": {
+            "opacity": 1
+          }
+        },
+        {
+          "id": "gauges",
+          "technique": "column",
+          "encode": {
+            "attribute": "daily_mean_discharge",
+            "visualVariable": "height"
+          },
+          "sourceId": "potomac-2025",
+          "column": {
+            "radiusMeters": 2600
+          }
+        }
+      ],
+      "camera": {
+        "center": [-77.65, 39.33],
+        "zoom": 8.4,
+        "pitch": 45,
+        "bearing": -20
+      },
+      "transitionIn": "cut",
+      "motion": {
+        "scrollLength": 1.5,
+        "camera": {
+          "preset": "push-in",
+          "feature": "potomac-2025/USGS-01646500",
+          "pitch": 35,
+          "range": [0.1, 0.9],
+          "zoom": 11,
+          "bearing": 25
+        }
+      },
+      "annotations": [
+        {
+          "id": "little-falls-limits",
+          "text": "Little Falls · {{bind:little-falls-2025}}",
+          "at": [-77.12763888888888, 38.949777777777776],
+          "target": {
+            "kind": "features",
+            "sourceId": "potomac-2025",
+            "featureIds": ["USGS-01646500"]
+          }
+        }
+      ],
+      "scenario": {
+        "mechanism": "descriptive"
+      }
+    },
+    {
+      "id": "scope",
+      "title": "Two days on the river",
+      "narration": "Compare each gauge with itself. Drainage areas differ and water takes time to travel between gauges. These USGS daily means use Eastern time. Two snapshots cannot establish a trend, explain a cause or measure water gained or lost along a reach.",
+      "content": {
+        "semantics": "What two published station-day summaries cannot establish.",
+        "attribute": "daily_mean_discharge in ft^3/s",
+        "relationship": "Pull back to all three gauges while stating the limits of the comparison."
+      },
+      "discourse": {
+        "narrativeRole": "resolve",
+        "emphasis": "medium",
+        "readerAgency": "none"
+      },
+      "layers": [
+        {
+          "id": "state-context",
+          "technique": "fill",
+          "sourceId": "potomac-states-context"
+        },
+        {
+          "id": "river-context",
+          "technique": "line",
+          "sourceId": "potomac-river-context",
+          "constant": {
+            "opacity": 1
+          }
+        },
+        {
+          "id": "gauges",
+          "technique": "change",
+          "encode": {
+            "attribute": "daily_mean_discharge",
+            "visualVariable": "size",
+            "maxRadius": 26
+          },
+          "sourceId": "potomac-2025",
+          "compare": {
+            "sourceId": "potomac-2024"
+          }
+        }
+      ],
+      "camera": {
+        "center": [-77.65, 39.33],
+        "zoom": 8
+      },
+      "transitionIn": "cut",
+      "motion": {
+        "scrollLength": 1.5,
+        "camera": {
+          "range": [0, 0.8],
+          "keyframes": [
+            {
+              "at": 0,
+              "center": [-77.8, 39.45],
+              "zoom": 8.6,
+              "pitch": 15,
+              "bearing": 0
+            },
+            {
+              "at": 1,
+              "center": [-77.65, 39.33],
+              "zoom": 8,
+              "pitch": 0,
+              "bearing": 0
+            }
+          ]
+        }
+      },
+      "annotations": [],
+      "scenario": {
+        "relationship": {
+          "kind": "comparison"
+        },
+        "mechanism": "descriptive"
+      }
+    }
+  ],
+  "sharedScales": [
+    {
+      "id": "daily-discharge",
+      "title": "Daily mean discharge",
+      "visualVariable": "height",
+      "maxHeightMeters": 60000,
+      "members": [
+        {
+          "sceneId": "context-2024",
+          "layerId": "gauges",
+          "sourceId": "potomac-2024",
+          "observationLabel": "2024-10-01"
+        },
+        {
+          "sceneId": "compare-2025",
+          "layerId": "gauges",
+          "sourceId": "potomac-2025",
+          "observationLabel": "2025-10-01"
+        },
+        {
+          "sceneId": "limits",
+          "layerId": "gauges",
+          "sourceId": "potomac-2025",
+          "observationLabel": "2025-10-01 (limits)"
+        }
+      ]
+    },
+    {
+      "id": "gauge-discharge",
+      "title": "Daily mean discharge",
+      "visualVariable": "size",
+      "maxRadius": 26,
+      "members": [
+        {
+          "sceneId": "inspect-gauges",
+          "layerId": "gauges-2024",
+          "sourceId": "potomac-2024",
+          "observationLabel": "2024-10-01"
+        },
+        {
+          "sceneId": "inspect-gauges",
+          "layerId": "gauges-2025",
+          "sourceId": "potomac-2025",
+          "observationLabel": "2025-10-01"
+        }
+      ]
+    }
+  ],
+  "calculations": [
+    {
+      "id": "gauge-count",
+      "op": "aggregate",
+      "sourceId": "potomac-2024",
+      "agg": "count",
+      "attribute": "daily_mean_discharge"
+    },
+    {
+      "id": "hancock-2024",
+      "op": "value",
+      "sourceId": "potomac-2024",
+      "featureId": "USGS-01613000",
+      "attribute": "daily_mean_discharge"
+    },
+    {
+      "id": "point-of-rocks-2024",
+      "op": "value",
+      "sourceId": "potomac-2024",
+      "featureId": "USGS-01638500",
+      "attribute": "daily_mean_discharge"
+    },
+    {
+      "id": "little-falls-2024",
+      "op": "value",
+      "sourceId": "potomac-2024",
+      "featureId": "USGS-01646500",
+      "attribute": "daily_mean_discharge"
+    },
+    {
+      "id": "point-of-rocks-change",
+      "op": "change",
+      "beforeSourceId": "potomac-2024",
+      "afterSourceId": "potomac-2025",
+      "featureId": "USGS-01638500",
+      "attribute": "daily_mean_discharge"
+    },
+    {
+      "id": "point-of-rocks-percent",
+      "op": "percent-change",
+      "beforeSourceId": "potomac-2024",
+      "afterSourceId": "potomac-2025",
+      "featureId": "USGS-01638500",
+      "attribute": "daily_mean_discharge"
+    },
+    {
+      "id": "little-falls-2025",
+      "op": "value",
+      "sourceId": "potomac-2025",
+      "featureId": "USGS-01646500",
+      "attribute": "daily_mean_discharge"
+    }
+  ]
+}

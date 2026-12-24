@@ -108,7 +108,27 @@ describe('size budgets', () => {
     ]);
   });
 
-  it('charges model bytes as data and gives only the three tier its own default budget', () => {
+  it.each(['vendor/tier-evidence.js', 'vendor\\tier-evidence.js', 'tier-evidence.js'])(
+    'caps %s at 15 KiB gzip without charging core JS',
+    (path) => {
+      for (const gzipBytes of [15359, 15360, 15361]) {
+        const report = sizeReport([
+          { path, gzipBytes, bytes: gzipBytes * 2 },
+          { path: 'vendor/style-evidence.css', bytes: 600, gzipBytes: 250 },
+        ]);
+        expect(report.budgets.core.gzipBytes).toBe(0);
+        expect(report.budgets.allTiers.gzipBytes).toBe(gzipBytes);
+        expect(report.budgets.tiers).toEqual([
+          { path, gzipBytes, limit: 15360, ok: gzipBytes <= 15360 },
+        ]);
+        expect(budgetDiagnostics(report).map((d) => d.code)).toEqual(
+          gzipBytes > 15360 ? ['BUDGET_EXCEEDED'] : [],
+        );
+      }
+    },
+  );
+
+  it('charges model bytes as data and gives the three tier its own default budget', () => {
     for (const path of ['vendor/tier-three.js', 'vendor\\tier-three.js', 'tier-three.js']) {
       for (const gzipBytes of [204800, 204801]) {
         const file = { path, gzipBytes, bytes: gzipBytes * 2 };

@@ -16,7 +16,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # Hosted ARM jobs repeatedly expired before runner assignment during M3.
+        os: [ubuntu-latest, macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -60,6 +61,8 @@ jobs:
             path: fixtures/visual/gallery-comparison
           - project: gallery-chapter
             path: fixtures/visual/gallery-chapter
+          - project: gallery-evidence
+            path: fixtures/visual/gallery-evidence
     runs-on: ubuntu-latest
     env:
       PROJECT: ${{ matrix.path }}

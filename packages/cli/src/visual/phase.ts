@@ -75,8 +75,15 @@ export function samplePositions(track: CameraTrack): { p: number; capture: boole
 export type CaptureScene = Pick<
   Compiled['scenes'][number],
   'id' | 'motion' | 'chapter' | 'comparison' | 'chart' | 'observations'
->;
-export type ViewState = 'title' | 'divider-0' | 'divider-50' | 'divider-100' | 'selected';
+> &
+  Partial<Pick<Compiled['scenes'][number], 'layers'>>;
+export type ViewState =
+  | 'title'
+  | 'divider-0'
+  | 'divider-50'
+  | 'divider-100'
+  | 'selected'
+  | 'evidence';
 export type Position = {
   p: number;
   capture: boolean;

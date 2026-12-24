@@ -21,6 +21,9 @@ const steps = [
       'tests/v3-stories.test.mjs',
       'tests/v4-galleries.test.mjs',
       'tests/v4-stories.test.mjs',
+      'tests/m3-compatibility.test.mjs',
+      'tests/m3-publication.test.mjs',
+      'fixtures/m3-staleness/revisions.test.mjs',
       // Agent worktrees under .claude/ hold their own copies of these tests.
       '--exclude',
       '**/.claude/**',
@@ -28,6 +31,7 @@ const steps = [
   ],
   [process.execPath, ['--test', 'scripts/three-probe.test.mjs', 'scripts/v4-probe.test.mjs']],
   [process.execPath, ['tests/browser.smoke.mjs']],
+  [process.execPath, ['packages/renderer/scripts/evidence.smoke.mjs']],
 ];
 for (const [command, args] of steps) {
   const { status, error } = spawnSync(command, args, {

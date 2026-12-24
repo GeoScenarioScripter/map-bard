@@ -1,3 +1,6 @@
+import { verifyEvidence } from '../evidence/calculate.js';
+import { bindEvidence } from '../evidence/bindings.js';
+import { lintNumbers } from '../evidence/lint.js';
 import { isDeepStrictEqual } from 'node:util';
 import { resolveSceneViews, viewFilterDiagnostic, viewLayerIds } from './views.js';
 import { readGlbProfile } from '../assets/glb.js';
@@ -503,7 +506,7 @@ function checkBytes(project: ValidatedProject, diagnostics: Diagnostic[]): void 
 export function compileProject(
   project: ValidatedProject,
   capabilities: CapabilityCatalog,
-  options: { offline?: boolean } = {},
+  options: { offline?: boolean; mode?: 'schema-only' } = {},
 ): Result<Compiled> {
   const diagnostics: Diagnostic[] = [];
   const parsedCatalog = CapabilityCatalogSchema.safeParse(capabilities);
@@ -526,8 +529,17 @@ export function compileProject(
   }
   const validated = validateProject(project);
   if (!validated.ok) return validated;
+  if (project.authoredEvidence) {
+    project = validated.value;
+    const checked = verifyEvidence(project);
+    if (!checked.ok) return checked;
+  }
+  const evidence = bindEvidence(project, diagnostics);
   checkBytes(project, diagnostics);
-  if (project.models?.length && diagnostics.some((d) => d.severity === 'error'))
+  if (
+    (project.models?.length || project.authoredEvidence) &&
+    diagnostics.some((d) => d.severity === 'error')
+  )
     return { ok: false, diagnostics };
   const { narrative, design } = project;
   if (options.offline)
@@ -859,7 +871,7 @@ export function compileProject(
       // Format 0.1 projects keep the V1 techniques; V2 needs the format 0.2 files.
       const v2Variable = variable === 'height' || variable === 'width';
       if (
-        project.authoredFormat !== '0.2.0' &&
+        project.authoredFormat === undefined &&
         (isExtension(layer.technique) ||
           layer.model ||
           layer.particles ||
@@ -877,7 +889,7 @@ export function compileProject(
           ),
         );
       const v2 =
-        project.authoredFormat === '0.2.0' && isExtension(layer.technique)
+        project.authoredFormat !== undefined && isExtension(layer.technique)
           ? TECHNIQUE_COMPILERS[layer.technique]({
               sceneId: scene.id,
               layer,
@@ -1211,7 +1223,9 @@ export function compileProject(
           });
       }
     }
+    const scenarios = project.authoredEvidence?.scenarios;
     compiledScenes.push({
+      ...(scenarios && Object.hasOwn(scenarios, scene.id) ? { scenario: scenarios[scene.id] } : {}),
       id: scene.id,
       title: scene.title,
       narration: scene.narration,
@@ -1537,8 +1551,8 @@ export function compileProject(
   const resources: Compiled['resources'] = [];
   const requiredNetwork = new Set<string>();
   let basemap: Compiled['basemap'] =
-    project.authoredFormat === '0.2.0' ? { provider: 'none', projection: 'mercator' } : 'neutral';
-  if (project.authoredFormat === '0.2.0' && project.authoredBasemap) {
+    project.authoredFormat !== undefined ? { provider: 'none', projection: 'mercator' } : 'neutral';
+  if (project.authoredFormat !== undefined && project.authoredBasemap) {
     try {
       basemap = resolveBasemap(project.authoredBasemap, options.offline, theme.colors);
       if (options.offline && project.authoredBasemap.provider !== 'none')
@@ -1652,12 +1666,13 @@ export function compileProject(
   diagnostics.push(...collected.diagnostics);
   if (!collected.ok) return { ok: false, diagnostics };
   const candidate: Compiled = {
+    ...evidence,
     ...(collected.value.length ? { models: collected.value } : {}),
     compiledVersion: COMPILED_VERSION,
     contractVersions: {
-      project: project.authoredFormat === '0.2.0' ? '0.2.0' : '0.1.0',
-      narrative: project.authoredFormat === '0.2.0' ? '0.2.0' : '0.1.0',
-      design: project.authoredFormat === '0.2.0' ? '0.2.0' : '0.1.0',
+      project: project.authoredFormat ?? '0.1.0',
+      narrative: project.authoredFormat ?? '0.1.0',
+      design: project.authoredFormat ?? '0.1.0',
     },
     compilerVersion: COMPILER_VERSION,
     input: project.input,
@@ -1687,5 +1702,7 @@ export function compileProject(
         ),
       ],
     };
+  if (options.mode !== 'schema-only') diagnostics.push(...lintNumbers(project, parsed.data));
+  if (diagnostics.some((entry) => entry.severity === 'error')) return { ok: false, diagnostics };
   return { ok: true, value: parsed.data, diagnostics };
 }

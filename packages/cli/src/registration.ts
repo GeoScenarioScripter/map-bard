@@ -12,8 +12,8 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import { basename, dirname, join, relative } from 'node:path';
-import { prepareResourceRegistration } from '@mapbard/core';
-import type { Diagnostic, ProjectV2 } from '@mapbard/schema';
+import { prepareResourceRegistration, prepareResourceRegistrationV3 } from '@mapbard/core';
+import type { Diagnostic, ProjectV2, ProjectV3 } from '@mapbard/schema';
 
 function collision(path: string, message: string, remedy: string, assetId?: string): Diagnostic {
   return {
@@ -98,7 +98,12 @@ export class Registration {
   }
 
   /** Validate one final manifest and its derived lock before making either visible. */
-  async commit(manifest: ProjectV2, original: Buffer, added: string[], diagnostics: Diagnostic[]) {
+  async commit(
+    manifest: ProjectV2 | ProjectV3,
+    original: Buffer,
+    added: string[],
+    diagnostics: Diagnostic[],
+  ) {
     let staging: string | undefined;
     let replaced = false;
     let retain = false;
@@ -111,7 +116,11 @@ export class Registration {
       if ((lock && !lock.isFile()) || !(await lstat(manifestPath)).isFile())
         throw Error('Expected regular manifest and lock files');
       const prior = lock ? await readFile(lockPath) : undefined;
-      const prepared = await prepareResourceRegistration(this.root, text);
+      const prepare =
+        manifest.formatVersion === '0.3.0'
+          ? prepareResourceRegistrationV3
+          : prepareResourceRegistration;
+      const prepared = await prepare(this.root, text);
       diagnostics.push(...prepared.diagnostics);
       if (!prepared.ok) {
         added.length = 0;

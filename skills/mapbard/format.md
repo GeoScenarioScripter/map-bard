@@ -1,4 +1,12 @@
-# Format 0.2
+# Formats 0.2 and 0.3
+
+Use the same `formatVersion` in both files. `mapbard init project` defaults to 0.2.0. Choose `mapbard init project --format 0.3.0` to opt in to 0.3.0. Schema commands detect the project format or accept `--format 0.2.0` or `--format 0.3.0` explicitly. To copy a legacy project forward, run `mapbard migrate original next --to 0.2.0` for 0.1.0, then `mapbard migrate next latest --to 0.3.0`. Use a new directory for each step.
+
+<!-- mapbard:begin evidence -->
+
+Version 0.2.0 supports visual encodings, linked comparisons and compiled change labels. Its narration is literal. Use [evidence bindings](references/evidence-bindings.md) in 0.3.0 for checked numerical prose, lockfile calculations and offline source traces.
+
+<!-- mapbard:end evidence -->
 
 `mapbard.json` holds the title, intent, basemap, and resource declarations. `story.json` holds ordered scenes and shared scales. `mapbard.lock.json` stores CLI-derived hashes and profiles. Run `mapbard schema mapbard.json` or `mapbard schema story.json` for the exact strict contracts. Unknown fields and format versions fail validation.
 
@@ -17,7 +25,7 @@ In `story.json`, each scene needs an `id`, `title`, `narration`, `layers`, `came
 }
 ```
 
-Add the scene to `scenes`; keep `formatVersion: "0.2.0"` and `sharedScales: []` at the story root. The example is a location depiction, so it makes no claim about an attribute value. For values, bind a supported encoding and declare the attribute's real unit. Use a shared equal-interval color scale when comparing that quantity across scenes.
+Add the scene to `scenes`; keep the matching `formatVersion` and `sharedScales: []` at the story root. The example is a location depiction, so it makes no claim about an attribute value. For values, bind a supported encoding and declare the attribute's real unit. Use a shared equal-interval color scale when comparing that quantity across scenes.
 
 Design fields are optional; omitted ones come from the theme. In `mapbard.json`, `theme` (`preset` plus single-token overrides), `layout` (`sidecar`, `overlay-cards`, `full-bleed`, `split` or `chapter`) and the basemap appearance (`tint`, `labels`, `terrain` with `exaggeration` and `hillshade`, `sky`, `projection`) shape the page; see [layout](layout.md). Layers without a data-driven or authored colour take context colours from the theme. On a size encoding or shared size scale, `maxRadius` (4–48 px, default 16) sets the largest symbol. Each scene annotation (`id`, `text`, `at`, and a `free` or `features` target) becomes a callout; earlier annotations win when space runs out. A scene's optional `motion` adds camera moves and layer and callout tracks; see [motion](motion.md). Run `mapbard capabilities` for the accepted themes, layouts, presets, modes and easings.
 
@@ -29,7 +37,7 @@ A scene can include `comparison`, `chart` or both. Reference the scene's graduat
 
 ## 3D, change and flow fields
 
-The authored `formatVersion` remains `0.2.0`. Builds emit compiled `0.6.0`. Do not author compiled backends, derived sources or generated callouts.
+Both formats compile to `0.7.0`. Do not author compiled backends, derived sources or generated callouts.
 
 | Field                                                              | Meaning                                                                                           |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |

@@ -1,0 +1,23 @@
+# Experiment execution decisions
+
+## Wave 1.4
+
+- The product checkpoint uses two independent agent assessments as delegated. Each edition clears 88 after a revision. [Record the ratings](../m2-scoring.md#m3-review--wave-14) separately from external raters, consent and reader data.
+- The two cancelled ARM runs never reached checkout. GitHub reported hosted runner capacity constraints. Use the [standard Intel macOS runner](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) with identical commands. Keep the existing Ubuntu image thresholds. The [two new phone references](1.4A.md#canonical-linux-references) reflect Ubuntu's installed fonts.
+- Retain the exact [tested package bytes](1.4A.md#frozen-consumer-inputs) locally. No registry release or main-branch merge is needed for a benchmark.
+- **Owner-approved hardware exception, 2026-12-23.** Carry the 144 Hz check forward and continue stages with local results clearly labeled. The [60 Hz control and story measurements](1.4A.md#hardware-timing) miss the threshold. The unavailable RTX 4070 repeat stays open. Keep the actual machine, display rate and blank control with each result. Make no reference performance claim until the specified repeat passes.
+
+## Wave 1.2
+
+- An independent GIS and statistics agent reviewed the integrated code. The team reproduced and fixed three errors. Trend now uses elapsed days between valid measurements and retains missing periods as nulls. Normalized pairs must share their multiplier and operands. Text surrounding a binding cannot supply a different sign, digits or conflicting recognized unit. The review also caught missing normalization references, impossible dates, shifted long-series stations and leading decimal literals. See `d48dc54` and `05c77b5`. The exact slope calculation has a 2,048-observation guard. A larger input receives a budget diagnostic.
+- Grouped aggregates expose both an overall result and group details. The default scalar binding refers to the overall result. Use a filter for a claim about a single group. Keep original units in the lock and display units in the published trace.
+- The first integration exposed a change in which feature a failed V4 pairing identified. The check now visits the offending source's keys first and still joins strictly by ID. Build and lint passed. The combined run passed 622 Vitest cases, four probe tests and seven browser tests. A simultaneous rebuild removed the assets during the separate evidence smoke, which passed on all four themes when rerun after the build. After review, 205 core tests and 13 publication, compatibility and station tests passed.
+- The pinned Noble container matched 229/244 images. Its 15 phone particle-legend differences match the [V3 discrepancy](../m2-v3/stage-4.md#remote-ci). All 244 passed on the [canonical Ubuntu runners](https://github.com/GeoScenarioScripter/map-bard/actions/runs/51363089584). Core measured 421,226 bytes gzip. The evidence script measured 4,517 bytes and the stylesheet 1,180 at gzip level 9. The Windows job saw a meshopt frame mismatch. Keep thresholds and references intact and check the release candidate on all platforms.
+
+## 2026-12-23 · Stage 1
+
+- Use the [execution plan](../experiment-readiness.md) and branch from `c808c07`. The owner delegated technical decisions and requested expert agent review. Record those assessments as agent reviews. Human participant results, external rater reliability and ethics approval require their own evidence.
+- The owner authorized the Stage 1 feature push, draft PR, and release version changes. Freeze local tarballs after testing. npm publication is separate from the experiment.
+- Count codes directly in [DiagnosticSchema](../../packages/schema/src/diagnostics.ts). The baseline has 32. Adding all 12 named codes gives 44. Stage 2 coverage must track the actual enum.
+- Compare the complete diagnostic baseline. On a Linux build of `c808c07`, loading, compiling and critiquing the nine CI projects gave five `TEXT_OVERFLOW_LIKELY` warnings. Both Potomac themes have one on `inspect-gauges`. The comparison gallery has one each on `swipe` and `synced`. The chapter gallery has one on `chart`. The other five projects have none. Keep those checks enabled. The baseline core gzip size is 421,227 bytes (411.4 KiB).
+- Run Linux goldens in the pinned Playwright 1.64.1 Noble container with networking disabled and dependencies from the pnpm cache. Keep the golden thresholds unchanged. Record refresh rate, GPU and blank control for local probes. The available Windows display reports 60 Hz Intel Arc 140V. There are no repository self-hosted GitHub runners. Do not infer 144 Hz performance from this machine or reuse M2 results.

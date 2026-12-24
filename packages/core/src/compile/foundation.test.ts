@@ -136,7 +136,7 @@ describe('V3 preflight', () => {
     ).toBe(true);
   });
 });
-describe('compiled 0.6.0 fixtures', () => {
+describe('compiled 0.7.0 fixtures', () => {
   it.each(['panel', 'panel-meshopt'])(
     'matches the exact %s binary and supports simultaneous bindings and mixed tiers',
     async (stem) => {

@@ -1,7 +1,7 @@
 # MapBard — Status
 
 **Updated 2026-12-23. [M2 — Visual Engine](visual-engine.md) is complete.
-Next is [M3 — Evidence-bound narration](m2-v4/4.4A.md#m3-handoff).
+[M3 — Evidence-bound narration](experiment-readiness.md) has a [0.6.0 candidate](m3-eval/1.4A.md) on `codex/m3-product`. Reference timing remains open.
 [V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
@@ -53,6 +53,12 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
 
+- The M3 branch [defines 0.3 project and lock contracts](m3-eval/1.1A.md).
+  The compiler and player now agree on 0.7.0. Existing projects keep their authored formats.
+  The libraries support [seven operations](m3-eval/1.2B.md), [scenario checks](m3-eval/1.2A.md)
+  and [offline evidence](m3-eval/1.2C.md) on four text surfaces.
+  [CLI checks, audit and explanation](m3-eval/1.3A.md) are available for the
+  [two Potomac editions and evidence gallery](m3-eval/1.3B.md).
 - MapBard 0.5.0 builds emit compiled 0.6.0 and retain authored and lock format
   0.2.0. Schema, compiler and CLI validate comparison, linked chart and chapter
   references. The [contract handoff](m2-v4/2.1A.md) records supported inputs and test data.
@@ -210,6 +216,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Known issues
 
+- [M3 on Intel Arc at 60 Hz](m3-eval/1.4A.md#hardware-timing) measured a 16.9 ms blank p99 and 16.9–17.1 ms full scroll. Verify the 0.6.0 candidate on the 144 Hz RTX 4070 before release or timing claims. The [agent review](m2-scoring.md#m3-review--wave-14) also identifies two minor callout limitations.
+
 - [Wave 4.4 timing](m2-v4/4.4A.md#hardware-timing) passed at 144 Hz on an RTX 4070.
   Interaction p99 was 7.1 ms and full scroll p99 was 7.1–13.8 ms. A few
   intervals exceeded 50 ms. The [60 Hz laptop](m2-v4/4.2A.md#frame-timing)
@@ -303,6 +311,15 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
 
+- 2026-12-23 Integrated [Wave 1.4](m3-eval/1.4A.md). Build, lint, 640 Vitest cases, probe tests, browser checks, 200 Linux captures and installed 0.6.0 tarballs passed. Agent scores were 89 and 90 for both editions. Next, verify the canonical Linux references and all three OS jobs, then start corpus work with [144 Hz timing outstanding](m3-eval/decisions.md#wave-14).
+- 2026-12-23 Integrated [Wave 1.3](m3-eval/1.3A.md) through `f426675`. Build, lint, 640 Vitest cases, four probes, seven browser tests, four reader themes and 200 Linux captures passed. Next, Wave 1.4 acceptance.
+- 2026-12-23 Integrated [Wave 1.2](m3-eval/decisions.md#wave-12). Build, lint, package and integration tests, browser reruns and 244 Ubuntu references passed. Windows CI needs a fresh run. Next, Wave 1.3 from `bfaf65f`.
+- 2026-12-23 Integrated [Wave 1.1](m3-eval/1.1A.md). Build, lint, nine legacy compiles and 588 tests passed including a targeted browser rerun after isolating generated output. Next, Wave 1.2 from `b8ca64c`.
+
+- 2026-12-23: Updated [experiment-readiness.md](experiment-readiness.md) for the closed M2 `0.5.0` baseline (`c808c07`, compiled `0.6.0`, 9 CI visual projects / 244 Linux goldens) and the [M3 handoff](m2-v4/4.4A.md#m3-handoff), unifying M3 product delivery (`COMPILED_VERSION` `0.7.0`, shared `views.ts`/`change.ts` `pairObservations`, bindings across prose/annotations/legends, optional `vendor/tier-evidence.js` offline popovers keeping core JS at `~421.1 KiB ≤ 450 KiB`, V3/V4-aware 6E critic rules) with the SCI Q1 paper blueprint (Figures 1–8 & Tables 1–4, honest `3` Dev [`T1`–`T3`] + `6` Held-Out [`T4`–`T9`] benchmark split, 100-mutant `validator-bench`, 702-run 5-arm ablation, longitudinal data-drift test, and blind expert + reader calibration studies) and updated [ROADMAP.md](ROADMAP.md). Formatted changed docs with Prettier and ran `git diff --check`; no code or tests changed. Next, start Stage 1 Wave 1.1 (`1.1A` M3 & audit contracts).
+
+- 2026-12-23: Fast-forwarded local main to `c808c07` and carried forward local research notes. Verified that main matches origin/main, the five package manifests read 0.5.0, and the documentation diff passes Git whitespace checks. Next, review the [M3 handoff](m2-v4/4.4A.md#m3-handoff).
+
 - 2026-12-23 Pushed `e4e4c0f` and closed [M2](m2-v4/4.4A.md#final-ci) after all 12 CI jobs passed. Applied the [0.5.0 release](m2-v4/4.4A.md#npm-release) across all five packages. Local build and installed tarball checks passed. Next, plan M3.
 - 2026-12-23 [V4 Wave 4.4](m2-v4/4.4A.md) passed build, lint, 583 tests, package smoke, first-slice, 496 captures and 144 Hz probes. CI passed all 12 jobs on `5eeab4a` after a Windows retry. Added synchronized resize coverage and audited M2 for M3. Next, verify the final revision in CI after an authorized push.
 - 2026-12-23 Fast-forwarded the V4 mainline from `037cd1e` through `9b44962` for the [Wave 4.4 handoff](m2-v4/wave-4.3.md#handoff). Ancestry and diff checks passed. Next, review CI and run the hardware probes on the 120 Hz machine.
@@ -323,6 +340,10 @@ next step. Details belong in commit messages.
 - 2026-12-21: Pushed V3 through `9d589da`. Fixed two path-sensitive tests and refreshed 15 phone screenshots from the Linux runner. All ten [CI jobs](https://github.com/GeoScenarioScripter/map-bard/actions/runs/50767951810) passed after one Ubuntu rerun, including all 168 visual comparisons. V3 is complete. Next, plan V4 comparison and charts. Releases await an owner request.
 
 - 2026-12-21: Owner accepted both Potomac variants at 88/100. Integrated [Wave 4.3](m2-v3/stage-4.md#wave-43-integration) at `72f7f6c` with the 0.4.0 authoring pack, READMEs, staged Changeset and tarball checks. Build, lint, 490 tests, installed packages and an isolated 0.3.0 → 0.4.0 rehearsal passed. Next, remote CI after a requested push. Package versions remain unapplied.
+
+- 2026-12-21: Reviewed and hardened [experiment-readiness.md](experiment-readiness.md) for SCI Q1+ rigor and full-speed product alignment (complete $\mathcal{G}_{\text{6E}} \times \mathcal{D} \times \mathcal{E}$ invariant matrix, conflict-free V3/M3 `0.3.0` contract ownership and pre-critic binding resolution, zero-false-positive rules on existing examples, 12 diagnostics + 80-specimen `validator-bench`, 8-task Dev/Held-Out corpus `T1`–`T8`, deconfounded `C1`–`C4` + `C2.5` hermetic harness, balanced $3 \times 2$ family-paired model matrix, Stage 3 offline reader popovers, Stage 4 $R \ge 3$ blind audit + $N \ge 60$ reader calibration study, and Binomial/NegBin GLMM statistical plan) and reconciled [ROADMAP.md](ROADMAP.md). Docs formatted with Prettier; no package code or V3 worktree edits touched. Next, confirm whether to commit these planning docs and sequence V3 `2.1A` vs. Eval `1.1A`.
+
+- 2026-12-21: Planned [experiment-readiness.md](experiment-readiness.md) (stages → waves → sessions: Stage 1 contracts/critic/benchmarks/M3 evidence core, Stage 2 CLI audit/6-model C1–C4 harness/pilot) and linked it from [ROADMAP.md](ROADMAP.md), preserving full-speed product development and uncommitted V3 work. Docs formatting checked with Prettier; no code or tests changed. Next, confirm whether to commit these docs and/or kick off Stage 1 Wave 1.1 (`1.1A`) alongside V3.
 
 - 2026-12-20: V3 Wave 4.2 local checks on `codex/v3-acceptance`. Added the wind story and three gallery to the CI matrix, refreshed Linux goldens and prepared scoring sheets. All 90 Linux comparisons passed, final live checks found zero issues across 72 captures and 268 flight samples, and story and synthetic p99 was 8.5 ms at 120 Hz. Next, owner scoring and any named fixes. Remote CI awaits a requested push.
 

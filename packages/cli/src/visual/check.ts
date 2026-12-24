@@ -117,7 +117,16 @@ export async function checkVisual(
   options: VisualOptions,
   capture: CaptureRunner = browserCapture,
 ): Promise<Outcome> {
-  const checked = await prepare(root, false, false);
+  return checkPreparedVisual(root, options, await prepare(root, false, false), capture);
+}
+
+/** Reuse the audit's checked project so the scorecard and visual errors describe the same check. */
+export async function checkPreparedVisual(
+  root: string,
+  options: VisualOptions,
+  checked: Awaited<ReturnType<typeof prepare>>,
+  capture: CaptureRunner = browserCapture,
+): Promise<Outcome> {
   const checkResult = checked.compiled
     ? { scenes: checked.compiled.scenes.length, requiredNetwork: checked.compiled.requiredNetwork }
     : undefined;

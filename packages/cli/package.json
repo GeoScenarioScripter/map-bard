@@ -1,6 +1,6 @@
 {
   "name": "mapbard",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "CLI for validating plain-file map projects and publishing traceable static map stories",
   "keywords": [
     "map",

@@ -75,7 +75,7 @@ export function createPlayer(
   options: PlayerOptions = {},
 ) {
   // A literal, not the schema constant: the IIFE player must not bundle Zod.
-  if (story.compiledVersion !== '0.6.0')
+  if (story.compiledVersion !== '0.7.0')
     throw new Error(
       `Unsupported compiled version ${story.compiledVersion}. Rebuild with mapbard build.`,
     );

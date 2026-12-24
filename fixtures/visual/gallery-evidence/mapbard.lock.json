@@ -1,0 +1,498 @@
+{
+  "lockVersion": "0.3.0",
+  "projectId": "gallery-evidence",
+  "revision": 2,
+  "inputs": {
+    "manifestSha256": "sha256:a802a09a674e4ea51e57ab2e74d5fb27b9c8b6248ecc2da7fe80ef877cd43b8c",
+    "storySha256": "sha256:bcbee8e60d49febf218c9de7c82104f3fecc7878218e28682180ec97d9afef87",
+    "resources": [
+      {
+        "id": "state-flows",
+        "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665"
+      },
+      {
+        "id": "states-context",
+        "sha256": "sha256:9227c9ee590815d9b232afe19ec155b961e648921bdac9d137196f70dfad8c24"
+      }
+    ]
+  },
+  "profiles": {
+    "states-context": {
+      "geometryType": "polygon",
+      "featureCount": 51,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Alabama",
+            "Alaska",
+            "Arizona",
+            "Arkansas",
+            "California"
+          ]
+        }
+      ],
+      "extent": [
+        -179.137,
+        18.913,
+        179.778,
+        71.353
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 51,
+          "missing": 0
+        }
+      }
+    },
+    "state-flows": {
+      "geometryType": "line",
+      "featureCount": 30,
+      "attributes": [
+        {
+          "name": "origin",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "California",
+            "New York",
+            "Florida",
+            "Texas",
+            "New Jersey"
+          ]
+        },
+        {
+          "name": "destination",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Texas",
+            "New Jersey",
+            "Nevada",
+            "Arizona",
+            "Georgia"
+          ]
+        },
+        {
+          "name": "movers",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            77161,
+            56799,
+            53289,
+            52383,
+            52371
+          ]
+        },
+        {
+          "name": "movers_moe",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            9059,
+            8244,
+            6970,
+            6890,
+            8290
+          ]
+        }
+      ],
+      "extent": [
+        -122.5883,
+        27.8393,
+        -74.4245,
+        47.3295
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "origin": {
+          "present": 30,
+          "missing": 0
+        },
+        "destination": {
+          "present": 30,
+          "missing": 0
+        },
+        "movers": {
+          "present": 30,
+          "missing": 0,
+          "min": 27574,
+          "max": 77161
+        },
+        "movers_moe": {
+          "present": 30,
+          "missing": 0,
+          "min": 3746,
+          "max": 12219
+        }
+      }
+    }
+  },
+  "calculations": {
+    "destination-count": {
+      "specSha256": "sha256:5680b78f635db87beb08a0f9dbd4b75543f15f3f3ac34a59d2c06dda7d898fd3",
+      "op": "aggregate",
+      "value": 7,
+      "unit": null,
+      "formula": "count(movers) where origin == \"California\"",
+      "inputs": [
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-arizona",
+          "attribute": "movers",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 52383,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-florida",
+          "attribute": "movers",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 36194,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-nevada",
+          "attribute": "movers",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 53289,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-new-york",
+          "attribute": "movers",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 31367,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-oregon",
+          "attribute": "movers",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 31500,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-texas",
+          "attribute": "movers",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 77161,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-washington",
+          "attribute": "movers",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 43938,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        }
+      ],
+      "qualifications": [
+        "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+      ],
+      "count": 7,
+      "counts": {
+        "valid": 7,
+        "missing": 0,
+        "invalid": 0
+      }
+    },
+    "texas-estimate": {
+      "specSha256": "sha256:54e39adc70371be463cd33f8b1fc7d52ecfb96a55272d114e61782211e9dc4f8",
+      "op": "value",
+      "value": 77161,
+      "unit": "people",
+      "formula": "Observed movers",
+      "inputs": [
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-texas",
+          "attribute": "movers",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 77161,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        }
+      ],
+      "qualifications": [
+        "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+      ]
+    },
+    "texas-moe": {
+      "specSha256": "sha256:e0e40874aaa175a340b01eb6e1ae54836de6b79855634343f9453a85b41e378e",
+      "op": "value",
+      "value": 9059,
+      "unit": "people",
+      "formula": "Observed movers_moe",
+      "inputs": [
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-texas",
+          "attribute": "movers_moe",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 9059,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        }
+      ],
+      "qualifications": [
+        "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+      ]
+    },
+    "nevada-estimate": {
+      "specSha256": "sha256:f665c171aa4275ac4663efd3fad66b6d5b7c25624767a2a071d4e0fb6f26584e",
+      "op": "value",
+      "value": 53289,
+      "unit": "people",
+      "formula": "Observed movers",
+      "inputs": [
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-nevada",
+          "attribute": "movers",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 53289,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        }
+      ],
+      "qualifications": [
+        "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+      ]
+    },
+    "nevada-rank": {
+      "specSha256": "sha256:0c547989c89bd3b3d5bae618194cc9c252329af592aec2192e322a05f26e1e84",
+      "op": "rank",
+      "value": 2,
+      "unit": null,
+      "formula": "Competition rank (desc) where origin == \"California\"",
+      "inputs": [
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-nevada",
+          "attribute": "movers",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 53289,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-nevada",
+          "attribute": "movers_moe",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 6970,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-arizona",
+          "attribute": "movers",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 52383,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-arizona",
+          "attribute": "movers_moe",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 6890,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-florida",
+          "attribute": "movers",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 36194,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-florida",
+          "attribute": "movers_moe",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 5759,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-new-york",
+          "attribute": "movers",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 31367,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-new-york",
+          "attribute": "movers_moe",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 4875,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-oregon",
+          "attribute": "movers",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 31500,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-oregon",
+          "attribute": "movers_moe",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 4443,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-texas",
+          "attribute": "movers",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 77161,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-texas",
+          "attribute": "movers_moe",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 9059,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-washington",
+          "attribute": "movers",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 43938,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        },
+        {
+          "sourceId": "state-flows",
+          "featureId": "california-to-washington",
+          "attribute": "movers_moe",
+          "label": "U.S. Census Bureau, 2024 American Community Survey 1-year estimates, State-to-State Migration Flows (Table 1)",
+          "value": 5464,
+          "unit": "people",
+          "date": "ACS 2024",
+          "sha256": "sha256:209ff4195071c03422528a481e78aab61c5280d57b0a96636d43baa1ffac5665",
+          "url": "https://www2.census.gov/programs-surveys/demo/tables/geographic-mobility/2024/state-to-state-migration/State_to_State_Migration_Table_2024_T13.xlsx",
+          "qualification": "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+        }
+      ],
+      "qualifications": [
+        "The 30 largest flows between the 50 states and DC (people 1 year and over who lived in another state one year earlier); moves from abroad, Puerto Rico and the Island Areas are not shown. Survey estimates with 90% margins of error (movers_moe): the smallest shown flows, and the largest ones left out, overlap within their margins. Arcs join 2020 state centers of population (U.S. Census Bureau, CenPop2020_Mean_ST), not actual routes."
+      ],
+      "rank": 2,
+      "moe": 6970,
+      "ambiguousRankRange": [
+        2,
+        4
+      ],
+      "count": 7
+    }
+  }
+}

@@ -23,6 +23,10 @@ const percent = (ratio: number): string => `${Math.round(ratio * 100)}%`;
 /** What a finding is about, without its measurement: equal subjects group across samples. */
 function subject(finding: SampleFinding): string {
   switch (finding.kind) {
+    case 'evidence-offscreen':
+      return 'evidence dialog for ' + finding.detail + ' is outside the viewport';
+    case 'evidence-runtime':
+      return finding.detail;
     case 'view-mismatch':
       return finding.detail;
     case 'attribution-missing':
@@ -75,6 +79,9 @@ function measure(findings: SampleFinding[]): string {
 
 function remedy(finding: SampleFinding, phase: Phase): string {
   switch (finding.kind) {
+    case 'evidence-offscreen':
+    case 'evidence-runtime':
+      return 'Check the evidence chip, dialog bounds and Escape focus return in this scene. Rebuild and report any reader defect.';
     case 'attribution-missing':
       return 'Restore the source credit and qualification in the footer and keep the basemap attribution visible.';
     case 'view-mismatch':
@@ -105,6 +112,7 @@ function remedy(finding: SampleFinding, phase: Phase): string {
 const sampleCode = (finding: SampleFinding): Diagnostic['code'] =>
   finding.kind === 'idle-timeout' ||
   finding.kind === 'seek-mismatch' ||
+  finding.kind === 'evidence-runtime' ||
   finding.kind === 'view-mismatch' ||
   finding.kind === 'attribution-missing'
     ? 'VISUAL_RUNTIME'

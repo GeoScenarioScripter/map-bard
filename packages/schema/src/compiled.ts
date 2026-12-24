@@ -1,5 +1,11 @@
 import { z } from 'zod';
 import {
+  EvidenceCatalogSchema,
+  EvidenceSpanSchema,
+  ScenarioSchema,
+  validateCompiledEvidence,
+} from './evidence.js';
+import {
   CameraSchema,
   ContentDimensionsSchema,
   DiscourseDimensionsSchema,
@@ -320,9 +326,9 @@ const CompiledShape = z
     compiledVersion: z.literal(COMPILED_VERSION),
     contractVersions: z
       .object({
-        project: z.enum([PROJECT_VERSION, '0.2.0']),
-        narrative: z.enum(['0.1.0', '0.2.0']),
-        design: z.enum([DESIGN_VERSION, '0.2.0']),
+        project: z.enum([PROJECT_VERSION, '0.2.0', '0.3.0']),
+        narrative: z.enum(['0.1.0', '0.2.0', '0.3.0']),
+        design: z.enum([DESIGN_VERSION, '0.2.0', '0.3.0']),
       })
       .strict(),
     compilerVersion: z.string().min(1),
@@ -380,6 +386,7 @@ const CompiledShape = z
           narration: z.string(),
           content: ContentDimensionsSchema.strict(),
           discourse: DiscourseDimensionsSchema.strict(),
+          scenario: ScenarioSchema.optional(),
           camera: CameraSchema.strict(),
           transitionIn: z.enum(['fly', 'ease', 'cut']).optional(),
           media: z.array(SceneMediaSchema.strict()),
@@ -406,6 +413,8 @@ const CompiledShape = z
         .strict(),
     ),
     scales: z.array(ResolvedScaleSchema),
+    evidenceSpans: z.array(EvidenceSpanSchema).optional(),
+    evidenceCatalog: EvidenceCatalogSchema.optional(),
     derived: z.array(DerivedSourceSchema),
     models: z.array(CompiledModelSchema).min(1).optional(),
     resources: z.array(
@@ -432,11 +441,12 @@ const CompiledShape = z
 export type Compiled = z.infer<typeof CompiledShape>;
 export const CompiledSchema = CompiledShape.superRefine((value, ctx) => {
   const { project, narrative, design } = value.contractVersions;
-  const v2 = project === '0.2.0';
+  const modern = project !== PROJECT_VERSION;
   if (
     narrative !== project ||
     design !== project ||
-    (v2 ? typeof value.basemap === 'string' : typeof value.basemap !== 'string')
+    (modern ? typeof value.basemap === 'string' : typeof value.basemap !== 'string') ||
+    (project !== '0.3.0' && value.scenes.some((scene) => scene.scenario))
   )
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
@@ -470,6 +480,7 @@ export const CompiledSchema = CompiledShape.superRefine((value, ctx) => {
   );
   validateCompiledLayers(value, ctx);
   validateCompiledViews(value, ctx);
+  validateCompiledEvidence(value, ctx);
 });
 
 export const ResolvedAssetsSchema = z.array(

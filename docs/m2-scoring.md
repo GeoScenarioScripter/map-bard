@@ -57,16 +57,16 @@ Both scored five points above the 83-point target and two points above
 their V2 scores of 86. The owner supplied totals only and named no
 defects. Dashes indicate unreported category scores.
 
-| Area | Points | What to look for | Atlas | Night |
-| --- | ---: | --- | ---: | ---: |
-| Sense of place | 15 | Can you follow the river from Hancock to Little Falls and locate each gauge? | — | — |
-| Encoding clarity and honesty | 20 | Do dot density and column height tell the same story? Are units, dates, qualifications and the meaning of speed clear? | — | — |
-| Motion and camera | 15 | Check travel along the river, the 2025 transition, pause and reduced motion. | — | — |
-| Attention and annotation | 15 | Can you read the three gauge values and the changes without losing sight of their locations? | — | — |
-| Typography and layout | 15 | Check the photograph, legend, callouts and narration on wide and narrow screens. | — | — |
-| Depth and atmosphere | 10 | In the live view, do dots follow terrain and do old and new column heights remain distinguishable? | — | — |
-| Performance and polish | 10 | Check scrolling, zoom, loading and the unavailable-basemap experience. | — | — |
-| **Total** | **100** | **Target ≥ 83 for each variant** | **88** | **88** |
+| Area                         |  Points | What to look for                                                                                                       |  Atlas |  Night |
+| ---------------------------- | ------: | ---------------------------------------------------------------------------------------------------------------------- | -----: | -----: |
+| Sense of place               |      15 | Can you follow the river from Hancock to Little Falls and locate each gauge?                                           |      — |      — |
+| Encoding clarity and honesty |      20 | Do dot density and column height tell the same story? Are units, dates, qualifications and the meaning of speed clear? |      — |      — |
+| Motion and camera            |      15 | Check travel along the river, the 2025 transition, pause and reduced motion.                                           |      — |      — |
+| Attention and annotation     |      15 | Can you read the three gauge values and the changes without losing sight of their locations?                           |      — |      — |
+| Typography and layout        |      15 | Check the photograph, legend, callouts and narration on wide and narrow screens.                                       |      — |      — |
+| Depth and atmosphere         |      10 | In the live view, do dots follow terrain and do old and new column heights remain distinguishable?                     |      — |      — |
+| Performance and polish       |      10 | Check scrolling, zoom, loading and the unavailable-basemap experience.                                                 |      — |      — |
+| **Total**                    | **100** | **Target ≥ 83 for each variant**                                                                                       | **88** | **88** |
 
 Build the workspace first. Run each command from the repository root and
 open the local preview address it prints. Scroll through the first two
@@ -302,3 +302,33 @@ The owner named no defects to fix before step 4.4. The weakest areas,
 relative to their weight, are motion and camera (9/15) and attention and
 annotation (10/15). The known gaps listed for those areas are the starting
 points for raising Potomac toward the ≥ 85 that V4 needs.
+
+## M3 review · Wave 1.4
+
+On 2026-12-23 the owner delegated review to two agents. Each initially
+scored Atlas 88 and Night 87. They independently reassessed both after
+the [story and reader revisions](m3-eval/1.4A.md). Both gave the same
+revised score to each theme.
+
+| Area (points)                     | Cartography | Editorial |
+| --------------------------------- | ----------: | --------: |
+| Sense of place (15)               |          12 |        13 |
+| Encoding clarity and honesty (20) |          19 |        20 |
+| Motion and camera (15)            |          13 |        13 |
+| Attention and annotation (15)     |          14 |        14 |
+| Typography and layout (15)        |          14 |        13 |
+| Depth and atmosphere (10)         |           8 |         8 |
+| Performance and polish (10)       |           9 |         9 |
+| **Total for each theme (100)**    |      **89** |    **90** |
+
+The reviewers used offline Chromium captures at 1440 × 900 and 390 × 844,
+including open evidence panels and blocked-provider phone views. Motion
+scores are provisional judgments from framing and captures. Live terrain,
+screen readers and hardware timing were outside this review. These scores
+describe product review only. They cannot serve as human study observations.
+
+Both reviewers confirmed that three station labels fit on phones even with
+the fallback banner. The shorter Night columns are visible and each station
+now carries its own qualifications. One phone leader still crosses the short
+Hancock column. At the final desktop stop the map can omit the Little Falls
+label while the card identifies the gauge and retains the evidence link.

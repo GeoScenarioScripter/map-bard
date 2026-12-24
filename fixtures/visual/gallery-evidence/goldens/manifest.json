@@ -1,0 +1,44 @@
+{
+  "manifestVersion": 1,
+  "mapbard": "0.6.0",
+  "chromium": "156.0.8078.4",
+  "platform": "linux",
+  "viewports": [
+    {
+      "id": "desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "threshold": 0.1,
+  "maxDiffRatio": 0.0005,
+  "noise": {
+    "runs": 5,
+    "maxDiffRatio": 0,
+    "factor": 3,
+    "minimum": 0.0005
+  },
+  "captures": [
+    "destinations-p0-desktop.png",
+    "destinations-p0-phone.png",
+    "destinations-p100-desktop.png",
+    "destinations-p100-phone.png",
+    "destinations-p50-desktop.png",
+    "destinations-p50-evidence-desktop.png",
+    "destinations-p50-evidence-phone.png",
+    "destinations-p50-phone.png",
+    "nevada-rank-p0-desktop.png",
+    "nevada-rank-p0-phone.png",
+    "nevada-rank-p100-desktop.png",
+    "nevada-rank-p100-phone.png",
+    "nevada-rank-p50-desktop.png",
+    "nevada-rank-p50-evidence-desktop.png",
+    "nevada-rank-p50-evidence-phone.png",
+    "nevada-rank-p50-phone.png"
+  ]
+}

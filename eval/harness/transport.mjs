@@ -1,0 +1,134 @@
+import { readFileSync, createReadStream } from 'node:fs';
+import { createHash } from 'node:crypto';
+import assert from 'node:assert/strict';
+import process from 'node:process';
+import { Buffer } from 'node:buffer';
+import { URL } from 'node:url';
+
+const slots = JSON.parse(readFileSync(new URL('./models.json', import.meta.url), 'utf8'));
+export function resolveModel(slot) {
+  assert(Object.hasOwn(slots, slot), 'unknown model slot');
+  return globalThis.structuredClone(slots[slot]);
+}
+
+// Keep the instructions and task, then the latest complete action/result pairs.
+// Apply the same conservative UTF-8 budget across tokenizers.
+export function windowMessages(messages) {
+  assert(messages[0]?.role === 'system' && messages[1]?.role === 'user');
+  const kept = messages.slice();
+  const size = () => kept.reduce((sum, m) => sum + Buffer.byteLength(m.content) + 64, 0);
+  while (size() > 27000 && kept.length >= 4) kept.splice(2, 2);
+  assert(size() <= 27000, 'initial prompt exceeds context budget');
+  return { kept, truncatedPairs: (messages.length - kept.length) / 2 };
+}
+
+const local = 'http://127.0.0.1:18931';
+const schema = {
+  type: 'object',
+  properties: {
+    tool: { type: 'string', enum: ['read', 'write', 'transform', 'check', 'explain', 'finish'] },
+    path: { type: 'string' },
+    content: { type: 'string' },
+    offset: { type: 'integer' },
+  },
+  required: ['tool'],
+  additionalProperties: false,
+};
+
+async function verifyPilot(pin, signal) {
+  const props = await (
+    await globalThis.fetch(local + '/props', { signal, redirect: 'error' })
+  ).json();
+  assert.equal(props.model_path, process.env.MAPBARD_PILOT_FILE, 'unexpected served model');
+  assert.match(props.build_info, /\b13681\b/);
+  const hash = createHash('sha256');
+  for await (const bytes of createReadStream(props.model_path, { signal })) hash.update(bytes);
+  assert.equal(hash.digest('hex'), pin.sha256);
+}
+
+function count(n) {
+  assert(Number.isSafeInteger(n) && n >= 0, 'invalid usage telemetry');
+  return n;
+}
+
+export function decode(slot, response) {
+  const pin = resolveModel(slot);
+  const model = pin.revision ? pin.id + '@' + pin.revision : pin.id;
+  assert.equal(response.model, model, 'incorrect model in provider reply');
+  const usage = response.usage;
+  const claude = pin.provider === 'anthropic';
+  const cachedTokens = count(
+    (claude ? usage.cache_read_input_tokens : usage.prompt_tokens_details?.cached_tokens) ?? 0,
+  );
+  const inputTokens = claude
+    ? count(usage.input_tokens) + cachedTokens
+    : count(usage.prompt_tokens);
+  assert(cachedTokens <= inputTokens);
+  assert(!usage.cache_creation_input_tokens, 'cache writes not priced');
+  const outputTokens = count(claude ? usage.output_tokens : usage.completion_tokens);
+  const [regular, cached, out] = pin.usdPerMillion ?? [0, 0, 0];
+  // Standard public API list price. Local billing excludes hardware and energy.
+  assert(inputTokens <= 100000);
+  const usd =
+    ((inputTokens - cachedTokens) * regular + cachedTokens * cached + outputTokens * out) / 1e6;
+  const content = claude
+    ? response.content
+        .filter((x) => x.type === 'text')
+        .map((x) => x.text)
+        .join('')
+    : response.choices[0].message.content;
+  const finishReason = claude ? response.stop_reason : response.choices[0].finish_reason;
+  let action;
+  try {
+    action = JSON.parse(content);
+  } catch {
+    /* invalid action consumes one turn */
+  }
+  if (!action || typeof action.tool !== 'string') action = { tool: 'invalid', content };
+  return { action, model: pin.id, inputTokens, outputTokens, cachedTokens, usd, finishReason };
+}
+
+let verified;
+export async function generate({ slot, messages, signal }) {
+  const pin = resolveModel(slot);
+  const { kept, truncatedPairs } = windowMessages(messages);
+  const model = pin.revision ? pin.id + '@' + pin.revision : pin.id;
+  const headers = { 'content-type': 'application/json' };
+  let endpoint = local + '/v1/chat/completions';
+  let body = { model, messages: kept, max_tokens: 4096 };
+  if (pin.provider === 'pilot') {
+    verified ??= verifyPilot(pin, signal);
+    await verified;
+    body.temperature = 0;
+    body.response_format = {
+      type: 'json_schema',
+      json_schema: { name: 'action', strict: true, schema },
+    };
+  } else {
+    assert.equal(process.env.MAPBARD_PROTOCOL, 'eval-protocol-v1', 'confirmatory transport locked');
+    if (pin.provider === 'anthropic' || pin.provider === 'openai') {
+      assert.equal(process.env.MAPBARD_PAID_SLOT, slot, 'paid calls disabled');
+      if (pin.provider === 'anthropic') {
+        assert(process.env.ANTHROPIC_API_KEY);
+        headers['x-api-key'] = process.env.ANTHROPIC_API_KEY;
+        headers['anthropic-version'] = '2023-06-01';
+        endpoint = 'https://api.anthropic.com/v1/messages';
+        body = { model, system: kept[0].content, messages: kept.slice(1), max_tokens: 4096 };
+      } else {
+        assert(process.env.OPENAI_API_KEY);
+        headers.authorization = 'Bearer ' + process.env.OPENAI_API_KEY;
+        endpoint = 'https://api.openai.com/v1/chat/completions';
+        body = { model, messages: kept, max_completion_tokens: 4096, store: false };
+      }
+    } else assert.equal(pin.provider, 'local');
+  }
+  const response = await globalThis.fetch(endpoint, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body),
+    signal,
+    redirect: 'error',
+  });
+  assert(response.ok, 'model HTTP ' + response.status);
+  return { ...decode(slot, await response.json()), truncatedPairs };
+}

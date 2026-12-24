@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,7 +9,7 @@ import { PNG } from 'playwright-core/lib/utilsBundle';
 import { edit, instructions, kit, runtime } from './broker.mjs';
 import { here, inventory, json, repo, save } from './inputs.mjs';
 import { qualify, verifyQualification } from './qualify.mjs';
-import { author } from './run-ablation.mjs';
+import { author } from './author.mjs';
 
 const source = 'raw/stops.json';
 const diagnostic = 'Stop latitude outside ±90°';
@@ -144,6 +145,17 @@ test('require a genuine read, diagnosed failure, repair, recheck and unmodified 
 });
 
 if (process.env.MAPBARD_REHEARSE_QUALIFICATION === '1') {
+  test('pilot CLI reaches the qualification check without an entrypoint import cycle', () => {
+    const empty = mkdtempSync(join(tmpdir(), 'qualification-missing-'));
+    const child = spawnSync(
+      process.execPath,
+      [join(here, 'run-ablation.mjs'), 'pilot', 'P5', 'T1', 'C1', '1', empty],
+      { env: { ...process.env, MAPBARD_QUALIFICATION: empty }, encoding: 'utf8' },
+    );
+    assert.equal(child.status, 1);
+    assert.match(child.stderr, /ENOENT.*run\.json/);
+  });
+
   test('real isolated offline browser reproduces and repairs the neutral route', async () => {
     const { root, report } = await rehearsal(true);
     process.stdout.write(root + '\n');

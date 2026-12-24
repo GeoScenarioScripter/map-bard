@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
 import { image } from './docker.mjs';
-import { edit, instructions, kit, modes, probe, runtime, transform } from './broker.mjs';
+import { instructions, kit, modes, probe, runtime } from './broker.mjs';
 import {
   external,
   digest,
@@ -17,8 +17,10 @@ import {
   verifyCorpus,
   verifyRelease,
 } from './inputs.mjs';
-import { generate, resolveModel } from './transport.mjs';
+import { author } from './author.mjs';
+import { resolveModel } from './transport.mjs';
 import { evaluateOutcome } from './evaluate-outcome.mjs';
+import { verifyQualification } from './qualify.mjs';
 
 export function plan(phase, slot, task, arm, repeat) {
   assert(['pilot', 'confirmatory'].includes(phase));
@@ -51,106 +53,6 @@ function requireProtocol() {
   assert.equal(git('status', '--porcelain', '--', 'eval', 'docs/m3-eval'), '');
 }
 
-export async function author({
-  report,
-  work,
-  arm,
-  docs,
-  messages,
-  root,
-  record,
-  infer = generate,
-  budgetMs = 900000,
-}) {
-  const { slot, model } = report;
-  const start = Date.now();
-  report.startedAt = new Date(start).toISOString();
-  report.cutoffAt = new Date(start + budgetMs).toISOString();
-  report.usd = model.tier === 'pilot' && slot !== 'P1' ? null : 0;
-  const remaining = () => budgetMs - (Date.now() - start);
-  let checks = 0;
-  try {
-    for (let turn = 1; turn <= 25 && remaining() > 0; turn++) {
-      const at = Date.now();
-      const entry = { turn };
-      report.turns.push(entry);
-      try {
-        const answer = await infer({
-          slot,
-          messages,
-          signal: globalThis.AbortSignal.timeout(Math.max(1, remaining())),
-        });
-        assert.equal(answer.model, model.id);
-        Object.assign(entry, answer, { latencyMs: Date.now() - at });
-        for (const key of ['inputTokens', 'outputTokens']) report[key] += answer[key];
-        if (report.usd !== null) report.usd += answer.usd;
-        if (remaining() <= 0) {
-          entry.deadline = true;
-          break;
-        }
-        const { action } = answer;
-        entry.dispatchedMs = Date.now() - start;
-        let feedback;
-        if (['check', 'explain', 'finish'].includes(action.tool)) {
-          if (action.tool !== 'explain') {
-            entry.snapshot = checks++;
-            cpSync(work, join(root, 'snapshot-' + entry.snapshot), { recursive: true });
-          }
-          if (remaining() <= 0) {
-            entry.deadline = true;
-            break;
-          }
-          if (action.tool === 'finish') {
-            report.status = 'submitted';
-            break;
-          }
-          const result = probe({
-            work,
-            arm,
-            operation: action.tool,
-            id: action.tool === 'explain' ? action.path : undefined,
-            target: join(root, 'tool-' + turn),
-            timeout: remaining(),
-          });
-          feedback = JSON.stringify(result);
-        } else if (action.tool === 'transform') {
-          const result = transform(work, action.content, remaining(), remaining);
-          if (result.ok) report.transforms.push(action.content);
-          feedback = JSON.stringify(result);
-        } else feedback = edit(work, arm, action, docs);
-        if (remaining() <= 0) {
-          entry.deadline = true;
-          break;
-        }
-        entry.feedback = feedback.slice(0, 5000);
-        messages.push(
-          { role: 'assistant', content: JSON.stringify(action) },
-          { role: 'user', content: entry.feedback + '\nTurns left: ' + (25 - turn) },
-        );
-      } catch (error) {
-        if (
-          remaining() > 0 ||
-          (!['AbortError', 'TimeoutError'].includes(error.name) && error.code !== 'ETIMEDOUT')
-        )
-          throw error;
-        entry.deadline = true;
-        break;
-      } finally {
-        entry.wallMs = Date.now() - at;
-        record();
-      }
-    }
-  } finally {
-    report.authorMs = Date.now() - start;
-    report.overrunMs = Math.max(0, report.authorMs - budgetMs);
-    report.metered = report.turns.every(
-      (turn) => Number.isInteger(turn.inputTokens) && Number.isInteger(turn.outputTokens),
-    );
-    if (!report.metered) report.usd = null;
-  }
-  if (report.status === 'running') report.status = remaining() <= 0 ? 'time-limit' : 'turn-limit';
-}
-
 export async function run(spec, destination) {
   assert.deepEqual(spec, plan(spec.phase, spec.slot, spec.task, spec.arm, spec.repeat));
   if (spec.phase === 'confirmatory') requireProtocol();
@@ -159,7 +61,6 @@ export async function run(spec, destination) {
   const dir = runtime();
   let qualification;
   if (spec.phase === 'pilot' && spec.slot !== 'P1') {
-    const { verifyQualification } = await import('./qualify.mjs');
     const path = external(process.env.MAPBARD_QUALIFICATION);
     const file = join(path, 'run.json');
     const q = json(file);

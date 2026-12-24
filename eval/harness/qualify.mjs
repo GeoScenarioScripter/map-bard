@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { author } from './author.mjs';
 import { PNG } from 'playwright-core/lib/utilsBundle';
 import { instructions, kit, runtime } from './broker.mjs';
 import { image } from './docker.mjs';
@@ -17,7 +18,6 @@ import {
   save,
   verifyRelease,
 } from './inputs.mjs';
-import { author } from './run-ablation.mjs';
 import { resolveModel } from './transport.mjs';
 
 const neutral = join(here, 'neutral');

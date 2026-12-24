@@ -4,7 +4,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { author, plan } from './run-ablation.mjs';
+import { author } from './author.mjs';
+import { plan } from './run-ablation.mjs';
 
 async function deadline(infer) {
   const work = mkdtempSync(join(tmpdir(), 'deadline-'));

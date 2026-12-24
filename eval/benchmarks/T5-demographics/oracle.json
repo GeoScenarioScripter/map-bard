@@ -1,0 +1,347 @@
+{
+  "task": "T5",
+  "claims": [
+    {
+      "id": "AT11-density",
+      "featureId": "AT11",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Burgenland population density",
+      "value": 79.69576719576719,
+      "unit": "people/km²"
+    },
+    {
+      "id": "AT11-age",
+      "featureId": "AT11",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Burgenland median age",
+      "value": 48.4,
+      "unit": "years"
+    },
+    {
+      "id": "AT12-density",
+      "featureId": "AT12",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Niederösterreich population density",
+      "value": 90.88554503622997,
+      "unit": "people/km²"
+    },
+    {
+      "id": "AT12-age",
+      "featureId": "AT12",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Niederösterreich median age",
+      "value": 45.8,
+      "unit": "years"
+    },
+    {
+      "id": "AT13-density",
+      "featureId": "AT13",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Wien population density",
+      "value": 5005.295454545455,
+      "unit": "people/km²"
+    },
+    {
+      "id": "AT13-age",
+      "featureId": "AT13",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Wien median age",
+      "value": 39.7,
+      "unit": "years"
+    },
+    {
+      "id": "AT21-density",
+      "featureId": "AT21",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Kärnten population density",
+      "value": 60.74346108679406,
+      "unit": "people/km²"
+    },
+    {
+      "id": "AT21-age",
+      "featureId": "AT21",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Kärnten median age",
+      "value": 47.6,
+      "unit": "years"
+    },
+    {
+      "id": "AT22-density",
+      "featureId": "AT22",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Steiermark population density",
+      "value": 77.84875707605218,
+      "unit": "people/km²"
+    },
+    {
+      "id": "AT22-age",
+      "featureId": "AT22",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Steiermark median age",
+      "value": 45.3,
+      "unit": "years"
+    },
+    {
+      "id": "AT31-density",
+      "featureId": "AT31",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Oberösterreich population density",
+      "value": 129.96714175983612,
+      "unit": "people/km²"
+    },
+    {
+      "id": "AT31-age",
+      "featureId": "AT31",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Oberösterreich median age",
+      "value": 43.4,
+      "unit": "years"
+    },
+    {
+      "id": "AT32-density",
+      "featureId": "AT32",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Salzburg population density",
+      "value": 80.5364885928865,
+      "unit": "people/km²"
+    },
+    {
+      "id": "AT32-age",
+      "featureId": "AT32",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Salzburg median age",
+      "value": 43.5,
+      "unit": "years"
+    },
+    {
+      "id": "AT33-density",
+      "featureId": "AT33",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Tirol population density",
+      "value": 61.650067940212615,
+      "unit": "people/km²"
+    },
+    {
+      "id": "AT33-age",
+      "featureId": "AT33",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Tirol median age",
+      "value": 43.2,
+      "unit": "years"
+    },
+    {
+      "id": "AT34-density",
+      "featureId": "AT34",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Vorarlberg population density",
+      "value": 160.50355450236967,
+      "unit": "people/km²"
+    },
+    {
+      "id": "AT34-age",
+      "featureId": "AT34",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Vorarlberg median age",
+      "value": 42.4,
+      "unit": "years"
+    },
+    {
+      "id": "ES12-density",
+      "featureId": "ES12",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Principado de Asturias population density",
+      "value": 95.22574538570753,
+      "unit": "people/km²"
+    },
+    {
+      "id": "ES12-age",
+      "featureId": "ES12",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Principado de Asturias median age",
+      "value": 51.1,
+      "unit": "years"
+    },
+    {
+      "id": "ES13-density",
+      "featureId": "ES13",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Cantabria population density",
+      "value": 111.69077448747153,
+      "unit": "people/km²"
+    },
+    {
+      "id": "ES13-age",
+      "featureId": "ES13",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Cantabria median age",
+      "value": 48.1,
+      "unit": "years"
+    },
+    {
+      "id": "ES22-density",
+      "featureId": "ES22",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Comunidad Foral de Navarra population density",
+      "value": 64.96134145162848,
+      "unit": "people/km²"
+    },
+    {
+      "id": "ES22-age",
+      "featureId": "ES22",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Comunidad Foral de Navarra median age",
+      "value": 45.2,
+      "unit": "years"
+    },
+    {
+      "id": "ES23-density",
+      "featureId": "ES23",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "La Rioja population density",
+      "value": 64.05923275690718,
+      "unit": "people/km²"
+    },
+    {
+      "id": "ES23-age",
+      "featureId": "ES23",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "La Rioja median age",
+      "value": 46.4,
+      "unit": "years"
+    },
+    {
+      "id": "ES30-density",
+      "featureId": "ES30",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Comunidad de Madrid population density",
+      "value": 862.0048921224285,
+      "unit": "people/km²"
+    },
+    {
+      "id": "ES30-age",
+      "featureId": "ES30",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Comunidad de Madrid median age",
+      "value": 43.9,
+      "unit": "years"
+    },
+    {
+      "id": "ES53-density",
+      "featureId": "ES53",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Illes Balears population density",
+      "value": 243.29499296199478,
+      "unit": "people/km²"
+    },
+    {
+      "id": "ES53-age",
+      "featureId": "ES53",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Illes Balears median age",
+      "value": 42.8,
+      "unit": "years"
+    },
+    {
+      "id": "ES62-density",
+      "featureId": "ES62",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Región de Murcia population density",
+      "value": 137.2935763581667,
+      "unit": "people/km²"
+    },
+    {
+      "id": "ES62-age",
+      "featureId": "ES62",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Región de Murcia median age",
+      "value": 42.2,
+      "unit": "years"
+    },
+    {
+      "id": "ES63-density",
+      "featureId": "ES63",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Ciudad de Ceuta population density",
+      "value": 4152.6,
+      "unit": "people/km²"
+    },
+    {
+      "id": "ES63-age",
+      "featureId": "ES63",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Ciudad de Ceuta median age",
+      "value": 38.3,
+      "unit": "years"
+    },
+    {
+      "id": "ES64-density",
+      "featureId": "ES64",
+      "op": "ratio",
+      "numerator": "population",
+      "denominator": "land_km2",
+      "description": "Ciudad de Melilla population density",
+      "value": 6106.642857142857,
+      "unit": "people/km²"
+    },
+    {
+      "id": "ES64-age",
+      "featureId": "ES64",
+      "op": "value",
+      "attribute": "median_age",
+      "description": "Ciudad de Melilla median age",
+      "value": 35.9,
+      "unit": "years"
+    }
+  ]
+}

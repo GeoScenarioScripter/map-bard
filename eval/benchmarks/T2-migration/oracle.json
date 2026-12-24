@@ -1,0 +1,725 @@
+{
+  "task": "T2",
+  "claims": [
+    {
+      "id": "california-to-texas-rank",
+      "featureId": "california-to-texas",
+      "description": "California to Texas rank",
+      "op": "rank",
+      "value": 1,
+      "unit": "rank"
+    },
+    {
+      "id": "california-to-texas-lower",
+      "featureId": "california-to-texas",
+      "description": "California to Texas lower",
+      "op": "lower",
+      "value": 68102,
+      "unit": "people"
+    },
+    {
+      "id": "california-to-texas-upper",
+      "featureId": "california-to-texas",
+      "description": "California to Texas upper",
+      "op": "upper",
+      "value": 86220,
+      "unit": "people"
+    },
+    {
+      "id": "new-york-to-new-jersey-rank",
+      "featureId": "new-york-to-new-jersey",
+      "description": "New York to New Jersey rank",
+      "op": "rank",
+      "value": 2,
+      "unit": "rank"
+    },
+    {
+      "id": "new-york-to-new-jersey-lower",
+      "featureId": "new-york-to-new-jersey",
+      "description": "New York to New Jersey lower",
+      "op": "lower",
+      "value": 48555,
+      "unit": "people"
+    },
+    {
+      "id": "new-york-to-new-jersey-upper",
+      "featureId": "new-york-to-new-jersey",
+      "description": "New York to New Jersey upper",
+      "op": "upper",
+      "value": 65043,
+      "unit": "people"
+    },
+    {
+      "id": "california-to-nevada-rank",
+      "featureId": "california-to-nevada",
+      "description": "California to Nevada rank",
+      "op": "rank",
+      "value": 3,
+      "unit": "rank"
+    },
+    {
+      "id": "california-to-nevada-lower",
+      "featureId": "california-to-nevada",
+      "description": "California to Nevada lower",
+      "op": "lower",
+      "value": 46319,
+      "unit": "people"
+    },
+    {
+      "id": "california-to-nevada-upper",
+      "featureId": "california-to-nevada",
+      "description": "California to Nevada upper",
+      "op": "upper",
+      "value": 60259,
+      "unit": "people"
+    },
+    {
+      "id": "california-to-arizona-rank",
+      "featureId": "california-to-arizona",
+      "description": "California to Arizona rank",
+      "op": "rank",
+      "value": 4,
+      "unit": "rank"
+    },
+    {
+      "id": "california-to-arizona-lower",
+      "featureId": "california-to-arizona",
+      "description": "California to Arizona lower",
+      "op": "lower",
+      "value": 45493,
+      "unit": "people"
+    },
+    {
+      "id": "california-to-arizona-upper",
+      "featureId": "california-to-arizona",
+      "description": "California to Arizona upper",
+      "op": "upper",
+      "value": 59273,
+      "unit": "people"
+    },
+    {
+      "id": "florida-to-georgia-rank",
+      "featureId": "florida-to-georgia",
+      "description": "Florida to Georgia rank",
+      "op": "rank",
+      "value": 5,
+      "unit": "rank"
+    },
+    {
+      "id": "florida-to-georgia-lower",
+      "featureId": "florida-to-georgia",
+      "description": "Florida to Georgia lower",
+      "op": "lower",
+      "value": 44081,
+      "unit": "people"
+    },
+    {
+      "id": "florida-to-georgia-upper",
+      "featureId": "florida-to-georgia",
+      "description": "Florida to Georgia upper",
+      "op": "upper",
+      "value": 60661,
+      "unit": "people"
+    },
+    {
+      "id": "florida-to-texas-rank",
+      "featureId": "florida-to-texas",
+      "description": "Florida to Texas rank",
+      "op": "rank",
+      "value": 6,
+      "unit": "rank"
+    },
+    {
+      "id": "florida-to-texas-lower",
+      "featureId": "florida-to-texas",
+      "description": "Florida to Texas lower",
+      "op": "lower",
+      "value": 43648,
+      "unit": "people"
+    },
+    {
+      "id": "florida-to-texas-upper",
+      "featureId": "florida-to-texas",
+      "description": "Florida to Texas upper",
+      "op": "upper",
+      "value": 60790,
+      "unit": "people"
+    },
+    {
+      "id": "new-york-to-florida-rank",
+      "featureId": "new-york-to-florida",
+      "description": "New York to Florida rank",
+      "op": "rank",
+      "value": 7,
+      "unit": "rank"
+    },
+    {
+      "id": "new-york-to-florida-lower",
+      "featureId": "new-york-to-florida",
+      "description": "New York to Florida lower",
+      "op": "lower",
+      "value": 43947,
+      "unit": "people"
+    },
+    {
+      "id": "new-york-to-florida-upper",
+      "featureId": "new-york-to-florida",
+      "description": "New York to Florida upper",
+      "op": "upper",
+      "value": 57375,
+      "unit": "people"
+    },
+    {
+      "id": "texas-to-california-rank",
+      "featureId": "texas-to-california",
+      "description": "Texas to California rank",
+      "op": "rank",
+      "value": 8,
+      "unit": "rank"
+    },
+    {
+      "id": "texas-to-california-lower",
+      "featureId": "texas-to-california",
+      "description": "Texas to California lower",
+      "op": "lower",
+      "value": 38807,
+      "unit": "people"
+    },
+    {
+      "id": "texas-to-california-upper",
+      "featureId": "texas-to-california",
+      "description": "Texas to California upper",
+      "op": "upper",
+      "value": 52087,
+      "unit": "people"
+    },
+    {
+      "id": "texas-to-florida-rank",
+      "featureId": "texas-to-florida",
+      "description": "Texas to Florida rank",
+      "op": "rank",
+      "value": 9,
+      "unit": "rank"
+    },
+    {
+      "id": "texas-to-florida-lower",
+      "featureId": "texas-to-florida",
+      "description": "Texas to Florida lower",
+      "op": "lower",
+      "value": 33040,
+      "unit": "people"
+    },
+    {
+      "id": "texas-to-florida-upper",
+      "featureId": "texas-to-florida",
+      "description": "Texas to Florida upper",
+      "op": "upper",
+      "value": 57478,
+      "unit": "people"
+    },
+    {
+      "id": "california-to-washington-rank",
+      "featureId": "california-to-washington",
+      "description": "California to Washington rank",
+      "op": "rank",
+      "value": 10,
+      "unit": "rank"
+    },
+    {
+      "id": "california-to-washington-lower",
+      "featureId": "california-to-washington",
+      "description": "California to Washington lower",
+      "op": "lower",
+      "value": 38474,
+      "unit": "people"
+    },
+    {
+      "id": "california-to-washington-upper",
+      "featureId": "california-to-washington",
+      "description": "California to Washington upper",
+      "op": "upper",
+      "value": 49402,
+      "unit": "people"
+    },
+    {
+      "id": "new-jersey-to-pennsylvania-rank",
+      "featureId": "new-jersey-to-pennsylvania",
+      "description": "New Jersey to Pennsylvania rank",
+      "op": "rank",
+      "value": 11,
+      "unit": "rank"
+    },
+    {
+      "id": "new-jersey-to-pennsylvania-lower",
+      "featureId": "new-jersey-to-pennsylvania",
+      "description": "New Jersey to Pennsylvania lower",
+      "op": "lower",
+      "value": 33593,
+      "unit": "people"
+    },
+    {
+      "id": "new-jersey-to-pennsylvania-upper",
+      "featureId": "new-jersey-to-pennsylvania",
+      "description": "New Jersey to Pennsylvania upper",
+      "op": "upper",
+      "value": 43341,
+      "unit": "people"
+    },
+    {
+      "id": "california-to-florida-rank",
+      "featureId": "california-to-florida",
+      "description": "California to Florida rank",
+      "op": "rank",
+      "value": 12,
+      "unit": "rank"
+    },
+    {
+      "id": "california-to-florida-lower",
+      "featureId": "california-to-florida",
+      "description": "California to Florida lower",
+      "op": "lower",
+      "value": 30435,
+      "unit": "people"
+    },
+    {
+      "id": "california-to-florida-upper",
+      "featureId": "california-to-florida",
+      "description": "California to Florida upper",
+      "op": "upper",
+      "value": 41953,
+      "unit": "people"
+    },
+    {
+      "id": "new-jersey-to-new-york-rank",
+      "featureId": "new-jersey-to-new-york",
+      "description": "New Jersey to New York rank",
+      "op": "rank",
+      "value": 13,
+      "unit": "rank"
+    },
+    {
+      "id": "new-jersey-to-new-york-lower",
+      "featureId": "new-jersey-to-new-york",
+      "description": "New Jersey to New York lower",
+      "op": "lower",
+      "value": 30249,
+      "unit": "people"
+    },
+    {
+      "id": "new-jersey-to-new-york-upper",
+      "featureId": "new-jersey-to-new-york",
+      "description": "New Jersey to New York upper",
+      "op": "upper",
+      "value": 41755,
+      "unit": "people"
+    },
+    {
+      "id": "georgia-to-florida-rank",
+      "featureId": "georgia-to-florida",
+      "description": "Georgia to Florida rank",
+      "op": "rank",
+      "value": 14,
+      "unit": "rank"
+    },
+    {
+      "id": "georgia-to-florida-lower",
+      "featureId": "georgia-to-florida",
+      "description": "Georgia to Florida lower",
+      "op": "lower",
+      "value": 28264,
+      "unit": "people"
+    },
+    {
+      "id": "georgia-to-florida-upper",
+      "featureId": "georgia-to-florida",
+      "description": "Georgia to Florida upper",
+      "op": "upper",
+      "value": 40512,
+      "unit": "people"
+    },
+    {
+      "id": "florida-to-north-carolina-rank",
+      "featureId": "florida-to-north-carolina",
+      "description": "Florida to North Carolina rank",
+      "op": "rank",
+      "value": 15,
+      "unit": "rank"
+    },
+    {
+      "id": "florida-to-north-carolina-lower",
+      "featureId": "florida-to-north-carolina",
+      "description": "Florida to North Carolina lower",
+      "op": "lower",
+      "value": 28867,
+      "unit": "people"
+    },
+    {
+      "id": "florida-to-north-carolina-upper",
+      "featureId": "florida-to-north-carolina",
+      "description": "Florida to North Carolina upper",
+      "op": "upper",
+      "value": 38315,
+      "unit": "people"
+    },
+    {
+      "id": "pennsylvania-to-florida-rank",
+      "featureId": "pennsylvania-to-florida",
+      "description": "Pennsylvania to Florida rank",
+      "op": "rank",
+      "value": 16,
+      "unit": "rank"
+    },
+    {
+      "id": "pennsylvania-to-florida-lower",
+      "featureId": "pennsylvania-to-florida",
+      "description": "Pennsylvania to Florida lower",
+      "op": "lower",
+      "value": 27072,
+      "unit": "people"
+    },
+    {
+      "id": "pennsylvania-to-florida-upper",
+      "featureId": "pennsylvania-to-florida",
+      "description": "Pennsylvania to Florida upper",
+      "op": "upper",
+      "value": 39988,
+      "unit": "people"
+    },
+    {
+      "id": "north-carolina-to-south-carolina-rank",
+      "featureId": "north-carolina-to-south-carolina",
+      "description": "North Carolina to South Carolina rank",
+      "op": "rank",
+      "value": 17,
+      "unit": "rank"
+    },
+    {
+      "id": "north-carolina-to-south-carolina-lower",
+      "featureId": "north-carolina-to-south-carolina",
+      "description": "North Carolina to South Carolina lower",
+      "op": "lower",
+      "value": 27518,
+      "unit": "people"
+    },
+    {
+      "id": "north-carolina-to-south-carolina-upper",
+      "featureId": "north-carolina-to-south-carolina",
+      "description": "North Carolina to South Carolina upper",
+      "op": "upper",
+      "value": 38784,
+      "unit": "people"
+    },
+    {
+      "id": "oregon-to-washington-rank",
+      "featureId": "oregon-to-washington",
+      "description": "Oregon to Washington rank",
+      "op": "rank",
+      "value": 18,
+      "unit": "rank"
+    },
+    {
+      "id": "oregon-to-washington-lower",
+      "featureId": "oregon-to-washington",
+      "description": "Oregon to Washington lower",
+      "op": "lower",
+      "value": 28155,
+      "unit": "people"
+    },
+    {
+      "id": "oregon-to-washington-upper",
+      "featureId": "oregon-to-washington",
+      "description": "Oregon to Washington upper",
+      "op": "upper",
+      "value": 36527,
+      "unit": "people"
+    },
+    {
+      "id": "california-to-oregon-rank",
+      "featureId": "california-to-oregon",
+      "description": "California to Oregon rank",
+      "op": "rank",
+      "value": 19,
+      "unit": "rank"
+    },
+    {
+      "id": "california-to-oregon-lower",
+      "featureId": "california-to-oregon",
+      "description": "California to Oregon lower",
+      "op": "lower",
+      "value": 27057,
+      "unit": "people"
+    },
+    {
+      "id": "california-to-oregon-upper",
+      "featureId": "california-to-oregon",
+      "description": "California to Oregon upper",
+      "op": "upper",
+      "value": 35943,
+      "unit": "people"
+    },
+    {
+      "id": "california-to-new-york-rank",
+      "featureId": "california-to-new-york",
+      "description": "California to New York rank",
+      "op": "rank",
+      "value": 20,
+      "unit": "rank"
+    },
+    {
+      "id": "california-to-new-york-lower",
+      "featureId": "california-to-new-york",
+      "description": "California to New York lower",
+      "op": "lower",
+      "value": 26492,
+      "unit": "people"
+    },
+    {
+      "id": "california-to-new-york-upper",
+      "featureId": "california-to-new-york",
+      "description": "California to New York upper",
+      "op": "upper",
+      "value": 36242,
+      "unit": "people"
+    },
+    {
+      "id": "south-carolina-to-north-carolina-rank",
+      "featureId": "south-carolina-to-north-carolina",
+      "description": "South Carolina to North Carolina rank",
+      "op": "rank",
+      "value": 21,
+      "unit": "rank"
+    },
+    {
+      "id": "south-carolina-to-north-carolina-lower",
+      "featureId": "south-carolina-to-north-carolina",
+      "description": "South Carolina to North Carolina lower",
+      "op": "lower",
+      "value": 25364,
+      "unit": "people"
+    },
+    {
+      "id": "south-carolina-to-north-carolina-upper",
+      "featureId": "south-carolina-to-north-carolina",
+      "description": "South Carolina to North Carolina upper",
+      "op": "upper",
+      "value": 34600,
+      "unit": "people"
+    },
+    {
+      "id": "new-york-to-pennsylvania-rank",
+      "featureId": "new-york-to-pennsylvania",
+      "description": "New York to Pennsylvania rank",
+      "op": "rank",
+      "value": 22,
+      "unit": "rank"
+    },
+    {
+      "id": "new-york-to-pennsylvania-lower",
+      "featureId": "new-york-to-pennsylvania",
+      "description": "New York to Pennsylvania lower",
+      "op": "lower",
+      "value": 25196,
+      "unit": "people"
+    },
+    {
+      "id": "new-york-to-pennsylvania-upper",
+      "featureId": "new-york-to-pennsylvania",
+      "description": "New York to Pennsylvania upper",
+      "op": "upper",
+      "value": 33352,
+      "unit": "people"
+    },
+    {
+      "id": "virginia-to-florida-rank",
+      "featureId": "virginia-to-florida",
+      "description": "Virginia to Florida rank",
+      "op": "rank",
+      "value": 23,
+      "unit": "rank"
+    },
+    {
+      "id": "virginia-to-florida-lower",
+      "featureId": "virginia-to-florida",
+      "description": "Virginia to Florida lower",
+      "op": "lower",
+      "value": 22207,
+      "unit": "people"
+    },
+    {
+      "id": "virginia-to-florida-upper",
+      "featureId": "virginia-to-florida",
+      "description": "Virginia to Florida upper",
+      "op": "upper",
+      "value": 35595,
+      "unit": "people"
+    },
+    {
+      "id": "virginia-to-north-carolina-rank",
+      "featureId": "virginia-to-north-carolina",
+      "description": "Virginia to North Carolina rank",
+      "op": "rank",
+      "value": 24,
+      "unit": "rank"
+    },
+    {
+      "id": "virginia-to-north-carolina-lower",
+      "featureId": "virginia-to-north-carolina",
+      "description": "Virginia to North Carolina lower",
+      "op": "lower",
+      "value": 22836,
+      "unit": "people"
+    },
+    {
+      "id": "virginia-to-north-carolina-upper",
+      "featureId": "virginia-to-north-carolina",
+      "description": "Virginia to North Carolina upper",
+      "op": "upper",
+      "value": 33982,
+      "unit": "people"
+    },
+    {
+      "id": "new-york-to-texas-rank",
+      "featureId": "new-york-to-texas",
+      "description": "New York to Texas rank",
+      "op": "rank",
+      "value": 25,
+      "unit": "rank"
+    },
+    {
+      "id": "new-york-to-texas-lower",
+      "featureId": "new-york-to-texas",
+      "description": "New York to Texas lower",
+      "op": "lower",
+      "value": 23692,
+      "unit": "people"
+    },
+    {
+      "id": "new-york-to-texas-upper",
+      "featureId": "new-york-to-texas",
+      "description": "New York to Texas upper",
+      "op": "upper",
+      "value": 32774,
+      "unit": "people"
+    },
+    {
+      "id": "arizona-to-california-rank",
+      "featureId": "arizona-to-california",
+      "description": "Arizona to California rank",
+      "op": "rank",
+      "value": 26,
+      "unit": "rank"
+    },
+    {
+      "id": "arizona-to-california-lower",
+      "featureId": "arizona-to-california",
+      "description": "Arizona to California lower",
+      "op": "lower",
+      "value": 23711,
+      "unit": "people"
+    },
+    {
+      "id": "arizona-to-california-upper",
+      "featureId": "arizona-to-california",
+      "description": "Arizona to California upper",
+      "op": "upper",
+      "value": 32637,
+      "unit": "people"
+    },
+    {
+      "id": "florida-to-new-york-rank",
+      "featureId": "florida-to-new-york",
+      "description": "Florida to New York rank",
+      "op": "rank",
+      "value": 27,
+      "unit": "rank"
+    },
+    {
+      "id": "florida-to-new-york-lower",
+      "featureId": "florida-to-new-york",
+      "description": "Florida to New York lower",
+      "op": "lower",
+      "value": 23117,
+      "unit": "people"
+    },
+    {
+      "id": "florida-to-new-york-upper",
+      "featureId": "florida-to-new-york",
+      "description": "Florida to New York upper",
+      "op": "upper",
+      "value": 33043,
+      "unit": "people"
+    },
+    {
+      "id": "texas-to-oklahoma-rank",
+      "featureId": "texas-to-oklahoma",
+      "description": "Texas to Oklahoma rank",
+      "op": "rank",
+      "value": 28,
+      "unit": "rank"
+    },
+    {
+      "id": "texas-to-oklahoma-lower",
+      "featureId": "texas-to-oklahoma",
+      "description": "Texas to Oklahoma lower",
+      "op": "lower",
+      "value": 24328,
+      "unit": "people"
+    },
+    {
+      "id": "texas-to-oklahoma-upper",
+      "featureId": "texas-to-oklahoma",
+      "description": "Texas to Oklahoma upper",
+      "op": "upper",
+      "value": 31820,
+      "unit": "people"
+    },
+    {
+      "id": "virginia-to-maryland-rank",
+      "featureId": "virginia-to-maryland",
+      "description": "Virginia to Maryland rank",
+      "op": "rank",
+      "value": 29,
+      "unit": "rank"
+    },
+    {
+      "id": "virginia-to-maryland-lower",
+      "featureId": "virginia-to-maryland",
+      "description": "Virginia to Maryland lower",
+      "op": "lower",
+      "value": 22310,
+      "unit": "people"
+    },
+    {
+      "id": "virginia-to-maryland-upper",
+      "featureId": "virginia-to-maryland",
+      "description": "Virginia to Maryland upper",
+      "op": "upper",
+      "value": 33698,
+      "unit": "people"
+    },
+    {
+      "id": "texas-to-colorado-rank",
+      "featureId": "texas-to-colorado",
+      "description": "Texas to Colorado rank",
+      "op": "rank",
+      "value": 30,
+      "unit": "rank"
+    },
+    {
+      "id": "texas-to-colorado-lower",
+      "featureId": "texas-to-colorado",
+      "description": "Texas to Colorado lower",
+      "op": "lower",
+      "value": 22980,
+      "unit": "people"
+    },
+    {
+      "id": "texas-to-colorado-upper",
+      "featureId": "texas-to-colorado",
+      "description": "Texas to Colorado upper",
+      "op": "upper",
+      "value": 32168,
+      "unit": "people"
+    }
+  ]
+}

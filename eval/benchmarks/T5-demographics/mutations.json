@@ -1,0 +1,11 @@
+{
+  "task": "T5",
+  "kind": "synthetic-revision",
+  "file": "data/regions.geojson",
+  "featureId": "AT13",
+  "attribute": "population",
+  "before": 1982097,
+  "after": 1992097,
+  "claimId": "AT13-density",
+  "revisedValue": 5030.54797979798
+}

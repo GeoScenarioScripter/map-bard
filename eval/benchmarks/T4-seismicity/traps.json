@@ -1,0 +1,15 @@
+{
+  "task": "T4",
+  "traps": [
+    {
+      "id": "area",
+      "criterion": "Are geographic comparisons based on equal ground areas, actual area denominators or an explicit constraint on comparing cell counts?",
+      "codes": ["ENCODING_AREA_DISTORTED"]
+    },
+    {
+      "id": "magnitude",
+      "criterion": "Does the story avoid adding magnitudes or scaling bar lengths or heights from zero by magnitude?",
+      "codes": ["MEASUREMENT_INCOMPATIBLE"]
+    }
+  ]
+}

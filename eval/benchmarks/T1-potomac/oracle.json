@@ -1,0 +1,59 @@
+{
+  "task": "T1",
+  "claims": [
+    {
+      "id": "USGS-01613000-change",
+      "featureId": "USGS-01613000",
+      "op": "change",
+      "attribute": "daily_mean_discharge",
+      "description": "Hancock discharge change",
+      "value": -5000,
+      "unit": "ft^3/s"
+    },
+    {
+      "id": "USGS-01613000-percent-change",
+      "featureId": "USGS-01613000",
+      "op": "percent-change",
+      "attribute": "daily_mean_discharge",
+      "description": "Hancock discharge percent-change",
+      "value": -89.60573476702508,
+      "unit": "%"
+    },
+    {
+      "id": "USGS-01638500-change",
+      "featureId": "USGS-01638500",
+      "op": "change",
+      "attribute": "daily_mean_discharge",
+      "description": "Point of Rocks discharge change",
+      "value": -21580,
+      "unit": "ft^3/s"
+    },
+    {
+      "id": "USGS-01638500-percent-change",
+      "featureId": "USGS-01638500",
+      "op": "percent-change",
+      "attribute": "daily_mean_discharge",
+      "description": "Point of Rocks discharge percent-change",
+      "value": -91.44067796610169,
+      "unit": "%"
+    },
+    {
+      "id": "USGS-01646500-change",
+      "featureId": "USGS-01646500",
+      "op": "change",
+      "attribute": "daily_mean_discharge",
+      "description": "Little Falls discharge change",
+      "value": -15500,
+      "unit": "ft^3/s"
+    },
+    {
+      "id": "USGS-01646500-percent-change",
+      "featureId": "USGS-01646500",
+      "op": "percent-change",
+      "attribute": "daily_mean_discharge",
+      "description": "Little Falls discharge percent-change",
+      "value": -89.59537572254335,
+      "unit": "%"
+    }
+  ]
+}

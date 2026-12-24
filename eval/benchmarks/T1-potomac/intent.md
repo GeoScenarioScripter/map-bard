@@ -1,0 +1,1 @@
+What trend, if any, do the two October readings suggest along the Potomac? Show the river in motion and use upright columns to compare the gauges. Let readers drag a divider between dates and inspect the corresponding bars. Report the absolute and percentage change at each station, including Point of Rocks.

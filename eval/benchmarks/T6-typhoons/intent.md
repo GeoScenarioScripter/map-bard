@@ -1,0 +1,1 @@
+Follow Nalgae, Ampil and Shanshan through the western Pacific. Animate their paths through time and let readers explore freely. Compare each storm’s peak sustained wind and lowest central pressure across the supplied fixes, with a closer look at Shanshan.

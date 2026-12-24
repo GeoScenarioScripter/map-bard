@@ -1,0 +1,1 @@
+Compare population concentration and median age in the supplied European regions. Use regional shading and a raised map with text alongside. Give the population per square kilometre of land and median age for Vienna and Madrid, and show where those regions sit in the sample.

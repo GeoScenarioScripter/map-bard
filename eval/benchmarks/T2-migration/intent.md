@@ -1,0 +1,1 @@
+Build a full-screen map of interstate migration with curved connections. Which corridors lead, and how firmly can we order the next group? Compare California to Nevada with California to Arizona, give the estimated rank and interval for each, and bring the East Coast into focus with labels.

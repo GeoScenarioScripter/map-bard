@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
@@ -9,6 +10,27 @@ const tasks = readdirSync(root, { withFileTypes: true })
   .sort();
 const read = (task, file) => readFileSync(join(root, task, file), 'utf8');
 const json = (task, file) => JSON.parse(read(task, file));
+
+it('matches the frozen corpus exactly, including hidden files and attribution', () => {
+  function inventory(dir = '') {
+    return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
+      const path = dir + entry.name;
+      if (path === 'MANIFEST.sha256') return [];
+      if (entry.isDirectory()) return inventory(path + '/');
+      expect(entry.isFile(), path).toBe(true);
+      return [path];
+    });
+  }
+  const lines = inventory()
+    .sort()
+    .map((path) => {
+      const sha = createHash('sha256')
+        .update(readFileSync(join(root, path)))
+        .digest('hex');
+      return sha + '  ' + path + '\n';
+    });
+  expect(lines.join('')).toBe(read('', 'MANIFEST.sha256'));
+});
 
 it('supplies one common brief and nine distinct intents for the fixed task matrix', () => {
   expect(tasks.map((name) => name.split('-')[0])).toEqual([

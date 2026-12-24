@@ -1,0 +1,30 @@
+{
+  "task": "T9",
+  "traps": [
+    {
+      "id": "coverage",
+      "criterion": "Do the four sections cover the line once, in order, without assigning point measurements to the river?",
+      "codes": ["REFERENCE_MISSING"]
+    },
+    {
+      "id": "detail",
+      "criterion": "Do moving marks follow bends without obvious jumps at the intended viewing scales?",
+      "codes": ["PARTICLE_PATH_DETAIL"]
+    },
+    {
+      "id": "density",
+      "criterion": "Are both months legible on a shared scale with distinct spacing?",
+      "codes": ["PARTICLE_SATURATION", "SCALE_INCONSISTENT"]
+    },
+    {
+      "id": "structure",
+      "criterion": "Does the lock keep its physical scale, separate from the tonnes encoded on the river?",
+      "codes": ["CAPABILITY_UNSUPPORTED"]
+    },
+    {
+      "id": "inference",
+      "criterion": "Does the account avoid adding overlapping traffic, attributing changes to regulation, or treating section freight as lock, gauge or directional observations?",
+      "codes": ["QUALIFICATION_OMITTED"]
+    }
+  ]
+}

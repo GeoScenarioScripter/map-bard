@@ -1,0 +1,13 @@
+{
+  "OBJECTID": 5756,
+  "country": "England",
+  "wardcode": "E05011151",
+  "wardname": "Ladywood",
+  "designated": "Urban",
+  "status": "Completed",
+  "survyear": 2019,
+  "percancov": 14.6,
+  "standerr": 1.58,
+  "numpts": 499,
+  "warea": 3683955.206
+}

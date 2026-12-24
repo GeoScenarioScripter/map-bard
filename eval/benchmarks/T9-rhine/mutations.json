@@ -1,0 +1,11 @@
+{
+  "task": "T9",
+  "kind": "synthetic-revision",
+  "file": "data/2017-09.geojson",
+  "featureId": "reach-532",
+  "attribute": "tonnes_per_day",
+  "before": 412023.3333333333,
+  "after": 442023.3333333333,
+  "claimId": "reach-532-change",
+  "revisedValue": 9360
+}

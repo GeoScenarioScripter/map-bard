@@ -1,0 +1,13 @@
+{
+  "OBJECTID": 6025,
+  "country": "England",
+  "wardcode": "E05011453",
+  "wardname": "Monument",
+  "designated": "Urban",
+  "status": "Completed",
+  "survyear": 2020,
+  "percancov": 11.3,
+  "standerr": 1.58,
+  "numpts": 400,
+  "warea": 2904792.318
+}

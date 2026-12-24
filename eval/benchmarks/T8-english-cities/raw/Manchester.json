@@ -1,0 +1,13 @@
+{
+  "OBJECTID": 5940,
+  "country": "England",
+  "wardcode": "E05011361",
+  "wardname": "Deansgate",
+  "designated": "Urban",
+  "status": "Completed",
+  "survyear": 0,
+  "percancov": 2.67,
+  "standerr": 0.94,
+  "numpts": 300,
+  "warea": 1983654.212
+}

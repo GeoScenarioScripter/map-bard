@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "meiderich",
+      "properties": {
+        "length_m": 190.0,
+        "width_m": 12.0,
+        "lift_m": 4.53
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.77562,
+          51.4511
+        ]
+      }
+    }
+  ]
+}

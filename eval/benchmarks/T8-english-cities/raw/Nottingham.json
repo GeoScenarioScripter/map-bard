@@ -1,0 +1,13 @@
+{
+  "OBJECTID": 1167,
+  "country": "England",
+  "wardcode": "E05001828",
+  "wardname": "Bridge",
+  "designated": "Urban",
+  "status": "Completed",
+  "survyear": 2022,
+  "percancov": 11,
+  "standerr": 1.4,
+  "numpts": 500,
+  "warea": 4528522.806
+}

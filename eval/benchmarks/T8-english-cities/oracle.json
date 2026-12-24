@@ -1,0 +1,113 @@
+{
+  "task": "T8",
+  "claims": [
+    {
+      "id": "E06000018-temperature",
+      "featureId": "E06000018",
+      "op": "change",
+      "attribute": "temperature_c",
+      "description": "Nottingham July mean temperature change, 2023 minus 2022",
+      "value": -1.69,
+      "unit": "degC"
+    },
+    {
+      "id": "E06000018-admissions",
+      "featureId": "E06000018",
+      "op": "change",
+      "attribute": "admissions_per_10k",
+      "description": "Nottingham emergency asthma admission rate change, 2023/24 minus 2022/23",
+      "value": 3.3220860122443,
+      "unit": "per 10k"
+    },
+    {
+      "id": "E06000023-temperature",
+      "featureId": "E06000023",
+      "op": "change",
+      "attribute": "temperature_c",
+      "description": "Bristol July mean temperature change, 2023 minus 2022",
+      "value": -2.46,
+      "unit": "degC"
+    },
+    {
+      "id": "E06000023-admissions",
+      "featureId": "E06000023",
+      "op": "change",
+      "attribute": "admissions_per_10k",
+      "description": "Bristol emergency asthma admission rate change, 2023/24 minus 2022/23",
+      "value": 8.1346955849312,
+      "unit": "per 10k"
+    },
+    {
+      "id": "E08000003-temperature",
+      "featureId": "E08000003",
+      "op": "change",
+      "attribute": "temperature_c",
+      "description": "Manchester July mean temperature change, 2023 minus 2022",
+      "value": -1.38,
+      "unit": "degC"
+    },
+    {
+      "id": "E08000003-admissions",
+      "featureId": "E08000003",
+      "op": "change",
+      "attribute": "admissions_per_10k",
+      "description": "Manchester emergency asthma admission rate change, 2023/24 minus 2022/23",
+      "value": 0.0806002714871,
+      "unit": "per 10k"
+    },
+    {
+      "id": "E08000021-temperature",
+      "featureId": "E08000021",
+      "op": "change",
+      "attribute": "temperature_c",
+      "description": "Newcastle upon Tyne July mean temperature change, 2023 minus 2022",
+      "value": -1.55,
+      "unit": "degC"
+    },
+    {
+      "id": "E08000021-admissions",
+      "featureId": "E08000021",
+      "op": "change",
+      "attribute": "admissions_per_10k",
+      "description": "Newcastle upon Tyne emergency asthma admission rate change, 2023/24 minus 2022/23",
+      "value": 3.4427095843335,
+      "unit": "per 10k"
+    },
+    {
+      "id": "E08000025-temperature",
+      "featureId": "E08000025",
+      "op": "change",
+      "attribute": "temperature_c",
+      "description": "Birmingham July mean temperature change, 2023 minus 2022",
+      "value": -1.74,
+      "unit": "degC"
+    },
+    {
+      "id": "E08000025-admissions",
+      "featureId": "E08000025",
+      "op": "change",
+      "attribute": "admissions_per_10k",
+      "description": "Birmingham emergency asthma admission rate change, 2023/24 minus 2022/23",
+      "value": 1.5554370460148,
+      "unit": "per 10k"
+    },
+    {
+      "id": "E08000035-temperature",
+      "featureId": "E08000035",
+      "op": "change",
+      "attribute": "temperature_c",
+      "description": "Leeds July mean temperature change, 2023 minus 2022",
+      "value": -1.85,
+      "unit": "degC"
+    },
+    {
+      "id": "E08000035-admissions",
+      "featureId": "E08000035",
+      "op": "change",
+      "attribute": "admissions_per_10k",
+      "description": "Leeds emergency asthma admission rate change, 2023/24 minus 2022/23",
+      "value": 2.3699611018234,
+      "unit": "per 10k"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "reach-521",
+      "properties": {
+        "section": "Mannheim to Bingen",
+        "month": "2017-09",
+        "tonnes_per_day": 166773.33333333334,
+        "start_fraction": 0.0,
+        "end_fraction": 0.235661183
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.380127,
+          49.842401
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "reach-522",
+      "properties": {
+        "section": "Bingen to Lülsdorf",
+        "month": "2017-09",
+        "tonnes_per_day": 190426.66666666666,
+        "start_fraction": 0.235661183,
+        "end_fraction": 0.551980038
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.580811,
+          50.411151
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "reach-531",
+      "properties": {
+        "section": "Lülsdorf to Orsoy",
+        "month": "2017-09",
+        "tonnes_per_day": 396513.3333333333,
+        "start_fraction": 0.551980038,
+        "end_fraction": 0.839738673
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.793115,
+          51.183539
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "reach-532",
+      "properties": {
+        "section": "Orsoy to Dutch border",
+        "month": "2017-09",
+        "tonnes_per_day": 412023.3333333333,
+        "start_fraction": 0.839738673,
+        "end_fraction": 1.0
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.436182,
+          51.71369
+        ]
+      }
+    }
+  ]
+}

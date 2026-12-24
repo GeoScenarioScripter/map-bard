@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "timorion",
+      "properties": {
+        "glacier": "timorion",
+        "date": "2006-01-01",
+        "balance_mm": -960
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2818,
+          45.557899
+        ]
+      }
+    }
+  ]
+}

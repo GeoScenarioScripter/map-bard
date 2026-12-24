@@ -1,0 +1,1 @@
+Create an offline, interactive geographic story for general readers. Make comparisons legible on desktop and phone. Give quantitative claims a way to be checked, explain uncertainty and limitations, and credit the supplied sources. Use only the supplied evidence.

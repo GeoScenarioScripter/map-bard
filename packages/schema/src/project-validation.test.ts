@@ -8,6 +8,7 @@ import {
   validateProjectReferences,
 } from './project-validation.js';
 import type { JsonValue } from './project.js';
+import { DiagnosticSchema } from './diagnostics.js';
 
 function json(name: string): unknown {
   return JSON.parse(
@@ -169,11 +170,14 @@ describe('g1-r1 project contracts', () => {
     expect(other.ok).toBe(true);
     if (!other.ok) return;
     other.value.design.sharedScales[0]!.members[1]!.sourceId = 'period-a';
-    expect(validateProjectReferences(other.value, fullData()).diagnostics).toEqual(
+    const { diagnostics } = validateProjectReferences(other.value, fullData());
+    for (const diagnostic of diagnostics) DiagnosticSchema.parse(diagnostic);
+    expect(diagnostics).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           code: 'REFERENCE_MISSING',
           path: ['sharedScales', 0, 'members', 1, 'sourceId'],
+          ids: { sceneId: 'b', layerId: 'sites', sourceId: 'period-a', scaleId: 'period-color' },
         }),
       ]),
     );

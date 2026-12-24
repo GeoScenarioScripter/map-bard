@@ -1100,6 +1100,12 @@ export function validateProjectReferences(
     let firstUnit: string | undefined;
     let firstLevel: string | undefined;
     for (const [mi, member] of scale.members.entries()) {
+      const ids = {
+        sceneId: member.sceneId,
+        layerId: member.layerId,
+        sourceId: member.sourceId,
+        scaleId: scale.id,
+      };
       const scene = narrative.scenes.find((entry) => entry.id === member.sceneId);
       const layer = scene?.layers.find((entry) => entry.id === member.layerId);
       if (!layer || layer.dataSourceId !== member.sourceId) {
@@ -1110,7 +1116,7 @@ export function validateProjectReferences(
             ['sharedScales', sci, 'members', mi, 'sourceId'],
             'Comparison member source differs from scene layer source.',
             'Use the source bound to that scene layer.',
-            member,
+            ids,
           ),
         );
         continue;
@@ -1128,12 +1134,7 @@ export function validateProjectReferences(
             ['sharedScales', sci, 'members', mi, 'sourceId'],
             'Comparison member has no declared source attribute.',
             'Declare the layer attribute in its manifest resource.',
-            {
-              sceneId: member.sceneId,
-              layerId: member.layerId,
-              sourceId: member.sourceId,
-              scaleId: scale.id,
-            },
+            ids,
           ),
         );
         continue;

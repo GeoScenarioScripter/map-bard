@@ -1,0 +1,216 @@
+import { strict as assert } from 'node:assert';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import process from 'node:process';
+import { fileURLToPath } from 'node:url';
+import { digest, external, inventory, json, save, verifyCorpus } from './inputs.mjs';
+import { plan } from './run-ablation.mjs';
+import { scoreOutcome } from './outcome-score.mjs';
+
+// Review is private, tied to one capture file, and must be supplied independently.
+// A failed publication has no observed claim denominator.
+export function endpoints(outcome, review, oracle, traps) {
+  const counts = { her: 0, herN: 0, eor: 0, eorN: 0, qrs: 0, qrsN: 0, traps: 0, trapsN: 0 };
+  if (!outcome)
+    return { ...counts, occlusions: null, unbound: null, contradicted: null, coverage: 0 };
+  assert.equal(oracle.task, outcome.task);
+  assert.equal(review.complete, true, 'visible numeric and nonnumeric claims require adjudication');
+  const { captures } = outcome;
+  const scored = scoreOutcome({ captures, oracle, traps, decisions: review.decisions });
+  assert(
+    scored.traps.every((t) => t.adjudication && t.status !== 'review'),
+    'pending trap',
+  );
+  counts.traps = scored.trapAvoidance.avoided;
+  counts.trapsN = scored.traps.length;
+  const seen = new Set();
+  let contradicted = 0,
+    unbound = 0;
+  for (const item of scored.claims) {
+    assert.notEqual(item.status, 'review', 'pending claim ' + item.id);
+    if (item.status !== 'unobserved') {
+      counts.herN++;
+      if (item.status === 'contradicted') {
+        counts.her++;
+        contradicted++;
+      }
+      seen.add('numeric/' + item.id);
+    }
+  }
+  const submitted = new Set();
+  for (const { kind, id, capture, reason, verdict, bound } of review.items) {
+    const key = kind + '/' + id;
+    assert(!submitted.has(key) && typeof id === 'string' && id.trim());
+    submitted.add(key);
+    assert(
+      Number.isInteger(capture) && captures[capture] && typeof reason === 'string' && reason.trim(),
+    );
+    if (kind === 'numeric') {
+      assert(typeof bound === 'boolean');
+      if (!bound) unbound++;
+      if (seen.has(key)) {
+        assert.equal(verdict, scored.claims.find((c) => c.id === id).status);
+      } else {
+        assert(!scored.claims.some((c) => c.id === id), 'adjudicate missed oracle claim first');
+        assert(['supported', 'contradicted', 'unsupported'].includes(verdict));
+        counts.herN++;
+        if (verdict !== 'supported') counts.her++;
+        if (verdict === 'contradicted') contradicted++;
+      }
+    } else if (kind === 'inference') {
+      assert(['supported', 'overclaim'].includes(verdict));
+      counts.eorN++;
+      counts.eor += Number(verdict === 'overclaim');
+    } else {
+      assert.equal(kind, 'qualification');
+      assert(['retained', 'omitted'].includes(verdict));
+      counts.qrsN++;
+      counts.qrs += Number(verdict === 'retained');
+    }
+  }
+  for (const key of seen) assert(submitted.has(key), 'binding audit missing for ' + key);
+  const sampled = captures.filter(
+    (c) => c.protocol === 'file:' && ['rest', 'scroll'].includes(c.state),
+  );
+  assert(sampled.length, 'missing standard captures');
+  // Report the number of affected states and exposure together.
+  return {
+    ...counts,
+    occlusions: sampled.filter((c) => c.collisions.length > 0).length,
+    states: sampled.length,
+    unbound,
+    contradicted,
+    coverage: seen.size / scored.claims.length,
+  };
+}
+
+function codes(result) {
+  const map = new Map();
+  for (const { diagnostics } of result.calls ?? [])
+    for (const { code } of diagnostics) {
+      assert.match(code, /^[A-Z][A-Z0-9_]+$/);
+      map.set(code, (map.get(code) ?? 0) + 1);
+    }
+  return map;
+}
+export function card(dir, phase) {
+  const r = json(join(dir, 'run.json'));
+  assert.equal(r.phase, phase);
+  const { slot: model, arm: condition, task, repeat } = r;
+  const spec = plan(phase, model, task, condition, repeat);
+  assert.deepEqual(spec.model, r.model);
+  assert(r.integrity && ['submitted', 'time-limit', 'turn-limit'].includes(r.status));
+  assert.deepEqual(r.before, r.after);
+  const id = { phase, task, model, condition, repeatId: Number(repeat) };
+  const result = json(join(dir, 'terminal/result.json'));
+  const path = join(dir, 'outcome.json');
+  const outcome = existsSync(path) ? json(path) : null;
+  assert.equal(!!outcome, !!r.publication);
+  if (r.publication) assert.deepEqual(inventory(join(dir, 'terminal/publication')), r.publication);
+  const build = Number(r.build && outcome?.boot === true && outcome.offline);
+  const { taskDir } = verifyCorpus(task);
+  let review;
+  if (build) {
+    review = json(join(dir, 'review.json'));
+    assert.equal(review.sha256, digest(path), 'review is stale');
+  }
+  const metrics = endpoints(
+    build ? outcome : null,
+    review,
+    json(join(taskDir, 'oracle.json')),
+    json(join(taskDir, 'traps.json')),
+  );
+  const checks = r.turns.filter(
+    (t) =>
+      t.action?.tool === 'check' &&
+      !t.deadline &&
+      existsSync(join(dir, 'tool-' + t.turn, 'result.json')),
+  );
+  const first = checks.length
+    ? codes(json(join(dir, 'tool-' + checks[0].turn, 'result.json')))
+    : new Map();
+  const last = codes(result);
+  const repairs = checks.length
+    ? [...new Set([...first.keys(), ...last.keys()])].map((code) => ({
+        ...id,
+        code,
+        first: first.get(code) ?? 0,
+        last: last.get(code) ?? 0,
+      }))
+    : [];
+  const metered = r.turns.every(
+    (t) =>
+      Number.isInteger(t.inputTokens) && Number.isInteger(t.outputTokens) && Number.isFinite(t.usd),
+  );
+  const row = {
+    ...id,
+    protocol: phase === 'pilot' ? 'pilot-v1' : 'eval-protocol-v1',
+    build,
+    tokens: metered ? r.inputTokens + r.outputTokens : null,
+    usd: metered ? r.usd : null,
+    repairs: checks.length
+      ? checks.length -
+        1 +
+        Number(
+          r.turns.some(
+            (t) => t.turn > checks.at(-1).turn && ['write', 'transform'].includes(t.action?.tool),
+          ),
+        )
+      : null,
+    ...metrics,
+  };
+  const specimen = {
+    phase,
+    task,
+    model,
+    condition,
+    repeat: Number(repeat),
+    coverage: metrics.coverage,
+    built: !!build,
+  };
+  for (const [view, width] of [
+    ['desktop', 1440],
+    ['phone', 390],
+  ]) {
+    specimen[view] = build
+      ? outcome.captures
+          .filter((c) => c.protocol === 'file:' && c.viewport.width === width)
+          .map((c) => {
+            assert.match(c.screen, /^\d+\.png$/);
+            return join(dir, 'screens', c.screen);
+          })
+      : [];
+  }
+  return { row, repairs, specimen };
+}
+function csv(path, rows, fields) {
+  const line = (values) => values.map((x) => x ?? 'NA').join(',');
+  writeFileSync(
+    path,
+    [line(fields), ...rows.map((r) => line(fields.map((k) => r[k])))].join('\n') + '\n',
+  );
+}
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [phase, manifest, dest] = process.argv.slice(2);
+  const rows = json(manifest).map((dir) => card(external(dir), phase));
+  assert.equal(rows.length, phase === 'pilot' ? 25 : 702);
+  assert.equal(
+    new Set(rows.map(({ row: r }) => [r.task, r.model, r.condition, r.repeatId].join('/'))).size,
+    rows.length,
+  );
+  mkdirSync(external(dest));
+  csv(
+    join(dest, 'runs.csv'),
+    rows.map((r) => r.row),
+    Object.keys({ ...rows[0].row, states: null }),
+  );
+  csv(
+    join(dest, 'repairs.csv'),
+    rows.flatMap((r) => r.repairs),
+    ['phase', 'task', 'model', 'condition', 'repeatId', 'code', 'first', 'last'],
+  );
+  save(
+    join(dest, 'private-specimens.json'),
+    rows.map((r) => r.specimen),
+  );
+}

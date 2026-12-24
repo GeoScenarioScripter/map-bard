@@ -1,0 +1,153 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import process from 'node:process';
+import { pathToFileURL } from 'node:url';
+import { Buffer } from 'node:buffer';
+import { launchBrowser, FLAT_DEM } from '../../tests/browser.mjs';
+import { build as pack, pixels, select } from '../rubric/blind-pack.mjs';
+import { score } from '../analysis/score.mjs';
+import { sha256 } from './pages.mjs';
+import { assignments, build } from './build.mjs';
+
+test('Both task and presentation are balanced in every period and pair', () => {
+  const seq = assignments();
+  assert.equal(new Set(seq.map((rows) => rows.map((r) => r.condition).join())).size, 6);
+  for (let i = 0; i < 3; i++) {
+    for (const field of ['task', 'condition']) {
+      assert.equal(new Set(seq[i].map((r) => r[field])).size, 3);
+      for (const value of new Set(seq.flat().map((r) => r[field])))
+        assert.equal(seq.filter((s) => s[i][field] === value).length, 2);
+    }
+  }
+  for (const task of [1, 2, 8])
+    for (const condition of [1, 2, 3])
+      assert.equal(
+        seq.flat().filter((r) => r.task === task && r.condition === condition).length,
+        2,
+      );
+});
+
+function trial(path) {
+  const images = [path, path],
+    verified = images.map(() => sha256(FLAT_DEM));
+  return {
+    model: 'M1',
+    task: 'T1',
+    condition: 'C1',
+    phase: 'pilot',
+    repeat: 1,
+    coverage: 1,
+    desktop: images,
+    phone: images,
+    reviewed: { desktop: verified, phone: verified },
+  };
+}
+test('Median repeat, stratification, hidden key and verified raster', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pack-'));
+  const path = join(dir, 'private-C1-M1.png');
+  writeFileSync(path, Buffer.concat([FLAT_DEM, Buffer.from('metadata')]));
+  const rows = [];
+  for (let t = 1; t <= 9; t++)
+    for (let m = 1; m <= 6; m++)
+      for (let c = 1; c <= 4; c++)
+        for (let r = 1; r <= 3; r++)
+          rows.push({
+            ...trial(path),
+            phase: 'confirmatory',
+            task: 'T' + t,
+            condition: 'C' + c,
+            model: 'M' + m,
+            repeat: r,
+            coverage: [1, 0, 0.4][r - 1],
+          });
+  assert.ok(select(rows, 'confirmatory').every((r) => r.repeat === 3));
+  assert.throws(() => select(rows, 'pilot'));
+  assert.throws(() => select(rows.slice(1), 'confirmatory'));
+  assert.throws(() => pixels(Buffer.from('foo')));
+  assert.throws(() => pack([{ ...trial(path), reviewed: null }], join(dir, 'bad'), 'pilot'));
+  const root = join(dir, 'set');
+  pack(rows, root, 'confirmatory');
+  const key = JSON.parse(readFileSync(join(root, 'private.json')));
+  const entries = Object.entries(key);
+  assert.equal(entries.length, 216);
+  assert.equal(entries.filter(([, row]) => row.guess).length, 22);
+  assert.doesNotMatch(
+    readFileSync(join(root, 'review', 'index.html'), 'utf8'),
+    /private-|\bC1\b|\bM1\b|mapbard/i,
+  );
+  assert.deepEqual(readFileSync(join(root, 'review', entries[0][1].files[0].file)), FLAT_DEM);
+});
+
+test('Offline Playwright flows use frozen evidence and synthetic responses', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'reader-'));
+  const root = join(dir, 'set');
+  build(root, process.env.MAPBARD_RELEASE ?? 'out/m3/release-0.6.0');
+  const key = JSON.parse(readFileSync(join(root, 'private.json')));
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('request', (r) => {
+    if (/^https?:/.test(r.url())) errors.push(r.url());
+  });
+  async function submit() {
+    await page.locator('button[type=submit]').click();
+  }
+  async function download() {
+    const pending = page.waitForEvent('download');
+    await page.locator('.action').click();
+    return JSON.parse(readFileSync(await (await pending).path()));
+  }
+  const forms = [];
+  for (const folder of readdirSync(root).filter((s) => s !== 'private.json')) {
+    const items = Object.values(key).filter((k) => k.folder === folder);
+    await page.setViewportSize(
+      items[0].sequence <= 3 ? { width: 1440, height: 900 } : { width: 390, height: 844 },
+    );
+    await page.goto(pathToFileURL(join(root, folder, 'index.html')).href);
+    for (const row of items) {
+      const chip = page.locator('.mb-evidence-chip');
+      assert.equal(await chip.count(), row.condition === 'R3' ? 1 : 0);
+      assert.equal(Boolean(await page.locator('#note').textContent()), row.condition !== 'R1');
+      if (row.condition === 'R3') {
+        await chip.click();
+        assert.match(await page.locator('dialog').innerText(), /SHA-256/);
+        await page.keyboard.press('Escape');
+      }
+      assert.equal(
+        await page.evaluate(
+          () => globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth,
+        ),
+        true,
+      );
+      await page.fill('[name=amount]', String(row.expected));
+      await page.fill('[name=claim0]', '50');
+      await page.fill('[name=claim1]', '70');
+      await submit();
+      await page.selectOption('select', String(row.planted));
+      await submit();
+    }
+    forms.push(await download());
+  }
+  const scored = score(key, forms, 'reader');
+  assert.equal(scored.length, 18);
+  assert.ok(scored.every((s) => s.verification && s.detection && Math.abs(s.eci) === 20));
+  assert.throws(() => score(key, [...forms, forms[0]], 'reader'));
+  const path = join(dir, 'image.png');
+  writeFileSync(path, FLAT_DEM);
+  pack([trial(path)], join(dir, 'pack'), 'pilot');
+  await page.goto(pathToFileURL(join(dir, 'pack', 'review', 'index.html')).href);
+  for (const input of await page.locator('input').all()) await input.fill('9');
+  await submit();
+  const form = await download();
+  assert.equal(
+    score(JSON.parse(readFileSync(join(dir, 'pack', 'private.json'))), [form], 'expert')[0].total,
+    63,
+  );
+  assert.deepEqual(errors, []);
+});

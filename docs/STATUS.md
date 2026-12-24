@@ -1,7 +1,7 @@
 # MapBard — Status
 
 **Updated 2026-12-23. [M2 — Visual Engine](visual-engine.md) is complete.
-[M3 — Evidence-bound narration](experiment-readiness.md) is in progress.
+[M3 — Evidence-bound narration](experiment-readiness.md) has a [0.6.0 candidate](m3-eval/1.4A.md) on `codex/m3-product`. Reference timing remains open.
 [V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
@@ -216,6 +216,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Known issues
 
+- [M3 on Intel Arc at 60 Hz](m3-eval/1.4A.md#hardware-timing) measured a 16.9 ms blank p99 and 16.9–17.1 ms full scroll. Verify the 0.6.0 candidate on the 144 Hz RTX 4070 before release or timing claims. The [agent review](m2-scoring.md#m3-review--wave-14) also identifies two minor callout limitations.
+
 - [Wave 4.4 timing](m2-v4/4.4A.md#hardware-timing) passed at 144 Hz on an RTX 4070.
   Interaction p99 was 7.1 ms and full scroll p99 was 7.1–13.8 ms. A few
   intervals exceeded 50 ms. The [60 Hz laptop](m2-v4/4.2A.md#frame-timing)
@@ -309,6 +311,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
 
+- 2026-12-23 Integrated [Wave 1.4](m3-eval/1.4A.md). Build, lint, 640 Vitest cases, probe tests, browser checks, 200 Linux captures and installed 0.6.0 tarballs passed. Agent scores were 89 and 90 for both editions. Next, verify the canonical Linux references and all three OS jobs, then start corpus work with [144 Hz timing outstanding](m3-eval/decisions.md#wave-14).
 - 2026-12-23 Integrated [Wave 1.3](m3-eval/1.3A.md) through `f426675`. Build, lint, 640 Vitest cases, four probes, seven browser tests, four reader themes and 200 Linux captures passed. Next, Wave 1.4 acceptance.
 - 2026-12-23 Integrated [Wave 1.2](m3-eval/decisions.md#wave-12). Build, lint, package and integration tests, browser reruns and 244 Ubuntu references passed. Windows CI needs a fresh run. Next, Wave 1.3 from `bfaf65f`.
 - 2026-12-23 Integrated [Wave 1.1](m3-eval/1.1A.md). Build, lint, nine legacy compiles and 588 tests passed including a targeted browser rerun after isolating generated output. Next, Wave 1.2 from `b8ca64c`.

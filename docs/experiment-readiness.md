@@ -167,6 +167,8 @@ Every run executes in a **hermetic temp directory outside the repository** (netw
 
 ## Execution plan: stages → waves → sessions
 
+On 2026-12-23 the owner [approved carrying the 144 Hz measurement forward](m3-eval/decisions.md#wave-14). Continue stages in order with clearly labeled local results. Keep the original reference target and report it as unverified until measured.
+
 Follows MapBard’s standard [stages → waves → sessions](m2-v3.md#how-this-plan-is-organised-stages-waves-sessions) and [V4](m2-v4.md#execution-rules) workflow:
 
 - **Stages (1 → 4)** and **waves** within each stage run strictly in order. Lettered **sessions** within one wave (`‖`) have disjoint file ownership and run in parallel git worktrees from the lead’s verified base commit (`c808c07` for `1.1A`).
@@ -338,6 +340,8 @@ _Lead merge checkpoint:_ Merge `1.3A`, `1.3B`; run full build, tests, lint, and 
 ---
 
 ## As-built notes
+
+- 2026-12-23 · [Wave 1.4](m3-eval/1.4A.md) integrated through `726349f` followed by the two inspected Ubuntu phone references. The candidate passed installed 0.6.0 checks and scored 89 and 90 for each theme in delegated product review. The owner approved continuing stages with 144 Hz timing outstanding. The 60 Hz repeat did not pass.
 
 - 2026-12-23 · [Wave 1.1](m3-eval/1.1A.md) integrated. Wave 1.2 starts from `b8ca64c`. Build, lint, 577 Vitest cases, four probe tests and seven Chromium tests passed across the suite and targeted rerun. The lead updated the shared critic fixture and isolated generated local directories in the deck browser test. All nine existing projects compiled to 0.7.0 with the five [baseline findings](m3-eval/decisions.md).
 - 2026-12-23 · Wave 1.2 merged [critic](m3-eval/1.2A.md), [core](m3-eval/1.2B.md), [reader](m3-eval/1.2C.md) and [review fixes](m3-eval/decisions.md#wave-12). Wave 1.3 starts from `bfaf65f`. The [Ubuntu visual matrix](https://github.com/GeoScenarioScripter/map-bard/actions/runs/51363089584) passed all nine projects on `d79c29a`. The later review fixes affect V3 evidence. Recheck on the final release candidate.

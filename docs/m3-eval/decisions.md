@@ -1,5 +1,12 @@
 # Experiment execution decisions
 
+## Wave 1.4
+
+- The product checkpoint uses two independent agent assessments as delegated. Each edition clears 88 after a revision. [Record the ratings](../m2-scoring.md#m3-review--wave-14) separately from external raters, consent and reader data.
+- The two cancelled ARM runs never reached checkout. GitHub reported hosted runner capacity constraints. Use the [standard Intel macOS runner](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) with identical commands. Keep the existing Ubuntu image thresholds. The [two new phone references](1.4A.md#canonical-linux-references) reflect Ubuntu's installed fonts.
+- Retain the exact [tested package bytes](1.4A.md#frozen-consumer-inputs) locally. No registry release or main-branch merge is needed for a benchmark.
+- **Owner-approved hardware exception, 2026-12-23.** Carry the 144 Hz check forward and continue stages with local results clearly labeled. The [60 Hz control and story measurements](1.4A.md#hardware-timing) miss the threshold. The unavailable RTX 4070 repeat stays open. Keep the actual machine, display rate and blank control with each result. Make no reference performance claim until the specified repeat passes.
+
 ## Wave 1.2
 
 - An independent GIS and statistics agent reviewed the integrated code. The team reproduced and fixed three errors. Trend now uses elapsed days between valid measurements and retains missing periods as nulls. Normalized pairs must share their multiplier and operands. Text surrounding a binding cannot supply a different sign, digits or conflicting recognized unit. The review also caught missing normalization references, impossible dates, shifted long-series stations and leading decimal literals. See `d48dc54` and `05c77b5`. The exact slope calculation has a 2,048-observation guard. A larger input receives a budget diagnostic.

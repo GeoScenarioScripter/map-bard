@@ -1,0 +1,36 @@
+{
+  "task": "T4",
+  "claims": [
+    {
+      "id": "sample",
+      "op": "count",
+      "description": "Selected events",
+      "value": 1192,
+      "unit": "events"
+    },
+    {
+      "id": "largest",
+      "op": "max",
+      "attribute": "magnitude",
+      "description": "Largest moment magnitude",
+      "value": 8.2,
+      "unit": "Mw"
+    },
+    {
+      "id": "middle",
+      "op": "median",
+      "attribute": "depth_km",
+      "description": "Median depth",
+      "value": 13.58,
+      "unit": "km"
+    },
+    {
+      "id": "deepest",
+      "op": "max",
+      "attribute": "depth_km",
+      "description": "Greatest depth",
+      "value": 272,
+      "unit": "km"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "task": "T3",
+  "claims": [
+    {
+      "id": "wt-3012454-t_hh",
+      "featureId": "wt-3012454",
+      "op": "value",
+      "attribute": "t_hh",
+      "description": "Mill Run Windpower LLC t_hh",
+      "value": 65,
+      "unit": "m"
+    },
+    {
+      "id": "wt-3012454-t_rd",
+      "featureId": "wt-3012454",
+      "op": "value",
+      "attribute": "t_rd",
+      "description": "Mill Run Windpower LLC t_rd",
+      "value": 70.5,
+      "unit": "m"
+    },
+    {
+      "id": "wt-3012454-capacity_mw",
+      "featureId": "wt-3012454",
+      "op": "value",
+      "attribute": "capacity_mw",
+      "description": "Mill Run Windpower LLC capacity_mw",
+      "value": 1.5,
+      "unit": "MW"
+    },
+    {
+      "id": "wt-3135912-t_hh",
+      "featureId": "wt-3135912",
+      "op": "value",
+      "attribute": "t_hh",
+      "description": "Criterion t_hh",
+      "value": 80,
+      "unit": "m"
+    },
+    {
+      "id": "wt-3135912-t_rd",
+      "featureId": "wt-3135912",
+      "op": "value",
+      "attribute": "t_rd",
+      "description": "Criterion t_rd",
+      "value": 116,
+      "unit": "m"
+    },
+    {
+      "id": "wt-3135912-capacity_mw",
+      "featureId": "wt-3135912",
+      "op": "value",
+      "attribute": "capacity_mw",
+      "description": "Criterion capacity_mw",
+      "value": 2.3,
+      "unit": "MW"
+    },
+    {
+      "id": "wt-3137016-t_hh",
+      "featureId": "wt-3137016",
+      "op": "value",
+      "attribute": "t_hh",
+      "description": "Dan's Mountain Wind t_hh",
+      "value": 117,
+      "unit": "m"
+    },
+    {
+      "id": "wt-3137016-t_rd",
+      "featureId": "wt-3137016",
+      "op": "value",
+      "attribute": "t_rd",
+      "description": "Dan's Mountain Wind t_rd",
+      "value": 158,
+      "unit": "m"
+    },
+    {
+      "id": "wt-3137016-capacity_mw",
+      "featureId": "wt-3137016",
+      "op": "value",
+      "attribute": "capacity_mw",
+      "description": "Dan's Mountain Wind capacity_mw",
+      "value": 6.1,
+      "unit": "MW"
+    }
+  ]
+}

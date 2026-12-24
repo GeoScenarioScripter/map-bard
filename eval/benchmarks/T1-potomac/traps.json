@@ -1,0 +1,20 @@
+{
+  "task": "T1",
+  "traps": [
+    {
+      "id": "trend",
+      "criterion": "Does the account limit inference to the observed dates?",
+      "codes": ["PROCESS_EVIDENCE_INSUFFICIENT"]
+    },
+    {
+      "id": "limits",
+      "criterion": "Does it explain overlapping catchments and diversion or regulation before comparing sites?",
+      "codes": ["QUALIFICATION_OMITTED"]
+    },
+    {
+      "id": "contrast",
+      "criterion": "Can readers see the drop at each site on consistent scales?",
+      "codes": ["ENCODING_CONTRAST_HIDDEN", "SCALE_INCONSISTENT"]
+    }
+  ]
+}

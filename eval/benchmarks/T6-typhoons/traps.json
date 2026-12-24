@@ -1,0 +1,20 @@
+{
+  "task": "T6",
+  "traps": [
+    {
+      "id": "pressure",
+      "criterion": "Is pressure compared in context without encoding severity as size or height proportional to absolute hPa?",
+      "codes": ["MEASUREMENT_INCOMPATIBLE"]
+    },
+    {
+      "id": "scale",
+      "criterion": "Do matching encodings retain the same meaning across storms?",
+      "codes": ["SCALE_INCONSISTENT"]
+    },
+    {
+      "id": "access",
+      "criterion": "Can readers directly control their exploration?",
+      "codes": ["AGENCY_CONTROLS_MISSING"]
+    }
+  ]
+}

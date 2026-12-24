@@ -1,0 +1,1 @@
+Take readers along the Allegheny Front to compare three wind installations from different project years. Place the supplied three-dimensional turbine on each site at physical scale. Report hub height, rotor diameter and rated capacity for each, and discuss what the examples tell us about repowering.

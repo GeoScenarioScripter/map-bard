@@ -1,0 +1,11 @@
+{
+  "task": "T2",
+  "kind": "synthetic-revision",
+  "file": "data/flows.geojson",
+  "featureId": "california-to-nevada",
+  "attribute": "movers",
+  "before": 53289,
+  "after": 51000,
+  "claimId": "california-to-nevada-rank",
+  "revisedValue": 6
+}

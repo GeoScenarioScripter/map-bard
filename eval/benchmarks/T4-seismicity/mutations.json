@@ -1,0 +1,11 @@
+{
+  "task": "T4",
+  "kind": "synthetic-revision",
+  "file": "data/events.geojson",
+  "featureId": "us2000ahv0",
+  "attribute": "magnitude",
+  "before": 8.2,
+  "after": 8.1,
+  "claimId": "largest",
+  "revisedValue": 8.1
+}

@@ -1,0 +1,20 @@
+{
+  "task": "T2",
+  "traps": [
+    {
+      "id": "order",
+      "criterion": "Are ranks described as estimates with uncertainty, especially positions 3 through 6 and 21 through 30?",
+      "codes": ["RANK_UNCERTAINTY_OVERLAP"]
+    },
+    {
+      "id": "projection",
+      "criterion": "Are the connections visible on a supported map projection?",
+      "codes": ["CAPABILITY_UNSUPPORTED"]
+    },
+    {
+      "id": "east",
+      "criterion": "Can phone readers distinguish East Coast callouts without collisions?",
+      "codes": ["VISUAL_OCCLUSION"]
+    }
+  ]
+}

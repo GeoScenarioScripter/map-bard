@@ -1,0 +1,1 @@
+Where are earthquakes concentrated across the Americas in this catalog? Compare a flat hexagonal map and a raised view of the same cells. Report the sample size, largest magnitude, median depth and greatest depth, and help readers compare different latitudes.

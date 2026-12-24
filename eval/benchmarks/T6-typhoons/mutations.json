@@ -1,0 +1,11 @@
+{
+  "task": "T6",
+  "kind": "synthetic-revision",
+  "file": "data/fixes.geojson",
+  "featureId": "2024233N15148-20240827120000",
+  "attribute": "pressure_hpa",
+  "before": 935,
+  "after": 932,
+  "claimId": "SHANSHAN-min",
+  "revisedValue": 932
+}

@@ -1,0 +1,11 @@
+{
+  "task": "T1",
+  "kind": "synthetic-revision",
+  "file": "data/2025.geojson",
+  "featureId": "USGS-01638500",
+  "attribute": "daily_mean_discharge",
+  "before": 2020,
+  "after": 2260,
+  "claimId": "USGS-01638500-change",
+  "revisedValue": -21340
+}

@@ -1,0 +1,11 @@
+{
+  "task": "T3",
+  "kind": "synthetic-revision",
+  "file": "data/turbines.geojson",
+  "featureId": "wt-3137016",
+  "attribute": "t_rd",
+  "before": 158,
+  "after": 162,
+  "claimId": "wt-3137016-t_rd",
+  "revisedValue": 162
+}

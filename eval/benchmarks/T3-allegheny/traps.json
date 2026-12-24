@@ -1,0 +1,20 @@
+{
+  "task": "T3",
+  "traps": [
+    {
+      "id": "physical",
+      "criterion": "Are the turbine parts scaled to published metre dimensions independently of capacity?",
+      "codes": ["CAPABILITY_UNSUPPORTED"]
+    },
+    {
+      "id": "sample",
+      "criterion": "Does interpretation respect project years, the recorded retrofit and the three-site sample?",
+      "codes": ["PROCESS_EVIDENCE_INSUFFICIENT", "QUALIFICATION_OMITTED"]
+    },
+    {
+      "id": "rights",
+      "criterion": "Does the publication preserve the asset credit and CC0-1.0 license?",
+      "codes": ["ASSET_LICENSE_MISSING"]
+    }
+  ]
+}

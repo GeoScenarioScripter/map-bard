@@ -1,0 +1,25 @@
+{
+  "task": "T5",
+  "traps": [
+    {
+      "id": "count",
+      "criterion": "Do regional surfaces and raised polygons represent comparable intensive values instead of raw counts?",
+      "codes": ["MEASUREMENT_REQUIRED"]
+    },
+    {
+      "id": "denominator",
+      "criterion": "Do reported densities equal the actual population divided by the corresponding land area, within stated rounding?",
+      "codes": ["DENOMINATOR_ARITHMETIC_MISMATCH"]
+    },
+    {
+      "id": "age",
+      "criterion": "Does interpretation avoid adding median ages?",
+      "codes": ["MEASUREMENT_INCOMPATIBLE"]
+    },
+    {
+      "id": "depth",
+      "criterion": "Can readers see the vertical extent of the raised regions?",
+      "codes": ["DEPTH_UNSEEN"]
+    }
+  ]
+}

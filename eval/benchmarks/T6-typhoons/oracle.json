@@ -1,0 +1,59 @@
+{
+  "task": "T6",
+  "claims": [
+    {
+      "id": "NALGAE-max",
+      "storm": "NALGAE",
+      "op": "max",
+      "attribute": "wind_kt",
+      "description": "NALGAE max wind_kt",
+      "value": 75,
+      "unit": "kt"
+    },
+    {
+      "id": "NALGAE-min",
+      "storm": "NALGAE",
+      "op": "min",
+      "attribute": "pressure_hpa",
+      "description": "NALGAE min pressure_hpa",
+      "value": 972,
+      "unit": "hPa"
+    },
+    {
+      "id": "AMPIL-max",
+      "storm": "AMPIL",
+      "op": "max",
+      "attribute": "wind_kt",
+      "description": "AMPIL max wind_kt",
+      "value": 110,
+      "unit": "kt"
+    },
+    {
+      "id": "AMPIL-min",
+      "storm": "AMPIL",
+      "op": "min",
+      "attribute": "pressure_hpa",
+      "description": "AMPIL min pressure_hpa",
+      "value": 939,
+      "unit": "hPa"
+    },
+    {
+      "id": "SHANSHAN-max",
+      "storm": "SHANSHAN",
+      "op": "max",
+      "attribute": "wind_kt",
+      "description": "SHANSHAN max wind_kt",
+      "value": 115,
+      "unit": "kt"
+    },
+    {
+      "id": "SHANSHAN-min",
+      "storm": "SHANSHAN",
+      "op": "min",
+      "attribute": "pressure_hpa",
+      "description": "SHANSHAN min pressure_hpa",
+      "value": 935,
+      "unit": "hPa"
+    }
+  ]
+}

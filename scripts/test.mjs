@@ -24,9 +24,12 @@ const steps = [
       'tests/m3-compatibility.test.mjs',
       'tests/m3-publication.test.mjs',
       'fixtures/m3-staleness/revisions.test.mjs',
-      // Agent worktrees under .claude/ hold their own copies of these tests.
+      'eval/benchmarks.test.mjs',
+      // Worktrees and generated copies must not run as additional integration suites.
       '--exclude',
       '**/.claude/**',
+      '--exclude',
+      '**/out/**',
     ],
   ],
   [process.execPath, ['--test', 'scripts/three-probe.test.mjs', 'scripts/v4-probe.test.mjs']],

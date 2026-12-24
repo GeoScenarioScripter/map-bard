@@ -1,6 +1,8 @@
 # AGENTS.md — MapBard
 
-Repository instructions for coding agents. Updated 2026-10-21.
+Repository instructions for coding agents. Updated 2026-12-23.
+
+Use English for all user-facing messages, including progress updates and handoffs.
 
 ## Read first
 

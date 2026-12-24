@@ -1,0 +1,28 @@
+{
+  "phase": "capacity-only",
+  "model": {
+    "id": "gpt-6.1-terra",
+    "provider": "codex",
+    "tier": "pilot",
+    "cli": "codex-cli 0.160.1",
+    "effort": "low"
+  },
+  "contextBytes": 98304,
+  "referencesDigest": "653684ae10acf95661dbf05df74bccdb3eb2b805512cbb4e8343cd824935afe3",
+  "authorMs": 162047,
+  "status": "submitted",
+  "build": true,
+  "attempts": 11,
+  "unmetered": 0,
+  "reportedInput": 194681,
+  "cachedInput": 137984,
+  "uncachedInput": 56697,
+  "reportedOutput": 1186,
+  "truncatedRequests": 0,
+  "usd": null,
+  "boot": true,
+  "offline": true,
+  "frames": 35,
+  "recordSha256": "0f5745ab434ffccfe1ca50d1d15169affae254693e917ce314135c03f3996878",
+  "browserSha256": "7bd1a30e3c6adfea9e5561bff09304552b0a279dabc3e2fe7ba4be0a1a9c264d"
+}

@@ -2,7 +2,7 @@ import { readFileSync, createReadStream } from 'node:fs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import process from 'node:process';
-import { Buffer } from 'node:buffer';
+import { windowMessages } from './window.mjs';
 import { request } from 'node:http';
 import { URL } from 'node:url';
 import { delegated } from './delegated.mjs';
@@ -13,16 +13,7 @@ export function resolveModel(slot) {
   return globalThis.structuredClone(slots[slot]);
 }
 
-// Keep the instructions and task, then the latest complete action/result pairs.
-// Apply the same conservative UTF-8 budget across tokenizers.
-export function windowMessages(messages) {
-  assert(messages[0]?.role === 'system' && messages[1]?.role === 'user');
-  const kept = messages.slice();
-  const size = () => kept.reduce((sum, m) => sum + Buffer.byteLength(m.content) + 64, 0);
-  while (size() > 27000 && kept.length >= 4) kept.splice(2, 2);
-  assert(size() <= 27000, 'initial prompt exceeds context budget');
-  return { kept, truncatedPairs: (messages.length - kept.length) / 2 };
-}
+export { windowMessages };
 
 const local = 'http://127.0.0.1:18931';
 const schema = {

@@ -1,0 +1,13 @@
+{
+  "matrixSha256": "a4d9ebf790716ebb49b828b42d786fb38ca864aa7d25c3ff3522ad288470dbee",
+  "referencesDigest": "653684ae10acf95661dbf05df74bccdb3eb2b805512cbb4e8343cd824935afe3",
+  "completed": 25,
+  "observedInput": 11000474,
+  "cachedInput": 7296473,
+  "observedOutput": 60420,
+  "unmetered": 0,
+  "additionalBytes": 13119225,
+  "revisedTruncations": 0,
+  "inputAtFourBytesPerAddedToken": 14280281,
+  "inputAtThreeBytesPerAddedToken": 15373549
+}

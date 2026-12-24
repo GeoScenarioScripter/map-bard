@@ -1,5 +1,5 @@
-// Supplemental T8-C1 inspection only. Run with MAPBARD_RUNTIME set as for the pilot.
-// node eval/results/replacement/linked-probe.mjs EXTERNAL_T8_C1 NEW_EXTERNAL_DIRECTORY
+// Supplemental T8 inspection only. Run with the same environment as for the pilot.
+// node eval/results/replacement/linked-probe.mjs EXTERNAL_CELL NEW_EXTERNAL_DIRECTORY
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -19,13 +19,16 @@ const rel = relative(pilot, join(realpathSync(dirname(out)), basename(out)));
 assert(isAbsolute(rel) || rel.startsWith('..' + sep));
 const record = join(root, 'run.json');
 const run = json(record);
-assert.deepEqual([run.phase, run.task, run.arm, run.image], ['pilot', 'T8', 'C1', image]);
+assert.deepEqual([run.phase, run.task, run.image], ['pilot', 'T8', image]);
 assert.match(run.slot, /^P[56]$/);
+const comparison = run.slot === 'P6' && run.arm === 'C4';
+assert(comparison || run.arm === 'C1');
 if (run.slot === 'P6') {
   const summary = summarize(pilot, process.env.MAPBARD_ARCHIVES);
   assert.equal(summary.cohort, 'pilot-v6');
   const cell = summary.rows.find((r) => r.task === run.task && r.arm === run.arm);
   assert.equal(digest(record), cell.recordSha256);
+  if (comparison) assert(!cell.fault && cell.build && cell.boot && cell.offline);
 }
 const published = join(root, 'terminal/publication');
 assert.deepEqual(inventory(published), run.publication);
@@ -42,7 +45,9 @@ assert.deepEqual(
     Object.entries(json(installed)).filter(([key]) => key.startsWith('playwright-core/')),
   ),
 );
-const script = fileURLToPath(new URL('./linked-browser.mjs', import.meta.url));
+const script = fileURLToPath(
+  new URL(comparison ? './linked-compare.mjs' : './linked-browser.mjs', import.meta.url),
+);
 const entry = '/opt/runtime/eval/linked-browser.mjs';
 const name = 'mapbard-' + randomUUID();
 const mount = (src, target) => [
@@ -106,7 +111,7 @@ for (const [index, frame] of result.frames.entries()) {
   delete frame.png;
 }
 save(join(out, 'supplement.json'), {
-  purpose: 'Supplemental T8-C1 linked interaction inspection only',
+  purpose: 'Supplemental T8-' + run.arm + ' linked interaction inspection only',
   image,
   runSha256: digest(record),
   scriptSha256: digest(script),

@@ -1,5 +1,28 @@
 # Experiment execution decisions
 
+## Wave 3.1
+
+- Both sessions started from `8d6341e`. The lead merged [3.1A](3.1A.md) at `b171be0` and [3.1B](3.1B.md) at `e88c861`. See the [amended scope](../experiment-readiness.md#scope-after-the-wave-31-methods-review). The engineering and methods reviews below are independent agent assessments. Neither measures human preferences, consent or scientific outcomes.
+- The engineering review found an imperative baseline disadvantage. Browsers could not fetch GLBs on file URLs. `ef169aa` supplies unchanged GLB bytes as base64 strings in every transformation and exports the MIT meshopt decoder already in the same three.js release. The first load test failed without it. The updated rehearsal parsed nonempty turbine and chamber meshes at actual 1440 and 390 CSS pixel widths. This checks decoding only. The C1 map rendered real gauge features through the local worker in both viewports. No remote assets were required. Align mobile emulation, drop the general CLI walkthrough, require clean derived-file replay and record control state changes separately from dispatched events.
+- The [recheck](3.1A.md) supported pilot fairness after those corrections and local inference preflight remains required. The new vendor inventory SHA-256 is `9543f76ea4ab17c22d2e86865c04384301d01213d855ab45d927a57bc4068b51`. The installed package inventory remains `3c7e529873f276d1fa3fb39a6be6527e12e1157feeb3278d9d0aedc19c58c0fb`. The original 0.6.0 archives were verified twice before the new offline installation. Keep [all three frozen invalid diagnostics](2.1C.md) in downstream tables.
+- The methods reviewer approved testing [P1](../../eval/harness/MODELS.md) separately from the proposed six confirmatory slots. Use a local 7B model within memory limits and a separate revision for every open checkpoint. The confirmatory hosts, rates, precision and actual served revisions remain to be verified. Never substitute unpinned models or treat the local API charge as the total cost of compute.
+- The reviewer identified a predictable discrepancy direction, unequal exposure to possible collisions, a USD cost comparison that mixed free and billed calls, and the risk of losing hypotheses when observations are missing. The study session crossed discrepancy side and sign, added the exposure offset and separated costs. `4848437` restricts inference to observed outcomes, keeps 17 mapping and measurement criteria separate from the 31 total, and preserves missing revision cells and the full 454-test family. Keep failed effects unavailable and halt for review after exporting the results. The paired sensitivity check indicates very low power for six task clusters.
+- The combined Windows run passed build, lint, 651 Vitest cases, four probe tests, seven browser tests, four evidence theme checks, 25 evaluation tests and four audit negatives. The revised offline Docker rehearsal passed all five arms. Synthetic expert metadata, all 36 Playwright reader periods, R formula and resampling checks passed. The new synthetic R run reproduced the [contrast digest and 28 unavailable tests](3.1B.md). No remote CI, human studies, provider calls, paid runs or freeze.
+
+### Solo measurements
+
+Chrome 159.0.8154.113 reported Intel Arc 140V, ANGLE D3D11 and 120 Hz. The [same procedure](1.4A.md#hardware-timing) ran alone. Local data is under `out/m3/timing-RZPMlI/data.json`. Blank and all 12 interaction p99 values were 8.5 ms, a net difference of 0.0 ms at recorded precision. Cold desktop and phone times to idle were 497.4 and 579.8 ms on foundation and 504 and 530 ms on comparison. All full scroll p99 values were within 16.7 ms, with one at the limit. Preserve the earlier 60 Hz failure and the outstanding RTX 4070 repeat.
+
+| Story                  | Desktop p99 ms | Phone p99 ms | Over 50 ms desktop / phone |
+| ---------------------- | -------------: | -----------: | -------------------------: |
+| Potomac                |            8.6 |          8.5 |                      1 / 0 |
+| Potomac Night          |           16.7 |         16.6 |                      0 / 0 |
+| Comparison             |            8.5 |          8.6 |                      1 / 0 |
+| Chapter                |            8.5 |          8.5 |                      0 / 0 |
+| Potomac Evidence       |            8.6 |         16.6 |                      0 / 1 |
+| Potomac Night Evidence |           16.6 |          8.8 |                      2 / 1 |
+| Evidence gallery       |            8.5 |          8.5 |                      0 / 0 |
+
 ## Wave 2.2
 
 - Two independent agent reviews passed after the [corpus corrections](2.2A.md#independent-agent-reviews). Preserve the notices and the limits on each source. Only the original schematic carries CC0 for the Rhine model. Stage author data with the common brief. The task-local acquisition directory stays private.

@@ -1,6 +1,6 @@
 # Experiment & Validation Readiness — M3 Product & SCI Q1 Paper Plan
 
-Planned 2026-12-21. Updated 2026-12-23 for the post-M2 **`0.5.0` baseline** (`c808c07`) and the [M3 handoff](m2-v4/4.4A.md#m3-handoff). **Stage 1 accepted with the hardware exception. [Stage 2 passed locally](m3-eval/2.2A.md). Stage 3 is next.** See [decisions](m3-eval/decisions.md), [as-built notes](#as-built-notes) and the [roadmap](ROADMAP.md).
+Planned 2026-12-21. Updated 2026-12-23 for the post-M2 **`0.5.0` baseline** (`c808c07`) and the [M3 handoff](m2-v4/4.4A.md#m3-handoff). **Stage 1 accepted with the hardware exception. [Stage 2 passed locally](m3-eval/2.2A.md). [Wave 3.1 passed locally](m3-eval/decisions.md#wave-31). Wave 3.2 is next.** See [decisions](m3-eval/decisions.md), [as-built notes](#as-built-notes) and the [roadmap](ROADMAP.md).
 
 Target bar: **deliver M3 (Evidence-Bound Narration, MapBard `0.6.0`) as a newsroom-grade product release while generating an empirical and theoretical package that exceeds SCI Q1 standards** (_IJGIS_, _IEEE TVCG_, _CaGIS_, _CEUS_, _IJDE_, _Nature Computational Science_).
 
@@ -353,6 +353,8 @@ The [source terms and scoring decisions](m3-eval/decisions.md#wave-21) apply to 
 ---
 
 ## As-built notes
+
+- 2026-12-23 · [Wave 3.1](m3-eval/decisions.md#wave-31) integrated the five-arm harness, external measurements and study tools. Two independent agent reviews supported a separate P1 pilot after local preflight. Preserve the [methods limits](#scope-after-the-wave-31-methods-review). No protocol freeze.
 
 - 2026-12-23 · [Wave 2.2](m3-eval/2.2A.md) froze the reviewed inputs at `6a68afb`. All 177 claims and 15 changed values across nine revisions passed independent checks. The two delegated agent reviews passed after credit, prompt and loss-magnitude corrections. Use [the staging rules](m3-eval/2.2A.md#stage-3-input-rules) in Wave 3.1. Keep the 144 Hz reference check open.
 

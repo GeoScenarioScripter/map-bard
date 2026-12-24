@@ -1,7 +1,7 @@
 # MapBard — Status
 
 **Updated 2026-12-23. [M2 — Visual Engine](visual-engine.md) is complete.
-[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. Next is Wave 3.1.
+[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. Next is the separate pilot.
 [V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
@@ -52,6 +52,8 @@ Version 0.3.0 is an intermediate local step.** [M1](m1-cli.md) is complete. The 
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
+
+- [Isolated authoring and evaluation](m3-eval/3.1A.md), [blind review, offline reader instruments and synthetic analysis](m3-eval/3.1B.md) have passed local rehearsals. No confirmatory data or protocol tag yet.
 
 - The [Stage 2 benchmark](m3-eval/decisions.md#wave-21) covers nine tasks with hidden scoring and revisions, plus 120 paired defects covering all 44 diagnostic codes.
 
@@ -311,6 +313,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   beyond M1 on 2026-10-21. The direct CLI trial passed.
 
 ## Log
+
+- 2026-12-23 Integrated [Wave 3.1](m3-eval/decisions.md#wave-31) through `4848437`. Build, lint, 651 Vitest cases, browser checks, 25 evaluation tests, offline Docker and synthetic R rehearsals and 120 Hz probes passed. Next, local P1 preflight and the 25-cell pilot.
 
 - 2026-12-23 Integrated [Wave 2.2](m3-eval/2.2A.md) from `6a68afb`. Independent agent reviews, 125 manifest entries, 177 claims, nine revisions, four negative tests, 651 Vitest cases, browser checks, lint and strict source validation passed. Next, Wave 3.1 with the frozen archives.
 

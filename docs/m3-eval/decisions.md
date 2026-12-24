@@ -1,5 +1,11 @@
 # Experiment execution decisions
 
+## Wave 2.2
+
+- Two independent agent reviews passed after the [corpus corrections](2.2A.md#independent-agent-reviews). Preserve the notices and the limits on each source. Only the original schematic carries CC0 for the Rhine model. Stage author data with the common brief. The task-local acquisition directory stays private.
+- Keep the same permissions for reproducible data preparation in every arm. Explicitly distinguish estimated mover intervals from ranks, annual loss magnitudes from signed balances and section freight from gauge counts. The [audit](2.2A.md#freeze) supplies revised values for all 15 affected claims.
+- Carry forward the owner's hardware exception. The [local 120 Hz measurements](#local-timing) apply to the same renderer and CLI. The audit changed corpus and test files only. Preserve the 60 Hz and 120 Hz records separately and keep the reference repeat open.
+
 ## Wave 2.1
 
 ### Integration

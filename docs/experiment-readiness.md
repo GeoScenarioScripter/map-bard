@@ -1,6 +1,6 @@
 # Experiment & Validation Readiness — M3 Product & SCI Q1 Paper Plan
 
-Planned 2026-12-21. Updated 2026-12-23 for the post-M2 **`0.5.0` baseline** (`c808c07`) and the [M3 handoff](m2-v4/4.4A.md#m3-handoff). Status: **Stage 1 accepted with the hardware exception. Stage 2 in progress (see [decisions](m3-eval/decisions.md) and [as-built notes](#as-built-notes)).** Part of the [roadmap](ROADMAP.md) product and research threads.
+Planned 2026-12-21. Updated 2026-12-23 for the post-M2 **`0.5.0` baseline** (`c808c07`) and the [M3 handoff](m2-v4/4.4A.md#m3-handoff). **Stage 1 accepted with the hardware exception. [Stage 2 passed locally](m3-eval/2.2A.md). Stage 3 is next.** See [decisions](m3-eval/decisions.md), [as-built notes](#as-built-notes) and the [roadmap](ROADMAP.md).
 
 Target bar: **deliver M3 (Evidence-Bound Narration, MapBard `0.6.0`) as a newsroom-grade product release while generating an empirical and theoretical package that exceeds SCI Q1 standards** (_IJGIS_, _IEEE TVCG_, _CaGIS_, _CEUS_, _IJDE_, _Nature Computational Science_).
 
@@ -342,6 +342,8 @@ The [source terms and scoring decisions](m3-eval/decisions.md#wave-21) apply to 
 ---
 
 ## As-built notes
+
+- 2026-12-23 · [Wave 2.2](m3-eval/2.2A.md) froze the reviewed inputs at `6a68afb`. All 177 claims and 15 changed values across nine revisions passed independent checks. The two delegated agent reviews passed after credit, prompt and loss-magnitude corrections. Use [the staging rules](m3-eval/2.2A.md#stage-3-input-rules) in Wave 3.1. Keep the 144 Hz reference check open.
 
 - 2026-12-23 · [Wave 2.1](m3-eval/decisions.md#wave-21) integrated nine tasks, 177 numeric claims, nine synthetic revisions and 120 mutants. The frozen release detected every reviewed code. Three diagnostic payloads were malformed. Keep the [full results and exploratory labels](m3-eval/2.1C.md) with Table 3. The source fix is separate. The corpus table reflects the [actual domains](m3-eval/2.1B.md) including section-level Rhine freight, sampled ward canopy and the glacier's two missing years.
 

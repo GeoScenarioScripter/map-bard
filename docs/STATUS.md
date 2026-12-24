@@ -1,7 +1,7 @@
 # MapBard — Status
 
 **Updated 2026-12-23. [M2 — Visual Engine](visual-engine.md) is complete.
-[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. Next is Stage 2.
+[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. Next is Wave 3.1.
 [V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
@@ -311,6 +311,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   beyond M1 on 2026-10-21. The direct CLI trial passed.
 
 ## Log
+
+- 2026-12-23 Integrated [Wave 2.2](m3-eval/2.2A.md) from `6a68afb`. Independent agent reviews, 125 manifest entries, 177 claims, nine revisions, four negative tests, 651 Vitest cases, browser checks, lint and strict source validation passed. Next, Wave 3.1 with the frozen archives.
 
 - 2026-12-23 Integrated [Wave 2.1](m3-eval/decisions.md#wave-21) through `edcea36`. Build, lint, 650 Vitest cases, browser and probe checks, frozen replay, strict source rerun and local 120 Hz timing passed. Next, Wave 2.2 corpus audit.
 

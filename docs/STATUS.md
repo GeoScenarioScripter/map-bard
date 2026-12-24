@@ -1,7 +1,7 @@
 # MapBard — Status
 
-**Updated 2026-12-23. [M2 — Visual Engine](visual-engine.md) is complete.
-[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. Next is the separate pilot.
+**Updated 2026-12-24. [M2 — Visual Engine](visual-engine.md) is complete.
+[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. [Wave 3.2](m3-eval/3.2A.md) completed the pilot with 0/25 usable publications. Stage 3 is open.
 [V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
@@ -220,6 +220,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Known issues
 
+- [P1 failed the pilot gate](m3-eval/3.2A.md). No author-requested checks, eligible number-lint observations or comparable maps. Thirteen interrupted replies lack usage. Keep the protocol unfrozen and Stage 4 on hold pending a separately qualified replacement pilot.
+
 - The [frozen 0.6.0 validator](m3-eval/2.1C.md) returned three malformed shared-scale diagnostics. Local fix `7676484` passed the strict rerun. The [120 Hz Intel Arc repeat](m3-eval/decisions.md#local-timing) passed locally. The 144 Hz RTX 4070 check remains outstanding.
 
 - [M3 on Intel Arc at 60 Hz](m3-eval/1.4A.md#hardware-timing) measured a 16.9 ms blank p99 and 16.9–17.1 ms full scroll. Verify the 0.6.0 candidate on the 144 Hz RTX 4070 before release or timing claims. The [agent review](m2-scoring.md#m3-review--wave-14) also identifies two minor callout limitations.
@@ -313,6 +315,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   beyond M1 on 2026-10-21. The direct CLI trial passed.
 
 ## Log
+
+- 2026-12-24 [Wave 3.2](m3-eval/3.2A.md) recorded 25 P1 runs, 0 usable builds and 13 incomplete usage records. Regression, metadata audit and 120 Hz repeat passed. Hold freeze and Stage 4. Next, qualify a separate pilot model.
 
 - 2026-12-23 Integrated [Wave 3.1](m3-eval/decisions.md#wave-31) through `4848437`. Build, lint, 651 Vitest cases, browser checks, 25 evaluation tests, offline Docker and synthetic R rehearsals and 120 Hz probes passed. Next, local P1 preflight and the 25-cell pilot.
 

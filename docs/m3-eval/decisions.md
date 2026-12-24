@@ -1,5 +1,10 @@
 # Experiment execution decisions
 
+## Wave 3.2
+
+- [Pilot gate failed](3.2A.md). Keep all 25 attempts, disclose T4/T5/T7/T8 exposure and separate P1 from future work. The independent methods agent verified the run and terminal hashes. The visual agent found no map in the 36 captured frames. These are technical reviews only. No participant or external expert result exists.
+- No immutable tag and no Stage 4. An unexercised linter has no measurable false-positive rate. The metadata check used twenty explicit missing-output placeholders. A recognizable partial shell against a missing page undermines blinding. Use [the replacement procedure](3.2A.md#replacement-pilot) with qualified compute and a new model identity.
+
 ## Wave 3.1
 
 - Both sessions started from `8d6341e`. The lead merged [3.1A](3.1A.md) at `b171be0` and [3.1B](3.1B.md) at `e88c861`. See the [amended scope](../experiment-readiness.md#scope-after-the-wave-31-methods-review). The engineering and methods reviews below are independent agent assessments. Neither measures human preferences, consent or scientific outcomes.

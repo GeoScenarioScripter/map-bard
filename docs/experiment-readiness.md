@@ -1,6 +1,6 @@
 # Experiment & Validation Readiness — M3 Product & SCI Q1 Paper Plan
 
-Planned 2026-12-21. Updated 2026-12-23 for the post-M2 **`0.5.0` baseline** (`c808c07`) and the [M3 handoff](m2-v4/4.4A.md#m3-handoff). **Stage 1 accepted with the hardware exception. [Stage 2 passed locally](m3-eval/2.2A.md). [Wave 3.1 passed locally](m3-eval/decisions.md#wave-31). Wave 3.2 is next.** See [decisions](m3-eval/decisions.md), [as-built notes](#as-built-notes) and the [roadmap](ROADMAP.md).
+Planned 2026-12-21. Updated 2026-12-23 for the post-M2 **`0.5.0` baseline** (`c808c07`) and the [M3 handoff](m2-v4/4.4A.md#m3-handoff). **Stage 1 accepted with the hardware exception. [Stage 2 passed locally](m3-eval/2.2A.md). [Wave 3.1 passed locally](m3-eval/decisions.md#wave-31). [Wave 3.2 ran and failed the pilot gate](m3-eval/3.2A.md). Stage 3 remains open.** See [decisions](m3-eval/decisions.md), [as-built notes](#as-built-notes) and the [roadmap](ROADMAP.md).
 
 Target bar: **deliver M3 (Evidence-Bound Narration, MapBard `0.6.0`) as a newsroom-grade product release while generating an empirical and theoretical package that exceeds SCI Q1 standards** (_IJGIS_, _IEEE TVCG_, _CaGIS_, _CEUS_, _IJDE_, _Nature Computational Science_).
 
@@ -283,6 +283,8 @@ The [source terms and scoring decisions](m3-eval/decisions.md#wave-21) apply to 
 
 #### Wave 3.2 — Pilot dry-run & pre-registration freeze (solo, Lead)
 
+**2026-12-24 hold.** Retain [the complete failed pilot](m3-eval/3.2A.md). The independent methods review declined freeze. Zero eligible publications leave the number-lint and blind-pack gates unmeasured. Follow the [replacement pilot criteria](m3-eval/3.2A.md#replacement-pilot) before any new attempt. No selective retries or pooling. Stage 4 remains gated.
+
 | Session  | Branch & Handoff                                  | Owns                                                                                                     | Deliverable                                                                                                                                                                                     |
 | -------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **3.2A** | `eval/3.2a-pilot-freeze` · `docs/m3-eval/3.2A.md` | `eval/results/pilot-v1/**` _(gitignored raw bundles; committed summary)_, `docs/experiment-readiness.md` | Execute 25-run pilot across all 5 arms, verify C1 fairness & multi-view extraction, confirm zero condition leakage, get owner approval on pinned `models.json`, and tag **`eval-protocol-v1`**. |
@@ -353,6 +355,8 @@ The [source terms and scoring decisions](m3-eval/decisions.md#wave-21) apply to 
 ---
 
 ## As-built notes
+
+- 2026-12-24 · [Wave 3.2](m3-eval/3.2A.md) recorded all 25 P1 attempts separately. All failed to publish. Keep T4, T5, T7 and T8 flagged as pilot-exposed. No freeze or Stage 4.
 
 - 2026-12-23 · [Wave 3.1](m3-eval/decisions.md#wave-31) integrated the five-arm harness, external measurements and study tools. Two independent agent reviews supported a separate P1 pilot after local preflight. Preserve the [methods limits](#scope-after-the-wave-31-methods-review). No protocol freeze.
 

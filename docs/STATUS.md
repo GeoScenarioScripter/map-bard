@@ -1,7 +1,7 @@
 # MapBard — Status
 
 **Updated 2026-12-23. [M2 — Visual Engine](visual-engine.md) is complete.
-[M3 — Evidence-bound narration](experiment-readiness.md) has a [0.6.0 candidate](m3-eval/1.4A.md) on `codex/m3-product`. Reference timing remains open.
+[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. Next is Stage 2.
 [V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
@@ -311,7 +311,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 Add one line per working session: date, what changed, the checks run, and the
 next step. Details belong in commit messages.
 
-- 2026-12-23 Integrated [Wave 1.4](m3-eval/1.4A.md). Build, lint, 640 Vitest cases, probe tests, browser checks, 200 Linux captures and installed 0.6.0 tarballs passed. Agent scores were 89 and 90 for both editions. Next, verify the canonical Linux references and all three OS jobs, then start corpus work with [144 Hz timing outstanding](m3-eval/decisions.md#wave-14).
+- 2026-12-23 Integrated [Wave 1.4](m3-eval/1.4A.md). Build, lint, 640 Vitest cases, probe tests, browser checks, 200 Linux captures, installed 0.6.0 tarballs and [all 13 CI jobs on `133eb11`](https://github.com/GeoScenarioScripter/map-bard/actions/runs/51485430930) passed. Agent scores were 89 and 90 for both editions. Next, Stage 2 Wave 2.1 with [144 Hz timing carried forward](m3-eval/decisions.md#wave-14).
 - 2026-12-23 Integrated [Wave 1.3](m3-eval/1.3A.md) through `f426675`. Build, lint, 640 Vitest cases, four probes, seven browser tests, four reader themes and 200 Linux captures passed. Next, Wave 1.4 acceptance.
 - 2026-12-23 Integrated [Wave 1.2](m3-eval/decisions.md#wave-12). Build, lint, package and integration tests, browser reruns and 244 Ubuntu references passed. Windows CI needs a fresh run. Next, Wave 1.3 from `bfaf65f`.
 - 2026-12-23 Integrated [Wave 1.1](m3-eval/1.1A.md). Build, lint, nine legacy compiles and 588 tests passed including a targeted browser rerun after isolating generated output. Next, Wave 1.2 from `b8ca64c`.

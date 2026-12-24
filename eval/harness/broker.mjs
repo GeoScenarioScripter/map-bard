@@ -31,12 +31,13 @@ export function kit(arm, dir, work) {
   if (level === 0) {
     cpSync(join(dir, 'vendor'), join(work, 'vendor'), { recursive: true });
     docs['guide.md'] =
-      'Write index.html and local JS/CSS. Include vendor/maplibre-gl.css and vendor/maplibre-gl.js (maplibregl 6.1), then vendor/maplibre-gl-worker.js and vendor/worker.js for file URLs. Optional vendor/deck.js (deck 9.4 including MapLibreOverlay), vendor/THREE.js (THREE 0.186.1 including GLTFLoader), vendor/inter.woff2, vendor/source-serif-4.woff2. Avoid fetch of local files on file URLs. Generate classic JS data with transform if needed. check runs console, DOM and screenshot smoke tests.';
+      'Write index.html with viewport width=device-width,initial-scale=1 and local JS/CSS. Include vendor/maplibre-gl.css and vendor/maplibre-gl.js (maplibregl 6.1), then vendor/maplibre-gl-worker.js and vendor/worker.js for file URLs. Optional vendor/deck.js (deck 9.4 including MapLibreOverlay), vendor/THREE.js (THREE 0.186.1 including GLTFLoader), vendor/inter.woff2, vendor/source-serif-4.woff2. Avoid fetch of local files on file URLs. Generate classic JS data with transform if needed. For a supplied GLB, embed its base64 in JS and pass the decoded ArrayBuffer to new THREE.GLTFLoader().setMeshoptDecoder(THREE.MeshoptDecoder).parse(...). check runs console, DOM and screenshot smoke tests.';
   } else {
     const base = join(dir, 'node_modules/mapbard/dist/skill');
     for (const local of readdirSync(base, { recursive: true })) {
       if (!local.endsWith('.md')) continue;
       const file = local.replaceAll('\\', '/');
+      if (file === 'SKILL.md') continue;
       if (level < 3 && ['cartography.md', 'data-honesty.md', 'techniques.md'].includes(file))
         continue;
       let text = read(join(base, file))
@@ -85,7 +86,7 @@ export function kit(arm, dir, work) {
       attribution: { label: 'Replace with real source' },
     });
     docs['guide.md'] =
-      'Write mapbard.json with formatVersion "0.3.0", id, title, intent, basemap and resources {data:[], media:[]}. Write story.json with formatVersion "0.3.0", scenes and sharedScales. Read resource.json for generic data resource syntax and skill/format.md for layers. Register raw/ or transformed paths explicitly. Only broker tools work. check locks and runs check --mode ' +
+      'Write mapbard.json with formatVersion "0.3.0", id, title, intent, basemap {"provider":"none"} and resources {data:[], media:[]}. Write story.json with formatVersion "0.3.0", scenes and sharedScales. Read resource.json for generic data resource syntax and skill/format.md for layers. Register raw/ or transformed paths explicitly. Only broker tools work. check locks and runs check --mode ' +
       modes[arm] +
       (level === 4 ? ' --visual' : '') +
       '. ' +
@@ -101,7 +102,7 @@ export function instructions(work, docs) {
     {
       role: 'system',
       content:
-        'Create the requested offline story in at most 25 turns and 15 minutes. Each reply is exactly one JSON tool call. Use {"tool":"read","path":"...", "offset":0} for 5000 characters, {"tool":"write","path":"...","content":"..."} to replace one file, {"tool":"transform","content":"return {\'derived/data.json\': raw[\'source.geojson\']}"} for a JavaScript function body receiving raw (JSON files parsed by basename and text unchanged, binary excluded) returning a map of derived/ files to strings or JSON values. Successful transforms replay in order on updated inputs. Use {"tool":"check"} to inspect errors and {"tool":"finish"} to submit files on disk. No shell. Do not modify inputs or use the network. All paths relative to project. ' +
+        'Create the requested offline story in at most 25 turns and 15 minutes. Each reply is exactly one JSON tool call. Use {"tool":"read","path":"...", "offset":0} for 5000 characters, {"tool":"write","path":"...","content":"..."} to replace one file, {"tool":"transform","content":"return {\'derived/data.json\': raw[\'source.geojson\']}"} for a JavaScript function body receiving raw (JSON files parsed by basename and text unchanged, GLB files as base64 strings) returning a map of derived/ files to strings or JSON values. Successful transforms replay in order on updated inputs. Use {"tool":"check"} to inspect errors and {"tool":"finish"} to submit files on disk. No shell. Do not modify inputs or use the network. All paths relative to project. ' +
         docs['guide.md'],
     },
     {

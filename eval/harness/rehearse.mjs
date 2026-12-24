@@ -22,7 +22,7 @@ edit(
     tool: 'write',
     path: 'index.html',
     content:
-      '<!doctype html><link rel="stylesheet" href="vendor/maplibre-gl.css"><div>Test</div>' +
+      '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="vendor/maplibre-gl.css"><div id="map" style="width:320px;height:300px"></div>' +
       [
         'vendor/maplibre-gl',
         'vendor/maplibre-gl-worker',
@@ -33,13 +33,59 @@ edit(
       ]
         .map((name) => '<script src="' + name + '.js"></script>')
         .join('') +
-      '<script>if(!deck.Deck||!deck.MapLibreOverlay||!THREE.GLTFLoader||!data.features.length||!maplibregl.Map)throw Error("Missing vendor")</script>',
+      `<script>if(!deck.Deck||!deck.MapLibreOverlay||!THREE.GLTFLoader||!data.features.length||!maplibregl.Map)throw Error("Missing vendor");
+      const map=new maplibregl.Map({container:'map',center:data.features[0].geometry.coordinates.slice(0,2),zoom:8,
+        style:{version:8,sources:{sites:{type:'geojson',data}},layers:[{id:'dots',type:'circle',source:'sites'}]}});
+      map.on('error',e=>{throw e.error});
+      map.once('idle',()=>{if(map.queryRenderedFeatures().length)document.body.append('Sites rendered')});
+      </script>`,
   },
   docs,
 );
 const c1 = probe({ work, arm: 'C1', target: join(root, 'C1'), operation: 'build' });
 assert(c1.ok, JSON.stringify(c1));
+assert(
+  c1.observations.every(
+    (o) => o.dom.innerWidth === o.width && o.dom.text.includes('Sites rendered'),
+  ),
+  JSON.stringify(c1),
+);
 for (const [path, sha] of Object.entries(before)) assert.equal(digest(join(work, path)), sha);
+// Load the original meshes from a classic script under file://, without fetch.
+for (const task of ['T3', 'T9']) {
+  const site = join(root, task);
+  const hashes = stage(task, site);
+  const guide = kit('C1', dir, site);
+  const script =
+    "return {'derived/mesh.js':'window.mesh='+JSON.stringify(raw[Object.keys(raw).find(f=>f.endsWith('.glb'))])}";
+  assert(transform(site, script, 30000).ok);
+  edit(
+    site,
+    'C1',
+    {
+      tool: 'write',
+      path: 'index.html',
+      content: `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body>
+    <script src="vendor/THREE.js"></script><script src="derived/mesh.js"></script>
+    <script>
+      new THREE.GLTFLoader().setMeshoptDecoder(THREE.MeshoptDecoder).parse(Uint8Array.from(atob(mesh),x=>x.charCodeAt(0)).buffer,'',g=>{
+        g.scene.traverse(n=>{if(n.isMesh&&n.geometry.attributes.position.count>0)document.body.textContent='Loaded mesh'});
+      },e=>{throw e});
+    </script>`,
+    },
+    guide,
+  );
+  const result = probe({ work: site, arm: 'C1', target: join(root, task + '-check') });
+  assert(
+    result.ok &&
+      result.observations.every(
+        (o) => o.dom?.text === 'Loaded mesh' && o.dom.innerWidth === o.width,
+      ),
+    JSON.stringify(result),
+  );
+  for (const [path, sha] of Object.entries(hashes)) assert.equal(digest(join(site, path)), sha);
+  process.stdout.write(task + ' mesh loaded offline in both viewports\n');
+}
 const project = join(root, 'trusted');
 mkdirSync(project);
 save(join(project, 'mapbard.json'), {

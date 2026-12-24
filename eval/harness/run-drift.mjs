@@ -42,13 +42,20 @@ export async function drift(source, destination) {
   assert.deepEqual(inventory(join(source, 'final')), run.final);
   mkdirSync(root);
   const work = join(root, 'project');
-  cpSync(join(source, 'final'), work, { recursive: true });
-  const original = inventory(work);
+  const pristine = join(root, 'original');
+  const copyInputs = (dest) =>
+    cpSync(join(source, 'final'), dest, {
+      recursive: true,
+      filter: (path) => path !== join(source, 'final', 'derived'),
+    });
+  copyInputs(pristine);
+  copyInputs(work);
+  const original = run.final;
   for (const [path, hash] of Object.entries(run.before)) assert.equal(original[path], hash);
   // Reject nondeterministic or incomplete transformations before attributing drift.
   for (const body of run.transforms)
-    assert(transform(work, body, 30000).ok, 'failed original transform');
-  assert.deepEqual(inventory(work), original, 'original transforms do not reproduce');
+    assert(transform(pristine, body, 30000).ok, 'failed original transform');
+  assert.deepEqual(inventory(pristine), original, 'original transforms do not reproduce');
   revise(work, json(join(taskDir, 'mutations.json')));
   const report = {
     task,

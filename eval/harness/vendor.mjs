@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import process from 'node:process';
-import { external, inventory, json, repo, save, verifyRelease } from './inputs.mjs';
+import { external, inventory, json, read, repo, save, verifyRelease } from './inputs.mjs';
 
 const runtime = external(process.env.MAPBARD_RUNTIME);
 verifyRelease(runtime);
@@ -48,9 +48,18 @@ for (const [globalName, sources] of [
   const contents =
     sources.map((name) => 'export * from "' + name + '";').join('\n') +
     (globalName === 'THREE'
-      ? '\nexport {GLTFLoader} from "three/examples/jsm/loaders/GLTFLoader.js";'
+      ? '\nexport {GLTFLoader} from "three/examples/jsm/loaders/GLTFLoader.js"; export {MeshoptDecoder} from "three/examples/jsm/libs/meshopt_decoder.module.js";'
       : '');
   await build({
+    banner:
+      globalName === 'THREE'
+        ? {
+            js: read(join(deps, 'three/examples/jsm/libs/meshopt_decoder.module.js'))
+              .split('\n')
+              .slice(0, 2)
+              .join('\n'),
+          }
+        : undefined,
     stdin: { contents, resolveDir: resolve(deps, '..') },
     outfile: join(dest, globalName + '.js'),
     bundle: true,

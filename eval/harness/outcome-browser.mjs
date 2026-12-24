@@ -349,13 +349,35 @@ async function sample(browser, decoder, url, viewport, options, result) {
         if (seen.size >= 80) throw Error('Interaction cap exceeded');
         seen.add(key);
         try {
+          // Compare rendered state, excluding focus and pointer CSS. An event
+          // delivered to a dead control is not proof of a working interaction.
+          const state = (el) =>
+            JSON.stringify({
+              value: el.value,
+              pressed: el.getAttribute('aria-pressed'),
+              expanded: el.getAttribute('aria-expanded'),
+              now: el.getAttribute('aria-valuenow'),
+              open: el.closest('details')?.open,
+              dialogs: [...globalThis.document.querySelectorAll('dialog[open],[role=dialog]')]
+                .filter((d) => d.getClientRects().length)
+                .map((d) => d.innerText),
+            });
+          const before = await control.evaluate(state);
           if (meta.slider) await control.press('ArrowRight', { timeout: 1300 });
           else await control.click({ timeout: 1300 });
           await capture(meta.slider ? 'comparison' : meta.chart ? 'chart' : 'popover');
+          const after = await control
+            .evaluate(state, undefined, { timeout: 1300 })
+            .catch(() => null);
           if (meta.slider) await control.press('ArrowLeft', { timeout: 1300 });
           else if (meta.chart || meta.summary) await control.click({ timeout: 1300 });
           else await page.keyboard.press('Escape');
-          obs.interactions.push({ label: meta.label, ok: true });
+          obs.interactions.push({
+            label: meta.label,
+            ok: true,
+            capture: result.captures.length - 1,
+            stateChanged: after === null ? null : before !== after,
+          });
         } catch (error) {
           obs.interactions.push({ label: meta.label, ok: false, error: String(error) });
           await page.keyboard.press('Escape');

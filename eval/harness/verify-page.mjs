@@ -12,7 +12,12 @@ if (existsSync('index.html')) {
       [1440, 900],
       [390, 844],
     ]) {
-      const page = await browser.newPage({ viewport: { width, height } });
+      const page = await browser.newPage({
+        viewport: { width, height },
+        deviceScaleFactor: 1,
+        isMobile: width === 390,
+        hasTouch: width === 390,
+      });
       const errors = [],
         logs = [];
       page.on(
@@ -29,9 +34,10 @@ if (existsSync('index.html')) {
         screen = null;
       try {
         await page.goto(pathToFileURL(resolve('index.html')).href, { timeout: 10000 });
-        await page.waitForTimeout(1000);
+        await page.waitForTimeout(2500);
         dom = await page.evaluate(() => ({
           text: globalThis.document.body.innerText.slice(0, 1024),
+          innerWidth: globalThis.innerWidth,
           canvases: globalThis.document.querySelectorAll('canvas').length,
         }));
         screen = (await page.screenshot({ timeout: 5000 })).toString('base64');

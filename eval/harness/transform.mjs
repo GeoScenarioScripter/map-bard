@@ -3,7 +3,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import process from 'node:process';
 const raw = {};
 for (const file of readdirSync('.')) {
-  if (file.endsWith('.glb')) continue;
+  if (file.endsWith('.glb')) {
+    raw[file] = readFileSync(file, 'base64');
+    continue;
+  }
   const text = readFileSync(file, 'utf8');
   raw[file] = file.endsWith('json') ? JSON.parse(text) : text;
 }

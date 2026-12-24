@@ -156,6 +156,7 @@ test('Trusted synthetic C1 page: dual boot, offline, blocked egress, DOM collisi
     String.raw`<!doctype html><meta name="viewport" content="width=device-width"><p hidden>Largest magnitude 6.5</p><p>Sample <b>1,</b><b>192</b> <span>events</span></p>
  <svg width="250" height="40"><text y="20">Median depth 13.58 km</text></svg>
  <button aria-haspopup="dialog" onclick="document.querySelector('dialog').showModal()">Details</button>
+ <button aria-haspopup="dialog">Inactive</button>
  <dialog><p>Largest magnitude <span>8.</span><span>2</span></p></dialog>
  <div style="position:absolute;top:170px">Collision</div><div style="position:absolute;top:170px">Overlap</div>
  <canvas width="200" height="100" style="display:block;margin-top:150px"></canvas>
@@ -170,6 +171,10 @@ test('Trusted synthetic C1 page: dual boot, offline, blocked egress, DOM collisi
   });
   assert.equal(r.visits.length, 4);
   assert.ok(r.visits.every((x) => x.loaded && x.visible));
+  for (const v of r.visits.filter((x) => x.protocol === 'file:')) {
+    assert.equal(v.interactions.find((i) => i.label === 'Details').stateChanged, true);
+    assert.equal(v.interactions.find((i) => i.label === 'Inactive').stateChanged, false);
+  }
   assert.equal(r.offline, false);
   assert.equal(r.drift.largest, 'stale');
   assert.equal(status(r, 'sample'), 'supported');

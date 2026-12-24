@@ -320,6 +320,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Log
 
+- 2026-12-24 [Scenario review](m3-eval/scenario-selection.md) recommends T4 first and T4, T6 and T9 for paper figures. Checked three design studies in Chromium, the 125-file audit and four audit tests. Next, review the capture plan before a new pilot. Stage 3 remains open.
 - 2026-12-24 [Waves 3.3–3.4](m3-eval/3.4A.md) qualified P5, audited 25 cells and measured one separate Codex trial. Build, lint, full tests, 51 evaluation tests, corpus audit and Docker Playwright passed. Next, review the revised protocol and confirm access and budget before a new pilot.
 
 - 2026-12-24 [Wave 3.2](m3-eval/3.2A.md) recorded 25 P1 runs, 0 usable builds and 13 incomplete usage records. Regression, metadata audit and 120 Hz repeat passed. Hold freeze and Stage 4. Next, qualify a separate pilot model.

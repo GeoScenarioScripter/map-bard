@@ -191,22 +191,25 @@ export function card(dir, phase) {
         last: last.get(code) ?? 0,
       }))
     : [];
-  const metered = r.turns.every(
-    (t) =>
-      Number.isInteger(t.inputTokens) && Number.isInteger(t.outputTokens) && Number.isFinite(t.usd),
-  );
+  const metered =
+    r.turns.length > 0 &&
+    r.turns.every((t) => Number.isInteger(t.inputTokens) && Number.isInteger(t.outputTokens));
+  const priced = metered && r.turns.every((t) => Number.isFinite(t.usd));
   const row = {
     ...id,
-    protocol: phase === 'pilot' ? 'pilot-v1' : 'eval-protocol-v1',
+    protocol: phase === 'pilot' ? 'pilot-v' + model.slice(1) : 'eval-protocol-v1',
     build,
     tokens: metered ? r.inputTokens + r.outputTokens : null,
-    usd: metered ? r.usd : null,
+    usd: priced ? r.usd : null,
     repairs: checks.length
       ? checks.length -
         1 +
         Number(
           r.turns.some(
-            (t) => t.turn > checks.at(-1).turn && ['write', 'transform'].includes(t.action?.tool),
+            (t) =>
+              t.turn > checks.at(-1).turn &&
+              (!t.deadline || t.dispatchedMs !== undefined) &&
+              ['write', 'transform'].includes(t.action?.tool),
           ),
         )
       : null,
@@ -214,6 +217,7 @@ export function card(dir, phase) {
   };
   const specimen = {
     phase,
+    protocol: row.protocol,
     task,
     model,
     condition,
@@ -225,7 +229,7 @@ export function card(dir, phase) {
     ['desktop', 1440],
     ['phone', 390],
   ]) {
-    specimen[view] = build
+    specimen[view] = outcome
       ? outcome.captures
           .filter((c) => c.protocol === 'file:' && c.viewport.width === width)
           .map((c) => {
@@ -234,6 +238,7 @@ export function card(dir, phase) {
           })
       : [];
   }
+  specimen.missing = !specimen.desktop.length && !specimen.phone.length;
   return { row, repairs, specimen };
 }
 function csv(path, rows, fields) {
@@ -243,14 +248,19 @@ function csv(path, rows, fields) {
     [line(fields), ...rows.map((r) => line(fields.map((k) => r[k])))].join('\n') + '\n',
   );
 }
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [phase, manifest, dest] = process.argv.slice(2);
-  const rows = json(manifest).map((dir) => card(external(dir), phase));
+export function validateMatrix(rows, phase) {
   assert.equal(rows.length, phase === 'pilot' ? 25 : 702);
+  if (phase === 'pilot')
+    assert.equal(new Set(rows.map(({ row }) => row.model)).size, 1, 'Mixed pilot slots');
   assert.equal(
     new Set(rows.map(({ row: r }) => [r.task, r.model, r.condition, r.repeatId].join('/'))).size,
     rows.length,
   );
+}
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [phase, manifest, dest] = process.argv.slice(2);
+  const rows = json(manifest).map((dir) => card(external(dir), phase));
+  validateMatrix(rows, phase);
   mkdirSync(external(dest));
   csv(
     join(dest, 'runs.csv'),

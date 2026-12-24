@@ -1,3 +1,5 @@
+import process from 'node:process';
+import { delegatedReply } from './delegated.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveModel, windowMessages, decode, generate } from './transport.mjs';
@@ -68,4 +70,60 @@ test('pilot model response must carry revision', () => {
 });
 test('no implicit transport to unapproved providers', async () => {
   await assert.rejects(generate({ slot: 'unexpected', messages }), /unknown model/);
+});
+test('Bailian pins use only the Beijing endpoint with explicit slot consent, without silent substitution', async (t) => {
+  const previous = { key: process.env.DASHSCOPE_API_KEY, slot: process.env.MAPBARD_PAID_SLOT };
+  t.after(() => {
+    for (const [k, v] of Object.entries({
+      DASHSCOPE_API_KEY: previous.key,
+      MAPBARD_PAID_SLOT: previous.slot,
+    }))
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+  });
+  process.env.DASHSCOPE_API_KEY = 'dummy';
+  process.env.MAPBARD_PAID_SLOT = 'P2';
+  const fetch = t.mock.method(globalThis, 'fetch', async (url, opts) => {
+    assert.equal(url, 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions');
+    assert.equal(opts.redirect, 'error');
+    assert.equal(opts.headers.authorization, 'Bearer dummy');
+    assert.equal(JSON.parse(opts.body).model, 'deepseek-v4.1-flash-1214');
+    return {
+      ok: false,
+      status: 400,
+      json: async () => ({ error: { code: 'Arrearage', message: 'do not log' } }),
+    };
+  });
+  await assert.rejects(generate({ slot: 'P3', messages }), /paid calls disabled/);
+  await assert.rejects(generate({ slot: 'P2', messages }), {
+    message: 'Bailian HTTP 400 Arrearage',
+  });
+  assert.equal(fetch.mock.callCount(), 1);
+  assert.equal(resolveModel('P3').id, 'deepseek-v4.1-flash-1017');
+  assert.equal(resolveModel('P4').id, 'glm-5.4');
+});
+test('CLI pilot accepts one final text reply, rejects unexpected tools and preserves unpriced usage', () => {
+  const model = resolveModel('P5').id;
+  const text = [
+    {
+      type: 'item.completed',
+      item: { type: 'agent_message', text: '{"tool":"read","path":"guide.md"}' },
+    },
+    {
+      type: 'turn.completed',
+      usage: { input_tokens: 15, cached_input_tokens: 8, output_tokens: 7 },
+    },
+  ]
+    .map((x) => JSON.stringify(x))
+    .join('\n');
+  const answer = decode('P5', delegatedReply(model, text));
+  assert.equal(answer.usd, null);
+  assert.equal(answer.cachedTokens, 8);
+  assert.equal(answer.inputTokens, 15);
+  assert.equal(answer.action.path, 'guide.md');
+  assert.throws(
+    () => delegatedReply(model, '{"item":{"type":"command_execution"}}\n' + text),
+    /unexpected delegated/,
+  );
+  assert.throws(() => delegatedReply(model, '{"type":"turn.failed"}'), /incomplete/);
 });

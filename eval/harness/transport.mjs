@@ -5,6 +5,7 @@ import process from 'node:process';
 import { Buffer } from 'node:buffer';
 import { request } from 'node:http';
 import { URL } from 'node:url';
+import { delegated } from './delegated.mjs';
 
 const slots = JSON.parse(readFileSync(new URL('./models.json', import.meta.url), 'utf8'));
 export function resolveModel(slot) {
@@ -70,8 +71,9 @@ export function decode(slot, response) {
   const [regular, cached, out] = pin.usdPerMillion ?? [0, 0, 0];
   // Standard public API list price. Local billing excludes hardware and energy.
   assert(inputTokens <= 100000);
-  const usd =
-    ((inputTokens - cachedTokens) * regular + cachedTokens * cached + outputTokens * out) / 1e6;
+  const usd = ['bailian', 'codex'].includes(pin.provider)
+    ? null
+    : ((inputTokens - cachedTokens) * regular + cachedTokens * cached + outputTokens * out) / 1e6;
   const content = claude
     ? response.content
         .filter((x) => x.type === 'text')
@@ -115,7 +117,18 @@ export async function generate({ slot, messages, signal }) {
   const headers = { 'content-type': 'application/json' };
   let endpoint = local + '/v1/chat/completions';
   let body = { model, messages: kept, max_tokens: 4096 };
-  if (pin.provider === 'pilot') {
+  if (pin.provider === 'codex') {
+    assert.equal(process.env.MAPBARD_DELEGATED_SLOT, slot, 'delegated pilot disabled');
+    return { ...decode(slot, await delegated(pin, kept, signal)), truncatedPairs };
+  } else if (pin.provider === 'bailian') {
+    assert.equal(process.env.MAPBARD_PAID_SLOT, slot, 'paid calls disabled');
+    assert(process.env.DASHSCOPE_API_KEY, 'missing Bailian credential');
+    headers.authorization = 'Bearer ' + process.env.DASHSCOPE_API_KEY;
+    endpoint = 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions';
+    body.temperature = 0;
+    body.enable_thinking = false;
+    body.response_format = { type: 'json_object' };
+  } else if (pin.provider === 'pilot') {
     verified ??= verifyPilot(pin, signal);
     await verified;
     body.temperature = 0;
@@ -152,6 +165,22 @@ export async function generate({ slot, messages, signal }) {
     signal,
     redirect: 'error',
   });
+  if (!response.ok && pin.provider === 'bailian') {
+    const data = await response.json().catch(() => null);
+    const code = data?.error?.code ?? data?.code;
+    const reason = [
+      'Arrearage',
+      'Throttling.AllocationQuota',
+      'insufficient_quota',
+      'Throttling.RateQuota',
+      'InvalidApiKey',
+      'invalid_api_key',
+      'ModelNotFound',
+    ].includes(code)
+      ? code
+      : 'unclassified';
+    throw new Error('Bailian HTTP ' + response.status + ' ' + reason);
+  }
   assert(response.ok, 'model HTTP ' + response.status);
   return { ...decode(slot, await response.json()), truncatedPairs };
 }

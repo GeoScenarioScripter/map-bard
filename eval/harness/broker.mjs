@@ -167,7 +167,7 @@ export function edit(work, arm, { tool, path, content, offset }, docs) {
   return 'Unavailable tool or invalid arguments. Write one root file or transform into derived/.';
 }
 
-export function transform(work, body, timeout) {
+export function transform(work, body, timeout, remaining = () => timeout) {
   if (typeof body !== 'string') return { ok: false, error: 'Expected JavaScript body' };
   let r;
   try {
@@ -196,6 +196,7 @@ export function transform(work, body, timeout) {
     files.some(([k]) => !/^derived\/[\w-]+\.(js|json|geojson|csv|txt)$/.test(k) || !safePath(k))
   )
     return { ok: false, error: 'Use derived/name.{js,json,geojson,csv,txt} within size limits' };
+  if (remaining() <= 0) return { ok: false, error: 'Author deadline reached' };
   for (const [file, value] of files)
     write(work, file, typeof value === 'string' ? value : JSON.stringify(value));
   return { ok: true, files: files.map(([file]) => file) };

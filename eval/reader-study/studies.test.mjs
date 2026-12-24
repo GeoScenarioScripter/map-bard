@@ -52,6 +52,33 @@ function pilot(path) {
     ['C1', 'C2', 'C2.5', 'C3', 'C4'].map((condition) => ({ ...trial(path), task, condition })),
   );
 }
+test('pilot review accepts one complete slot and keeps replacement IDs private', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pilot-pack-'));
+  const path = join(dir, 'private.png');
+  writeFileSync(path, FLAT_DEM);
+  const slot = (i) =>
+    pilot(path).map((row) => ({
+      ...row,
+      model: 'P' + i,
+      protocol: 'pilot-v' + i,
+    }));
+  for (let i = 1; i <= 5; i++) assert.equal(select(slot(i), 'pilot').length, 25);
+  assert.throws(() => select(slot(6), 'pilot'));
+  assert.throws(() => select([slot(2)[0], ...slot(3).slice(1)], 'pilot'));
+  const rows = slot(5);
+  rows[0].protocol = 'pilot-v4';
+  assert.throws(() => select(rows, 'pilot'));
+  const root = join(dir, 'pack');
+  pack(slot(5), root, 'pilot');
+  assert.equal(audit(root).guesses, 3);
+  const page = join(root, 'review', 'index.html');
+  const html = readFileSync(page, 'utf8');
+  for (let i = 2; i <= 5; i++) {
+    writeFileSync(page, html + '<!-- P' + i + ' -->');
+    assert.throws(() => audit(root), /not match/);
+  }
+});
+
 test('Median repeat, stratification, hidden key and verified raster', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pack-'));
   const path = join(dir, 'private-C1-M1.png');

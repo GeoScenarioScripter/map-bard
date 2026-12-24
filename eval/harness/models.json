@@ -9,6 +9,33 @@
     "series": "pilot",
     "tier": "pilot"
   },
+  "P2": {
+    "id": "deepseek-v4.1-flash-1214",
+    "provider": "bailian",
+    "tier": "pilot",
+    "region": "cn-beijing",
+    "peakCnyPerMillion": [2, 8]
+  },
+  "P3": {
+    "id": "deepseek-v4.1-flash-1017",
+    "provider": "bailian",
+    "tier": "pilot",
+    "region": "cn-beijing",
+    "peakCnyPerMillion": [2, 8]
+  },
+  "P4": {
+    "id": "glm-5.4",
+    "provider": "bailian",
+    "tier": "pilot",
+    "region": "cn-beijing"
+  },
+  "P5": {
+    "id": "gpt-6.1-terra",
+    "provider": "codex",
+    "tier": "pilot",
+    "cli": "codex-cli 0.160.1",
+    "effort": "low"
+  },
   "M1": {
     "id": "claude-opus-5-5",
     "provider": "anthropic",

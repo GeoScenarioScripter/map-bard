@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Shuttle test</title>
+    <link rel="stylesheet" href="vendor/maplibre-gl.css" />
+    <style>
+      body {
+        margin: 0;
+        font: 16px system-ui;
+        color: #103947;
+      }
+      #map {
+        height: 100vh;
+      }
+      header {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <header>
+      <h1>Shuttle test</h1>
+      Synthetic locations
+      <p id="status">Waiting for the route</p>
+    </header>
+    <script src="vendor/maplibre-gl.js"></script>
+    <script src="vendor/maplibre-gl-worker.js"></script>
+    <script src="vendor/worker.js"></script>
+    <script src="route.js"></script>
+    <script>
+      const stops = window.route;
+      if (stops.some(({ coordinates }) => Math.abs(coordinates[1]) > 90))
+        throw Error('Stop latitude outside ±90°. Use [longitude, latitude] in route.js.');
+      const map = new maplibregl.Map({
+        container: 'map',
+        center: [-120, 40],
+        zoom: 11,
+        style: {
+          version: 8,
+          sources: {
+            shuttle: {
+              type: 'geojson',
+              data: {
+                type: 'FeatureCollection',
+                features: [
+                  {
+                    type: 'Feature',
+                    properties: {},
+                    geometry: { type: 'LineString', coordinates: stops.map((s) => s.coordinates) },
+                  },
+                  ...stops.map(({ name, coordinates }) => ({
+                    type: 'Feature',
+                    properties: { name },
+                    geometry: { type: 'Point', coordinates },
+                  })),
+                ],
+              },
+            },
+          },
+          layers: [
+            { id: 'paper', type: 'background', paint: { 'background-color': '#f1f5ed' } },
+            {
+              id: 'route',
+              type: 'line',
+              source: 'shuttle',
+              filter: ['==', '$type', 'LineString'],
+              paint: { 'line-color': '#137772', 'line-width': 8 },
+            },
+            {
+              id: 'stops',
+              type: 'circle',
+              source: 'shuttle',
+              filter: ['==', '$type', 'Point'],
+              paint: { 'circle-color': '#ec513f', 'circle-radius': 12 },
+            },
+          ],
+        },
+      });
+      map.on('error', (e) => {
+        throw e.error;
+      });
+      map.once('idle', () => {
+        const rendered = map.queryRenderedFeatures({ layers: ['stops'] });
+        if (stops.every((s) => rendered.some((f) => f.properties.name === s.name)))
+          document.getElementById('status').textContent = stops.map((s) => s.name).join(' → ');
+        else throw Error('Missing stop on the map');
+      });
+    </script>
+  </body>
+</html>

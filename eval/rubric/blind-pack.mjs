@@ -47,7 +47,12 @@ export function select(rows, phase) {
       row.phase !== phase ||
       !/^T[1-9]$/.test(task) ||
       (phase === 'pilot'
-        ? model !== 'P1' || !/^T[14578]$/.test(task) || repeat !== 1
+        ? typeof model !== 'string' ||
+          !/^P[1-5]$/.test(model) ||
+          model !== rows[0].model ||
+          (row.protocol !== undefined && row.protocol !== 'pilot-v' + model.slice(1)) ||
+          !/^T[14578]$/.test(task) ||
+          repeat !== 1
         : !/^M[1-6]$/.test(model)) ||
       typeof row.built !== 'boolean' ||
       (!row.built && coverage !== 0) ||

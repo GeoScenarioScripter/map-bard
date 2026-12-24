@@ -1,0 +1,152 @@
+import assert from 'node:assert/strict';
+import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import process from 'node:process';
+import { test } from 'node:test';
+import { PNG } from 'playwright-core/lib/utilsBundle';
+import { edit, instructions, kit, runtime } from './broker.mjs';
+import { here, inventory, json, repo, save } from './inputs.mjs';
+import { qualify, verifyQualification } from './qualify.mjs';
+import { author } from './run-ablation.mjs';
+
+const source = 'raw/stops.json';
+const diagnostic = 'Stop latitude outside ±90°';
+
+function mockCheck(target, broken) {
+  mkdirSync(target);
+  const observations = [
+    [1440, 900],
+    [390, 844],
+  ].map(([width, height]) => {
+    const frame = new PNG({ width, height });
+    const center = 4 * ((height / 2) * width + width / 2);
+    if (!broken) {
+      frame.data.set([19, 119, 114, 255], center);
+      for (const dx of [-73, 73]) frame.data.set([236, 81, 63, 255], center + dx * 4);
+    }
+    writeFileSync(join(target, width + '.png'), PNG.sync.write(frame));
+    return {
+      width,
+      height,
+      errors: broken ? [diagnostic] : [],
+      dom: { innerWidth: width, canvases: 1, text: 'Orchid → Lantern' },
+    };
+  });
+  const result = { ok: !broken, observations };
+  save(join(target, 'result.json'), result);
+  return result;
+}
+
+async function rehearsal(docker = false) {
+  const root = mkdtempSync(join(tmpdir(), 'neutral-'));
+  const work = join(root, 'project');
+  cpSync(join(here, 'neutral'), work, { recursive: true });
+  const arm = 'C1';
+  const docs = docker ? kit(arm, runtime(), work) : { 'guide.md': 'Test' };
+  const messages = instructions(work, docs);
+  assert(messages[1].content.includes(source));
+  const report = {
+    before: inventory(work),
+    turns: [],
+    status: 'running',
+    model: { id: 'scripted' },
+    slot: 'rehearsal',
+    inputTokens: 0,
+    outputTokens: 0,
+  };
+  const write = (data) => ({
+    tool: 'write',
+    path: 'route.js',
+    content: 'window.route = ' + JSON.stringify(data) + ';',
+  });
+  const data = json(join(work, source));
+  const actions = [
+    { tool: 'read', path: source },
+    write(data),
+    { tool: 'check' },
+    write(data.map((stop) => ({ ...stop, coordinates: stop.coordinates.reverse() }))),
+    { tool: 'check' },
+    { tool: 'finish' },
+  ];
+  if (docker) {
+    await author({
+      report,
+      work,
+      arm,
+      docs,
+      messages,
+      root,
+      record: () => save(join(root, 'rehearsal.json'), report),
+      infer: async () => ({
+        model: 'scripted',
+        action: actions.shift(),
+        inputTokens: 0,
+        outputTokens: 0,
+        usd: 0,
+      }),
+    });
+    return { root, report };
+  }
+  for (const action of actions) {
+    const turn = report.turns.length + 1;
+    const entry = { turn, action };
+    report.turns.push(entry);
+    if (action.tool === 'check' || action.tool === 'finish') {
+      entry.snapshot = turn;
+      cpSync(work, join(root, 'snapshot-' + turn), { recursive: true });
+      if (action.tool === 'check') {
+        const target = join(root, 'tool-' + turn);
+        entry.feedback = JSON.stringify(mockCheck(target, turn === 3));
+      } else report.status = 'submitted';
+    } else entry.feedback = edit(work, arm, action, docs);
+  }
+  return { root, report };
+}
+
+test('qualification refuses the prior pilot, confirmatory slots and repository paths', async () => {
+  for (const slot of ['P1', 'M1', 'P6']) await assert.rejects(qualify(slot, repo), /match/);
+  await assert.rejects(qualify('P2', repo), /outside all git/);
+});
+
+test('a bad runtime leaves an unqualified record before any inference', async () => {
+  const root = join(mkdtempSync(join(tmpdir(), 'neutral-')), 'failed');
+  const previous = process.env.MAPBARD_RUNTIME;
+  try {
+    process.env.MAPBARD_RUNTIME = repo;
+    await assert.rejects(qualify('P2', root), /outside all git/);
+    const report = json(join(root, 'run.json'));
+    assert.equal(report.qualified, false);
+    assert.equal(report.status, 'harness-fault');
+    assert.deepEqual(report.turns, []);
+  } finally {
+    if (previous === undefined) delete process.env.MAPBARD_RUNTIME;
+    else process.env.MAPBARD_RUNTIME = previous;
+  }
+});
+
+test('require a genuine read, diagnosed failure, repair, recheck and unmodified submission', async () => {
+  const { root, report } = await rehearsal();
+  assert.equal(Object.keys(verifyQualification(report, root)).length, 2);
+  for (const omitted of report.turns) {
+    const turns = report.turns.filter((t) => t !== omitted);
+    assert.throws(() => verifyQualification({ ...report, turns }, root));
+  }
+  assert.throws(() => verifyQualification({ ...report, status: 'time-limit' }, root));
+  const failed = join(root, 'tool-3/result.json');
+  save(failed, { ...json(failed), ok: true });
+  assert.throws(() => verifyQualification(report, root), /browser diagnostic/);
+  save(failed, { ...json(failed), ok: false });
+  cpSync(join(root, 'tool-3/390.png'), join(root, 'tool-5/390.png'));
+  assert.throws(() => verifyQualification(report, root), /missing route or stop/);
+  writeFileSync(join(root, 'project/index.html'), '<canvas></canvas>');
+  assert.throws(() => verifyQualification(report, root), /deep-equal/);
+});
+
+if (process.env.MAPBARD_REHEARSE_QUALIFICATION === '1') {
+  test('real isolated offline browser reproduces and repairs the neutral route', async () => {
+    const { root, report } = await rehearsal(true);
+    process.stdout.write(root + '\n');
+    assert.equal(Object.keys(verifyQualification(report, root)).length, 2);
+  });
+}

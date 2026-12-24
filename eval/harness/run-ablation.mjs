@@ -10,6 +10,7 @@ import {
   external,
   digest,
   inventory,
+  json,
   repo,
   save,
   stage,
@@ -24,7 +25,7 @@ export function plan(phase, slot, task, arm, repeat) {
   assert.match(task, /^T[1-9]$/);
   assert(Object.hasOwn(modes, arm));
   if (phase === 'pilot') {
-    assert.equal(slot, 'P1');
+    assert.match(slot, /^P[1-5]$/);
     assert(['T1', 'T4', 'T5', 'T7', 'T8'].includes(task));
     assert.equal(repeat, '1');
   } else {
@@ -50,37 +51,23 @@ function requireProtocol() {
   assert.equal(git('status', '--porcelain', '--', 'eval', 'docs/m3-eval'), '');
 }
 
-export async function run(spec, destination) {
-  assert.deepEqual(spec, plan(spec.phase, spec.slot, spec.task, spec.arm, spec.repeat));
-  if (spec.phase === 'confirmatory') requireProtocol();
-  const { task, arm, slot } = spec;
-  const { taskDir } = verifyCorpus(task);
-  const dir = runtime();
-  const root = external(destination);
-  mkdirSync(root);
-  const work = join(root, 'project');
-  const before = stage(task, work);
-  const docs = kit(arm, dir, work);
-  const messages = instructions(work, docs);
-  save(join(root, 'prompt.json'), { docs, messages });
-  const report = {
-    ...spec,
-    image,
-    archives: verifyRelease(dir),
-    installed: digest(join(dir, 'installed.json')),
-    vendor: digest(join(dir, 'vendor.json')),
-    before,
-    turns: [],
-    transforms: [],
-    inputTokens: 0,
-    outputTokens: 0,
-    usd: 0,
-    status: 'running',
-  };
-  const record = () => save(join(root, 'run.json'), report);
-  record();
+export async function author({
+  report,
+  work,
+  arm,
+  docs,
+  messages,
+  root,
+  record,
+  infer = generate,
+  budgetMs = 900000,
+}) {
+  const { slot, model } = report;
   const start = Date.now();
-  const remaining = () => 900000 - (Date.now() - start);
+  report.startedAt = new Date(start).toISOString();
+  report.cutoffAt = new Date(start + budgetMs).toISOString();
+  report.usd = model.tier === 'pilot' && slot !== 'P1' ? null : 0;
+  const remaining = () => budgetMs - (Date.now() - start);
   let checks = 0;
   try {
     for (let turn = 1; turn <= 25 && remaining() > 0; turn++) {
@@ -88,23 +75,31 @@ export async function run(spec, destination) {
       const entry = { turn };
       report.turns.push(entry);
       try {
-        const answer = await generate({
+        const answer = await infer({
           slot,
           messages,
-          signal: globalThis.AbortSignal.timeout(remaining()),
+          signal: globalThis.AbortSignal.timeout(Math.max(1, remaining())),
         });
-        assert.equal(answer.model, spec.model.id);
+        assert.equal(answer.model, model.id);
         Object.assign(entry, answer, { latencyMs: Date.now() - at });
-        for (const key of ['inputTokens', 'outputTokens', 'usd']) report[key] += answer[key];
-        if (remaining() <= 0) break;
+        for (const key of ['inputTokens', 'outputTokens']) report[key] += answer[key];
+        if (report.usd !== null) report.usd += answer.usd;
+        if (remaining() <= 0) {
+          entry.deadline = true;
+          break;
+        }
         const { action } = answer;
+        entry.dispatchedMs = Date.now() - start;
         let feedback;
         if (['check', 'explain', 'finish'].includes(action.tool)) {
           if (action.tool !== 'explain') {
             entry.snapshot = checks++;
             cpSync(work, join(root, 'snapshot-' + entry.snapshot), { recursive: true });
           }
-          if (remaining() <= 0) break;
+          if (remaining() <= 0) {
+            entry.deadline = true;
+            break;
+          }
           if (action.tool === 'finish') {
             report.status = 'submitted';
             break;
@@ -119,10 +114,14 @@ export async function run(spec, destination) {
           });
           feedback = JSON.stringify(result);
         } else if (action.tool === 'transform') {
-          const result = transform(work, action.content, remaining());
+          const result = transform(work, action.content, remaining(), remaining);
           if (result.ok) report.transforms.push(action.content);
           feedback = JSON.stringify(result);
         } else feedback = edit(work, arm, action, docs);
+        if (remaining() <= 0) {
+          entry.deadline = true;
+          break;
+        }
         entry.feedback = feedback.slice(0, 5000);
         messages.push(
           { role: 'assistant', content: JSON.stringify(action) },
@@ -141,9 +140,65 @@ export async function run(spec, destination) {
         record();
       }
     }
+  } finally {
     report.authorMs = Date.now() - start;
-    report.metered = report.turns.every((turn) => Number.isInteger(turn.inputTokens));
-    if (report.status === 'running') report.status = remaining() <= 0 ? 'time-limit' : 'turn-limit';
+    report.overrunMs = Math.max(0, report.authorMs - budgetMs);
+    report.metered = report.turns.every(
+      (turn) => Number.isInteger(turn.inputTokens) && Number.isInteger(turn.outputTokens),
+    );
+    if (!report.metered) report.usd = null;
+  }
+  if (report.status === 'running') report.status = remaining() <= 0 ? 'time-limit' : 'turn-limit';
+}
+
+export async function run(spec, destination) {
+  assert.deepEqual(spec, plan(spec.phase, spec.slot, spec.task, spec.arm, spec.repeat));
+  if (spec.phase === 'confirmatory') requireProtocol();
+  const { task, arm } = spec;
+  const { taskDir } = verifyCorpus(task);
+  const dir = runtime();
+  let qualification;
+  if (spec.phase === 'pilot' && spec.slot !== 'P1') {
+    const { verifyQualification } = await import('./qualify.mjs');
+    const path = external(process.env.MAPBARD_QUALIFICATION);
+    const file = join(path, 'run.json');
+    const q = json(file);
+    assert.equal(q.phase, 'qualification');
+    assert.equal(q.slot, spec.slot);
+    assert.deepEqual(q.model, spec.model);
+    assert.equal(q.image, image);
+    assert.equal(q.installed, digest(join(dir, 'installed.json')));
+    assert.equal(q.vendor, digest(join(dir, 'vendor.json')));
+    assert(q.qualified && q.metered);
+    assert.deepEqual(q.screens, verifyQualification(q, path));
+    qualification = digest(file);
+  }
+  const root = external(destination);
+  mkdirSync(root);
+  const work = join(root, 'project');
+  const before = stage(task, work);
+  const docs = kit(arm, dir, work);
+  const messages = instructions(work, docs);
+  save(join(root, 'prompt.json'), { docs, messages });
+  const report = {
+    ...spec,
+    qualification,
+    image,
+    archives: verifyRelease(dir),
+    installed: digest(join(dir, 'installed.json')),
+    vendor: digest(join(dir, 'vendor.json')),
+    before,
+    turns: [],
+    transforms: [],
+    inputTokens: 0,
+    outputTokens: 0,
+    usd: 0,
+    status: 'running',
+  };
+  const record = () => save(join(root, 'run.json'), report);
+  record();
+  try {
+    await author({ report, work, arm, docs, messages, root, record });
     // Terminal evaluation is outside author time. Never return it to a model.
     const target = join(root, 'terminal');
     cpSync(work, join(root, 'final'), { recursive: true });

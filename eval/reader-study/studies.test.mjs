@@ -10,6 +10,7 @@ import { launchBrowser, FLAT_DEM } from '../../tests/browser.mjs';
 import { build as pack, pixels, select } from '../rubric/blind-pack.mjs';
 import { score } from '../analysis/score.mjs';
 import { sha256 } from './pages.mjs';
+import { audit } from '../rubric/neutrality.mjs';
 import { assignments, build } from './build.mjs';
 
 test('Both task and presentation are balanced in every period and pair', () => {
@@ -34,7 +35,8 @@ function trial(path) {
   const images = [path, path],
     verified = images.map(() => sha256(FLAT_DEM));
   return {
-    model: 'M1',
+    model: 'P1',
+    built: true,
     task: 'T1',
     condition: 'C1',
     phase: 'pilot',
@@ -44,6 +46,11 @@ function trial(path) {
     phone: images,
     reviewed: { desktop: verified, phone: verified },
   };
+}
+function pilot(path) {
+  return ['T1', 'T4', 'T5', 'T7', 'T8'].flatMap((task) =>
+    ['C1', 'C2', 'C2.5', 'C3', 'C4'].map((condition) => ({ ...trial(path), task, condition })),
+  );
 }
 test('Median repeat, stratification, hidden key and verified raster', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pack-'));
@@ -67,7 +74,22 @@ test('Median repeat, stratification, hidden key and verified raster', () => {
   assert.throws(() => select(rows, 'pilot'));
   assert.throws(() => select(rows.slice(1), 'confirmatory'));
   assert.throws(() => pixels(Buffer.from('foo')));
-  assert.throws(() => pack([{ ...trial(path), reviewed: null }], join(dir, 'bad'), 'pilot'));
+  assert.throws(() =>
+    select(
+      pilot(path).map((row) => ({ ...row, model: 'M1' })),
+      'pilot',
+    ),
+  );
+  assert.throws(() => select(pilot(path).slice(1), 'pilot'));
+  assert.throws(
+    () =>
+      pack(
+        pilot(path).map((row) => ({ ...row, reviewed: null })),
+        join(dir, 'bad'),
+        'pilot',
+      ),
+    /Review raster/,
+  );
   const root = join(dir, 'set');
   pack(rows, root, 'confirmatory');
   const key = JSON.parse(readFileSync(join(root, 'private.json')));
@@ -79,6 +101,9 @@ test('Median repeat, stratification, hidden key and verified raster', () => {
     /private-|\bC1\b|\bM1\b|mapbard/i,
   );
   assert.deepEqual(readFileSync(join(root, 'review', entries[0][1].files[0].file)), FLAT_DEM);
+  assert.equal(audit(root).images, 864);
+  writeFileSync(join(root, 'review', 'private.json'), '{}');
+  assert.throws(() => audit(root));
 });
 
 test('Offline Playwright flows use frozen evidence and synthetic responses', async (t) => {
@@ -86,6 +111,13 @@ test('Offline Playwright flows use frozen evidence and synthetic responses', asy
   const root = join(dir, 'set');
   build(root, process.env.MAPBARD_RELEASE ?? 'out/m3/release-0.6.0');
   const key = JSON.parse(readFileSync(join(root, 'private.json')));
+  for (const task of ['T1', 'T2', 'T8'])
+    for (const condition of ['R1', 'R2', 'R3']) {
+      const cells = Object.values(key).filter(
+        (row) => row.task === task && row.condition === condition,
+      );
+      assert.equal(new Set(cells.map((row) => [row.direction, row.planted].join())).size, 4);
+    }
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -129,21 +161,33 @@ test('Offline Playwright flows use frozen evidence and synthetic responses', asy
       await page.fill('[name=claim0]', '50');
       await page.fill('[name=claim1]', '70');
       await submit();
+      const options = await page.locator('option').allTextContents();
+      assert.equal(Math.sign(parseFloat(options[1 + row.planted]) - row.expected), row.direction);
       await page.selectOption('select', String(row.planted));
       await submit();
     }
     forms.push(await download());
   }
   const scored = score(key, forms, 'reader');
-  assert.equal(scored.length, 18);
+  assert.equal(scored.length, 36);
   assert.ok(scored.every((s) => s.verification && s.detection && Math.abs(s.eci) === 20));
   assert.throws(() => score(key, [...forms, forms[0]], 'reader'));
   const path = join(dir, 'image.png');
   writeFileSync(path, FLAT_DEM);
-  pack([trial(path)], join(dir, 'pack'), 'pilot');
+  pack(pilot(path), join(dir, 'pack'), 'pilot');
   await page.goto(pathToFileURL(join(dir, 'pack', 'review', 'index.html')).href);
-  for (const input of await page.locator('input').all()) await input.fill('9');
-  await submit();
+  for (let i = 0; i < 25; i++) {
+    await page.locator('input').evaluateAll((inputs) =>
+      inputs.forEach((input) => {
+        input.value = '9';
+      }),
+    );
+    await submit();
+    if (await page.locator('select').count()) {
+      await page.selectOption('select', 'unknown');
+      await submit();
+    }
+  }
   const form = await download();
   assert.equal(
     score(JSON.parse(readFileSync(join(dir, 'pack', 'private.json'))), [form], 'expert')[0].total,

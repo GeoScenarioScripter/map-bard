@@ -32,17 +32,24 @@ export function score(key, forms, kind) {
       if (!item) throw Error('Unknown question');
       const { task, condition, period, model, repeat, phase } = item;
       if (kind === 'reader') {
-        if (!sequence || sequence !== item.sequence || period !== i + 1)
+        if (
+          !sequence ||
+          sequence !== item.sequence ||
+          item.folder !== key[responses[0].id].folder ||
+          period !== i + 1
+        )
           throw Error('Incorrect sequence or order');
         const confidence = [number(r.claim0, 100), number(r.claim1, 100)];
         const supported = confidence[item.supported],
           unsupported = confidence[1 - item.supported];
         return {
+          phase,
           participant,
           task,
           condition,
           period,
           sequence,
+          variant: item.variant,
           verification: Number(number(r.amount, 10000000) === item.expected),
           detection: Number(number(r.proof, 1) === item.planted),
           supported,
@@ -66,7 +73,7 @@ export function score(key, forms, kind) {
         task,
         model,
         condition,
-        repeat,
+        repeatId: repeat,
         ...scores,
         total: Object.values(scores).reduce((a, b) => a + b),
         bang: r.guess === null ? '' : r.guess === 'unknown' ? 0 : r.guess === correct ? 1 : -1,

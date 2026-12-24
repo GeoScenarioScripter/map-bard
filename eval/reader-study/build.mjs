@@ -123,7 +123,8 @@ export function assignments() {
     ),
   );
 }
-export function build(dir, release) {
+export function build(dir, release, phase = 'synthetic') {
+  if (!['synthetic', 'confirmatory'].includes(phase)) throw Error('Invalid reader phase');
   const manifest = readFileSync(new URL('../benchmarks/MANIFEST.sha256', import.meta.url));
   if (sha256(manifest) !== '4e9197d74b89e04abd3374540a73aed261ea2174b27c777a236bf920c6558080')
     throw Error('Wrong corpus');
@@ -141,57 +142,62 @@ export function build(dir, release) {
   mkdirSync(dir);
   const kits = tasks.map((task) => stimulus(task, manifest.toString().split(/\r?\n/)));
   const key = {};
-  for (const [s, sequence] of assignments().entries()) {
-    const folder = randomUUID(),
-      sub = join(dir, folder);
-    mkdirSync(sub);
-    for (const file of ['tier-evidence.js', 'style-evidence.css']) {
-      writeFileSync(
-        join(sub, file),
-        execFileSync('tar', [
-          '-xOf',
-          join(release, 'mapbard-renderer-0.6.0.tgz'),
-          'package/dist/vendor/' + file,
-        ]),
+  for (const variant of [0, 1])
+    for (const [s, sequence] of assignments().entries()) {
+      const folder = randomUUID(),
+        sub = join(dir, folder);
+      mkdirSync(sub);
+      for (const file of ['tier-evidence.js', 'style-evidence.css']) {
+        writeFileSync(
+          join(sub, file),
+          execFileSync('tar', [
+            '-xOf',
+            join(release, 'mapbard-renderer-0.6.0.tgz'),
+            'package/dist/vendor/' + file,
+          ]),
+        );
+      }
+      const rows = sequence.map(({ task, condition }, i) => {
+        const index = [1, 2, 8].indexOf(task);
+        const { supported, unsupported } = tasks[index];
+        const { trace, note, ...kit } = kits[index];
+        const expected = Math.abs(trace.evidenceCatalog.reading.value);
+        // The incorrect proof value appears only in a question, never in a stimulus or trace.
+        const direction = (variant + index) % 2 ? -1 : 1;
+        const off = expected + direction * [1000, 1000, 0.1][index];
+        const answers = [expected, Number(off.toFixed(2))];
+        const reverse = Number(s >= 3 !== (index === 1));
+        const flip = (s + index) % 2;
+        const id = randomUUID();
+        key[id] = {
+          phase,
+          folder,
+          task: 'T' + task,
+          condition: 'R' + condition,
+          sequence: s + 1,
+          variant,
+          direction,
+          period: i + 1,
+          expected,
+          planted: 1 - reverse,
+          supported: flip,
+        };
+        return {
+          ...kit,
+          id,
+          note: condition === 1 ? null : note,
+          trace: condition === 3 ? trace : null,
+          claims: flip ? [unsupported, supported] : [supported, unsupported],
+          proof: reverse ? answers.reverse() : answers,
+        };
+      });
+      writePage(
+        sub,
+        reader,
+        rows,
+        '<link rel="stylesheet" href="style-evidence.css"><script>globalThis.MapBardCompiledPlayer={}</script><script src="tier-evidence.js"></script>',
       );
     }
-    const rows = sequence.map(({ task, condition }, i) => {
-      const index = [1, 2, 8].indexOf(task);
-      const { supported, unsupported } = tasks[index];
-      const { trace, note, ...kit } = kits[index];
-      const expected = Math.abs(trace.evidenceCatalog.reading.value);
-      // The incorrect proof value appears only in a question, never in a stimulus or trace.
-      const off = expected + [1000, 1000, 0.1][index];
-      const answers = [expected, Number(off.toFixed(2))];
-      const reverse = Number(s >= 3);
-      const flip = (s + index) % 2;
-      const id = randomUUID();
-      key[id] = {
-        folder,
-        task: 'T' + task,
-        condition: 'R' + condition,
-        sequence: s + 1,
-        period: i + 1,
-        expected,
-        planted: 1 - reverse,
-        supported: flip,
-      };
-      return {
-        ...kit,
-        id,
-        note: condition === 1 ? null : note,
-        trace: condition === 3 ? trace : null,
-        claims: flip ? [unsupported, supported] : [supported, unsupported],
-        proof: reverse ? answers.reverse() : answers,
-      };
-    });
-    writePage(
-      sub,
-      reader,
-      rows,
-      '<link rel="stylesheet" href="style-evidence.css"><script>globalThis.MapBardCompiledPlayer={}</script><script src="tier-evidence.js"></script>',
-    );
-  }
   writeFileSync(join(dir, 'private.json'), JSON.stringify(key, null, 2));
 }
 
@@ -269,4 +275,4 @@ function reader(rows, save) {
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
-  build(process.argv[2], process.argv[3]);
+  build(process.argv[2], process.argv[3], process.argv[4]);

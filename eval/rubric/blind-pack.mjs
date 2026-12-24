@@ -3,7 +3,7 @@ import { Buffer } from 'node:buffer';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
-import { pathToFileURL } from 'node:url';
+import { URL, pathToFileURL } from 'node:url';
 import { sha256, shuffle, writePage } from '../reader-study/pages.mjs';
 
 export const scale = {
@@ -15,6 +15,28 @@ export const scale = {
   depth: [10, 'Depth cues and visual separation'],
   polish: [10, 'Polish and rendering stability across frames'],
 };
+
+// A common source notice for every panel preserves the mandatory creator credit
+// without associating any individual specimen with an authoring tool.
+export function credits() {
+  const root = new URL('../benchmarks/', import.meta.url);
+  const bytes = readFileSync(new URL('MANIFEST.sha256', root));
+  if (sha256(bytes) !== '4e9197d74b89e04abd3374540a73aed261ea2174b27c777a236bf920c6558080')
+    throw Error('Wrong corpus');
+  const records = bytes
+    .toString()
+    .split(/\r?\n/)
+    .filter((line) => line.endsWith('/data/CREDITS.md'));
+  if (records.length !== 9) throw Error('Incomplete credit set');
+  return records
+    .map((line) => {
+      const [digest, file] = line.split('  ');
+      const notice = readFileSync(new URL(file, root));
+      if (sha256(notice) !== digest) throw Error('Unexpected source notice');
+      return notice.toString();
+    })
+    .join('\n\n');
+}
 export function select(rows, phase) {
   if (!['calibration', 'pilot', 'confirmatory'].includes(phase) || !rows.length)
     throw Error('Unknown review set');
@@ -24,7 +46,11 @@ export function select(rows, phase) {
     if (
       row.phase !== phase ||
       !/^T[1-9]$/.test(task) ||
-      !/^M[1-6]$/.test(model) ||
+      (phase === 'pilot'
+        ? model !== 'P1' || !/^T[14578]$/.test(task) || repeat !== 1
+        : !/^M[1-6]$/.test(model)) ||
+      typeof row.built !== 'boolean' ||
+      (!row.built && coverage !== 0) ||
       !/^C(1|2|2\.5|3|4)$/.test(condition) ||
       ![1, 2, 3].includes(repeat) ||
       !Number.isFinite(coverage) ||
@@ -39,7 +65,7 @@ export function select(rows, phase) {
     runs.push(row);
     groups.set(id, runs);
   }
-  const size = { calibration: 9, confirmatory: 216 }[phase];
+  const size = { calibration: 9, confirmatory: 216, pilot: 25 }[phase];
   if (size && groups.size !== size) throw Error('Incomplete pack');
   return [...groups.values()].map((runs) => {
     if (runs.length !== (phase === 'confirmatory' ? 3 : 1)) throw Error('Incomplete repeats');
@@ -109,6 +135,7 @@ export function build(input, dir, phase) {
     return { id, files, guess: probe.has(row) };
   });
   writeFileSync(join(dir, 'private.json'), JSON.stringify(key, null, 2));
+  writeFileSync(join(publicDir, 'CREDITS.md'), credits());
   writePage(publicDir, review, { entries, scale });
 }
 

@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { digest, external, hash, json, read } from '../../harness/inputs.mjs';
+import { summarize } from './summarize.mjs';
 
 const arms = ['C2.5', 'C3', 'C4'];
 const tasks = ['T4', 'T5', 'T7', 'T8'];
@@ -162,7 +163,11 @@ export function lintInventory(base) {
   const raw = read(matrixPath);
   const matrix = JSON.parse(raw);
   assert.equal(matrix.phase, 'pilot');
-  assert.match(matrix.slot, /^P[2-5]$/);
+  assert.match(matrix.slot, /^P[2-6]$/);
+  if (matrix.slot === 'P6') {
+    const summary = summarize(root, process.env.MAPBARD_ARCHIVES);
+    assert.equal(summary.matrixSha256, hash(raw));
+  }
   const attempts = [];
   const projects = new Set();
   for (const { cells } of matrix.periods)

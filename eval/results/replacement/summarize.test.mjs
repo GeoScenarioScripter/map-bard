@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readHistory } from './summarize.mjs';
+import { readHistory, verifyWindow } from './summarize.mjs';
 
 test('only identical responses at the same path and offset count, using the last copy', () => {
   const read = (turn, truncatedPairs, offset, feedback = 'same') => ({
@@ -20,4 +20,40 @@ test('only identical responses at the same path and offset count, using the last
     read(8, 7, 0, 'Missing or binary file'),
   ];
   assert.deepEqual(readHistory(turns), { repeated: 3, evicted: 1 });
+});
+
+test('P6 verifies the recorded UTF-8 window and permits an interrupted last request', () => {
+  const messages = [
+    { role: 'system', content: 'tools' },
+    { role: 'user', content: 'story' },
+  ];
+  const turns = Array.from({ length: 9 }, (_, i) => ({
+    turn: i + 1,
+    model: 'scripted',
+    inputTokens: 3,
+    cachedTokens: 1,
+    outputTokens: 2,
+    usd: null,
+    action: { tool: 'read', path: 'data' },
+    dispatchedMs: 100 * i,
+    feedback: '測'.repeat(5000),
+    truncatedPairs: Math.max(0, i - 6),
+  }));
+  const run = { contextBytes: 98304, model: { id: 'scripted' }, turns };
+  assert.equal(verifyWindow(messages, run), 2);
+  assert.equal(messages.length, 2);
+  assert.throws(() => verifyWindow(messages, { ...run, contextBytes: 27000 }));
+  turns.push({ turn: 10, deadline: true });
+  assert.equal(verifyWindow(messages, run), 2);
+  for (const edit of [
+    { truncatedPairs: 0 },
+    { model: 'other' },
+    { cachedTokens: 4 },
+    { feedback: undefined },
+    { dispatchedMs: undefined },
+  ]) {
+    const modified = globalThis.structuredClone(run);
+    Object.assign(modified.turns[7], edit);
+    assert.throws(() => verifyWindow(messages, modified));
+  }
 });

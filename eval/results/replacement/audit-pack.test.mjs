@@ -119,3 +119,13 @@ test('reject changed records, unsafe frame names, incomplete runs and repository
   save(join(root, 'T1-C1', 'run.json'), {});
   assert.throws(() => auditPack(root, dest + '-changed', summary), /strictly equal/);
 });
+
+test('replacement metadata rehearsals distinguish the revised cohort', () => {
+  const { root, dest, summary } = fixture();
+  summary.slot = 'P6';
+  assert.throws(() => auditPack(root, dest, summary), /pilot-v6/);
+  summary.cohort = 'pilot-v6';
+  assert.equal(auditPack(root, dest, summary).specimens, 25);
+  const key = Object.values(json(join(dest, 'pack/private.json')));
+  assert(key.every((row) => row.model === 'P6'));
+});

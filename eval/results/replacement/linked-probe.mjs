@@ -10,6 +10,7 @@ import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
 import { image } from '../../harness/docker.mjs';
 import { digest, external, inventory, json, save } from '../../harness/inputs.mjs';
+import { summarize } from './summarize.mjs';
 
 const root = realpathSync(external(process.argv[2]));
 const out = external(process.argv[3]);
@@ -18,10 +19,14 @@ const rel = relative(pilot, join(realpathSync(dirname(out)), basename(out)));
 assert(isAbsolute(rel) || rel.startsWith('..' + sep));
 const record = join(root, 'run.json');
 const run = json(record);
-assert.deepEqual(
-  [run.phase, run.slot, run.task, run.arm, run.image],
-  ['pilot', 'P5', 'T8', 'C1', image],
-);
+assert.deepEqual([run.phase, run.task, run.arm, run.image], ['pilot', 'T8', 'C1', image]);
+assert.match(run.slot, /^P[56]$/);
+if (run.slot === 'P6') {
+  const summary = summarize(pilot, process.env.MAPBARD_ARCHIVES);
+  assert.equal(summary.cohort, 'pilot-v6');
+  const cell = summary.rows.find((r) => r.task === run.task && r.arm === run.arm);
+  assert.equal(digest(record), cell.recordSha256);
+}
 const published = join(root, 'terminal/publication');
 assert.deepEqual(inventory(published), run.publication);
 const runtime = external(process.env.MAPBARD_RUNTIME);

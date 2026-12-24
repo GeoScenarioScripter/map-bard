@@ -1,22 +1,107 @@
 // Public counts and digests only. Failed and incomplete matrices never become a pass.
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import process from 'node:process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, URL } from 'node:url';
 import {
   digest,
   external,
+  here,
   inventory,
   json,
   read,
+  stage,
   verifyCorpus,
   verifyRelease,
 } from '../../harness/inputs.mjs';
 import { image } from '../../harness/docker.mjs';
 import { plan } from '../../harness/run-ablation.mjs';
+import { instructions, kit, runtime } from '../../harness/broker.mjs';
+import { verifyQualification } from '../../harness/qualify.mjs';
+import { authorDocs, referencesDigest } from '../../harness/references.mjs';
+import { windowMessages } from '../../harness/window.mjs';
 
 const sum = (rows, key) => rows.reduce((total, r) => total + r[key], 0);
+
+function verifyCohort(matrix, release) {
+  const trial = json(new URL('./capacity.json', import.meta.url));
+  assert.equal(trial.contextBytes, 98304);
+  assert.equal(trial.referencesDigest, referencesDigest);
+  assert.deepEqual(matrix.model, { ...trial.model, transcriptBytes: trial.contextBytes });
+  const dir = runtime();
+  const root = external(process.env.MAPBARD_QUALIFICATION);
+  const path = join(root, 'run.json');
+  assert.equal(digest(path), matrix.qualificationSha256);
+  const q = json(path);
+  assert.equal(q.phase, 'qualification');
+  assert.equal(q.slot, 'P6');
+  assert.deepEqual(q.model, matrix.model);
+  assert.deepEqual(q.archives, release);
+  assert.equal(q.image, image);
+  assert.equal(q.installed, digest(join(dir, 'installed.json')));
+  assert.equal(q.vendor, digest(join(dir, 'vendor.json')));
+  assert(q.qualified === true && q.metered === true);
+  assert.deepEqual(q.screens, verifyQualification(q, root));
+  const prompt = json(join(root, 'prompt.json'));
+  assert.deepEqual(prompt, initialPrompt(dir, null, 'C1'), 'wrong qualification prompt');
+  verifyWindow(prompt.messages, q);
+  return dir;
+}
+
+// Recreate only the initial files. Never replay a model action or modify the archive.
+function initialPrompt(dir, task, arm) {
+  const temporary = mkdtempSync(external(join(tmpdir(), 'mapbard-prompt-')));
+  try {
+    const work = join(temporary, 'project');
+    if (task === null) cpSync(join(here, 'neutral'), work, { recursive: true });
+    else stage(task, work);
+    const docs = authorDocs('P6', arm, kit(arm, dir, work));
+    return { docs, messages: instructions(work, docs) };
+  } finally {
+    rmSync(temporary, { recursive: true });
+  }
+}
+
+// Reconstruct the UTF-8 window from the prompt and recorded feedback alone.
+// The final request can have no reply when cancellation reaches the provider.
+export function verifyWindow(messages, run) {
+  assert.equal(run.contextBytes, 98304);
+  const history = messages.slice();
+  let truncatedRequests = 0;
+  for (const [i, t] of run.turns.entries()) {
+    assert.equal(t.turn, i + 1);
+    if (t.action === undefined) {
+      assert((t.deadline || run.status === 'harness-fault') && i === run.turns.length - 1);
+      assert(t.inputTokens === undefined && t.outputTokens === undefined);
+      break;
+    }
+    assert.equal(t.model, run.model.id);
+    assert(t.deadline || Number.isSafeInteger(t.dispatchedMs));
+    assert.equal(t.usd, null);
+    assert(
+      Number.isSafeInteger(t.inputTokens) &&
+        Number.isSafeInteger(t.outputTokens) &&
+        t.outputTokens >= 0,
+    );
+    assert(
+      Number.isSafeInteger(t.cachedTokens) &&
+        t.cachedTokens >= 0 &&
+        t.cachedTokens <= t.inputTokens,
+    );
+    const { truncatedPairs } = windowMessages(history, run.contextBytes);
+    assert.equal(t.truncatedPairs, truncatedPairs, 'transcript eviction mismatch');
+    if (truncatedPairs) truncatedRequests++;
+    if (i === run.turns.length - 1) break;
+    assert(!t.deadline && typeof t.feedback === 'string' && t.feedback.length <= 5000);
+    history.push(
+      { role: 'assistant', content: JSON.stringify(t.action) },
+      { role: 'user', content: t.feedback + '\nTurns left: ' + (25 - t.turn) },
+    );
+  }
+  return truncatedRequests;
+}
 
 // Count repeated identical successful reads. A read can be intentional, so
 // report whether its most recent copy was evicted without assigning cause.
@@ -46,10 +131,12 @@ export function summarize(base, archives) {
   const matrixPath = join(root, 'matrix.json');
   const matrix = json(matrixPath);
   const { slot, qualificationSha256, periods } = matrix;
-  assert.match(slot, /^P[2-5]$/);
+  assert.match(slot, /^P[2-6]$/);
   assert.equal(matrix.phase, 'pilot');
   assert(periods.length <= 5);
   const release = verifyRelease(archives);
+  const v6 = slot === 'P6';
+  const runtimeDir = v6 && verifyCohort(matrix, release);
   const rows = [];
   const actions = {};
   for (const [p, { period, cells }] of periods.entries()) {
@@ -76,7 +163,11 @@ export function summarize(base, archives) {
       assert.deepEqual(r.after, hashes);
       assert(r.integrity);
       const prompt = join(dir, 'prompt.json');
-      const submitted = json(prompt).messages[1].content;
+      const archived = json(prompt);
+      if (v6)
+        assert.deepEqual(archived, initialPrompt(runtimeDir, task, arm), 'wrong pilot prompt');
+      const { messages } = archived;
+      const submitted = messages[1].content;
       assert.equal(
         submitted.split('\nAvailable files\n')[0],
         read(join(taskDir, 'intent.md')) + '\n' + read(join(taskDir, 'quality-brief.md')),
@@ -84,6 +175,15 @@ export function summarize(base, archives) {
       assert.equal(Date.parse(r.cutoffAt) - Date.parse(r.startedAt), 900000);
       assert.equal(r.overrunMs, Math.max(0, r.authorMs - 900000));
       assert(r.turns.length > 0 && r.turns.length <= 25);
+      if (v6 && !cell.fault) {
+        assert.equal(cell.fault, null);
+        assert.equal(cell.exitCode, 0);
+        assert.equal(cell.signal, null);
+        assert.equal(cell.turns, r.turns.length);
+        assert(['submitted', 'turn-limit', 'time-limit'].includes(r.status));
+        for (const key of ['metered', 'inputTokens', 'outputTokens', 'authorMs', 'build'])
+          assert.equal(cell[key], r[key]);
+      }
       const metered = r.turns.filter(
         (t) => Number.isInteger(t.inputTokens) && Number.isInteger(t.outputTokens),
       );
@@ -105,6 +205,13 @@ export function summarize(base, archives) {
       if (!cell.fault) {
         assert.equal(r.status, cell.status);
         assert.deepEqual(inventory(join(dir, 'final')), r.final);
+        if (v6 && arm === 'C1') {
+          const vendor = json(join(runtimeDir, 'vendor.json'));
+          for (const [file, sha] of Object.entries(vendor)) {
+            assert.equal(r.final['vendor/' + file], sha);
+            if (r.publication) assert.equal(r.publication['vendor/' + file], sha);
+          }
+        }
         assert.equal(!!outcome, !!r.publication);
         if (r.publication)
           assert.deepEqual(inventory(join(dir, 'terminal/publication')), r.publication);
@@ -113,6 +220,10 @@ export function summarize(base, archives) {
       rows.push({
         task,
         arm,
+        ...(v6 && {
+          referenceSha256: r.referenceSha256,
+          truncatedRequests: verifyWindow(messages, r),
+        }),
         status: r.status,
         fault: cell.fault,
         turns: r.turns.length,
@@ -144,6 +255,13 @@ export function summarize(base, archives) {
   return {
     phase: 'pilot',
     slot,
+    ...(v6 && {
+      cohort: 'pilot-v6',
+      protocol: 'pilot-v6',
+      contextBytes: matrix.model.transcriptBytes,
+      referencesDigest,
+      truncatedRequests: sum(rows, 'truncatedRequests'),
+    }),
     qualificationSha256,
     matrixSha256: digest(matrixPath),
     finished,

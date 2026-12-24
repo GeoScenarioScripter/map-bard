@@ -81,7 +81,8 @@ export function auditPack(base, destination, summary) {
   const root = external(base);
   const dest = external(destination);
   assert.equal(digest(join(root, 'matrix.json')), summary.matrixSha256);
-  assert.match(summary.slot, /^P[2-5]$/);
+  assert.match(summary.slot, /^P[2-6]$/);
+  if (summary.slot === 'P6') assert.equal(summary.cohort, 'pilot-v6');
   assert(summary.finished && !summary.faults && !summary.lateDispatches, 'invalid pilot matrix');
   mkdirSync(dest);
   const blanks = {};

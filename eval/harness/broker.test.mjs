@@ -1,0 +1,117 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, cpSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { plan } from './run-ablation.mjs';
+import { revise } from './run-drift.mjs';
+import { edit, kit, modes, safePath, instructions } from './broker.mjs';
+import { external, inventory, json, repo, stage, verifyCorpus } from './inputs.mjs';
+const tmp = mkdtempSync(join(tmpdir(), 'ablation-unit-'));
+
+test('strict separation and exact cardinalities', () => {
+  let pilot = 0,
+    confirmed = 0;
+  for (let i = 1; i <= 9; i++)
+    for (const arm of Object.keys(modes)) {
+      const task = 'T' + i;
+      if ([1, 4, 5, 7, 8].includes(i)) {
+        plan('pilot', 'P1', task, arm, '1');
+        pilot++;
+      } else assert.throws(() => plan('pilot', 'P1', task, arm, '1'));
+      for (let j = 1; j <= 6; j++)
+        for (let k = 1; k <= 3; k++) {
+          const run = () => plan('confirmatory', 'M' + j, task, arm, String(k));
+          if (j > 2 && arm === 'C2.5') assert.throws(run);
+          else {
+            run();
+            confirmed++;
+          }
+        }
+    }
+  assert.equal(pilot, 25);
+  assert.equal(confirmed, 702);
+  assert.throws(() => plan('pilot', 'M1', 'T1', 'C1', '1'));
+  assert.throws(() => plan('confirmatory', 'P1', 'T1', 'C1', '1'));
+  assert.throws(() => plan('confirmatory', 'M1', 'T1', 'constructor', '1'));
+});
+
+test('only frozen task data and prompts staged, all nine single-field counterfactuals match', () => {
+  for (let i = 1; i <= 9; i++) {
+    const task = 'T' + i;
+    const work = join(tmp, task);
+    const before = stage(task, work);
+    assert(
+      Object.keys(before).every((file) =>
+        /^(intent\.md|quality-brief\.md|raw\/[^/]+\.(?:md|glb|geojson))$/.test(file),
+      ),
+    );
+    assert(before['raw/CREDITS.md']);
+    const mutation = json(join(verifyCorpus(task).taskDir, 'mutations.json'));
+    revise(work, mutation);
+    const after = inventory(work);
+    assert.deepEqual(
+      Object.keys(before).filter((file) => before[file] !== after[file]),
+      [mutation.file.replace('data/', 'raw/')],
+    );
+    assert.throws(() => revise(work, mutation));
+  }
+});
+
+test('no shell, repository, alternate data tree, device or path traversal, immutable input', () => {
+  assert.throws(() => external(join(repo, 'out/example')));
+  const work = join(tmp, 'guards');
+  const before = stage('T1', work);
+  for (const path of [
+    '../key',
+    '..\\key',
+    '.git/config',
+    'X:foo',
+    'a/b:ads',
+    'con.txt',
+    'foo//bar',
+    'a.',
+    'foo/../ok',
+    '/etc/passwd',
+    null,
+    {},
+  ]) {
+    assert(!safePath(path));
+    assert.equal(edit(work, 'C1', { tool: 'read', path }, {}), 'Invalid read');
+  }
+  for (const path of [
+    'raw/2025.geojson',
+    'intent.md',
+    'vendor/THREE.js',
+    'mapbard.lock.json',
+    '../spoof.js',
+    'quality-brief.md',
+  ]) {
+    for (const arm of Object.keys(modes))
+      assert.match(edit(work, arm, { tool: 'write', path, content: 'x' }, {}), /^Unavailable/);
+  }
+  assert.deepEqual(before, inventory(work));
+});
+
+test('condition slices strip worked examples and higher-arm helpers', () => {
+  const base = join(tmp, 'runtime');
+  mkdirSync(base);
+  cpSync(join(repo, 'skills/mapbard'), join(base, 'node_modules/mapbard/dist/skill'), {
+    recursive: true,
+  });
+  const work = join(tmp, 'slices');
+  stage('T1', work);
+  for (const arm of ['C2', 'C2.5', 'C3', 'C4']) {
+    const docs = kit(arm, base, work);
+    const all = Object.values(docs).join('\n');
+    assert.doesNotMatch(all, /Potomac|01638500|Mill Run|[Aa]llegheny|2024-10-01|mapbard:begin/);
+    assert.equal(all.includes('CLAIM_NUMBER_UNBOUND'), arm !== 'C2');
+    assert.equal(all.includes('DENOMINATOR_ARITHMETIC_MISMATCH'), ['C3', 'C4'].includes(arm));
+    assert.equal(all.includes('VISUAL_OCCLUSION'), arm === 'C4');
+    assert.equal(all.includes('--visual'), arm === 'C4');
+    assert.deepEqual(
+      instructions(work, docs).map((m) => m.role),
+      ['system', 'user'],
+    );
+  }
+});

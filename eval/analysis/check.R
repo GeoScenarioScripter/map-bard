@@ -1,0 +1,15 @@
+# Lightweight offline checks for the estimator and gates. No study data.
+source("eval/analysis/models.R")
+source("eval/analysis/synthetic.R")
+d <- simulate_study()
+perfect <- expand.grid(specimen=1:9,rater=1:3)
+perfect$total <- perfect$specimen
+stopifnot(agreement(perfect)$icc==1,agreement(perfect)$alpha==1)
+shift <- transform(perfect,total=total+10*rater)
+stopifnot(agreement(shift)$icc<.75,agreement(shift)$alpha<.70)
+stopifnot(inherits(try(agreement(shift[-1,]),silent=TRUE),"try-error"))
+test <- estimate(d$expert,"total","gaussian","synthetic",3)
+stopifnot(all(test$bootstrap_ok==3), all(is.finite(test$low)),all(test$low<=test$high))
+test <- estimate(d$drift,"fresh","logit","synthetic")
+stopifnot(nrow(test)==5)
+print(power_check())

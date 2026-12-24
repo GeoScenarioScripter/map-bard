@@ -1,0 +1,92 @@
+:root {
+  --mb-page: #fffefa;
+  --mb-ink: #152f33;
+  --mb-accent: #117666;
+  --mb-rule: #bfd1ca;
+  --mb-muted: #4e605d;
+  --mb-card-radius: 10px;
+  --mb-display: Georgia, serif;
+  --mb-body: system-ui, sans-serif;
+  --mb-heading-weight: 500;
+  font: 17px/1.52 var(--mb-body);
+  color: var(--mb-ink);
+  background: #edf2ed;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 44rem;
+  margin: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+main.wide {
+  max-width: 84rem;
+}
+main h1 {
+  font: 500 clamp(2rem, 4vw, 3rem)/1.1 var(--mb-display);
+  margin: 0.4em 0;
+}
+main header {
+  color: #146558;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+article {
+  background: var(--mb-page);
+  border-top: 4px solid var(--mb-accent);
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+}
+.scene-narration {
+  font: 1.3rem/1.5 var(--mb-display);
+}
+small,
+details {
+  font-size: 0.86rem;
+  color: var(--mb-muted);
+}
+summary {
+  cursor: pointer;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+main label {
+  display: grid;
+  gap: 0.4rem;
+  margin: 1.35rem 0;
+}
+main input,
+main select,
+main button[type='submit'],
+main button.action {
+  padding: 0.75rem;
+  border: 1px solid #758989;
+  border-radius: 0.25rem;
+  font: inherit;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+main button[type='submit'],
+main button.action {
+  background: #145f51;
+  color: white;
+  cursor: pointer;
+}
+main img {
+  display: block;
+  max-width: 100%;
+  margin: 1rem auto;
+}
+main form {
+  max-width: 44rem;
+  margin: auto;
+}
+main :focus-visible {
+  outline: 3px solid #07549b;
+  outline-offset: 3px;
+}

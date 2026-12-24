@@ -11,8 +11,31 @@ import { scoreOutcome } from './outcome-score.mjs';
 // A failed publication has no observed claim denominator.
 export function endpoints(outcome, review, oracle, traps) {
   const counts = { her: 0, herN: 0, eor: 0, eorN: 0, qrs: 0, qrsN: 0, traps: 0, trapsN: 0 };
+  const groups = ['desktop', 'phone', 'comparison', 'chart', 'popover'];
+  const exposure = {};
+  for (const group of groups) {
+    const subset = outcome?.captures.filter((c) => {
+      if (c.protocol !== 'file:') return false;
+      if (group === 'desktop' || group === 'phone')
+        return (
+          ['rest', 'scroll'].includes(c.state) &&
+          c.viewport.width === (group === 'phone' ? 390 : 1440)
+        );
+      return c.state === group;
+    });
+    exposure[group + 'States'] = subset?.length ?? null;
+    exposure[group + 'Occlusions'] = subset?.filter((c) => c.collisions.length).length ?? null;
+  }
   if (!outcome)
-    return { ...counts, occlusions: null, unbound: null, contradicted: null, coverage: 0 };
+    return {
+      ...counts,
+      ...exposure,
+      states: null,
+      occlusions: null,
+      unbound: null,
+      contradicted: null,
+      coverage: 0,
+    };
   assert.equal(oracle.task, outcome.task);
   assert.equal(review.complete, true, 'visible numeric and nonnumeric claims require adjudication');
   const { captures } = outcome;
@@ -72,10 +95,11 @@ export function endpoints(outcome, review, oracle, traps) {
   const sampled = captures.filter(
     (c) => c.protocol === 'file:' && ['rest', 'scroll'].includes(c.state),
   );
-  assert(sampled.length, 'missing standard captures');
+  assert(exposure.desktopStates && exposure.phoneStates, 'missing standard captures');
   // Report the number of affected states and exposure together.
   return {
     ...counts,
+    ...exposure,
     occlusions: sampled.filter((c) => c.collisions.length > 0).length,
     states: sampled.length,
     unbound,

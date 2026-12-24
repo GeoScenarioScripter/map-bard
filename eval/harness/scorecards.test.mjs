@@ -12,9 +12,13 @@ const outcome = {
     {
       protocol: 'file:',
       state: 'rest',
+      viewport: { width: 1440 },
       collisions: [{}, {}],
       blocks: [{ text: 'Hancock fell by 5,000 ft³/s', surface: 'prose' }],
     },
+    { protocol: 'file:', state: 'rest', viewport: { width: 390 }, collisions: [], blocks: [] },
+    { protocol: 'file:', state: 'chart', viewport: { width: 390 }, collisions: [{}], blocks: [] },
+    { protocol: 'http:', state: 'rest', viewport: { width: 390 }, collisions: [{}], blocks: [] },
   ],
 };
 const citation = { capture: 0, reason: 'synthetic test' };
@@ -40,7 +44,17 @@ test('keep coverage, hallucinations, omissions and affected states separate', ()
     trapsN: traps.traps.length,
     contradicted: 0,
     unbound: 1,
-    states: 1,
+    states: 2,
+    desktopStates: 1,
+    desktopOcclusions: 1,
+    phoneStates: 1,
+    phoneOcclusions: 0,
+    chartStates: 1,
+    chartOcclusions: 1,
+    comparisonStates: 0,
+    comparisonOcclusions: 0,
+    popoverStates: 0,
+    popoverOcclusions: 0,
     occlusions: 1,
     coverage: 1 / 6,
   });

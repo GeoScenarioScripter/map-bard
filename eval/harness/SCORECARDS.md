@@ -46,3 +46,12 @@ emitted diagnostic instances. Count subsequent checks and a final unchecked
 edit. A missing initial check precludes a paired trajectory. Keep malformed
 payloads in the run log and report them separately. C1 smoke exceptions have
 no MapBard diagnostic codes.
+
+The H2 traps and trapsN columns count mapping and measurement criteria only.
+See the prespecified 17 IDs at the top of [scorecards.mjs](scorecards.mjs).
+The allTraps and allTrapsN columns retain all 31 criteria. The model uses the
+rest and scroll exposure offset. Desktop and phone counts, comparison events,
+chart events and popover states remain separate for description. In the
+interaction log, ok denotes event delivery. stateChanged records a change in
+the sampled control or dialog state. Inspect corresponding frames for
+meaningful map motion and linked effects. Boot alone cannot verify a map.

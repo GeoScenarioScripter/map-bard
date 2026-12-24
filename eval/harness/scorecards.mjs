@@ -7,10 +7,35 @@ import { digest, external, inventory, json, save, verifyCorpus } from './inputs.
 import { plan } from './run-ablation.mjs';
 import { scoreOutcome } from './outcome-score.mjs';
 
+// Freeze the mapping and measurement subset before any pilot outputs.
+// Retain the complete composite separately, including epistemic and credit checks.
+const cartography = {
+  T1: ['contrast'],
+  T2: ['projection'],
+  T3: ['physical'],
+  T4: ['area', 'magnitude'],
+  T5: ['count', 'denominator', 'age', 'depth'],
+  T6: ['pressure', 'scale'],
+  T7: ['quantity'],
+  T8: ['interval', 'pair'],
+  T9: ['coverage', 'density', 'structure'],
+};
+
 // Review is private, tied to one capture file, and must be supplied independently.
 // A failed publication has no observed claim denominator.
 export function endpoints(outcome, review, oracle, traps) {
-  const counts = { her: 0, herN: 0, eor: 0, eorN: 0, qrs: 0, qrsN: 0, traps: 0, trapsN: 0 };
+  const counts = {
+    her: 0,
+    herN: 0,
+    eor: 0,
+    eorN: 0,
+    qrs: 0,
+    qrsN: 0,
+    traps: 0,
+    trapsN: 0,
+    allTraps: 0,
+    allTrapsN: 0,
+  };
   const groups = ['desktop', 'phone', 'comparison', 'chart', 'popover'];
   const exposure = {};
   for (const group of groups) {
@@ -44,8 +69,12 @@ export function endpoints(outcome, review, oracle, traps) {
     scored.traps.every((t) => t.adjudication && t.status !== 'review'),
     'pending trap',
   );
-  counts.traps = scored.trapAvoidance.avoided;
-  counts.trapsN = scored.traps.length;
+  const selected = scored.traps.filter((t) => cartography[oracle.task].includes(t.id));
+  assert.equal(selected.length, cartography[oracle.task].length);
+  counts.traps = selected.filter((t) => t.status === 'avoided').length;
+  counts.trapsN = selected.length;
+  counts.allTraps = scored.trapAvoidance.avoided;
+  counts.allTrapsN = scored.traps.length;
   const seen = new Set();
   let contradicted = 0,
     unbound = 0;

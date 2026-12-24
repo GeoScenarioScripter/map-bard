@@ -72,13 +72,18 @@ stopifnot(!anyDuplicated(key(runs)),nrow(runs)==702,nrow(primary)==648,
           all(key(expert) %in% key(primary)),length(unique(key(expert)))==216,
           all(key(d$repairs) %in% key(runs)),all(d$repairs$first>=0 & d$repairs$last>=0),
           nrow(drift)==36,!anyDuplicated(key(drift)),all(key(drift) %in% key(primary)),
-          all(drift$model=="M1" & drift$repeatId==1), all(drift$blocked %in% 0:1),
-          all(drift$fresh %in% 0:1),length(unique(reader$participant))>=60,
+          all(drift$model=="M1" & drift$repeatId==1), all(drift$blocked %in% c(0,1,NA)),
+          all(drift$fresh %in% c(0,1,NA)),length(unique(reader$participant))>=60,
           all(table(reader$participant,reader$condition)==1),
           all(table(reader$participant,reader$task)==1),all(table(reader$participant,reader$period)==1),
           all(reader$eci==reader$supported-reader$unsupported),all(reader$detection %in% 0:1),
           all(reader$verification %in% 0:1),length(unique(reader$sequence))==6,
           diff(range(table(reader$sequence)))==0)
+missing_revision <- is.na(drift$blocked) | is.na(drift$fresh)
+if(any(missing_revision)){
+  stopifnot("reason" %in% names(drift),all(nzchar(trimws(drift$reason[missing_revision]),keepNA=TRUE)))
+  write(drift[missing_revision,],"unobserved-revisions")
+}
 for (field in c("her","eor","traps","qrs")) {
   n <- runs[[paste0(field,"N")]]
   stopifnot(length(n)==702,all(n>=0),all(runs[[field]]>=0 & runs[[field]]<=n))
@@ -168,8 +173,9 @@ figure(6,"Mean rubric points and cost, T4-T9",{
 figure(7,"Upstream revision checks",{
   par(mfrow=c(2,1))
   for (field in c("blocked","fresh")) {
-    mat <- xtabs(as.formula(paste(field,"~condition+task")),drift)
-    image(1:9,1:4,t(mat),col=colors[c(4,1)],zlim=c(0,1),axes=FALSE,xlab="",ylab="",main=paste(field,"(blue = yes)"))
+    mat <- matrix(-1,4,9,dimnames=list(paste0("C",1:4),paste0("T",1:9)))
+    mat[cbind(as.character(drift$condition),as.character(drift$task))] <- ifelse(is.na(drift[[field]]),-1,drift[[field]])
+    image(1:9,1:4,t(mat),col=c("#cccccc",colors[c(4,1)]),zlim=c(-1,1),axes=FALSE,xlab="",ylab="",main=paste(field,"(blue = yes, grey = unavailable)"))
     axis(1,1:9,colnames(mat)); axis(2,1:4,rownames(mat))
   }
 })
@@ -184,10 +190,14 @@ set.seed(911)
 B <- if(test) 0L else 999L
 fits <- list()
 model <- function(x,field,kind,population) {
+  planned <- unique(x[intersect(c("condition","model"),names(x))])
   x <- x[!is.na(x[[field]]),,drop=FALSE]
   if(kind=="beta")x <- x[x[[paste0(field,"N")]]>0,,drop=FALSE]
   message(population," ",field," ",kind)
-  fits[[length(fits)+1]] <<- tryCatch(estimate(x,field,kind,population,B),
+  fits[[length(fits)+1]] <<- tryCatch({
+    stopifnot(nrow(unique(x[names(planned)]))==nrow(planned))
+    estimate(x,field,kind,population,B)
+  },
     error=function(e) {
       warning(conditionMessage(e))
       contrasts <- if(population=="reader") 2 else if(grepl("matched",population)) 2 else
@@ -212,6 +222,7 @@ for(field in c("verification","detection","eci","unsupported"))
 for(field in c("blocked","fresh"))
   model(drift,field,"logit","revision")
 results <- do.call(rbind,fits)
+stopifnot(nrow(results)==454)
 results$p[!results$converged | results$bootstrap_ok<.95*B] <- NA
 results$holm <- p.adjust(results$p,"holm",n=nrow(results))
 write(results,"contrasts")

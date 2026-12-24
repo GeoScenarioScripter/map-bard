@@ -10,6 +10,8 @@ import { edit, instructions, kit, runtime } from './broker.mjs';
 import { here, inventory, json, repo, save } from './inputs.mjs';
 import { qualify, verifyQualification } from './qualify.mjs';
 import { author } from './author.mjs';
+import { authorDocs, referencePolicy } from './references.mjs';
+import { resolveModel } from './transport.mjs';
 
 const source = 'raw/stops.json';
 const diagnostic = 'Stop latitude outside ±90°';
@@ -106,8 +108,26 @@ async function rehearsal(docker = false) {
 }
 
 test('qualification refuses the prior pilot, confirmatory slots and repository paths', async () => {
-  for (const slot of ['P1', 'M1', 'P6']) await assert.rejects(qualify(slot, repo), /match/);
-  await assert.rejects(qualify('P2', repo), /outside all git/);
+  for (const slot of ['P1', 'M1', 'P7']) await assert.rejects(qualify(slot, repo), /match/);
+  for (const slot of ['P2', 'P6']) await assert.rejects(qualify(slot, repo), /outside all git/);
+});
+
+test('P6 neutral review requires the current reference and the corresponding system prompt', async () => {
+  const { root, report } = await rehearsal();
+  const slot = 'P6',
+    arm = 'C1',
+    model = resolveModel(slot);
+  const docs = authorDocs(slot, arm, { 'guide.md': 'Test' });
+  const messages = instructions(join(here, 'neutral'), docs);
+  const prompt = join(root, 'prompt.json');
+  save(prompt, { docs, messages });
+  Object.assign(report, { slot, arm, model, ...referencePolicy(slot, arm, model) });
+  assert.equal(Object.keys(verifyQualification(report, root)).length, 2);
+  for (const field of ['cohort', 'contextBytes', 'referenceSha256', 'referencesDigest'])
+    assert.throws(() => verifyQualification({ ...report, [field]: undefined }, root));
+  messages[0].content = 'Test';
+  save(prompt, { docs, messages });
+  assert.throws(() => verifyQualification(report, root));
 });
 
 test('a bad runtime leaves an unqualified record before any inference', async () => {

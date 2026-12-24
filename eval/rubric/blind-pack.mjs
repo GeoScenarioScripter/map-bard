@@ -48,7 +48,7 @@ export function select(rows, phase) {
       !/^T[1-9]$/.test(task) ||
       (phase === 'pilot'
         ? typeof model !== 'string' ||
-          !/^P[1-5]$/.test(model) ||
+          !/^P[1-6]$/.test(model) ||
           model !== rows[0].model ||
           (row.protocol !== undefined && row.protocol !== 'pilot-v' + model.slice(1)) ||
           !/^T[14578]$/.test(task) ||

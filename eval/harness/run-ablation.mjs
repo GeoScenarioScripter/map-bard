@@ -21,13 +21,14 @@ import { author } from './author.mjs';
 import { resolveModel } from './transport.mjs';
 import { evaluateOutcome } from './evaluate-outcome.mjs';
 import { verifyQualification } from './qualify.mjs';
+import { authorDocs, referencePolicy } from './references.mjs';
 
 export function plan(phase, slot, task, arm, repeat) {
   assert(['pilot', 'confirmatory'].includes(phase));
   assert.match(task, /^T[1-9]$/);
   assert(Object.hasOwn(modes, arm));
   if (phase === 'pilot') {
-    assert.match(slot, /^P[1-5]$/);
+    assert.match(slot, /^P[1-6]$/);
     assert(['T1', 'T4', 'T5', 'T7', 'T8'].includes(task));
     assert.equal(repeat, '1');
   } else {
@@ -35,13 +36,15 @@ export function plan(phase, slot, task, arm, repeat) {
     assert.match(repeat, /^[123]$/);
     assert(arm !== 'C2.5' || ['M1', 'M2'].includes(slot));
   }
+  const model = resolveModel(slot);
   return {
     phase,
     slot,
     task,
     arm,
     repeat,
-    model: resolveModel(slot),
+    model,
+    ...referencePolicy(slot, arm, model),
     pilotDomain: ['T1', 'T4', 'T5', 'T7', 'T8'].includes(task),
   };
 }
@@ -78,7 +81,7 @@ export async function run(spec, destination) {
   mkdirSync(root);
   const work = join(root, 'project');
   const before = stage(task, work);
-  const docs = kit(arm, dir, work);
+  const docs = authorDocs(spec.slot, arm, kit(arm, dir, work));
   const messages = instructions(work, docs);
   save(join(root, 'prompt.json'), { docs, messages });
   const report = {

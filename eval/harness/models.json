@@ -36,6 +36,14 @@
     "cli": "codex-cli 0.160.1",
     "effort": "low"
   },
+  "P6": {
+    "id": "gpt-6.1-terra",
+    "provider": "codex",
+    "tier": "pilot",
+    "cli": "codex-cli 0.160.1",
+    "effort": "low",
+    "transcriptBytes": 98304
+  },
   "M1": {
     "id": "claude-opus-5-5",
     "provider": "anthropic",

@@ -34,12 +34,13 @@ Use the [prospective procedure](../../docs/m3-eval/3.3A.md) and keep every
 qualification, partial attempt and matrix in its own new external directory.
 Work from the [verified runtime](../../docs/m3-eval/3.1A.md#runtime).
 
-| Slot | Author                   | Host configuration                           |
-| ---- | ------------------------ | -------------------------------------------- |
-| P2   | deepseek-v4.1-flash-1214 | Beijing Bailian, first choice                |
-| P3   | deepseek-v4.1-flash-1017 | Same account, only after P2 quota exhaustion |
-| P4   | glm-5.4                  | Same account, only after P3 quota exhaustion |
-| P5   | gpt-6.1-terra            | Delegated Codex CLI 0.160.1, low effort      |
+| Slot | Author                   | Host configuration                                                 |
+| ---- | ------------------------ | ------------------------------------------------------------------ |
+| P2   | deepseek-v4.1-flash-1214 | Beijing Bailian, first choice                                      |
+| P3   | deepseek-v4.1-flash-1017 | Same account, only after P2 quota exhaustion                       |
+| P4   | glm-5.4                  | Same account, only after P3 quota exhaustion                       |
+| P5   | gpt-6.1-terra            | Delegated Codex CLI 0.160.1, low effort                            |
+| P6   | gpt-6.1-terra            | Same CLI and effort, [revised context](../../docs/m3-eval/3.5A.md) |
 
 For P2–P4 supply DASHSCOPE_API_KEY through the host environment and set
 MAPBARD_PAID_SLOT to the exact slot. Use the [Beijing DashScope endpoint](https://help.aliyun.com/zh/model-studio/regions)
@@ -50,7 +51,7 @@ An HTTP quota error stops a cohort. Launch a new one only after independently
 qualifying the next slot. The harness never switches silently. Reconcile
 actual CNY charges separately. Unknown USD is null.
 
-For P5 set MAPBARD_DELEGATED_SLOT to P5 and MAPBARD_CODEX to the absolute
+For P5 or P6 set MAPBARD_DELEGATED_SLOT to the chosen slot and MAPBARD_CODEX to the absolute
 path of the signed-in CLI executable. Use a fresh read-only process per turn
 with the bounded transcript and no direct project access. Never pass a
 provider key to this process. Treat the CLI model ID as requested, with

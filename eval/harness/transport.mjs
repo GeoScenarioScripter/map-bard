@@ -103,7 +103,7 @@ async function localRequest(endpoint, headers, body, signal) {
 let verified;
 export async function generate({ slot, messages, signal }) {
   const pin = resolveModel(slot);
-  const { kept, truncatedPairs } = windowMessages(messages);
+  const { kept, truncatedPairs } = windowMessages(messages, pin.transcriptBytes);
   const model = pin.revision ? pin.id + '@' + pin.revision : pin.id;
   const headers = { 'content-type': 'application/json' };
   let endpoint = local + '/v1/chat/completions';

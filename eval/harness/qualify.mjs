@@ -19,6 +19,7 @@ import {
   verifyRelease,
 } from './inputs.mjs';
 import { resolveModel } from './transport.mjs';
+import { authorDocs, referencePolicy, referenceText } from './references.mjs';
 
 const neutral = join(here, 'neutral');
 const source = 'raw/stops.json';
@@ -43,6 +44,15 @@ function verifyFrame(file, width, height) {
 
 export function verifyQualification(report, root) {
   const { turns, before } = report;
+  if (report.slot === 'P6') {
+    assert.equal(report.arm, 'C1');
+    const policy = referencePolicy(report.slot, report.arm, report.model);
+    for (const [key, expected] of Object.entries(policy)) assert.equal(report[key], expected);
+    const { docs, messages } = json(join(root, 'prompt.json'));
+    assert.equal(docs['syntax.md'], referenceText('C1'));
+    assert(docs['guide.md'].endsWith(docs['syntax.md']));
+    assert(messages[0].role === 'system' && messages[0].content.endsWith(docs['guide.md']));
+  }
   const finish = turns.at(-1);
   assert(report.status === 'submitted' && finish?.action?.tool === 'finish', 'no submission');
   const input = read(join(neutral, source));
@@ -111,7 +121,7 @@ export function verifyQualification(report, root) {
 }
 
 export async function qualify(slot, destination) {
-  assert.match(slot, /^P[2-5]$/);
+  assert.match(slot, /^P[2-6]$/);
   const root = external(destination);
   mkdirSync(root);
   const arm = 'C1';
@@ -132,12 +142,13 @@ export async function qualify(slot, destination) {
   const record = () => save(join(root, 'run.json'), report);
   try {
     report.model = resolveModel(slot);
+    Object.assign(report, referencePolicy(slot, arm, report.model));
     const dir = runtime();
     report.archives = verifyRelease(dir);
     report.installed = digest(join(dir, 'installed.json'));
     report.vendor = digest(join(dir, 'vendor.json'));
     cpSync(neutral, work, { recursive: true });
-    const docs = kit(arm, dir, work);
+    const docs = authorDocs(slot, arm, kit(arm, dir, work));
     report.before = inventory(work);
     const messages = instructions(work, docs);
     save(join(root, 'prompt.json'), { docs, messages });

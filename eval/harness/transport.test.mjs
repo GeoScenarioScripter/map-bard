@@ -32,6 +32,10 @@ test('discard complete old pairs only and preserve UTF-8 instructions', () => {
     truncatedPairs: 1,
   });
   assert.equal(long.length, 6);
+  const { transcriptBytes, ...backend } = resolveModel('P6');
+  assert.deepEqual(backend, resolveModel('P5'));
+  assert.equal(transcriptBytes, 98304);
+  assert.deepEqual(windowMessages(long, transcriptBytes), { kept: long, truncatedPairs: 0 });
 });
 test('meter cached GPT usage, fail on wrong snapshot or missing usage', () => {
   const record = {

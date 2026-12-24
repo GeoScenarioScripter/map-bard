@@ -10,7 +10,7 @@ import { digest, here, json, repo, save } from './inputs.mjs';
 import { runMatrix } from './pilot-matrix.mjs';
 import { resolveModel } from './transport.mjs';
 
-function fixture(t) {
+function fixture(t, slot = 'P5') {
   const base = mkdtempSync(join(tmpdir(), 'matrix-'));
   const root = join(base, 'cohort');
   const path = join(base, 'run.json');
@@ -20,7 +20,6 @@ function fixture(t) {
     if (previous === undefined) delete process.env.MAPBARD_QUALIFICATION;
     else process.env.MAPBARD_QUALIFICATION = previous;
   });
-  const slot = 'P5';
   const model = resolveModel(slot);
   const q = {
     slot,
@@ -81,6 +80,22 @@ function workers(f, alter = () => {}) {
   }
   return { launch, calls };
 }
+
+test('P6 dispatches T4 first in each period and preserves the original rotation', async (t) => {
+  const f = fixture(t, 'P6');
+  const { launch, calls } = workers(f);
+  const report = await runMatrix('P6', f.root, f.sha, launch);
+  assert.equal(report.status, 'complete');
+  assert.equal(new Set(calls.map((c) => c.dir)).size, 25);
+  for (const { period, cells } of report.periods) {
+    assert.equal(calls[period * 5].task, 'T4');
+    assert.equal(calls[period * 5].arm, ['C2', 'C2.5', 'C3', 'C4', 'C1'][period]);
+    assert.deepEqual(
+      cells.map((c) => c.task),
+      ['T1', 'T4', 'T5', 'T7', 'T8'],
+    );
+  }
+});
 
 test('launch five workers per period and retain all 25 cells, including failed builds', async (t) => {
   const f = fixture(t);

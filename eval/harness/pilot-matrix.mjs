@@ -67,7 +67,7 @@ async function cell(spec, root, qualification, launch) {
 }
 
 export async function runMatrix(slot, destination, qualificationSha256, launch = spawn) {
-  assert.match(slot, /^P[2-5]$/);
+  assert.match(slot, /^P[2-6]$/);
   assert.match(qualificationSha256, /^[a-f0-9]{64}$/);
   assert(process.env.MAPBARD_QUALIFICATION, 'missing MAPBARD_QUALIFICATION');
   const qualification = external(process.env.MAPBARD_QUALIFICATION);
@@ -98,16 +98,26 @@ export async function runMatrix(slot, destination, qualificationSha256, launch =
   const record = () => save(join(root, 'matrix.json'), report);
   record();
   for (let period = 0; period < arms.length; period++) {
+    // P6 dispatches the earthquake story first without changing the Latin
+    // rotation or the canonical task order of the archived period.
+    const order = slot === 'P6' ? ['T4', ...tasks.filter((task) => task !== 'T4')] : tasks;
     const cells = await Promise.all(
-      tasks.map((task, index) =>
+      order.map((task) =>
         cell(
-          { task, arm: arms[(index + period) % arms.length], slot, model, qualificationSha256 },
+          {
+            task,
+            arm: arms[(tasks.indexOf(task) + period) % arms.length],
+            slot,
+            model,
+            qualificationSha256,
+          },
           root,
           qualification,
           launch,
         ),
       ),
     );
+    cells.sort((a, b) => tasks.indexOf(a.task) - tasks.indexOf(b.task));
     report.periods.push({ period, cells });
     let unchanged = false;
     try {

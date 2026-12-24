@@ -57,8 +57,8 @@ function fixture(checks, content = story) {
       lockVersion: '0.3.0',
       calculations: { speed: { value: 1.245 } },
       inputs: {
-        manifestSha256: digest(join(snapshot, 'mapbard.json')),
-        storySha256: digest(join(snapshot, 'story.json')),
+        manifestSha256: 'sha256:' + digest(join(snapshot, 'mapbard.json')),
+        storySha256: 'sha256:' + digest(join(snapshot, 'story.json')),
       },
     });
   }

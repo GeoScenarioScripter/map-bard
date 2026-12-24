@@ -103,8 +103,8 @@ function inspectAttempt(root, project, target, snapshot) {
   const lockPath = join(root, project, target, 'mapbard.lock.json');
   const lock = json(lockPath);
   assert.equal(lock.lockVersion, '0.3.0');
-  assert.equal(lock.inputs.storySha256, digest(join(dir, 'story.json')));
-  assert.equal(lock.inputs.manifestSha256, digest(join(dir, 'mapbard.json')));
+  assert.equal(lock.inputs.storySha256, 'sha256:' + digest(join(dir, 'story.json')));
+  assert.equal(lock.inputs.manifestSha256, 'sha256:' + digest(join(dir, 'mapbard.json')));
   const story = json(join(dir, 'story.json'));
   assert.equal(story.formatVersion, '0.3.0');
   if (compiled) assert.equal(check.result.scenes, story.scenes.length);
@@ -197,15 +197,13 @@ export function lintInventory(base) {
         .filter((a) => a.opportunity === key)
         .map((a) => a.diagnostic.code);
       const ambiguous = attempt.alerts.some((a) => a.candidates?.includes(key));
-      opportunities
-        .get(key)
-        .occurrences.push({
-          target: attempt.target,
-          snapshot: attempt.snapshot,
-          ...context,
-          flags,
-          ambiguous,
-        });
+      opportunities.get(key).occurrences.push({
+        target: attempt.target,
+        snapshot: attempt.snapshot,
+        ...context,
+        flags,
+        ambiguous,
+      });
     }
   }
   const totals = counts(attempts);

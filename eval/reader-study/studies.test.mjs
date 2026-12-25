@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import process from 'node:process';
-import { pathToFileURL } from 'node:url';
+import { URL, fileURLToPath, pathToFileURL } from 'node:url';
 import { Buffer } from 'node:buffer';
 import { PNG } from 'playwright-core/lib/utilsBundle';
 import { launchBrowser, FLAT_DEM } from '../../tests/browser.mjs';
@@ -33,6 +34,12 @@ test('Both task and presentation are balanced in every period and pair', () => {
 });
 
 const other = PNG.sync.write(new PNG({ width: 1, height: 1, fill: true }));
+const phone = [2, 3].map((height) => PNG.sync.write(new PNG({ width: 1, height, fill: true })));
+function writeFrames(path) {
+  writeFileSync(path, FLAT_DEM);
+  writeFileSync(path + '.second.png', other);
+  phone.forEach((bytes, i) => writeFileSync(path + '.phone' + i + '.png', bytes));
+}
 function trial(path) {
   const images = [path, path + '.second.png'],
     verified = [sha256(FLAT_DEM), sha256(other)];
@@ -45,9 +52,11 @@ function trial(path) {
     repeat: 1,
     coverage: 1,
     desktop: images,
-    phone: images,
-    reviewed: { desktop: verified, phone: verified },
-    visualReview: Object.fromEntries(verified.map((hash) => [hash, 'map'])),
+    phone: phone.map((_, i) => path + '.phone' + i + '.png'),
+    reviewed: { desktop: verified, phone: phone.map(sha256) },
+    visualReview: Object.fromEntries(
+      [...verified, ...phone.map(sha256)].map((hash) => [hash, 'map']),
+    ),
   };
 }
 function pilot(path) {
@@ -58,8 +67,7 @@ function pilot(path) {
 test('pilot review accepts one complete slot and keeps replacement IDs private', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pilot-pack-'));
   const path = join(dir, 'private.png');
-  writeFileSync(path + '.second.png', other);
-  writeFileSync(path, FLAT_DEM);
+  writeFrames(path);
   const slot = (i) =>
     pilot(path).map((row) => ({
       ...row,
@@ -95,11 +103,162 @@ test('cue screening rejects repeated rasters, labels and layouts exclusive to on
   assert.throws(() => checkCues(rows), /Repeated/);
 });
 
+function rehearsal(path) {
+  return ['T1', 'T2'].flatMap((task) =>
+    ['C1', 'C4'].map((condition) => ({
+      ...trial(path),
+      task,
+      condition,
+      model: 'development',
+      phase: 'rehearsal',
+      coverage: 0,
+    })),
+  );
+}
+const answer = { layout: 'sidebar', explicitCue: 'none', chrome: 'none' };
+test('rehearsal is development-only, requires both families and cannot issue ratings', () => {
+  const rows = rehearsal('unused');
+  assert.throws(() => pack(rows, 'unused', 'rehearsal'), /No ratings/);
+  const inspect = (runs) => select(runs, 'rehearsal', true);
+  assert.equal(inspect([...rows, ...rows.map((r) => ({ ...r, repeat: 2 }))]).length, 8);
+  assert.throws(() => inspect(rows.slice(0, 2)), /two development tasks/);
+  assert.throws(() => inspect(rows.filter((r) => r.condition === 'C1')), /both families/);
+  for (const task of ['T4', 'T5', 'T6', 'T7', 'T8', 'T9'])
+    assert.throws(() => inspect([...rows, { ...rows[0], task }]), /Invalid run/);
+});
+
+test('independent layout and chrome codes warn on 75/25 skew and exclusive widgets', () => {
+  const rows = rehearsal('unused');
+  for (const row of rows) {
+    const imperative = row.condition === 'C1';
+    row.reviewed.desktop.forEach((hash, index) => {
+      const exception = row.task === 'T2' && index === 1;
+      row.visualReview[hash] = {
+        ...answer,
+        layout: imperative !== exception ? 'sidebar' : 'overlay',
+        chrome: imperative ? 'nav-controls' : 'none',
+      };
+    });
+  }
+  const summary = checkCues(rows);
+  assert.equal(summary.layouts.desktop.imperative.sidebar, 3);
+  assert.equal(summary.layouts.desktop.declarative.sidebar, 1);
+  assert.equal(summary.chrome.desktop.imperative['nav-controls'], 4);
+  assert.deepEqual(summary.warnings, [
+    'Shared but skewed layout: desktop/sidebar',
+    'Shared but skewed layout: desktop/overlay',
+    'Family-exclusive chrome: desktop/nav-controls',
+  ]);
+  assert.deepEqual(summary.failures, []);
+  const first = rows[0],
+    hash = first.reviewed.desktop[0];
+  for (const invalid of [
+    { ...answer, chrome: 'zoom' },
+    { ...answer, note: 12 },
+    { ...answer, explicitCue: undefined },
+    { ...answer, extra: 'bad' },
+    'bogus',
+    undefined,
+  ]) {
+    first.visualReview[hash] = invalid;
+    assert.throws(() => checkCues(rows), /invalid visual review/);
+  }
+  first.visualReview[hash] = 'blank';
+  assert.throws(() => checkCues(rows), /Blank frame/);
+  first.visualReview[hash] = answer;
+  first.missingFrames = [{ view: 'phone', index: 0 }];
+  assert.throws(() => checkCues(rows), /Missing frame/);
+});
+
+test('the private CLI reports all cues on failure and binds one answer to every file', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cue-screen-'));
+  const path = join(dir, 'private.png');
+  writeFrames(path);
+  const source = rehearsal(path);
+  const root = join(dir, 'inspect');
+  pack(source, root, 'rehearsal', true);
+  const keyPath = join(root, 'private.json'),
+    answersPath = join(dir, 'responses.json');
+  const key = JSON.parse(readFileSync(keyPath));
+  const rows = Object.values(key);
+  const answers = {};
+  for (const row of rows)
+    for (const { file, view } of row.files) {
+      answers[file] =
+        row.condition === 'C1'
+          ? { ...answer, explicitCue: 'branding' }
+          : view === 'desktop'
+            ? 'cue'
+            : 'overlay';
+    }
+  const cli = (...args) =>
+    spawnSync(
+      process.execPath,
+      [fileURLToPath(new URL('../rubric/blind-pack.mjs', import.meta.url)), ...args],
+      { encoding: 'utf8' },
+    );
+  writeFileSync(answersPath, JSON.stringify(answers));
+  const failed = cli('--cues', keyPath, answersPath);
+  assert.equal(failed.status, 1);
+  const report = JSON.parse(failed.stdout);
+  assert.equal(report.layouts.desktop.declarative.unclassified, 4);
+  assert.equal(report.failures.filter((f) => f.includes('authoring cue')).length, 12);
+  assert.equal(report.failures.filter((f) => f.includes('Recurring layout')).length, 3);
+  for (const file of Object.keys(answers)) answers[file] = 'map';
+  writeFileSync(answersPath, JSON.stringify(answers));
+  const passed = cli('--cues', keyPath, answersPath);
+  assert.equal(passed.status, 0);
+  assert.deepEqual(JSON.parse(passed.stdout).failures, []);
+  const runs = join(dir, 'runs.json');
+  writeFileSync(runs, JSON.stringify(source));
+  assert.match(cli(runs, join(dir, 'ratings'), 'pilot', keyPath, answersPath).stderr, /No ratings/);
+  assert.throws(() => reviewedRows(key, { ...answers, unknown: 'map' }), /Unexpected/);
+  delete answers[rows[0].files[0].file];
+  assert.throws(() => checkCues(reviewedRows(key, answers)), /Missing/);
+  rows[0].files[0].file = rows[1].files[0].file;
+  assert.throws(() => reviewedRows(key, answers), /duplicate/);
+  rows[0].files.shift();
+  assert.throws(() => reviewedRows(key, answers), /Missing inspection file/);
+});
+
+test('offline Playwright round-trip saves independent v2 fields without scores', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'inspection-ui-'));
+  const path = join(dir, 'private.png');
+  writeFrames(path);
+  const root = join(dir, 'inspect');
+  pack(rehearsal(path), root, 'rehearsal', true);
+  const { images, guesses } = audit(root);
+  assert.equal(images, 16);
+  assert.equal(guesses, 0);
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ offline: true });
+  page.setDefaultTimeout(5000);
+  await page.goto(pathToFileURL(join(root, 'review', 'index.html')).href);
+  assert.equal(await page.locator('select[required]').count(), 3);
+  assert.equal(await page.locator('input[type=number]').count(), 0);
+  for (let i = 0; i < images; i++) {
+    await page.selectOption('[name=layout]', 'sidebar');
+    await page.selectOption('[name=explicitCue]', 'none');
+    await page.selectOption('[name=chrome]', 'nav-controls');
+    if (i === 0) await page.fill('[name=note]', 'Unbranded compass');
+    await page.locator('button[type=submit]').click();
+  }
+  const pending = page.waitForEvent('download');
+  await page.locator('.action').click();
+  const inspected = JSON.parse(readFileSync(await (await pending).path()));
+  const key = JSON.parse(readFileSync(join(root, 'private.json')));
+  const values = Object.values(inspected);
+  assert.deepEqual(values[0], { ...answer, chrome: 'nav-controls', note: 'Unbranded compass' });
+  assert.deepEqual(values[1], { ...answer, chrome: 'nav-controls' });
+  assert.deepEqual(checkCues(reviewedRows(key, inspected)).warnings, []);
+});
+
 test('Median repeat, stratification, hidden key and verified raster', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pack-'));
   const path = join(dir, 'private-C1-M1.png');
+  writeFrames(path);
   writeFileSync(path, Buffer.concat([FLAT_DEM, Buffer.from('metadata')]));
-  writeFileSync(path + '.second.png', other);
   const rows = [];
   for (let t = 1; t <= 9; t++)
     for (let m = 1; m <= 6; m++)
@@ -217,20 +376,21 @@ test('Offline Playwright flows use frozen evidence and synthetic responses', asy
   assert.ok(scored.every((s) => s.verification && s.detection && Math.abs(s.eci) === 20));
   assert.throws(() => score(key, [...forms, forms[0]], 'reader'));
   const path = join(dir, 'image.png');
-  writeFileSync(path + '.second.png', other);
-  writeFileSync(path, FLAT_DEM);
+  writeFrames(path);
   const inspection = join(dir, 'inspect');
   pack(pilot(path), inspection, 'pilot', true);
   await page.goto(pathToFileURL(join(inspection, 'review', 'index.html')).href);
-  assert.equal(await page.locator('input').count(), 0);
+  assert.equal(await page.locator('input[type=number]').count(), 0);
   for (let i = 0; i < 100; i++) {
-    await page.selectOption('select', 'map');
+    await page.selectOption('[name=layout]', 'map');
+    await page.selectOption('[name=explicitCue]', 'none');
+    await page.selectOption('[name=chrome]', 'none');
     await submit();
   }
   const inspected = await download();
   const inspectKey = JSON.parse(readFileSync(join(inspection, 'private.json')));
   checkCues(reviewedRows(inspectKey, inspected));
-  assert.throws(() => reviewedRows(inspectKey, {}), /Missing/);
+  assert.throws(() => checkCues(reviewedRows(inspectKey, {})), /Missing/);
   pack(pilot(path), join(dir, 'pack'), 'pilot');
   await page.goto(pathToFileURL(join(dir, 'pack', 'review', 'index.html')).href);
   for (let i = 0; i < 25; i++) {

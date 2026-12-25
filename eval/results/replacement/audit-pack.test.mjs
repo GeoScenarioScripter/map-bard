@@ -42,7 +42,14 @@ function fixture() {
           frame.data.fill(255);
           frame.data[0] = captures.length;
           writeFileSync(join(screens, screen), PNG.sync.write(frame, { colorType: 2 }));
-          captures.push({ state, protocol, screen, viewport: { width, height } });
+          captures.push({
+            state,
+            protocol,
+            screen,
+            viewport: { width, height },
+            blocks: [{ text: 'Source credit' }],
+            scrollY: state === 'scroll' ? 100 : 0,
+          });
         }
       }
       const path = join(dir, 'outcome.json');
@@ -112,6 +119,7 @@ test('review samples distinct interior frames without arm or interaction cues', 
     state,
     viewport: { width },
     protocol,
+    blocks: [],
   });
   const frames = [
     frame(0, 0, 'rest'),
@@ -139,6 +147,42 @@ test('review samples distinct interior frames without arm or interaction cues', 
     sequence(frames.slice(0, 2), 390, (c) => c.id),
     frames.slice(0, 2),
   );
+});
+
+test('screen selected visible DOM including short-story fallbacks without resampling', () => {
+  const frame = (scrollY, text) => ({
+    scrollY,
+    state: scrollY > 0 ? 'scroll' : 'rest',
+    viewport: { width: 390 },
+    protocol: 'file:',
+    screen: scrollY + '.png',
+    blocks: [{ text }],
+  });
+  const frames = [
+    frame(0, 'P100'),
+    frame(100, 'M10'),
+    frame(200, 'C12'),
+    frame(300, 'Made with MapBard.'),
+  ];
+  const select = (captures) => sequence(captures, 390, (c) => c.screen);
+  assert.deepEqual(select(frames), frames.slice(1, 3));
+  for (const label of ['mApBaRd', 'C1', 'C2.5', 'C4', 'P1', 'P6', 'M1', 'm6']) {
+    frames[2].blocks[0].text = 'Figure (' + label + ')';
+    assert.throws(() => select(frames), /Visible identifier in 200\.png/);
+  }
+  assert.throws(() => select([frames[0], frames[3]]), /Visible identifier in 300\.png/);
+  assert.throws(() => select([frame(0, 'Made with MapBard.')]), /Visible identifier/);
+  assert.throws(() => select([{ ...frames[0], blocks: undefined }]), /Missing visible text/);
+});
+
+test('a selected branding leak in outcome.json blocks the inspection pack', () => {
+  const { root, dest, summary } = fixture();
+  const path = join(root, 'T1-C1', 'outcome.json');
+  const outcome = json(path);
+  outcome.captures[1].blocks.push({ text: 'Made with MapBard.' });
+  save(path, outcome);
+  summary.rows[0].outcomeSha256 = digest(path);
+  assert.throws(() => auditPack(root, dest, summary), /Visible identifier in 0001\.png/);
 });
 
 test('reject changed records, unsafe frame names, incomplete runs and repository output', () => {

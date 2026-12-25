@@ -11,9 +11,18 @@ export function audit(root) {
   const key = JSON.parse(readFileSync(join(root, 'private.json')));
   const entries = Object.entries(key);
   if (entries.some(([, row]) => row.phase === 'pilot')) select(Object.values(key), 'pilot');
+  const rehearsal = entries.some(([, row]) => row.phase === 'rehearsal');
+  if (rehearsal) select(Object.values(key), 'rehearsal', true);
   const dir = join(root, 'review');
   const html = readFileSync(join(dir, 'index.html'), 'utf8');
-  assert.equal(readFileSync(join(dir, 'CREDITS.md'), 'utf8'), credits());
+  assert.equal(
+    readFileSync(join(dir, 'CREDITS.md'), 'utf8'),
+    credits(rehearsal ? 'rehearsal' : undefined),
+  );
+  if (rehearsal) {
+    assert.match(html, /Save inspection/);
+    assert.doesNotMatch(html, /Save ratings|Record scores|rehearsal|development/i);
+  }
   const files = ['index.html', 'CREDITS.md'];
   const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
   assert.doesNotMatch(
@@ -34,10 +43,14 @@ export function audit(root) {
       assert.deepEqual(pixels(bytes), bytes);
       assert.equal(sha256(bytes), row.reviewed[view][index[view]++]);
     }
+    for (const view of ['desktop', 'phone']) {
+      assert(index[view] >= 2);
+      assert.equal(index[view], row.reviewed[view].length);
+    }
   }
   assert.deepEqual(readdirSync(dir).sort(), files.sort());
   const guesses = Object.values(counts).reduce((a, b) => a + b, 0);
-  assert.equal(guesses, Math.round(entries.length / 10));
+  assert.equal(guesses, rehearsal ? 0 : Math.round(entries.length / 10));
   return {
     specimens: entries.length,
     images: files.length - 2,

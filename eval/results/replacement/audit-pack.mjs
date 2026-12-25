@@ -16,9 +16,28 @@ const views = [
   ['phone', 390, 844],
 ];
 
+// Inspect the already-visible DOM text from outcome-browser, never hidden
+// markup. A leak blocks the sample instead of biasing it by picking again.
+export function assertNeutralFrame(capture) {
+  assert(Array.isArray(capture.blocks), 'Missing visible text audit');
+  for (const { text } of capture.blocks) {
+    assert.equal(typeof text, 'string', 'Invalid visible text block');
+    assert(
+      !/mapbard|\b(?:C[1-4]|[PM][1-6])\b/i.test(text),
+      'Visible identifier in ' + capture.screen,
+    );
+  }
+}
+
 // Keep both transports in the boot audit. For visual review sample the same
 // two interior scroll fractions in all arms, excluding interaction probes.
 export function sequence(captures, width, digestOf) {
+  const selected = sample(captures, width, digestOf);
+  for (const capture of selected) if (capture) assertNeutralFrame(capture);
+  return selected;
+}
+
+function sample(captures, width, digestOf) {
   const frames = captures.filter(
     (c) =>
       c.viewport.width === width && c.protocol === 'file:' && c.state === 'scroll' && c.scrollY > 0,

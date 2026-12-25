@@ -18,7 +18,7 @@ export const scale = {
 
 // A common source notice for every panel preserves the mandatory creator credit
 // without associating any individual specimen with an authoring tool.
-export function credits() {
+export function credits(phase) {
   const root = new URL('../benchmarks/', import.meta.url);
   const bytes = readFileSync(new URL('MANIFEST.sha256', root));
   if (sha256(bytes) !== '4e9197d74b89e04abd3374540a73aed261ea2174b27c777a236bf920c6558080')
@@ -29,6 +29,7 @@ export function credits() {
     .filter((line) => line.endsWith('/data/CREDITS.md'));
   if (records.length !== 9) throw Error('Incomplete credit set');
   return records
+    .filter((line) => phase !== 'rehearsal' || / T[123]-/.test(line))
     .map((line) => {
       const [digest, file] = line.split('  ');
       const notice = readFileSync(new URL(file, root));
@@ -37,26 +38,43 @@ export function credits() {
     })
     .join('\n\n');
 }
-export function select(rows, phase) {
-  if (!['calibration', 'pilot', 'confirmatory'].includes(phase) || !rows.length)
+export function select(rows, phase, inspection = false) {
+  const rehearsal = phase === 'rehearsal';
+  if (rehearsal && inspection !== true) throw Error('Rehearsal only. No ratings.');
+  if (!['calibration', 'pilot', 'confirmatory', 'rehearsal'].includes(phase) || !rows.length)
     throw Error('Unknown review set');
+  if (rehearsal) {
+    const tasks = new Set(rows.map((r) => r.task));
+    if (
+      tasks.size < 2 ||
+      !rows.some((r) => r.condition === 'C1') ||
+      !rows.some((r) => r.condition !== 'C1')
+    )
+      throw Error('Rehearsal requires two development tasks and both families');
+  }
   const groups = new Map();
   for (const row of rows) {
     const { task, model, condition, repeat, coverage } = row;
+    if (rehearsal) {
+      if (!['T1', 'T2', 'T3'].includes(task) || model !== 'development' || ![1, 2].includes(repeat))
+        throw Error('Invalid run or phase');
+    } else if (phase === 'pilot') {
+      if (
+        typeof model !== 'string' ||
+        !/^P[1-6]$/.test(model) ||
+        model !== rows[0].model ||
+        (row.protocol !== undefined && row.protocol !== 'pilot-v' + model.slice(1)) ||
+        !/^T[14578]$/.test(task) ||
+        repeat !== 1
+      )
+        throw Error('Invalid run or phase');
+    } else if (!/^M[1-6]$/.test(model)) throw Error('Invalid run or phase');
     if (
       row.phase !== phase ||
       !/^T[1-9]$/.test(task) ||
-      (phase === 'pilot'
-        ? typeof model !== 'string' ||
-          !/^P[1-6]$/.test(model) ||
-          model !== rows[0].model ||
-          (row.protocol !== undefined && row.protocol !== 'pilot-v' + model.slice(1)) ||
-          !/^T[14578]$/.test(task) ||
-          repeat !== 1
-        : !/^M[1-6]$/.test(model)) ||
       typeof row.built !== 'boolean' ||
       (!row.built && coverage !== 0) ||
-      !/^C(1|2|2\.5|3|4)$/.test(condition) ||
+      !['C1', 'C2', 'C2.5', 'C3', 'C4'].includes(condition) ||
       ![1, 2, 3].includes(repeat) ||
       !Number.isFinite(coverage) ||
       coverage < 0 ||
@@ -64,7 +82,7 @@ export function select(rows, phase) {
     )
       throw Error('Invalid run or phase');
     if (phase === 'confirmatory' && condition === 'C2.5') continue;
-    const id = [task, model, condition].join('/');
+    const id = [task, model, condition, rehearsal ? repeat : ''].join('/');
     const runs = groups.get(id) ?? [];
     if (runs.some((r) => r.repeat === repeat)) throw Error('Duplicate run');
     runs.push(row);
@@ -113,43 +131,129 @@ function guesses(rows) {
     ),
   );
 }
-// Reviewer codes refer to exact stripped rasters. Repeated layouts unique to
-// one production family are a warning even when there is no explicit branding.
+const layouts = ['article', 'sidebar', 'overlay', 'map', 'other', 'blank'];
+const chrome = ['none', 'nav-controls', 'other'];
+const views = ['desktop', 'phone'];
+const families = ['imperative', 'declarative'];
+
+// A v1 "cue" replaced the layout. Do not infer a layout or chrome from it.
+function decode(answer) {
+  if (answer === 'cue') return { layout: 'unclassified', explicitCue: 'branding' };
+  if (layouts.includes(answer)) return { layout: answer, explicitCue: 'none' };
+  if (
+    answer &&
+    typeof answer === 'object' &&
+    !Array.isArray(answer) &&
+    layouts.includes(answer.layout) &&
+    ['none', 'branding'].includes(answer.explicitCue) &&
+    chrome.includes(answer.chrome) &&
+    (answer.note === undefined || typeof answer.note === 'string') &&
+    Object.keys(answer).every((field) =>
+      ['layout', 'explicitCue', 'chrome', 'note'].includes(field),
+    )
+  )
+    return answer;
+}
+
+function table(values) {
+  const result = {};
+  for (const view of views) {
+    result[view] = {};
+    for (const family of families)
+      result[view][family] = Object.fromEntries(values.map((v) => [v, 0]));
+  }
+  return result;
+}
+
+// Keep diagnostics private. Each count is a frame, but recurrence needs distinct tasks.
 export function checkCues(rows) {
-  const cues = new Map();
+  const summary = {
+    layouts: table([...layouts, 'unclassified']),
+    chrome: table(chrome),
+    warnings: [],
+    failures: [],
+  };
+  const { failures } = summary;
+  const tasks = new Map();
+  if (!rows.length) failures.push('Missing inspection');
   for (const row of rows) {
-    for (const view of ['desktop', 'phone']) {
+    const family = row.condition === 'C1' ? 'imperative' : 'declarative';
+    const run = [row.task, row.model, row.condition, row.repeat].join('/');
+    const seen = new Set();
+    if (row.built && (row.missing || row.missingFrames?.length))
+      failures.push('Missing frame ' + run);
+    for (const view of views) {
       const hashes = row.reviewed?.[view];
-      if (!hashes || hashes.length !== row[view].length) throw Error('Review raster first');
-      if (row.built && new Set(hashes).size !== hashes.length) throw Error('Repeated review frame');
-      for (const hash of hashes) {
-        const layout = row.visualReview?.[hash];
-        if (
-          !['article', 'sidebar', 'overlay', 'map', 'other', 'blank'].includes(layout) ||
-          (row.built && layout === 'blank')
-        )
-          throw Error('Missing visual review or visible authoring cue');
-        if (layout === 'blank') continue;
-        const key = view + '/' + layout;
-        const cue = cues.get(key) ?? { tasks: new Set(), families: new Set() };
-        cue.tasks.add(row.task);
-        cue.families.add(row.condition === 'C1' ? 'imperative' : 'declarative');
-        cues.set(key, cue);
+      if (
+        !Array.isArray(hashes) ||
+        hashes.length < 2 ||
+        !Array.isArray(row[view]) ||
+        hashes.length !== row[view].length
+      )
+        failures.push('Review raster first ' + run + '/' + view);
+      if (!Array.isArray(hashes)) continue;
+      for (const [i, hash] of hashes.entries()) {
+        const frame = [run, view, i + 1].join('/');
+        if (row.built && seen.has(hash)) failures.push('Repeated review frame ' + frame);
+        seen.add(hash);
+        const answer = decode(row.visualReview?.[hash]);
+        if (!answer || !/^[a-f0-9]{64}$/.test(hash)) {
+          failures.push('Missing or invalid visual review ' + frame);
+          continue;
+        }
+        if (answer.explicitCue !== 'none') failures.push('Flagged visible authoring cue ' + frame);
+        if (row.built && answer.layout === 'blank') failures.push('Blank frame ' + frame);
+        for (const [field, value] of [
+          ['layouts', answer.layout],
+          ['chrome', answer.chrome],
+        ]) {
+          if (!value) continue;
+          summary[field][view][family][value]++;
+          const key = [field, view, value].join('/');
+          if (!tasks.has(key)) tasks.set(key, new Set());
+          tasks.get(key).add(row.task);
+        }
       }
     }
   }
-  for (const [key, cue] of cues)
-    if (cue.tasks.size > 1 && cue.families.size === 1)
-      throw Error('Recurring layout reveals production family: ' + key);
+  compareFamilies(summary, tasks);
+  if (failures.length) throw Object.assign(Error(failures.join('\n')), { summary });
+  return summary;
+}
+
+function compareFamilies(summary, tasks) {
+  const { warnings, failures } = summary;
+  for (const view of views) {
+    for (const field of ['layouts', 'chrome']) {
+      const { imperative, declarative } = summary[field][view];
+      for (const value of Object.keys(imperative)) {
+        if (['blank', 'none', 'unclassified'].includes(value)) continue;
+        const key = view + '/' + value;
+        if (imperative[value] && declarative[value]) {
+          if (field === 'chrome') continue;
+          const share = (counts) =>
+            counts[value] / Object.values(counts).reduce((a, b) => a + b, 0);
+          const a = share(imperative),
+            b = share(declarative);
+          if (Math.max(a, b) >= 0.75 && Math.min(a, b) <= 0.25)
+            warnings.push('Shared but skewed layout: ' + key);
+        } else if (tasks.get(field + '/' + key)?.size > 1) {
+          if (field === 'layouts')
+            failures.push('Recurring layout reveals production family: ' + key);
+          else warnings.push('Family-exclusive chrome: ' + key);
+        }
+      }
+    }
+  }
 }
 
 export function build(input, dir, phase, inspection = false) {
-  const rows = shuffle(select(input, phase));
+  const rows = shuffle(select(input, phase, inspection));
   if (!inspection) {
     if (rows.some((row) => row.metadataOnly)) throw Error('Rehearsal only. No ratings.');
     checkCues(rows);
   }
-  const probe = guesses(rows);
+  const probe = phase === 'rehearsal' ? new Set() : guesses(rows);
   const key = {};
   mkdirSync(dir);
   const publicDir = join(dir, 'review');
@@ -157,13 +261,15 @@ export function build(input, dir, phase, inspection = false) {
   const entries = rows.map((row) => {
     const id = randomUUID();
     const files = [];
-    for (const view of ['desktop', 'phone']) {
+    for (const view of views) {
       const captures = row[view];
       if (!Array.isArray(captures) || captures.length < 2)
         throw Error('Both viewports and transitions required');
+      if (!Array.isArray(row.reviewed?.[view]) || row.reviewed[view].length !== captures.length)
+        throw Error('Review raster for each frame first');
       for (const [index, path] of captures.entries()) {
         const image = pixels(readFileSync(path));
-        if (row.reviewed?.[view]?.[index] !== sha256(image))
+        if (row.reviewed[view][index] !== sha256(image))
           throw Error('Review raster for visible branding and leakage first');
         const file = randomUUID() + '.png';
         writeFileSync(join(publicDir, file), image);
@@ -174,14 +280,18 @@ export function build(input, dir, phase, inspection = false) {
     return { id, files, guess: probe.has(row) };
   });
   writeFileSync(join(dir, 'private.json'), JSON.stringify(key, null, 2));
-  writeFileSync(join(publicDir, 'CREDITS.md'), credits());
-  writePage(publicDir, inspection ? inspect : review, { entries, scale });
+  writeFileSync(join(publicDir, 'CREDITS.md'), credits(phase));
+  writePage(
+    publicDir,
+    inspection ? inspect : review,
+    inspection ? { entries } : { entries, scale },
+  );
 }
 
 // This pass has no scores or production guesses. Only the private key maps
 // the random file names to digests and experimental assignments.
 function inspect({ entries }, save) {
-  const { document } = globalThis;
+  const { document, FormData } = globalThis;
   const main = document.querySelector('main');
   main.className = 'wide';
   const answers = {};
@@ -199,13 +309,19 @@ function inspect({ entries }, save) {
       (i + 1) +
       ' of ' +
       frames.length +
-      '</header><img><form autocomplete="off"><label>Which layout is visible? Flag any name, branding or distinctive tool cue first.<select required><option value="">Choose</option><option value="cue">Identifying cue</option><option value="article">Article</option><option value="sidebar">Sidebar</option><option value="overlay">Floating card</option><option value="map">Map only</option><option value="other">Other</option><option value="blank">Blank</option></select></label><button type="submit">Continue</button></form>';
+      '</header><img><form autocomplete="off">' +
+      '<label>Which layout is visible?<select name="layout" required><option value="">Choose</option><option value="article">Article</option><option value="sidebar">Sidebar or split panel</option><option value="overlay">Card, caption or sheet over a map</option><option value="map">Map only</option><option value="other">Other</option><option value="blank">Blank</option></select></label>' +
+      '<label>Does a name, logo or watermark explicitly identify a tool, library, platform, author, AI system or experimental arm?<select name="explicitCue" required><option value="">Choose</option><option value="none">No</option><option value="branding">Yes</option></select></label>' +
+      '<label>Which unbranded map controls are visible? Record generic widgets here, separately from branding.<select name="chrome" required><option value="">Choose</option><option value="none">None</option><option value="nav-controls">Navigation controls (zoom +/−, compass or north arrow)</option><option value="other">Other controls (scale bar, slider or similar)</option></select></label>' +
+      '<label>Optional note<input name="note"></label><button type="submit">Continue</button></form>';
     const image = main.querySelector('img');
     image.src = file;
     image.alt = view + ' frame';
     main.querySelector('form').onsubmit = (e) => {
       e.preventDefault();
-      answers[file] = main.querySelector('select').value;
+      const answer = Object.fromEntries(new FormData(e.currentTarget));
+      if (!answer.note) delete answer.note;
+      answers[file] = answer;
       show(i + 1);
       globalThis.scrollTo(0, 0);
     };
@@ -214,20 +330,38 @@ function inspect({ entries }, save) {
 }
 
 export function reviewedRows(key, answers) {
-  return Object.values(key).map((row) => {
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers))
+    throw Error('Invalid inspection');
+  const files = new Set();
+  const rows = Object.values(key);
+  if (rows.some((r) => r.phase === 'rehearsal')) select(rows, 'rehearsal', true);
+  if (rows.some((r) => r.phase === 'pilot')) select(rows, 'pilot', true);
+  const reviewed = rows.map((row) => {
     const visualReview = {};
     const index = { desktop: 0, phone: 0 };
     for (const { file, view } of row.files) {
+      if (!views.includes(view) || typeof file !== 'string' || files.has(file))
+        throw Error('Invalid or duplicate inspection file');
+      files.add(file);
       const hash = row.reviewed[view][index[view]++];
+      if (!/^[a-f0-9]{64}$/.test(hash)) throw Error('Invalid inspection digest');
+      const answer = answers[file];
       if (
-        !Object.hasOwn(answers, file) ||
-        (visualReview[hash] && visualReview[hash] !== answers[file])
+        Object.hasOwn(visualReview, hash) &&
+        ['layout', 'explicitCue', 'chrome'].some(
+          (field) => decode(visualReview[hash])?.[field] !== decode(answer)?.[field],
+        )
       )
-        throw Error('Missing or inconsistent inspection');
-      visualReview[hash] = answers[file];
+        throw Error('Inconsistent inspection for the same raster');
+      visualReview[hash] = answer;
     }
+    if (views.some((view) => index[view] !== row.reviewed[view].length))
+      throw Error('Missing inspection file');
     return { ...row, visualReview };
   });
+  if (Object.keys(answers).some((file) => !files.has(file)))
+    throw Error('Unexpected inspection file');
+  return reviewed;
 }
 
 function review({ entries, scale }, save) {
@@ -301,10 +435,15 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const [file, dir, phase, inspection, answers] = process.argv.slice(2);
   if (file === '--cues') {
     const rows = reviewedRows(JSON.parse(readFileSync(dir)), JSON.parse(readFileSync(phase)));
-    checkCues(rows);
-    process.stdout.write(
-      'No flagged layout or explicit cues. Human blinding remains unverified.\n',
-    );
+    let summary;
+    try {
+      summary = checkCues(rows);
+    } catch (error) {
+      if (!error.summary) throw error;
+      summary = error.summary;
+      process.exitCode = 1;
+    }
+    process.stdout.write(JSON.stringify(summary, null, 2) + '\n');
   } else if (inspection && inspection !== '--inspect') {
     const input = JSON.parse(readFileSync(file));
     const inspected = reviewedRows(
@@ -313,7 +452,9 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     );
     const id = (r) => [r.phase, r.task, r.model, r.condition, r.repeat].join('/');
     const codes = new Map(inspected.map((r) => [id(r), r.visualReview]));
-    if (inspected.some((r) => r.metadataOnly)) throw Error('Rehearsal only. No ratings.');
+    if (inspected.some((r) => r.metadataOnly || r.phase === 'rehearsal'))
+      throw Error('Rehearsal only. No ratings.');
+    checkCues(inspected);
     build(
       input.map((row) => ({ ...row, visualReview: codes.get(id(row)) })),
       dir,

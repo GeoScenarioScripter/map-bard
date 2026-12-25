@@ -26,6 +26,35 @@ The middle row after sorting by coverage then repeat is selected within each cel
 
 Give an independent inspector only `out/inspection/review/`. They classify each frame and save `responses.json`. The private check maps responses to the inspected hashes. Explicit tool cues, absent reviews, blank or repeated frames for successful runs, and a layout unique to one production family across multiple tasks at a given width stop scoring. Preserve failed outputs and review any cue before revising the protocol. A clean screen cannot establish human blinding. Metadata rehearsal keys are ineligible for ratings.
 
+### Frame inspection
+
+For each anonymous PNG filename, save one record with three independent choices and an optional note.
+
+| Field         | Values and instructions                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `layout`      | Choose `article`, `sidebar` (including split panels), `overlay` (including a card, caption or sheet over a map), `map` (map only), `other` or `blank`. |
+| `explicitCue` | Choose `branding` only when a name, logo or watermark identifies a tool, library, platform, author, model or condition. Otherwise choose `none`.       |
+| `chrome`      | Record unbranded zoom or compass controls as `nav-controls`, other widgets such as a scale bar or slider as `other`, or `none` when absent.            |
+| `note`        | Optionally describe the visible detail in a string.                                                                                                    |
+
+`--cues` prints a private JSON report even when the screen fails. Keep it with the key. Counts in `layouts` and `chrome` are grouped by viewport and production family (C1 imperative, remaining arms declarative). `failures` lists blocking findings. `warnings` flags a layout shared by both families when it appears in at least 75% of coded frames for one family and at most 25% for the other at that width. It also flags a widget category confined to one family across two or more tasks at a width. Warnings alone do not block scoring. Archived v1 layout strings supply no chrome data. A v1 `cue` still blocks scoring and counts as `unclassified` because that response replaced the layout.
+
+For the development rehearsal, use a new private directory outside Git.
+
+```sh
+node eval/rubric/blind-pack.mjs manifest.json inspection rehearsal --inspect
+node eval/rubric/neutrality.mjs --audit inspection
+node eval/rubric/blind-pack.mjs --cues inspection/private.json responses.json
+```
+
+Use `phase` = `rehearsal`, `model` = `development`, and `repeat` = 1 (beside) or 2 (over). Include at least two tasks from T1–T3 and both production families. Both placements are retained. Only the three development notices accompany this pack. It has no production guesses and cannot be used to generate a ratings panel.
+
+The replacement audit's `sequence()` samples each width separately. It considers positive `file:` scroll positions, excluding interaction probes. Among ordered pairs with different stripped PNG hashes it chooses the pair nearest one-third and two-thirds of the maximum observed scroll position by summed absolute distance. If no such pair exists, it uses the opening and first scroll capture if distinct. Otherwise it returns the first scroll capture (or the opening on a single screen) and a missing second frame. The audit records placeholders for missing captures. A built story with a missing frame fails the screen.
+
+Short stories may show the closing credit even in the selected pair. The sampler checks the selected captures’ visible DOM text in `outcome.json` for MapBard or C1–C4, P1–P6 and M1–M6 identifiers. A match or absent text audit blocks the pack without taking a different sample. Inspect the pixels independently for logos, text drawn on the map and other visible cues.
+
+### Ratings
+
 Give expert raters only `out/panel/review/`. The seven dimensions follow the 15/20/15/15/15/10/10 baseline. Zero denotes no usable evidence or a misleading result. Use the midpoint for usable results with substantial defects. Randomly shuffled specimens share one locked order within a pack. All ratings are recorded before any production questions appear. The follow-up shows the sampled sequences again and requires a guess, with an explicit unsure option. Largest remainders round 10% stratified by condition to 22 of 216 (three of 25 in pilot). For each actual group and rater, Bang’s index is the mean of +1 correct, −1 incorrect and 0 unsure over prompted cases only. Groups are imperative and declarative. This binary check does not measure recognition of individual declarative conditions or model IDs.
 
 Score the nine practice specimens first. Run `Rscript eval/analysis/calibration.R calibration.csv` before issuing the main pack. Require ≥3 independent external raters, a complete crossed panel, absolute-agreement ICC(2,k) ≥.75 and interval Krippendorff alpha ≥.70 for total scores. The main panel repeats the reliability check. Study pseudonyms are generated per session. Preserve eligibility and duplicate checks in a separate protected enrollment record. Reloading resets progress. Keep the page open until the final JSON download is verified.

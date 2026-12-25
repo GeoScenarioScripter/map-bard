@@ -232,10 +232,11 @@ test('offline Playwright round-trip saves independent v2 fields without scores',
   assert.equal(guesses, 0);
   const browser = await launchBrowser();
   t.after(() => browser.close());
-  const page = await browser.newPage({ offline: true });
+  const page = await browser.newPage({ offline: true, viewport: { width: 390, height: 844 } });
   page.setDefaultTimeout(5000);
   await page.goto(pathToFileURL(join(root, 'review', 'index.html')).href);
   assert.equal(await page.locator('select[required]').count(), 3);
+  assert.equal(await page.evaluate(() => globalThis.document.documentElement.scrollWidth), 390);
   assert.equal(await page.locator('input[type=number]').count(), 0);
   for (let i = 0; i < images; i++) {
     await page.selectOption('[name=layout]', 'sidebar');

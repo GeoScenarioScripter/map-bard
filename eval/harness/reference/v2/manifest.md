@@ -1,7 +1,7 @@
 ## Responsive layout
 
-Set `layout` in `mapbard.json`. Place prose beside the map with `sidecar`
-(left column) or `split` (half the viewport), or over the map with
-`overlay-cards` (floating card) or `full-bleed` (bottom caption). All four
-switch to a compact bottom sheet on phones. Frame the subject clear of
-the prose at both sizes.
+Set `layout` in `mapbard.json`. Beside the map, `sidecar` and `chapter`
+data scenes use a left column and `split` uses half the viewport. All three
+dock a full-width bottom sheet on phones. Over the map, `overlay-cards`
+(floating card) and `full-bleed` (bottom caption) use inset phone cards.
+Keep the subject clear of the prose at both sizes.

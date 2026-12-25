@@ -1,6 +1,6 @@
 # MapBard — Status
 
-**Updated 2026-12-24. [M2 — Visual Engine](visual-engine.md) is complete.
+**Updated 2026-12-25. [M2 — Visual Engine](visual-engine.md) is complete.
 [M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. [Wave 3.2](m3-eval/3.2A.md) completed the pilot with 0/25 usable publications. [P5](m3-eval/3.4A.md) completed 25 cells with six offline browser passes. [P6](m3-eval/3.5A.md) passed all 25 offline browser checks. The [workspace replay](m3-eval/3.6A.md) cleared the 41 draft alerts. Stage 3 remains open.
 [V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
@@ -321,6 +321,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   beyond M1 on 2026-10-21. The direct CLI trial passed.
 
 ## Log
+
+- 2026-12-25 Prepared the [P6 cue inspection](m3-eval/3.6A.md#visual-cues) outside Git. Verified the archive and ZIP, loaded all 100 frames offline in Playwright and confirmed a simulated cue blocked scoring. Next, collect an independent inspection and check it against the same private key.
 
 - 2026-12-24 [Wave 3.6](m3-eval/3.6A.md) fixed metadata checks and count traces and added a visual cue screen. Workspace tests, 65 evaluation tests, lint, strict validator, P6 replay and desktop/phone Playwright passed. Next, independently inspect the new sample and agree on framing before a new pilot.
 

@@ -7,6 +7,7 @@ import { plan } from './run-ablation.mjs';
 import { revise } from './run-drift.mjs';
 import { edit, kit, modes, safePath, instructions } from './broker.mjs';
 import { external, inventory, json, repo, stage, verifyCorpus } from './inputs.mjs';
+import { withReference } from './references.mjs';
 const tmp = mkdtempSync(join(tmpdir(), 'ablation-unit-'));
 
 test('strict separation and exact cardinalities', () => {
@@ -93,25 +94,36 @@ test('no shell, repository, alternate data tree, device or path traversal, immut
   assert.deepEqual(before, inventory(work));
 });
 
-test('condition slices strip worked examples and higher-arm helpers', () => {
+test('v2 broker prompts expose the common brief without worked examples or higher-arm helpers', () => {
   const base = join(tmp, 'runtime');
   mkdirSync(base);
+  mkdirSync(join(base, 'vendor'));
   cpSync(join(repo, 'skills/mapbard'), join(base, 'node_modules/mapbard/dist/skill'), {
     recursive: true,
   });
-  const work = join(tmp, 'slices');
-  stage('T1', work);
-  for (const arm of ['C2', 'C2.5', 'C3', 'C4']) {
-    const docs = kit(arm, base, work);
+  const lengths = {};
+  for (const arm of Object.keys(modes)) {
+    const work = join(tmp, 'slices-' + arm);
+    stage('T1', work);
+    const original = kit(arm, base, work);
+    const docs = withReference(original, arm, 'v2');
+    assert.deepEqual(Object.keys(docs), [...Object.keys(original), 'layout-brief.md', 'syntax.md']);
     const all = Object.values(docs).join('\n');
     assert.doesNotMatch(all, /Potomac|01638500|Mill Run|[Aa]llegheny|2024-10-01|mapbard:begin/);
-    assert.equal(all.includes('CLAIM_NUMBER_UNBOUND'), arm !== 'C2');
+    assert.equal(all.includes('CLAIM_NUMBER_UNBOUND'), !['C1', 'C2'].includes(arm));
     assert.equal(all.includes('DENOMINATOR_ARITHMETIC_MISMATCH'), ['C3', 'C4'].includes(arm));
     assert.equal(all.includes('VISUAL_OCCLUSION'), arm === 'C4');
     assert.equal(all.includes('--visual'), arm === 'C4');
-    assert.deepEqual(
-      instructions(work, docs).map((m) => m.role),
-      ['system', 'user'],
-    );
+    const [system, user] = instructions(work, docs);
+    assert.deepEqual([system.role, user.role], ['system', 'user']);
+    lengths[arm] = system.content.length;
+    assert(user.content.split('\n').includes('layout-brief.md'));
+    const request = { tool: 'read', path: 'layout-brief.md' };
+    const brief = edit(work, arm, request, docs);
+    assert.equal(brief, docs['layout-brief.md']);
+    assert(system.content.includes(brief));
+    assert.equal(edit(work, arm, request, original), 'Missing or binary file');
   }
+  for (const length of Object.values(lengths))
+    assert(Math.abs(length - lengths.C1) <= 0.2 * lengths.C1, JSON.stringify(lengths));
 });

@@ -936,4 +936,24 @@ h3 {
   [data-mb-linked] .mb-rail:has(> #mb-basemap-notice) {
     max-height: 26vh;
   }
+
+  /* Dock the data scenes of column layouts. Bookends keep their original
+     inset and chapter titles still occupy a separate full-screen stop. */
+  :is([data-mb-layout='sidecar'], [data-mb-layout='split'], [data-mb-layout='chapter']) #story {
+    padding-inline: 0;
+  }
+  :is([data-mb-layout='sidecar'], [data-mb-layout='split'], [data-mb-layout='chapter'])
+    :is(.mb-intro, .mb-outro) {
+    padding-inline: var(--mb-gutter);
+  }
+  :is([data-mb-layout='sidecar'], [data-mb-layout='split'], [data-mb-layout='chapter'])
+    .scene-card {
+    max-height: var(--mb-reserve);
+    margin-bottom: 0;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+    border-inline: 0;
+    border-bottom: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
 }

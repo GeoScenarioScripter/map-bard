@@ -102,6 +102,10 @@ Run `3.7A`, `3.7B` and `3.7C` in parallel in separate worktrees from the same ba
 
 ## Lead integration and blind re-inspection
 
+The lead also checks the direct [score entry point](../../eval/analysis/score.mjs).
+It accepts private keys independently of pack generation, so it must reject
+rehearsal and metadata-only entries even with a complete ratings form.
+
 1. **Merge order:** integrate `3.7A`, then `3.7B`, then `3.7C`, connecting `rehearse-layout.mjs` to `3.7A`'s `rehearsal` phase and `3.7B`'s `v2` layout brief.
 2. **Automated checks:**
    ```sh

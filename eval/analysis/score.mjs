@@ -14,6 +14,8 @@ function number(value, max) {
   return Number(value);
 }
 export function score(key, forms, kind) {
+  if (Object.values(key).some((item) => item.phase === 'rehearsal' || item.metadataOnly))
+    throw Error('Inspection only. No ratings.');
   if (!forms.length || !['expert', 'reader'].includes(kind)) throw Error('Expected response files');
   const people = new Set();
   return forms.flatMap(({ participant, rater, responses }) => {

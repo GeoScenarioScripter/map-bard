@@ -407,9 +407,13 @@ test('Offline Playwright flows use frozen evidence and synthetic responses', asy
     await submit();
   }
   const form = await download();
-  assert.equal(
-    score(JSON.parse(readFileSync(join(dir, 'pack', 'private.json'))), [form], 'expert')[0].total,
-    63,
-  );
+  const panel = JSON.parse(readFileSync(join(dir, 'pack', 'private.json')));
+  assert.equal(score(panel, [form], 'expert')[0].total, 63);
+  const last = panel[form.responses.at(-1).id];
+  last.metadataOnly = true;
+  assert.throws(() => score(panel, [form], 'expert'), /No ratings/);
+  delete last.metadataOnly;
+  last.phase = 'rehearsal';
+  assert.throws(() => score(panel, [form], 'expert'), /No ratings/);
   assert.deepEqual(errors, []);
 });

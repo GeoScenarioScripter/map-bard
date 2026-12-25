@@ -55,7 +55,8 @@ export function renderTrace(story: CompiledStory, span: EvidenceSpan, body: HTML
   const result = catalog && Object.hasOwn(catalog, id) ? catalog[id] : undefined;
   if (!result || !Number.isFinite(result[field]))
     throw Error('Missing evidence. Rebuild this story.');
-  const operation = operations[result.op];
+  const isCount = result.op === 'aggregate' && result.formula.startsWith('count(');
+  const operation = isCount ? 'Count' : operations[result.op];
   const name =
     field === 'value' || fields[field] === operation
       ? operation
@@ -108,6 +109,8 @@ export function renderTrace(story: CompiledStory, span: EvidenceSpan, body: HTML
   }
   const seen = new Set<string>();
   const list = element('ol', '');
+  // Empty selections retain one source-only input for attribution.
+  const empty = isCount && result.inputs.every((input) => !input.featureId);
   for (const input of result.inputs) {
     const row = element('li', '');
     // Identify the observation first. A long agency credit can be shared by
@@ -119,7 +122,15 @@ export function renderTrace(story: CompiledStory, span: EvidenceSpan, body: HTML
       input.featureId && input.date,
       input.attribute?.replaceAll('_', ' '),
     ].filter(Boolean);
-    row.append(element('strong', heading), element('strong', quantity(input.value, input.unit)));
+    let reading = quantity(input.value, input.unit);
+    if (empty) reading = 'No matching rows';
+    else if (isCount && input.value === null) {
+      // count(*) and nonnumeric columns have no numeric reading in the trace.
+      // Mixed column counts don't encode each row's validity.
+      if (!input.attribute || result.counts?.valid === result.inputs.length) reading = 'Counted';
+      else if (result.counts?.missing !== result.inputs.length) reading = 'See totals';
+    }
+    row.append(element('strong', heading), element('strong', reading));
     if (meta.length) row.append(element('small', meta.join(' · ')));
     const source = sources.get(input.sourceId);
     const credit = element('small', '');
@@ -150,5 +161,5 @@ export function renderTrace(story: CompiledStory, span: EvidenceSpan, body: HTML
     seen.add(input.sourceId);
     list.append(row);
   }
-  body.append(element('h3', 'Observations · ' + result.inputs.length), list);
+  body.append(element('h3', empty ? 'Source' : 'Observations · ' + result.inputs.length), list);
 }

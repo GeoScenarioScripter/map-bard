@@ -219,7 +219,7 @@ it('recomputes arithmetic, metadata and membership at load and compile', async (
 it('classifies matched and unsupported literals while ignoring dates and verified spans', async () => {
   const f = await fixture();
   f.first.attributes[2]!.confidenceLevel = 90;
-  f.scene.narration += ' {{bind:change}} 90% 3 sites 2,020 ft³/s 2,020 km 98,765';
+  f.scene.narration += ' {{bind:change}} 90% confidence, 3 sites 2,020 ft³/s 2,020 km 98,765';
   unwrap(await f.lock());
   const loaded = unwrap(await loadProjectV3(f.root));
   expect(compileProject(loaded, STAGE1_CAPABILITIES).diagnostics.map((d) => d.code)).toEqual([
@@ -241,6 +241,68 @@ it('classifies matched and unsupported literals while ignoring dates and verifie
     );
   }
 });
+it('checks literal metadata against the locked notice, declared units and local context', async () => {
+  const f = await fixture();
+  const notice = join(f.root, 'CREDITS.md');
+  await writeFile(
+    notice,
+    'ABC (2026), station 1282. CC BY 4.0. Copyright 2026. On 1 January. January 1 marks the start. 2022/23, 2015–2024. From 5° S to 65° N. Query starts at magnitude 4.8. Query starts at flow 2020. 95% confidence limits.',
+  );
+  f.first.attributes.push({
+    ...f.first.attributes[2]!,
+    name: 'rate',
+    unit: 'visits per 10,000 under-19s',
+  });
+  f.scene.title = 'From 5° S to 65° N in 2015–2024';
+  f.scene.narration =
+    'ABC (2026), station 1282. CC BY 4.0. Copyright 2026. On 1 January 2024. January 1 marks the start. 2022/23. Query threshold of magnitude 4.8. Query threshold of flow 2020.';
+  f.scene.annotations[0]!.text = '95% confidence limits';
+  f.scale.title = 'Visits per 10,000 residents under 19';
+  const lock = unwrap(await f.lock());
+  expect(lock.creditsSha256).toMatch(/^sha256:/);
+  const loaded = unwrap(await loadProjectV3(f.root));
+  const compile = () => compileProject(loaded, STAGE1_CAPABILITIES);
+  expect(compile().diagnostics).toEqual([]);
+  for (const title of [
+    '5° N',
+    '65 km',
+    'Station 1283',
+    'Indicator 1282',
+    'CC BY 4.1',
+    'Copyright 2027',
+    '2 January 2024',
+    '2022/24',
+    'Magnitude 4.8',
+    'Threshold of depth 4.8',
+    'The share rose 95%',
+    '96% confidence limits',
+    'Per 100,000 residents',
+    'Under 20',
+    'Depth under 19',
+    'Station {{bind:change}} 1282',
+    'Mean 10,000',
+    'Depth 3',
+    '1,282 ft³/s',
+    '200 km grid',
+    'Station 1282.5',
+  ]) {
+    loaded.narrative.scenes[0]!.title = title;
+    expect(
+      compile().diagnostics.map((d) => d.code),
+      title,
+    ).toContain('CLAIM_NUMBER_CONTRADICTED');
+  }
+  loaded.narrative.scenes[0]!.title = 'Station 1282 reported 2,020 ft³/s at 5° S and 65 ft³/s.';
+  expect(compile().diagnostics.map((d) => d.code)).toEqual([
+    'CLAIM_NUMBER_UNBOUND',
+    'CLAIM_NUMBER_CONTRADICTED',
+  ]);
+  await writeFile(notice, 'Other source');
+  expect((await loadProjectV3(f.root)).diagnostics[0]?.code).toBe('INPUT_STALE');
+  expect(unwrap(await f.lock()).revision).toBe(lock.revision + 1);
+  expect(compileProject(unwrap(await loadProjectV3(f.root)), STAGE1_CAPABILITIES).ok).toBe(false);
+});
+
 it('rejects signs, digits and wrong units outside a binding, and lints leading decimals', async () => {
   const f = await fixture();
   unwrap(await f.lock());

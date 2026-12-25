@@ -7,7 +7,7 @@ import {
   StoryV2Schema,
 } from './format-v2.js';
 import { CalculationsSchema, EvidenceCatalogSchema, ScenarioSchema } from './evidence.js';
-import { AttributeDeclarationSchema, IdSchema } from './project.js';
+import { AttributeDeclarationSchema, DigestSchema, IdSchema } from './project.js';
 
 export const FORMAT_VERSION_V3 = '0.3.0' as const;
 export const LOCK_VERSION_V3 = '0.3.0' as const;
@@ -45,6 +45,7 @@ export const StoryV3Schema = StoryV2Schema.extend({
 });
 export const LockV3Schema = LockV2Schema.extend({
   lockVersion: z.literal(LOCK_VERSION_V3),
+  creditsSha256: DigestSchema.optional(),
   calculations: EvidenceCatalogSchema,
 });
 

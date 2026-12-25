@@ -72,7 +72,7 @@ const specimens = summary.rows.map(({ task, arm, recordSha256, build: built, out
     reviewed,
   };
 });
-build(specimens, dest, 'pilot');
+build(specimens, dest, 'pilot', true);
 process.stdout.write(
   JSON.stringify({
     ...audit(dest),

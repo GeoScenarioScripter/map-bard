@@ -1,7 +1,7 @@
 # MapBard — Status
 
 **Updated 2026-12-24. [M2 — Visual Engine](visual-engine.md) is complete.
-[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. [Wave 3.2](m3-eval/3.2A.md) completed the pilot with 0/25 usable publications. [P5](m3-eval/3.4A.md) completed 25 cells with six offline browser passes. [P6](m3-eval/3.5A.md) passed all 25 offline browser checks. Stage 3 remains open after 41 false number alerts.
+[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. [Wave 3.2](m3-eval/3.2A.md) completed the pilot with 0/25 usable publications. [P5](m3-eval/3.4A.md) completed 25 cells with six offline browser passes. [P6](m3-eval/3.5A.md) passed all 25 offline browser checks. The [workspace replay](m3-eval/3.6A.md) cleared the 41 draft alerts. Stage 3 remains open.
 [V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
@@ -52,6 +52,8 @@ Version 0.3.0 is an intermediate local step.** [M1](m1-cli.md) is complete. The 
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
+
+- [Post-P6 workspace changes](m3-eval/3.6A.md) check metadata against locked source notices, distinguish counted rows from missing measurements and screen review frames for repeated layout cues before scoring.
 
 - [Replacement pilots](m3-eval/3.3A.md) support separate qualification, deadline tracking and per-slot matrices. The [single revised capacity trial](m3-eval/3.4A.md#separate-capacity-measurement) submitted and passed offline browser checks. [P6](m3-eval/3.5A.md) adds verified per-arm syntax references, a larger transcript, a private capture gallery and source review of number alerts.
 
@@ -222,7 +224,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Known issues
 
-- [P6 fails the zero-false-positive gate](m3-eval/3.5A.md#number-review). Drafts triggered 41 false alerts, and visible layout differences compromise blind review. The count evidence view can show “Missing” for valid rows. C1 fairness approval and M1–M6 access checks remain open. No freeze or Stage 4.
+- [P6 failed the zero-false-positive gate](m3-eval/3.5A.md#number-review). The frozen runtime still has the checker and count display defects. Independent review of the new frames, human blinding, C1 fairness approval and M1–M6 access checks remain open. No freeze or Stage 4.
 
 - [P1 failed the pilot gate](m3-eval/3.2A.md). No author-requested checks, eligible number-lint observations or comparable maps. Thirteen interrupted replies lack usage. Keep P1 separate from later cohorts.
 
@@ -319,6 +321,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   beyond M1 on 2026-10-21. The direct CLI trial passed.
 
 ## Log
+
+- 2026-12-24 [Wave 3.6](m3-eval/3.6A.md) fixed metadata checks and count traces and added a visual cue screen. Workspace tests, 65 evaluation tests, lint, strict validator, P6 replay and desktop/phone Playwright passed. Next, independently inspect the new sample and agree on framing before a new pilot.
 
 - 2026-12-24 [Wave 3.5](m3-eval/3.5A.md) completed the T4-first P6 pilot. Full tests, 57 evaluation tests, 25 offline checks, corpus audit and gallery checks passed. Next, address metadata false positives and review condition cues before another freeze decision.
 

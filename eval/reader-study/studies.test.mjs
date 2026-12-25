@@ -6,8 +6,9 @@ import { tmpdir } from 'node:os';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import { Buffer } from 'node:buffer';
+import { PNG } from 'playwright-core/lib/utilsBundle';
 import { launchBrowser, FLAT_DEM } from '../../tests/browser.mjs';
-import { build as pack, pixels, select } from '../rubric/blind-pack.mjs';
+import { build as pack, pixels, select, checkCues, reviewedRows } from '../rubric/blind-pack.mjs';
 import { score } from '../analysis/score.mjs';
 import { sha256 } from './pages.mjs';
 import { audit } from '../rubric/neutrality.mjs';
@@ -31,9 +32,10 @@ test('Both task and presentation are balanced in every period and pair', () => {
       );
 });
 
+const other = PNG.sync.write(new PNG({ width: 1, height: 1, fill: true }));
 function trial(path) {
-  const images = [path, path],
-    verified = images.map(() => sha256(FLAT_DEM));
+  const images = [path, path + '.second.png'],
+    verified = [sha256(FLAT_DEM), sha256(other)];
   return {
     model: 'P1',
     built: true,
@@ -45,6 +47,7 @@ function trial(path) {
     desktop: images,
     phone: images,
     reviewed: { desktop: verified, phone: verified },
+    visualReview: Object.fromEntries(verified.map((hash) => [hash, 'map'])),
   };
 }
 function pilot(path) {
@@ -55,6 +58,7 @@ function pilot(path) {
 test('pilot review accepts one complete slot and keeps replacement IDs private', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pilot-pack-'));
   const path = join(dir, 'private.png');
+  writeFileSync(path + '.second.png', other);
   writeFileSync(path, FLAT_DEM);
   const slot = (i) =>
     pilot(path).map((row) => ({
@@ -62,8 +66,8 @@ test('pilot review accepts one complete slot and keeps replacement IDs private',
       model: 'P' + i,
       protocol: 'pilot-v' + i,
     }));
-  for (let i = 1; i <= 5; i++) assert.equal(select(slot(i), 'pilot').length, 25);
-  assert.throws(() => select(slot(6), 'pilot'));
+  for (let i = 1; i <= 6; i++) assert.equal(select(slot(i), 'pilot').length, 25);
+  assert.throws(() => select(slot(7), 'pilot'));
   assert.throws(() => select([slot(2)[0], ...slot(3).slice(1)], 'pilot'));
   const rows = slot(5);
   rows[0].protocol = 'pilot-v4';
@@ -79,10 +83,23 @@ test('pilot review accepts one complete slot and keeps replacement IDs private',
   }
 });
 
+test('cue screening rejects repeated rasters, labels and layouts exclusive to one family', () => {
+  const rows = pilot('unused');
+  checkCues(rows);
+  const hash = rows[0].reviewed.desktop[0];
+  rows[0].visualReview[hash] = 'cue';
+  assert.throws(() => checkCues(rows), /visible authoring cue/);
+  for (const row of rows) if (row.condition === 'C1') row.visualReview[hash] = 'article';
+  assert.throws(() => checkCues(rows), /Recurring layout/);
+  rows[0].reviewed.desktop = [hash, hash];
+  assert.throws(() => checkCues(rows), /Repeated/);
+});
+
 test('Median repeat, stratification, hidden key and verified raster', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pack-'));
   const path = join(dir, 'private-C1-M1.png');
   writeFileSync(path, Buffer.concat([FLAT_DEM, Buffer.from('metadata')]));
+  writeFileSync(path + '.second.png', other);
   const rows = [];
   for (let t = 1; t <= 9; t++)
     for (let m = 1; m <= 6; m++)
@@ -200,20 +217,34 @@ test('Offline Playwright flows use frozen evidence and synthetic responses', asy
   assert.ok(scored.every((s) => s.verification && s.detection && Math.abs(s.eci) === 20));
   assert.throws(() => score(key, [...forms, forms[0]], 'reader'));
   const path = join(dir, 'image.png');
+  writeFileSync(path + '.second.png', other);
   writeFileSync(path, FLAT_DEM);
+  const inspection = join(dir, 'inspect');
+  pack(pilot(path), inspection, 'pilot', true);
+  await page.goto(pathToFileURL(join(inspection, 'review', 'index.html')).href);
+  assert.equal(await page.locator('input').count(), 0);
+  for (let i = 0; i < 100; i++) {
+    await page.selectOption('select', 'map');
+    await submit();
+  }
+  const inspected = await download();
+  const inspectKey = JSON.parse(readFileSync(join(inspection, 'private.json')));
+  checkCues(reviewedRows(inspectKey, inspected));
+  assert.throws(() => reviewedRows(inspectKey, {}), /Missing/);
   pack(pilot(path), join(dir, 'pack'), 'pilot');
   await page.goto(pathToFileURL(join(dir, 'pack', 'review', 'index.html')).href);
   for (let i = 0; i < 25; i++) {
+    assert.equal(await page.locator('select').count(), 0);
     await page.locator('input').evaluateAll((inputs) =>
       inputs.forEach((input) => {
         input.value = '9';
       }),
     );
     await submit();
-    if (await page.locator('select').count()) {
-      await page.selectOption('select', 'unknown');
-      await submit();
-    }
+  }
+  for (let i = 0; i < 3; i++) {
+    await page.selectOption('select', 'unknown');
+    await submit();
   }
   const form = await download();
   assert.equal(

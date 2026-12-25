@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { PNG } from 'playwright-core/lib/utilsBundle';
 import { digest, inventory, json, read, repo, save } from '../../harness/inputs.mjs';
 import { audit } from '../../rubric/neutrality.mjs';
-import { auditPack } from './audit-pack.mjs';
+import { auditPack, sequence } from './audit-pack.mjs';
 
 // Rehearse the pack against synthetic rows in the shape returned by summarize().
 function fixture() {
@@ -66,7 +66,7 @@ function fixture() {
 test('preserve failed renders, flag missing and partial outputs and verify the private pack', () => {
   const { root, dest, summary } = fixture();
   const originals = inventory(root);
-  const result = auditPack(root, dest, summary);
+  const result = auditPack(root, dest, summary, 'openings');
   assert.deepEqual(result, json(join(dest, 'summary.json')));
   assert.deepEqual(inventory(root), originals);
   assert.equal(result.capturedImages, 7);
@@ -103,6 +103,42 @@ test('preserve failed renders, flag missing and partial outputs and verify the p
   assert.throws(() => auditPack(root, dest, summary), /EEXIST/);
   writeFileSync(join(pack, 'review', complete.files[0].file), 'tampered');
   assert.throws(() => audit(pack));
+});
+
+test('review samples distinct interior frames without arm or interaction cues', () => {
+  const frame = (scrollY, id, state = 'scroll', width = 390, protocol = 'file:') => ({
+    scrollY,
+    id,
+    state,
+    viewport: { width },
+    protocol,
+  });
+  const frames = [
+    frame(0, 0, 'rest'),
+    frame(100, 1),
+    frame(200, 1),
+    frame(205, 2),
+    frame(300, 3),
+    frame(200, 4, 'popover'),
+    frame(200, 5, 'scroll', 1440),
+    frame(100, 6, 'scroll', 390, 'http:'),
+  ];
+  assert.deepEqual(
+    sequence(frames, 390, (c) => c.id),
+    [frames[1], frames[3]],
+  );
+  assert.deepEqual(
+    sequence(frames, 390, () => 1),
+    [frames[1], undefined],
+  );
+  assert.deepEqual(
+    sequence(frames.slice(0, 1), 390, (c) => c.id),
+    [frames[0], undefined],
+  );
+  assert.deepEqual(
+    sequence(frames.slice(0, 2), 390, (c) => c.id),
+    frames.slice(0, 2),
+  );
 });
 
 test('reject changed records, unsafe frame names, incomplete runs and repository output', () => {

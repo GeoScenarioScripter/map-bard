@@ -113,8 +113,42 @@ function guesses(rows) {
     ),
   );
 }
-export function build(input, dir, phase) {
+// Reviewer codes refer to exact stripped rasters. Repeated layouts unique to
+// one production family are a warning even when there is no explicit branding.
+export function checkCues(rows) {
+  const cues = new Map();
+  for (const row of rows) {
+    for (const view of ['desktop', 'phone']) {
+      const hashes = row.reviewed?.[view];
+      if (!hashes || hashes.length !== row[view].length) throw Error('Review raster first');
+      if (row.built && new Set(hashes).size !== hashes.length) throw Error('Repeated review frame');
+      for (const hash of hashes) {
+        const layout = row.visualReview?.[hash];
+        if (
+          !['article', 'sidebar', 'overlay', 'map', 'other', 'blank'].includes(layout) ||
+          (row.built && layout === 'blank')
+        )
+          throw Error('Missing visual review or visible authoring cue');
+        if (layout === 'blank') continue;
+        const key = view + '/' + layout;
+        const cue = cues.get(key) ?? { tasks: new Set(), families: new Set() };
+        cue.tasks.add(row.task);
+        cue.families.add(row.condition === 'C1' ? 'imperative' : 'declarative');
+        cues.set(key, cue);
+      }
+    }
+  }
+  for (const [key, cue] of cues)
+    if (cue.tasks.size > 1 && cue.families.size === 1)
+      throw Error('Recurring layout reveals production family: ' + key);
+}
+
+export function build(input, dir, phase, inspection = false) {
   const rows = shuffle(select(input, phase));
+  if (!inspection) {
+    if (rows.some((row) => row.metadataOnly)) throw Error('Rehearsal only. No ratings.');
+    checkCues(rows);
+  }
   const probe = guesses(rows);
   const key = {};
   mkdirSync(dir);
@@ -141,7 +175,59 @@ export function build(input, dir, phase) {
   });
   writeFileSync(join(dir, 'private.json'), JSON.stringify(key, null, 2));
   writeFileSync(join(publicDir, 'CREDITS.md'), credits());
-  writePage(publicDir, review, { entries, scale });
+  writePage(publicDir, inspection ? inspect : review, { entries, scale });
+}
+
+// This pass has no scores or production guesses. Only the private key maps
+// the random file names to digests and experimental assignments.
+function inspect({ entries }, save) {
+  const { document } = globalThis;
+  const main = document.querySelector('main');
+  main.className = 'wide';
+  const answers = {};
+  const frames = entries.flatMap((item) => item.files);
+  function show(i) {
+    if (i === frames.length) {
+      main.innerHTML =
+        '<h1>Inspection complete</h1><button class="action">Save inspection</button>';
+      main.querySelector('button').onclick = () => save(answers);
+      return;
+    }
+    const { view, file } = frames[i];
+    main.innerHTML =
+      '<header>Frame ' +
+      (i + 1) +
+      ' of ' +
+      frames.length +
+      '</header><img><form autocomplete="off"><label>Which layout is visible? Flag any name, branding or distinctive tool cue first.<select required><option value="">Choose</option><option value="cue">Identifying cue</option><option value="article">Article</option><option value="sidebar">Sidebar</option><option value="overlay">Floating card</option><option value="map">Map only</option><option value="other">Other</option><option value="blank">Blank</option></select></label><button type="submit">Continue</button></form>';
+    const image = main.querySelector('img');
+    image.src = file;
+    image.alt = view + ' frame';
+    main.querySelector('form').onsubmit = (e) => {
+      e.preventDefault();
+      answers[file] = main.querySelector('select').value;
+      show(i + 1);
+      globalThis.scrollTo(0, 0);
+    };
+  }
+  show(0);
+}
+
+export function reviewedRows(key, answers) {
+  return Object.values(key).map((row) => {
+    const visualReview = {};
+    const index = { desktop: 0, phone: 0 };
+    for (const { file, view } of row.files) {
+      const hash = row.reviewed[view][index[view]++];
+      if (
+        !Object.hasOwn(answers, file) ||
+        (visualReview[hash] && visualReview[hash] !== answers[file])
+      )
+        throw Error('Missing or inconsistent inspection');
+      visualReview[hash] = answers[file];
+    }
+    return { ...row, visualReview };
+  });
 }
 
 function review({ entries, scale }, save) {
@@ -150,8 +236,11 @@ function review({ entries, scale }, save) {
   main.className = 'wide';
   const rater = crypto.randomUUID();
   const responses = [];
+  // Keep production categories out of the scoring task until all scores are locked.
+  const probes = entries.filter((item) => item.guess);
   function show(index) {
-    const item = entries[index];
+    const guessing = index >= entries.length;
+    const item = guessing ? probes[index - entries.length] : entries[index];
     if (!item) {
       main.innerHTML = '<h1>Review complete</h1><button class="action">Save ratings</button>';
       main.querySelector('button').onclick = () => save({ rater, responses });
@@ -170,6 +259,19 @@ function review({ entries, scale }, save) {
       main.querySelector('article').append(img);
     }
     const form = main.querySelector('form');
+    if (guessing) {
+      main.querySelector('header').textContent =
+        'Follow-up ' + (index - entries.length + 1) + ' of ' + probes.length;
+      form.innerHTML =
+        '<label>How do you think this story was produced?<select name="guess" required><option value="">Choose</option><option value="imperative">Bespoke code</option><option value="declarative">Declarative tool</option><option value="unknown">Unsure</option></select></label><button type="submit">Continue</button>';
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        responses.find((r) => r.id === item.id).guess = form.elements.guess.value;
+        show(index + 1);
+        globalThis.scrollTo(0, 0);
+      };
+      return;
+    }
     for (const [field, [max, label]] of Object.entries(scale)) {
       form.insertAdjacentHTML(
         'beforeend',
@@ -188,23 +290,34 @@ function review({ entries, scale }, save) {
     form.onsubmit = (e) => {
       e.preventDefault();
       const scores = Object.fromEntries(new FormData(form));
-      const finish = (guess) => {
-        responses.push({ id: item.id, scores, guess });
-        show(index + 1);
-        globalThis.scrollTo(0, 0);
-      };
-      if (!item.guess) return finish(null);
-      form.innerHTML =
-        '<label>How do you think this story was produced?<select name="guess" required><option value="">Choose</option><option value="imperative">Bespoke code</option><option value="declarative">Declarative tool</option><option value="unknown">Unsure</option></select></label><button type="submit">Continue</button>';
-      form.onsubmit = (event) => {
-        event.preventDefault();
-        finish(form.elements.guess.value);
-      };
+      responses.push({ id: item.id, scores, guess: null });
+      show(index + 1);
+      globalThis.scrollTo(0, 0);
     };
   }
   show(0);
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  const [file, dir, phase] = process.argv.slice(2);
-  build(JSON.parse(readFileSync(file)), dir, phase);
+  const [file, dir, phase, inspection, answers] = process.argv.slice(2);
+  if (file === '--cues') {
+    const rows = reviewedRows(JSON.parse(readFileSync(dir)), JSON.parse(readFileSync(phase)));
+    checkCues(rows);
+    process.stdout.write(
+      'No flagged layout or explicit cues. Human blinding remains unverified.\n',
+    );
+  } else if (inspection && inspection !== '--inspect') {
+    const input = JSON.parse(readFileSync(file));
+    const inspected = reviewedRows(
+      JSON.parse(readFileSync(inspection)),
+      JSON.parse(readFileSync(answers)),
+    );
+    const id = (r) => [r.phase, r.task, r.model, r.condition, r.repeat].join('/');
+    const codes = new Map(inspected.map((r) => [id(r), r.visualReview]));
+    if (inspected.some((r) => r.metadataOnly)) throw Error('Rehearsal only. No ratings.');
+    build(
+      input.map((row) => ({ ...row, visualReview: codes.get(id(row)) })),
+      dir,
+      phase,
+    );
+  } else build(JSON.parse(readFileSync(file)), dir, phase, inspection === '--inspect');
 }

@@ -70,7 +70,7 @@ export function fixture(root) {
     })),
   );
   const dir = join(root, 'synthetic');
-  build(input, dir, 'pilot');
+  build(input, dir, 'pilot', true);
   return { synthetic: true, ...audit(dir) };
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

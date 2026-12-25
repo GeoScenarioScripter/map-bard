@@ -16,7 +16,36 @@ const views = [
   ['phone', 390, 844],
 ];
 
-function specimen(root, slot, row, blanks) {
+// Keep both transports in the boot audit. For visual review sample the same
+// two interior scroll fractions in all arms, excluding interaction probes.
+export function sequence(captures, width, digestOf) {
+  const frames = captures.filter(
+    (c) =>
+      c.viewport.width === width && c.protocol === 'file:' && c.state === 'scroll' && c.scrollY > 0,
+  );
+  const max = Math.max(0, ...frames.map((c) => c.scrollY));
+  const pairs = [];
+  for (const a of frames)
+    for (const b of frames) {
+      if (a.scrollY >= b.scrollY) continue;
+      pairs.push({
+        a,
+        b,
+        distance: Math.abs(a.scrollY - max / 3) + Math.abs(b.scrollY - (2 * max) / 3),
+      });
+    }
+  for (const { a, b } of pairs.sort((l, r) => l.distance - r.distance)) {
+    if (digestOf(a) !== digestOf(b)) return [a, b];
+  }
+  const opening = captures.find(
+    (c) => c.viewport.width === width && c.protocol === 'file:' && c.state === 'rest',
+  );
+  if (opening && frames[0] && digestOf(opening) !== digestOf(frames[0]))
+    return [opening, frames[0]];
+  return [frames[0] ?? opening, undefined];
+}
+
+function specimen(root, slot, row, blanks, sampling) {
   const { task, arm, recordSha256, outcomeSha256 } = row;
   assert.match(task, /^T[14578]$/);
   assert.match(arm, /^C(1|2|2\.5|3|4)$/);
@@ -60,24 +89,38 @@ function specimen(root, slot, row, blanks) {
     missingFrames: [],
   };
   for (const [view, width] of views) {
-    result[view] = ['file:', 'http:'].map((protocol) => {
-      const rest = captures.filter(
-        (c) => c.state === 'rest' && c.viewport.width === width && c.protocol === protocol,
-      );
-      assert(rest.length <= 1, 'duplicate rest frame');
-      if (!rest.length) {
-        result.missingFrames.push({ view, protocol });
+    if (sampling === 'sequence') {
+      const hashes = new Map();
+      const selected = sequence(captures, width, (c) => {
+        if (!hashes.has(c.screen))
+          hashes.set(c.screen, hash(pixels(readFileSync(join(screens, c.screen)))));
+        return hashes.get(c.screen);
+      });
+      result[view] = selected.map((c, index) => {
+        if (c) return join(screens, c.screen);
+        result.missingFrames.push({ view, index });
         return blanks[view];
-      }
-      return join(screens, rest[0].screen);
-    });
+      });
+    } else
+      result[view] = ['file:', 'http:'].map((protocol) => {
+        const rest = captures.filter(
+          (c) => c.state === 'rest' && c.viewport.width === width && c.protocol === protocol,
+        );
+        assert(rest.length <= 1, 'duplicate rest frame');
+        if (!rest.length) {
+          result.missingFrames.push({ view, protocol });
+          return blanks[view];
+        }
+        return join(screens, rest[0].screen);
+      });
     result.reviewed[view] = result[view].map((path) => hash(pixels(readFileSync(path))));
   }
   result.missing = result.missingFrames.length === 4;
   return result;
 }
 
-export function auditPack(base, destination, summary) {
+export function auditPack(base, destination, summary, sampling = 'sequence') {
+  assert(['sequence', 'openings'].includes(sampling));
   const root = external(base);
   const dest = external(destination);
   assert.equal(digest(join(root, 'matrix.json')), summary.matrixSha256);
@@ -92,14 +135,16 @@ export function auditPack(base, destination, summary) {
     blanks[view] = join(dest, 'missing-' + view + '.png');
     writeFileSync(blanks[view], PNG.sync.write(frame, { colorType: 2 }));
   }
-  const rows = summary.rows.map((row) => specimen(root, summary.slot, row, blanks));
+  const rows = summary.rows.map((row) => specimen(root, summary.slot, row, blanks, sampling));
   const pack = join(dest, 'pack');
-  build(rows, pack, 'pilot');
+  build(rows, pack, 'pilot', true);
   const checks = audit(pack);
   assert(checks.specimens === 25 && checks.images === 100 && checks.guesses === 3);
   const placeholderImages = rows.reduce((n, r) => n + r.missingFrames.length, 0);
   const result = {
     ...checks,
+    sampling,
+    distinctImages: new Set(rows.flatMap((row) => Object.values(row.reviewed).flat())).size,
     matrixSha256: summary.matrixSha256,
     capturedImages: checks.images - placeholderImages,
     placeholderImages,
@@ -114,6 +159,11 @@ export function auditPack(base, destination, summary) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [base, destination] = process.argv.slice(2);
-  const result = auditPack(base, destination, summarize(base, process.env.MAPBARD_ARCHIVES));
+  const result = auditPack(
+    base,
+    destination,
+    summarize(base, process.env.MAPBARD_ARCHIVES),
+    process.argv[4],
+  );
   process.stdout.write(JSON.stringify(result, null, 2) + '\n');
 }

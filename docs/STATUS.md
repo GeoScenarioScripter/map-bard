@@ -326,6 +326,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Log
 
+- 2026-12-25 Planned [Wave 3.8](m3-eval/wave-3.8.md) (docked phone sheet for `sidecar`/`split`/`chapter`, distance-scale parity and `chrome` cue granularity, scoped Linux phone golden refresh and fresh `T1`–`T3` blind AI re-inspection). Docs formatted with Prettier and `git diff --check` passed; no code or tests changed. Next, launch `3.8A`–`3.8C`.
+
 - 2026-12-25 Integrated [Wave 3.7](m3-eval/3.7A.md). Build, lint, workspace tests, 11 benchmark checks, 77 evaluation tests and 48 offline visits passed. Blind review blocked scoring on phone layouts. Next, rehearse a docked phone sheet and review scale controls.
 
 - 2026-12-25 Planned [Wave 3.7](m3-eval/wave-3.7.md) (cue-screen rubric/diagnostics, versioned shared layout brief and zero-quota `T1`–`T3` development rehearsal with blind AI re-inspection). Docs formatted with Prettier and `git diff --check` passed; no code or tests changed. Next, confirm Wave 3.7 scope and launch `3.7A`–`3.7C`.

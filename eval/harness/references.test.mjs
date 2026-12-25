@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   authorDocs,
+  candidateReferencesDigest,
   referencePolicy,
   withReference,
   referenceText,
@@ -11,30 +12,78 @@ import { hash } from './inputs.mjs';
 import { plan } from './run-ablation.mjs';
 import { resolveModel } from './transport.mjs';
 
-test('generic syntax reference is task independent and respects arm boundaries', () => {
+const arms = ['C1', 'C2', 'C2.5', 'C3', 'C4'];
+
+test('default references reproduce the frozen P6 bundle and prompt text', () => {
   const docs = { 'guide.md': 'Base' };
-  assert.match(referencesDigest, /^[a-f0-9]{64}$/);
-  for (const arm of ['C1', 'C2', 'C2.5', 'C3', 'C4']) {
-    const output = withReference(docs, arm);
-    const guide = output['syntax.md'];
-    assert(output['guide.md'].endsWith(guide));
-    assert(guide.length >= 4000 && guide.length <= 6200);
-    assert.doesNotMatch(
-      guide,
-      /potomac|timorion|leeds|oracle|benchmark|traps|\b[CT][1-9]\b|--visual|diagnostics|CLAIM_NUMBER/i,
-    );
-    assert.equal(guide.includes('maplibregl'), arm === 'C1');
-    assert.equal(guide.includes('mapbard.json'), arm !== 'C1');
-    assert.equal(guide.includes('{{bind:'), !['C1', 'C2'].includes(arm));
+  assert.equal(
+    referencesDigest,
+    '653684ae10acf95661dbf05df74bccdb3eb2b805512cbb4e8343cd824935afe3',
+  );
+  const outputs = arms.map((arm) => withReference(docs, arm));
+  assert.deepEqual(
+    outputs,
+    arms.map((arm) => withReference(docs, arm, 'v1')),
+  );
+  // Captured with the pre-v2 formatter, including the inline preamble and file order.
+  assert.equal(
+    hash(JSON.stringify(outputs)),
+    '20fbe02ad8cf7d069c1f6e7d253b3b01216f88801f2b42b336461d89f08dbed4',
+  );
+});
+
+for (const version of ['v1', 'v2']) {
+  test(`${version} references are task independent and respect arm boundaries`, () => {
+    const docs = { 'guide.md': 'Base' };
+    const browserLength = referenceText('C1', version).length;
+    for (const arm of arms) {
+      const output = withReference(docs, arm, version);
+      const guide = output['syntax.md'];
+      assert.equal(guide, referenceText(arm, version));
+      assert(output['guide.md'].endsWith(guide));
+      assert(guide.length >= 4000 && guide.length <= 6200);
+      if (version === 'v2') assert(Math.abs(guide.length - browserLength) <= browserLength * 0.2);
+      assert.doesNotMatch(
+        output['guide.md'],
+        /potomac|timorion|leeds|oracle|benchmark|traps|\b[CTPM][1-9]\b|--visual|diagnostics|CLAIM_NUMBER|VISUAL_OCCLUSION|DENOMINATOR_ARITHMETIC_MISMATCH/i,
+      );
+      assert.equal(guide.includes('maplibregl'), arm === 'C1');
+      assert.equal(guide.includes('mapbard.json'), arm !== 'C1');
+      assert.equal(guide.includes('{{bind:'), !['C1', 'C2'].includes(arm));
+    }
+    assert.deepEqual(docs, { 'guide.md': 'Base' });
+    assert.equal(referenceText('C3', version), referenceText('C2.5', version));
+    assert.equal(referenceText('C4', version), referenceText('C2.5', version));
+  });
+}
+
+test('v2 delivers a shared brief and comparable, arm-specific layout advice', () => {
+  assert.notEqual(candidateReferencesDigest, referencesDigest);
+  const docs = { 'guide.md': 'Base' };
+  const brief = withReference(docs, 'C1', 'v2')['layout-brief.md'];
+  for (const phrase of ['1440 × 900', '390 × 844', '35–45%', 'unbranded', 'source credits'])
+    assert(brief.includes(phrase));
+  assert.doesNotMatch(brief, /mapbard|maplibre|sidecar|\{\{bind:/i);
+  const additions = [];
+  for (const arm of arms) {
+    const output = withReference(docs, arm, 'v2');
+    assert.equal(output['layout-brief.md'], brief);
+    assert.equal(output['guide.md'].split(brief).length, 2);
+    const syntax = output['syntax.md'];
+    additions.push(syntax.length - referenceText(arm).length);
+    assert.equal(syntax.includes('#map'), arm === 'C1');
+    for (const layout of ['sidecar', 'split', 'overlay-cards', 'full-bleed'])
+      assert.equal(syntax.includes(layout), arm !== 'C1');
+    assert.match(syntax, /bottom sheet/);
   }
-  assert.deepEqual(docs, { 'guide.md': 'Base' });
-  assert.equal(referenceText('C3'), referenceText('C2.5'));
-  assert.equal(referenceText('C4'), referenceText('C2.5'));
+  assert(Math.max(...additions) - Math.min(...additions) <= 50);
+  assert.throws(() => withReference(docs, 'C1', 'v3'), /Unknown reference version/);
+  assert.throws(() => referenceText('constructor', 'v2'), /Unknown arm/);
 });
 
 test('only P6 adds the capacity trial reference and transcript policy to every arm', () => {
   const docs = { 'guide.md': 'Base' };
-  for (const arm of ['C1', 'C2', 'C2.5', 'C3', 'C4']) {
+  for (const arm of arms) {
     const p6 = plan('pilot', 'P6', 'T4', arm, '1');
     assert.deepEqual(p6.model, { ...resolveModel('P5'), transcriptBytes: 98304 });
     assert.equal(p6.cohort, 'pilot-v6');

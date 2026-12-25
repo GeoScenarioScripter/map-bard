@@ -224,7 +224,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Known issues
 
-- [P6 failed the zero-false-positive gate](m3-eval/3.5A.md#number-review). The frozen runtime still has the checker and count display defects. Independent review of the new frames, human blinding, C1 fairness approval and M1–M6 access checks remain open. No freeze or Stage 4.
+- [P6 failed the zero-false-positive gate](m3-eval/3.5A.md#number-review). The frozen runtime still has the checker and count display defects. [Three preliminary AI inspections](m3-eval/3.6A.md#preliminary-ai-inspection--2026-12-25) failed the layout cue screen. Human blinding, C1 fairness approval and M1–M6 access checks remain open. No freeze or Stage 4.
 
 - [P1 failed the pilot gate](m3-eval/3.2A.md). No author-requested checks, eligible number-lint observations or comparable maps. Thirteen interrupted replies lack usage. Keep P1 separate from later cohorts.
 
@@ -321,6 +321,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   beyond M1 on 2026-10-21. The direct CLI trial passed.
 
 ## Log
+
+- 2026-12-25 [Three AI reviewers](m3-eval/3.6A.md#preliminary-ai-inspection--2026-12-25) inspected 100 frames each. Verified image hashes and checked each response set against the private key. All three failed the cue screen. Next, rehearse shared layout options on development examples before another pilot.
 
 - 2026-12-25 Prepared the [P6 cue inspection](m3-eval/3.6A.md#visual-cues) outside Git. Verified the archive and ZIP, loaded all 100 frames offline in Playwright and confirmed a simulated cue blocked scoring. Next, collect an independent inspection and check it against the same private key.
 

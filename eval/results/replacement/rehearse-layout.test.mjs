@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { hash, repo } from '../../harness/inputs.mjs';
+import { capturePublication } from '../../harness/outcome-browser.mjs';
 import {
   choose,
   development,
+  probeEvidence,
   rehearse,
   validateManifest,
   verifyOutcome,
@@ -76,6 +78,7 @@ function fixture() {
         viewport,
         protocol,
         interactions,
+        probes: [200, 400].map((scrollY) => ({ scrollY, dismissed: true })),
         loaded: true,
         visible: true,
         errors: [],
@@ -94,6 +97,8 @@ function fixture() {
               surface: state === 'popover' ? 'popover' : 'prose',
               text: 'USGS · Daily mean flow · ft³/s',
             },
+            { surface: 'prose', text: '30 km' },
+            { surface: 'prose', text: '20 mi' },
           ],
           canvases: [{ drawnShare: 0.1 }],
         });
@@ -135,6 +140,30 @@ test('sample both interior stops and reject missing, repeated or illegible revie
   assert.throws(() => choose('T1', captures), /unit or source/);
 });
 
+test('both selected stops at each width require visible dual scales and no overflow', () => {
+  for (const width of [1440, 390]) {
+    for (const y of [200, 400]) {
+      const { captures } = fixture();
+      const sample = captures.find((c) => c.viewport.width === width && c.scrollY === y);
+      const [story, metric, imperial] = sample.blocks;
+      for (const blocks of [
+        [story, metric],
+        [story, imperial],
+        [story, metric, metric],
+        [story, metric, { text: 'The scale reads 20 mi' }],
+        [story, imperial, { text: '2.3 MW' }],
+      ]) {
+        sample.blocks = blocks;
+        assert.throws(() => choose('T1', captures), /metric and imperial/);
+      }
+      sample.blocks = [story, { text: '500 ft' }, { text: '200 m' }];
+      choose('T1', captures);
+      sample.overflow.push('clipped');
+      assert.throws(() => choose('T1', captures));
+    }
+  }
+});
+
 test('browser gate checks both transports, both widths and real evidence state changes', () => {
   verifyOutcome('T1', fixture());
   for (const mutate of [
@@ -144,11 +173,56 @@ test('browser gate checks both transports, both widths and real evidence state c
     (o) => o.visits[1].errors.push('error'),
     (o) => o.captures.at(-1).overflow.push('clipped'),
     (o) => (o.visits[2].interactions[0].stateChanged = false),
+    (o) => (o.visits[3].probes[1].dismissed = false),
+    (o) => o.visits[0].probes.pop(),
+    (o) => (o.visits[1].probes[1].scrollY = 500),
     (o) => (o.captures.find((c) => c.state === 'popover').blocks = []),
     (o) => (o.captures[0].canvases = []),
   ]) {
     const outcome = fixture();
     mutate(outcome);
     assert.throws(() => verifyOutcome('T1', outcome));
+  }
+});
+
+test('revisits both file stops and catches HTTP-only overflow and broken Escape', async () => {
+  const site = mkdtempSync(join(tmpdir(), 'development-probe-'));
+  writeFileSync(
+    join(site, 'index.html'),
+    `<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{height:400vh;background:linear-gradient(white,silver)}main{position:fixed}</style>
+<main>
+<div class="maplibregl-ctrl-scale">30 km</div>
+<div class="maplibregl-ctrl-scale">20 mi</div>
+<p>USGS · Daily mean flow</p>
+<button aria-haspopup="dialog" onclick="document.querySelector('dialog').showModal()">2 ft³/s</button>
+</main>
+<dialog>USGS · 2 ft³/s</dialog>
+<script>
+if (location.protocol === 'http:') {
+  if (innerWidth === 390) document.querySelector('dialog').oncancel = e => e.preventDefault();
+  else document.body.style.width = '110vw';
+}
+</script>`,
+  );
+  const outcome = await capturePublication(site, {
+    screens: true,
+    afterVisit: probeEvidence('T1'),
+  });
+  assert.equal(outcome.offline, true);
+  assert.equal(outcome.boot, false);
+  for (const visit of outcome.visits) {
+    if (visit.protocol === 'file:') {
+      assert.deepEqual(visit.errors, []);
+      assert.equal(visit.probes.length, 2);
+      assert(visit.probes.every((p) => p.dismissed));
+    } else {
+      assert.match(
+        visit.errors.join(' '),
+        visit.viewport.width === 390 ? /Escape did not dismiss/ : /Horizontal document overflow/,
+      );
+    }
   }
 });

@@ -390,6 +390,10 @@ async function sample(browser, decoder, url, viewport, options, result) {
         c.viewport === viewport &&
         (c.blocks.length > 0 || c.canvases.some((x) => x.drawnShare > 0)),
     );
+    // Optional development checks run after the standard captures, while the
+    // same offline request guard and error reporting still cover the page.
+    if (options.afterVisit)
+      obs.probes = await options.afterVisit(page, viewport, result.captures, inspectDOM);
   } catch (error) {
     fail(error);
   } finally {

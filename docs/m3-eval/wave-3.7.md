@@ -122,6 +122,11 @@ rehearsal and metadata-only entries even with a complete ratings form.
 
 ## Done-when criteria and open gates
 
+**As built on 2026-12-25.** [All three inspections](3.7A.md#independent-inspection)
+failed on `phone/sidebar`. The [fairness review](3.7C-fairness-and-sampling.md)
+also found a distance-scale difference. Keep the gate open and follow the
+[scoped phone plan](3.7A.md#before-another-freeze) before freezing.
+
 **Wave 3.7 closes when:**
 
 - All workspace, benchmark-integrity and evaluation tests pass, with P6 replay and frozen manifests unchanged.

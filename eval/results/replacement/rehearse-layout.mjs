@@ -239,7 +239,8 @@ function display({ topic, observations, data, states, lines }) {
     },
   });
   map.scrollZoom.disable();
-  map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'top-right');
+  for (const unit of ['metric', 'imperial'])
+    map.addControl(new maplibregl.ScaleControl({ unit }), 'top-right');
   const dialog = get('dialog');
   let current;
   function show() {
@@ -347,13 +348,91 @@ function visible(c, topic) {
   return text.includes(topic.credit) && text.includes(topic.unit);
 }
 
+// Require two standalone distance labels, not unit mentions in the story.
+function assertScales(labels) {
+  assert(
+    labels.some((s) => /^\d+(?:\.\d+)?\s+(?:m|km)$/.test(s)) &&
+      labels.some((s) => /^\d+(?:\.\d+)?\s+(?:ft|mi)$/.test(s)),
+    'Expected visible metric and imperial distance scales',
+  );
+}
+
+function assertStory(c, topic) {
+  assertScales(c.blocks.map((b) => b.text));
+  assert.deepEqual(c.overflow, []);
+  assert(
+    visible(c, topic) && c.blocks.some((b) => b.text.includes(topic.subject)),
+    'Missing visible prose, unit or source',
+  );
+}
+
+function horizontalOverflow() {
+  const { document, innerWidth } = globalThis;
+  const dialog = document.querySelector('dialog[open]');
+  return Math.max(
+    document.documentElement.scrollWidth - innerWidth,
+    document.body.scrollWidth - innerWidth,
+    dialog ? dialog.scrollWidth - dialog.clientWidth : 0,
+  );
+}
+
+// File captures precede HTTP at each width. Revisit the exact sampled stops
+// on both transports without introducing extra frames into the review pool.
+export function probeEvidence(task) {
+  const topic = development(task);
+  return async (page, viewport, captures, inspectDOM) => {
+    const pair = sequence(captures, viewport.width, (c) =>
+      hash(pixels(Buffer.from(c.png, 'base64'))),
+    );
+    const probes = [];
+    const trigger = page.locator(
+      'main > [aria-haspopup=dialog], .scene.is-active [aria-haspopup=dialog]',
+    );
+    const dialog = page.locator('dialog[open]');
+    const timeout = 3000;
+    for (const frame of pair) {
+      assert(frame?.state === 'scroll', 'Need two distinct interior scroll captures');
+      await page.evaluate(
+        (top) => globalThis.scrollTo({ top, behavior: 'instant' }),
+        frame.scrollY,
+      );
+      await page.waitForTimeout(300);
+      const observed = await page.evaluate(inspectDOM);
+      assert.equal(observed.scrollY, frame.scrollY);
+      assertStory(observed, topic);
+      assertScales(await page.locator('.maplibregl-ctrl-scale:visible').allInnerTexts());
+      assert.equal(await page.evaluate(horizontalOverflow), 0, 'Horizontal document overflow');
+      const amount = await trigger.innerText({ timeout });
+      assert(
+        amount.includes(topic.unit) && frame.blocks.some((b) => b.text.includes(amount)),
+        'Unexpected observation',
+      );
+      await trigger.click({ timeout });
+      await dialog.waitFor({ state: 'visible', timeout });
+      const text = await dialog.innerText({ timeout });
+      assert(
+        text.includes(amount) && text.includes(topic.credit),
+        'Missing evidence value or credit',
+      );
+      assert.equal(await page.evaluate(horizontalOverflow), 0, 'Horizontal dialog overflow');
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached', timeout }).catch((cause) => {
+        throw Error('Escape did not dismiss evidence', { cause });
+      });
+      probes.push({ scrollY: frame.scrollY, amount, dismissed: true });
+    }
+    return probes;
+  };
+}
+
 export function verifyOutcome(task, outcome) {
   const topic = development(task);
   assert.equal(outcome.boot, true, JSON.stringify(outcome.visits));
   assert.equal(outcome.offline, true);
   assert.equal(outcome.visits.length, 4);
   for (const c of outcome.captures) assert.deepEqual(c.overflow, []);
-  for (const width of Object.values(widths))
+  const selected = choose(task, outcome.captures);
+  for (const [view, width] of Object.entries(widths))
     for (const protocol of ['file:', 'http:']) {
       const matches = (c) =>
         c.viewport.width === width &&
@@ -363,12 +442,20 @@ export function verifyOutcome(task, outcome) {
       assert(visit?.loaded && visit.visible, 'Missing browser visit');
       assert.deepEqual(visit.errors, []);
       assert.deepEqual(visit.requests, []);
+      assert.deepEqual(
+        visit.probes?.map((p) => p.scrollY),
+        selected[view].map((c) => c.scrollY),
+      );
+      assert(
+        visit.probes.every((p) => p.dismissed === true),
+        'Escape did not dismiss evidence',
+      );
       const rest = outcome.captures.find((c) => matches(c) && c.state === 'rest');
       assert(
         rest && visible(rest, topic) && rest.canvases.some((c) => c.drawnShare > 0),
         'Incomplete opening ' + task + ' ' + width,
       );
-      // outcome-browser probes interaction on file URLs only.
+      // The worker also checks all visible controls throughout the file story.
       if (protocol === 'file:') {
         assert(visit.interactions.length > 0, 'No evidence controls');
         for (const i of visit.interactions) {
@@ -384,6 +471,7 @@ export function verifyOutcome(task, outcome) {
         }
       }
     }
+  return selected;
 }
 
 export function choose(task, captures) {
@@ -396,10 +484,7 @@ export function choose(task, captures) {
         c && c.state === 'scroll' && c.scrollY > 0,
         'Need two distinct interior scroll captures',
       );
-      assert(
-        visible(c, topic) && c.blocks.some((b) => b.text.includes(topic.subject)),
-        'Missing visible prose, unit or source',
-      );
+      assertStory(c, topic);
       assert(
         c.canvases.some((x) => x.drawnShare > 0),
         'No visible map',
@@ -412,7 +497,10 @@ export function choose(task, captures) {
 
 async function specimen(root, kitRoot, task, condition, placement) {
   const { work, site, htmlBytes } = await generate(task, root, kitRoot, condition, placement);
-  const outcome = await capturePublication(site, { screens: true });
+  const outcome = await capturePublication(site, {
+    screens: true,
+    afterVisit: probeEvidence(task),
+  });
   const screens = join(work, 'screens');
   mkdirSync(screens);
   for (const [i, c] of outcome.captures.entries()) {
@@ -423,8 +511,7 @@ async function specimen(root, kitRoot, task, condition, placement) {
     writeFileSync(join(screens, c.screen), bytes);
   }
   save(join(work, 'outcome.json'), outcome);
-  verifyOutcome(task, outcome);
-  const selected = choose(task, outcome.captures);
+  const selected = verifyOutcome(task, outcome);
   const row = {
     phase: 'rehearsal',
     model: 'development',

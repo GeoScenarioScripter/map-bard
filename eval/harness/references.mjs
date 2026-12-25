@@ -29,7 +29,7 @@ export function referenceText(arm, version = 'v1') {
   if (version === 'v2')
     assert.equal(
       candidateReferencesDigest,
-      '885c974c24409e365aec3219f4053793d773d677456ca92d7e07527c0ad3b3f2',
+      'd646c2dc3e995f83fd727305b64c878d55cb8c1c6a11f428811551f48298f7b4',
       'Candidate reference bundle differs from the development rehearsal',
     );
   const bundle = version === 'v2' ? candidate : guides;

@@ -170,6 +170,36 @@ test('independent layout and chrome codes warn on 75/25 skew and exclusive widge
   assert.throws(() => checkCues(rows), /Missing frame/);
 });
 
+test('v3 screens distance scales by unit system and preserves earlier chrome answers', () => {
+  const rows = rehearsal('unused');
+  for (const row of rows) {
+    const chrome = row.condition === 'C1' ? 'scale-single' : 'scale-dual';
+    for (const hash of row.reviewed.phone) row.visualReview[hash] = { ...answer, chrome };
+    // The first desktop answer is a v1 string. The second uses v2's generic widget code.
+    row.visualReview[row.reviewed.desktop[1]] = { ...answer, layout: 'map', chrome: 'other' };
+  }
+  const split = checkCues(rows);
+  assert.deepEqual(split.warnings, [
+    'Family-exclusive chrome: phone/scale-single',
+    'Family-exclusive chrome: phone/scale-dual',
+  ]);
+  assert.equal(split.chrome.phone.imperative['scale-single'], 4);
+  assert.equal(split.chrome.phone.declarative['scale-dual'], 4);
+  for (const counts of Object.values(split.chrome.desktop)) {
+    assert.equal(counts.other, 2);
+    assert.equal(
+      Object.values(counts).reduce((a, b) => a + b),
+      2,
+    );
+  }
+  for (const row of rows)
+    for (const hash of row.reviewed.phone)
+      row.visualReview[hash] = { ...answer, chrome: 'scale-dual' };
+  const shared = checkCues(rows);
+  assert.deepEqual(shared.warnings, []);
+  for (const counts of Object.values(shared.chrome.phone)) assert.equal(counts['scale-dual'], 4);
+});
+
 test('the private CLI reports all cues on failure and binds one answer to every file', () => {
   const dir = mkdtempSync(join(tmpdir(), 'cue-screen-'));
   const path = join(dir, 'private.png');
@@ -221,7 +251,7 @@ test('the private CLI reports all cues on failure and binds one answer to every 
   assert.throws(() => reviewedRows(key, answers), /Missing inspection file/);
 });
 
-test('offline Playwright round-trip saves independent v2 fields without scores', async (t) => {
+test('offline Playwright round-trip saves v3 scale codes without scores or phone overflow', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'inspection-ui-'));
   const path = join(dir, 'private.png');
   writeFrames(path);
@@ -238,10 +268,12 @@ test('offline Playwright round-trip saves independent v2 fields without scores',
   assert.equal(await page.locator('select[required]').count(), 3);
   assert.equal(await page.evaluate(() => globalThis.document.documentElement.scrollWidth), 390);
   assert.equal(await page.locator('input[type=number]').count(), 0);
+  const controls = ['nav-controls', 'scale-single', 'scale-dual', 'other'];
   for (let i = 0; i < images; i++) {
     await page.selectOption('[name=layout]', 'sidebar');
     await page.selectOption('[name=explicitCue]', 'none');
-    await page.selectOption('[name=chrome]', 'nav-controls');
+    await page.selectOption('[name=chrome]', controls[i % controls.length]);
+    assert.equal(await page.evaluate(() => globalThis.document.documentElement.scrollWidth), 390);
     if (i === 0) await page.fill('[name=note]', 'Unbranded compass');
     await page.locator('button[type=submit]').click();
   }
@@ -251,7 +283,9 @@ test('offline Playwright round-trip saves independent v2 fields without scores',
   const key = JSON.parse(readFileSync(join(root, 'private.json')));
   const values = Object.values(inspected);
   assert.deepEqual(values[0], { ...answer, chrome: 'nav-controls', note: 'Unbranded compass' });
-  assert.deepEqual(values[1], { ...answer, chrome: 'nav-controls' });
+  assert.deepEqual(values[1], { ...answer, chrome: 'scale-single' });
+  assert.deepEqual(values[2], { ...answer, chrome: 'scale-dual' });
+  assert.deepEqual(values[3], { ...answer, chrome: 'other' });
   assert.deepEqual(checkCues(reviewedRows(key, inspected)).warnings, []);
 });
 

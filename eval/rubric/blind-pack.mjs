@@ -132,7 +132,7 @@ function guesses(rows) {
   );
 }
 const layouts = ['article', 'sidebar', 'overlay', 'map', 'other', 'blank'];
-const chrome = ['none', 'nav-controls', 'other'];
+const chrome = ['none', 'nav-controls', 'scale-single', 'scale-dual', 'other'];
 const views = ['desktop', 'phone'];
 const families = ['imperative', 'declarative'];
 
@@ -312,7 +312,8 @@ function inspect({ entries }, save) {
       '</header><img><form autocomplete="off">' +
       '<label>Which layout is visible?<select name="layout" required><option value="">Choose</option><option value="article">Article</option><option value="sidebar">Sidebar or split panel</option><option value="overlay">Card, caption or sheet over a map</option><option value="map">Map only</option><option value="other">Other</option><option value="blank">Blank</option></select></label>' +
       '<label>Does a name, logo or watermark explicitly identify a tool, library, platform, author, AI system or experimental arm?<select name="explicitCue" required><option value="">Choose</option><option value="none">No</option><option value="branding">Yes</option></select></label>' +
-      '<label>Which unbranded map controls are visible? Record generic widgets separately from branding. Zoom buttons (+/−), a compass or a north arrow count as navigation controls. A scale bar or slider counts as other controls.<select name="chrome" required><option value="">Choose</option><option value="none">None</option><option value="nav-controls">Navigation controls</option><option value="other">Other controls</option></select></label>' +
+      '<label>Which unbranded map controls are visible? If a distance scale is visible, choose one unit system or both metric and imperial. Otherwise choose navigation controls for zoom buttons (+/−), a compass or a north arrow, other for another widget such as a slider, or none. Note any additional controls below.' +
+      '<select name="chrome" required><option value="">Choose</option><option value="none">None</option><option value="nav-controls">Navigation controls</option><option value="scale-single">Scale with one unit system</option><option value="scale-dual">Metric and imperial scale</option><option value="other">Other controls</option></select></label>' +
       '<label>Optional note<input name="note"></label><button type="submit">Continue</button></form>';
     const image = main.querySelector('img');
     image.src = file;

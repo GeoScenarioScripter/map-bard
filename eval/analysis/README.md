@@ -28,16 +28,20 @@ Give an independent inspector only `out/inspection/review/`. They classify each 
 
 ### Frame inspection
 
-For each anonymous PNG filename, save one record with three independent choices and an optional note.
+For each anonymous PNG filename, save one v3 record with three independent choices and an optional note.
 
 | Field         | Values and instructions                                                                                                                                |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `layout`      | Choose `article`, `sidebar` (including split panels), `overlay` (including a card, caption or sheet over a map), `map` (map only), `other` or `blank`. |
 | `explicitCue` | Choose `branding` only when a name, logo or watermark identifies a tool, library, platform, author, model or condition. Otherwise choose `none`.       |
-| `chrome`      | Record unbranded zoom or compass controls as `nav-controls`, other widgets such as a scale bar or slider as `other`, or `none` when absent.            |
+| `chrome`      | Choose `scale-single`, `scale-dual`, `nav-controls`, `other` or `none` using the priority below.                                                       |
 | `note`        | Optionally describe the visible detail in a string.                                                                                                    |
 
-`--cues` prints a private JSON report even when the screen fails. Keep it with the key. Counts in `layouts` and `chrome` are grouped by viewport and production family (C1 imperative, remaining arms declarative). `failures` lists blocking findings. `warnings` flags a layout shared by both families when it appears in at least 75% of coded frames for one family and at most 25% for the other at that width. It also flags a widget category confined to one family across two or more tasks at a width. Warnings alone do not block scoring. Archived v1 layout strings supply no chrome data. A v1 `cue` still blocks scoring and counts as `unclassified` because that response replaced the layout.
+If a distance scale is visible, choose `scale-single` for one unit system or `scale-dual` for both metric and imperial. Otherwise choose `nav-controls` for zoom buttons, a compass or a north arrow, `other` for another unbranded widget such as a slider, or `none`. Note any additional controls. Only the selected category enters the automated counts.
+
+`--cues` prints a private JSON report even when the screen fails. Keep it with the key. Counts in `layouts` and `chrome` are grouped by viewport and production family (C1 imperative, remaining arms declarative). `failures` lists blocking findings. `warnings` flags a layout shared by both families when it appears in at least 75% of coded frames for one family and at most 25% for the other at that width. It also flags a widget category confined to one family across two or more tasks at a width. Warnings alone do not block scoring.
+
+Archived v1 layout strings supply no chrome data. A v1 `cue` still blocks scoring and counts as `unclassified` because that response replaced the layout. Archived v2 `other` answers keep their original category. The checker cannot infer distance units from them.
 
 For the development rehearsal, use a new private directory outside Git.
 

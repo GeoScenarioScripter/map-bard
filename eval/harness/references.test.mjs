@@ -63,6 +63,7 @@ test('v2 delivers a shared brief and comparable, arm-specific layout advice', ()
   const brief = withReference(docs, 'C1', 'v2')['layout-brief.md'];
   for (const phrase of ['1440 × 900', '390 × 844', '35–45%', 'unbranded', 'source credits'])
     assert(brief.includes(phrase));
+  assert.match(brief, /distance scale.*both metric and imperial units/);
   assert.doesNotMatch(brief, /mapbard|maplibre|sidecar|\{\{bind:/i);
   const additions = [];
   for (const arm of arms) {
@@ -72,9 +73,17 @@ test('v2 delivers a shared brief and comparable, arm-specific layout advice', ()
     const syntax = output['syntax.md'];
     additions.push(syntax.length - referenceText(arm).length);
     assert.equal(syntax.includes('#map'), arm === 'C1');
-    for (const layout of ['sidecar', 'split', 'overlay-cards', 'full-bleed'])
+    for (const layout of ['sidecar', 'split', 'chapter', 'overlay-cards', 'full-bleed'])
       assert.equal(syntax.includes(layout), arm !== 'C1');
     assert.match(syntax, /bottom sheet/);
+    if (arm === 'C1') {
+      assert(syntax.includes('new maplibregl.ScaleControl({ unit })'));
+      assert(syntax.includes("'metric'") && syntax.includes("'imperial'"));
+    } else {
+      assert.doesNotMatch(syntax, /ScaleControl/);
+      assert.match(syntax, /dock a full-width bottom sheet/);
+      assert.match(syntax, /inset phone cards/);
+    }
   }
   assert(Math.max(...additions) - Math.min(...additions) <= 50);
   assert.throws(() => withReference(docs, 'C1', 'v3'), /Unknown reference version/);

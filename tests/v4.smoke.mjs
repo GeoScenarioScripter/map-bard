@@ -78,6 +78,79 @@ async function open(browser, project, viewport, run) {
   }
 }
 
+test('Phone sheets dock only on column layouts through 640 CSS pixels', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'mapbard-sheet-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  for (const [layout, folder] of [
+    ['sidecar', 'examples/projects/potomac-evidence'],
+    ['split', 'fixtures/visual/gallery-comparison'],
+    ['chapter', 'fixtures/visual/gallery-chapter'],
+    ['overlay-cards', 'fixtures/visual/gallery-maplibre'],
+    ['full-bleed', 'fixtures/visual/gallery-evidence'],
+  ]) {
+    const project = await prepare(join(repo, folder), join(root, layout), async (dir) => {
+      if (layout !== 'overlay-cards') return;
+      const path = join(dir, 'mapbard.json');
+      await write(path, { ...(await read(path)), layout });
+    });
+    const docked = ['sidecar', 'split', 'chapter'].includes(layout);
+    await open(browser, project, { width: 390, height: 844 }, async (page) => {
+      assert.equal(await page.locator('html').getAttribute('data-mb-layout'), layout);
+      const session = await page.context().newCDPSession(page);
+      await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 34 } });
+      for (const width of [390, 640, 641]) {
+        await page.setViewportSize({ width, height: 844 });
+        await visit(page, project.story.scenes[0].id);
+        const card = page.locator('.scene.is-active .scene-card');
+        const box = await card.boundingBox();
+        const rail = await page.locator('#mb-rail').boundingBox();
+        assert.equal(
+          await page.evaluate(() => globalThis.document.documentElement.scrollWidth),
+          width,
+        );
+        assert(await card.evaluate((el) => el.scrollWidth === el.clientWidth));
+        if (width > 640) {
+          assert(box.x > 0 && box.y + box.height < 844);
+          if (layout !== 'full-bleed') assert(rail.x >= box.x + box.width, layout);
+          continue;
+        }
+        const gutter = docked ? 0 : 12;
+        assert.deepEqual(
+          [box.x, box.width, box.y + box.height],
+          [gutter, width - gutter * 2, 844 - gutter],
+        );
+        assert(box.height <= 844 * 0.42 + 1);
+        const controls = page.locator(
+          '#mb-rail, #mb-motion-toggle:visible, .maplibregl-ctrl-scale, .maplibregl-ctrl-attrib:visible, .mb-divider',
+        );
+        for (const control of await controls.all()) {
+          const bounds = await control.boundingBox();
+          assert(bounds.y + bounds.height <= box.y, layout);
+        }
+        if (docked) {
+          assert.deepEqual(
+            await card.evaluate((el) => {
+              const css = globalThis.getComputedStyle(el);
+              return [
+                css.paddingBottom,
+                css.borderRadius,
+                css.borderLeftWidth,
+                css.borderRightWidth,
+                css.borderBottomWidth,
+              ];
+            }),
+            ['34px', '0px', '0px', '0px', '0px'],
+          );
+          for (const panel of await page.locator('.mb-intro-panel').all())
+            assert.equal((await panel.boundingBox()).x, 12);
+        }
+      }
+    });
+  }
+});
+
 async function touchDrag(page, x, y, dx, dy, abort = false) {
   const session = await page.context().newCDPSession(page);
   try {

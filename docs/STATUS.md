@@ -322,6 +322,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Log
 
+- 2026-12-25 Planned [Wave 3.7](m3-eval/wave-3.7.md) (cue-screen rubric/diagnostics, versioned shared layout brief and zero-quota `T1`–`T3` development rehearsal with blind AI re-inspection). Docs formatted with Prettier and `git diff --check` passed; no code or tests changed. Next, confirm Wave 3.7 scope and launch `3.7A`–`3.7C`.
+
 - 2026-12-25 [Three AI reviewers](m3-eval/3.6A.md#preliminary-ai-inspection--2026-12-25) inspected 100 frames each. Verified image hashes and checked each response set against the private key. All three failed the cue screen. Next, rehearse shared layout options on development examples before another pilot.
 
 - 2026-12-25 Prepared the [P6 cue inspection](m3-eval/3.6A.md#visual-cues) outside Git. Verified the archive and ZIP, loaded all 100 frames offline in Playwright and confirmed a simulated cue blocked scoring. Next, collect an independent inspection and check it against the same private key.

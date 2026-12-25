@@ -2,7 +2,7 @@
 
 ## Layout templates
 
-Set `layout` in `mapbard.json`. Every template turns into a bottom sheet on phones (640 px wide or less), and the camera is padded so features sit in the free map area beside or above the story panels.
+Set `layout` in `mapbard.json`. At widths of 640 CSS pixels or less, `sidecar`, `split` and `chapter` data scenes use a full-width sheet docked to the bottom edge. Chapter titles retain their own full screen. `overlay-cards` and `full-bleed` use an inset card above the bottom edge. The camera keeps features in the free map area beside or above the story panels.
 
 | Layout          | Desktop                                                         | Use when                                                            |
 | --------------- | --------------------------------------------------------------- | ------------------------------------------------------------------- |

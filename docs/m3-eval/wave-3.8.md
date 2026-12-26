@@ -2,7 +2,7 @@
 
 Planned 2026-12-25 in response to the [Wave 3.7 inspection](3.7A.md#independent-inspection)
 and [C1 fairness review](3.7C-fairness-and-sampling.md#phone-inspection).
-**Wave 3.7 and Stage 3 remain open.** This wave spends zero pilot quota, leaves
+**Waves 3.7 and 3.8 closed on 2026-12-25. Stage 3 remains open.** This wave spends zero pilot quota, leaves
 all held-out tasks (`T4`–`T9`) untouched and preserves the frozen `0.6.0`
 tarballs, corpus manifest, P6 records and Wave 3.7 inspection responses.
 
@@ -224,8 +224,9 @@ base commit (`9ee70b8` or its planning tip). Their file footprints are disjoint.
 the three parallel changes, 108 reviewed phone references, 48 offline
 visits and three passing blind inspections. The local Linux rerun passed
 258 of 260 comparisons. Both failures also occur on the planning commit.
-Keep the protected references intact and both waves open pending a
-separate review of the evidence count labels.
+The owner authorized a [separate Ubuntu refresh](3.8A.md#canonical-ubuntu-refresh)
+of those two evidence panels. All ten visual jobs then passed with 260
+comparisons and zero mismatches. No tolerance or manifest changed.
 
 **Wave 3.8 (and Wave 3.7) close when:**
 

@@ -2,7 +2,7 @@
 
 **Updated 2026-12-26. [M2 — Visual Engine](visual-engine.md) is complete.
 The [community platform](community-hub.md) lives in its own `mapbard-hub` repository. The package retains its own release cycle. Paper evaluation is deferred.
-[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. [Wave 3.2](m3-eval/3.2A.md) completed the pilot with 0/25 usable publications. [P5](m3-eval/3.4A.md) completed 25 cells with six offline browser passes. [P6](m3-eval/3.5A.md) passed all 25 offline browser checks. The [workspace replay](m3-eval/3.6A.md) cleared the 41 draft alerts. [Wave 3.7](m3-eval/3.7A.md) failed the phone cue screen. [Wave 3.8](m3-eval/3.8A.md) passed all three new inspections. Two existing Linux evidence mismatches keep both waves and Stage 3 open.
+[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. [Wave 3.2](m3-eval/3.2A.md) completed the pilot with 0/25 usable publications. [P5](m3-eval/3.4A.md) completed 25 cells with six offline browser passes. [P6](m3-eval/3.5A.md) passed all 25 offline browser checks. The [workspace replay](m3-eval/3.6A.md) cleared the 41 draft alerts. [Wave 3.7](m3-eval/3.7A.md) and [Wave 3.8](m3-eval/3.8A.md) closed after three fresh inspections and 260 Ubuntu visual comparisons passed. Stage 3 remains open.
 [V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
@@ -229,8 +229,6 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Known issues
 
-- [Wave 3.8 Linux comparisons](m3-eval/3.8A.md#linux-visual-comparisons) still fail the desktop and phone destinations evidence panels in `gallery-evidence`. Review the Wave 3.6 count labels against the protected Ubuntu references before closing the waves.
-
 - [P6 failed the zero-false-positive gate](m3-eval/3.5A.md#number-review). The frozen runtime still has the checker and count display defects. [Three preliminary AI inspections](m3-eval/3.6A.md#preliminary-ai-inspection--2026-12-25) failed the layout cue screen. Human blinding, C1 fairness approval and M1–M6 access checks remain open. No freeze or Stage 4.
 
 - [P1 failed the pilot gate](m3-eval/3.2A.md). No author-requested checks, eligible number-lint observations or comparable maps. Thirteen interrupted replies lack usage. Keep P1 separate from later cohorts.
@@ -331,11 +329,15 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 - 2026-12-26 Moved the [community plan](community-hub.md) to the independent `mapbard-hub` repository at `a4633dd`. Verified transfer hashes, links, formatting and diffs. Next, continue Hub planning there and keep package releases independent.
 
+- 2026-12-26 Planned [Wave 3.9](m3-eval/wave-3.9.md) (`0.6.1` runtime freeze, `P7` cohort wiring and `M1`–`M6` preflight prep) and [Wave 3.10](m3-eval/wave-3.10.md) (prospective `P7` pilot, parallel audits, human blinding and `eval-protocol-v1` freeze). Docs formatted with Prettier and `git diff --check` passed; no code or tests changed. Next, commit Wave 3.8 closeout docs, record owner sign-off and launch `3.9A`–`3.9C`.
+
 - 2026-12-26 Separated the [hub plan](community-hub.md) from the package roadmap and replaced both homepage studies with a 3D design brief. Checked portable links, formatting, diffs and the cutaway concept in Chromium at six widths and without WebGL. Next, hand off to a separate hub repository.
 
 - 2026-12-26 Planned the [community hub](community-hub.md) from animated discovery through permission to distribute. All 11 atlas tests, four Playwright gallery sizes, concept checks, Markdown links, formatting and diff checks passed. Next, run Wave 1.2 against the live stories and a guest project.
 
 - 2026-12-25 Added the [World atlas](../examples/atlas/README.md) and source recipes. Build, lint and workspace tests passed on rerun. Playwright checked four gallery sizes, 328 desktop and phone captures and 576 camera samples with no findings or remote requests. Next, collect owner scores against the visual rubric.
+
+- 2026-12-25 Closed [Waves 3.7 and 3.8](m3-eval/3.8A.md#canonical-ubuntu-refresh) with two Ubuntu count panel captures. [All ten visual jobs](https://github.com/GeoScenarioScripter/map-bard/actions/runs/51879856797) passed 260/260. Next, review human blinding, C1 fairness and sampling before another runtime freeze.
 
 - 2026-12-25 Integrated [Wave 3.8](m3-eval/3.8A.md) and refreshed 108 phone captures. Build, lint, workspace tests, 11 benchmark checks, 80 evaluation tests, 48 visits and three blind inspections passed. Next, resolve the two inherited mismatches in 260 Linux comparisons.
 

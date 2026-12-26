@@ -127,7 +127,8 @@ failed on `phone/sidebar`. The [fairness review](3.7C-fairness-and-sampling.md)
 also found a distance-scale difference. The [Wave 3.8 follow-up](3.8A.md)
 implemented the scoped phone plan. All three new inspections passed on
 the fresh development pack. The original responses still fail on replay.
-Both waves remain open pending two pre-existing Linux evidence mismatches.
+Both waves closed after the [canonical Ubuntu refresh](3.8A.md#canonical-ubuntu-refresh)
+passed all 260 visual comparisons. Stage 3 remains open.
 
 **Wave 3.7 closes when:**
 

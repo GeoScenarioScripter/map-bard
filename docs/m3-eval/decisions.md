@@ -1,5 +1,11 @@
 # Experiment execution decisions
 
+## Wave 3.10
+
+- On 2026-12-26 the owner authorized the subscription-backed neutral qualification and P7 matrix. The first neutral attempt rejected a CLI transport notice. A fresh attempt passed after the harness recorded that notice explicitly.
+- [Hold Stage 3](3.10A.md). The first period ended with five worker faults at the 900-second deadline. Preserve the sealed archive and all failed attempts. No P7 resumption, selective retries, pooling or protocol tag. Keep Stage 4 locked.
+- The Windows child cleanup and neutral checkout fixes apply to future runs. Resolve connection delays before a new cohort. The [model preflight](3.10C-blinding-and-models.md) verified no live slots. Pins are unchanged. Independent human review and final owner sign-off remain open.
+
 ## Wave 3.9
 
 On 2026-12-26 the owner explicitly approved all four [pre-wave decisions](wave-3.9.md#pre-wave-prerequisites-lead).

@@ -2,7 +2,7 @@
 
 **Updated 2026-12-26. [M2 — Visual Engine](visual-engine.md) is complete.
 The [community platform](community-hub.md) lives in its own `mapbard-hub` repository. The package retains its own release cycle. Paper evaluation is deferred.
-[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. [Wave 3.2](m3-eval/3.2A.md) completed the pilot with 0/25 usable publications. [P5](m3-eval/3.4A.md) completed 25 cells with six offline browser passes. [P6](m3-eval/3.5A.md) passed all 25 offline browser checks. The [workspace replay](m3-eval/3.6A.md) cleared the 41 draft alerts. [Wave 3.7](m3-eval/3.7A.md) and [Wave 3.8](m3-eval/3.8A.md) closed after three fresh inspections and 260 Ubuntu visual comparisons passed. [Wave 3.9](m3-eval/3.9A.md) froze 0.6.1 locally and prepared P7 without spending pilot quota. Stage 3 remains open.
+[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. [Wave 3.2](m3-eval/3.2A.md) completed the pilot with 0/25 usable publications. [P5](m3-eval/3.4A.md) completed 25 cells with six offline browser passes. [P6](m3-eval/3.5A.md) passed all 25 offline browser checks. The [workspace replay](m3-eval/3.6A.md) cleared the 41 draft alerts. [Wave 3.7](m3-eval/3.7A.md) and [Wave 3.8](m3-eval/3.8A.md) closed after three fresh inspections and 260 Ubuntu visual comparisons passed. [Wave 3.9](m3-eval/3.9A.md) froze 0.6.1 locally and prepared P7 without spending pilot quota. [Wave 3.10](m3-eval/3.10A.md) halted P7 after five worker faults in the first period. Stage 3 remains open.
 [V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
@@ -53,6 +53,8 @@ Version 0.3.0 is an intermediate local step.** [M1](m1-cli.md) is complete. The 
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
+
+- [Wave 3.10](m3-eval/3.10A.md) verified neutral qualification on 0.6.1. The harness records the CLI HTTPS recovery notice, waits for child closure on cancellation and preserves neutral fixture bytes across Windows checkouts.
 
 - [Wave 3.9](m3-eval/3.9A.md) pins the local 0.6.1 consumer and v2 brief for P7 and gated confirmatory runs. All 120 expected diagnostic codes passed strict validation with no findings on controls. The harness verifies historical P6 prompts and can dry-run all six model slots offline.
 
@@ -231,7 +233,9 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Known issues
 
-- [P6 failed the zero-false-positive gate](m3-eval/3.5A.md#number-review) on 0.6.0 and [all three P6 inspections](m3-eval/3.6A.md#preliminary-ai-inspection--2026-12-25) still fail the layout cue screen. The owner [approved C1 fairness and the prospective brief](m3-eval/decisions.md#wave-39). Fresh P7 qualification, pilot audits, human blinding and M1–M6 access checks remain open. No protocol tag or Stage 4.
+- [P7 halted](m3-eval/3.10A.md) after repeated WebSocket timeouts and Windows cleanup faults. There are no terminal publications, eligible lint results or blind review frames. Resolve connection delays before a separate cohort. Human blinding, live M1–M6 verification and final owner approval remain open. No protocol tag or Stage 4.
+
+- [P6 failed the zero-false-positive gate](m3-eval/3.5A.md#number-review) on 0.6.0 and [all three P6 inspections](m3-eval/3.6A.md#preliminary-ai-inspection--2026-12-25) still fail the layout cue screen. The owner [approved C1 fairness and the prospective brief](m3-eval/decisions.md#wave-39).
 
 - [P1 failed the pilot gate](m3-eval/3.2A.md). No author-requested checks, eligible number-lint observations or comparable maps. Thirteen interrupted replies lack usage. Keep P1 separate from later cohorts.
 
@@ -328,6 +332,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   beyond M1 on 2026-10-21. The direct CLI trial passed.
 
 ## Log
+
+- 2026-12-26 [Wave 3.10](m3-eval/3.10A.md) held Stage 3 after five P7 worker faults. Sealed 196 files, integrated three audits and fixed cancellation cleanup and replay. Build, lint, workspace, benchmark, evaluation and archive checks passed. Next, resolve transport latency before a separately qualified cohort.
 
 - 2026-12-26 Integrated [Wave 3.9](m3-eval/3.9A.md) locally. Froze 0.6.1, wired P7 and added model preflight. Build, lint, package smoke, workspace and evaluation tests, P6 replay, strict validation (120/120) and the solo Docker retry passed. Next, check runtime and quota before [Wave 3.10](m3-eval/wave-3.10.md) qualification.
 

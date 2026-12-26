@@ -1,5 +1,10 @@
 # Wave 3.10 · Prospective `P7` pilot, independent audits, human blinding and `eval-protocol-v1` freeze
 
+**2026-12-26 · [No-go after period one](3.10A.md).** All five launched
+workers faulted. The lead sealed the partial matrix before the three
+audits. The original acceptance criteria below remain in force. Do not
+resume P7 or fill missing cells from another cohort.
+
 Planned 2026-12-26 to execute after [Wave 3.9](wave-3.9.md) freezes the `0.6.1`
 runtime and wires cohort `P7` (`pilot-v7`). **Stage 3 closes only if every
 prospective gate in [3.3A.md](3.3A.md#prospective-acceptance-criteria) passes

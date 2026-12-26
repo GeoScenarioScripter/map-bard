@@ -23,6 +23,7 @@ const steps = [
       'tests/v4-stories.test.mjs',
       'tests/m3-compatibility.test.mjs',
       'tests/m3-publication.test.mjs',
+      'tests/atlas.test.mjs',
       'fixtures/m3-staleness/revisions.test.mjs',
       'eval/benchmarks.test.mjs',
       // Worktrees and generated copies must not run as additional integration suites.

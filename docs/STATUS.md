@@ -53,6 +53,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
 
+- The [World atlas](../examples/atlas/README.md) collects ten real-world projects in 40 scenes with an illustrated offline gallery and 78 evidence calculations. The reef and electricity access charts trigger phone length warnings. All chart values fit at 390 × 844, and the source notes scroll.
+
 - [Development layout rehearsal](m3-eval/3.8A.md) pairs 12 offline stories across three tasks. Column layouts dock phone sheets through 640 px. Over-map layouts keep inset cards. Inspection distinguishes single and dual scales, verifies both unit systems in the rehearsal and blocks rehearsal keys from scoring.
 
 - [Post-P6 workspace changes](m3-eval/3.6A.md) check metadata against locked source notices, distinguish counted rows from missing measurements and screen review frames for repeated layout cues before scoring.
@@ -325,6 +327,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   beyond M1 on 2026-10-21. The direct CLI trial passed.
 
 ## Log
+
+- 2026-12-25 Added the [World atlas](../examples/atlas/README.md) and source recipes. Build, lint and workspace tests passed on rerun. Playwright checked four gallery sizes, 328 desktop and phone captures and 576 camera samples with no findings or remote requests. Next, collect owner scores against the visual rubric.
 
 - 2026-12-25 Integrated [Wave 3.8](m3-eval/3.8A.md) and refreshed 108 phone captures. Build, lint, workspace tests, 11 benchmark checks, 80 evaluation tests, 48 visits and three blind inspections passed. Next, resolve the two inherited mismatches in 260 Linux comparisons.
 

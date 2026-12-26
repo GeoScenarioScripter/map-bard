@@ -47,6 +47,21 @@ node packages/cli/dist/bin.js --project my-story build
 
 Stop `preview` with Ctrl+C before running `build`. Open `my-story/out/index.html` to read the story. The adjacent `verification.json` lists input hashes and online hosts. Add `--offline` to `build` to remove online basemaps and terrain while keeping local layers.
 
+## Explore the world atlas
+
+[Ten real-world stories](examples/atlas/README.md) follow Hurricane Beryl, a solar eclipse,
+coral loss, electricity access and more. Each story has four scenes and local evidence
+behind the figures. After the workspace build, run
+
+```sh
+node examples/scripts/build-atlas.mjs
+```
+
+Open `out/atlas/index.html` in a WebGL2 browser. Use the cover arrows or choose **All stories**.
+Scroll through a story and select a figure to inspect its source. The collection works offline.
+The [guide](examples/atlas/README.md#sources-and-scene-recipes) links to the sources and
+explains how to adapt each example.
+
 ## Try the comparison galleries
 
 Use the workspace CLI after the build above, or replace `node packages/cli/dist/bin.js` with `npx mapbard@0.5.0`.

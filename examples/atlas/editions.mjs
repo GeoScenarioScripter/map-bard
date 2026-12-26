@@ -1,0 +1,121 @@
+// A cover is an illustration of its project's data. The frame gives the
+// center and angular radius of the circular map, in degrees.
+export const editions = [
+  {
+    id: 'beryl',
+    place: 'Caribbean Sea',
+    when: 'June – July 2024',
+    frame: [-70, 22, 34],
+    colors: ['#0b3750', '#21687b', '#ffbb70'],
+    deck: 'Hurricane Beryl tore through the Caribbean, weakened over the Yucatán, then found strength again. Follow the storm from its first Atlantic fix to Texas.',
+    pins: [
+      ['Texas', -96, 28.6],
+      ['Carriacou', -61.5, 12.5],
+    ],
+  },
+  {
+    id: 'totality',
+    place: 'North Atlantic',
+    when: 'August 2026',
+    frame: [-18, 55, 21],
+    colors: ['#192454', '#545490', '#ffe6a1'],
+    deck: 'The shadow of the Moon swept from the Arctic toward sunset in Spain. Rewind the eclipse along NASA’s predicted centerline.',
+    pins: [
+      ['Iceland', -19, 65],
+      ['Spain', -3.2, 41.8],
+    ],
+  },
+  {
+    id: 'coral-sea',
+    place: 'Great Barrier Reef',
+    when: '2024 – 2025',
+    frame: [147, -18, 8.6],
+    colors: ['#0b4755', '#198578', '#ffab8d'],
+    deck: 'After a summer of intense heat, hard coral cover fell across the reef. How much of the change depended on where scientists looked?',
+    pins: [
+      ['Cape York', 142.53, -10.7],
+      ['Gladstone', 151.26, -23.85],
+    ],
+  },
+  {
+    id: 'forest-front',
+    place: 'Brazil',
+    when: '2024 – 2025',
+    frame: [-57, -6, 18],
+    colors: ['#113742', '#347364', '#ffd882'],
+    deck: 'The estimated area cleared across the Legal Amazon fell. On the southern edge of the forest, one state went the other way.',
+    pins: [
+      ['Pará', -52.65, -4.44],
+      ['Mato Grosso', -55.92, -13.39],
+    ],
+  },
+  {
+    id: 'sun-share',
+    place: 'European Union',
+    when: '2020 – 2025',
+    frame: [12, 49, 18],
+    colors: ['#162c47', '#315671', '#ffd486'],
+    deck: 'Solar power spread well beyond the Mediterranean. Compare the share of electricity it supplied with the amount each country produced.',
+    pins: [
+      ['Hungary', 19.5, 47.2],
+      ['Spain', -3.46, 40.09],
+    ],
+  },
+  {
+    id: 'mandalay',
+    place: 'Myanmar',
+    when: 'March – April 2025',
+    frame: [96, 21.3, 3.1],
+    colors: ['#102c43', '#33546b', '#ff9876'],
+    deck: 'The first shock came near Mandalay. As more epicenters appeared on the map, a different picture emerged of the week that followed.',
+    pins: [['Mandalay', 96.09, 21.98]],
+  },
+  {
+    id: 'red-sea',
+    place: 'Red Sea & southern Africa',
+    when: '2023 – 2024',
+    frame: [32, 0, 42],
+    colors: ['#102743', '#395674', '#ffca75'],
+    deck: 'As traffic through the Red Sea slowed, more oil moved past the Cape of Good Hope. The two changes do not balance. The geography helps explain why.',
+    pins: [
+      ['Bab el-Mandeb', 43.34, 12.58],
+      ['Cape of Good Hope', 18.47, -34.36],
+    ],
+  },
+  {
+    id: 'connected',
+    place: 'Eastern Africa',
+    when: '2013 – 2023',
+    frame: [34, -6, 22],
+    colors: ['#143c57', '#3f6585', '#9cf9d2'],
+    deck: 'The share of people with electricity rose across the Great Lakes region and down the coast. Neighboring countries still ended the decade far apart.',
+    pins: [
+      ['Kenya', 37.8, 0.5],
+      ['Malawi', 34, -13.4],
+    ],
+  },
+  {
+    id: 'grain-corridor',
+    place: 'Black Sea',
+    when: 'September 2022',
+    frame: [16, 40, 26],
+    colors: ['#2a294c', '#675574', '#ffdc94'],
+    deck: 'When grain shipments resumed from Ukrainian ports, their destinations made headlines. Follow the early cargo records to the point where the trail ends.',
+    pins: [
+      ['Odesa', 30.7081, 46.492],
+      ['Egypt', 29.4458, 26.1862],
+    ],
+  },
+  {
+    id: 'container-coast',
+    place: 'East Asia',
+    when: '2009 – 2023',
+    frame: [121, 29.5, 11.5],
+    colors: ['#113053', '#265f8f', '#82eee6'],
+    deck: 'From the Pearl River Delta to Busan, busy ports grew at very different speeds. Trace the shift in container traffic up the coast.',
+    pins: [
+      ['Shanghai', 121.4346, 31.2184],
+      ['Hong Kong', 114.1831, 22.3069],
+    ],
+  },
+];

@@ -13,7 +13,16 @@ export function delegatedReply(model, output) {
     .map((line) => JSON.parse(line));
   assert.equal(events.at(-1)?.type, 'turn.completed', 'incomplete delegated reply');
   const items = events.filter((e) => e.item).map((e) => e.item);
+  let httpsFallback = false;
   for (const item of items) {
+    // The pinned CLI can complete the same turn over HTTPS after a socket timeout.
+    if (
+      item.type === 'error' &&
+      item.message === 'Falling back from WebSockets to HTTPS transport. request timed out'
+    ) {
+      httpsFallback = true;
+      continue;
+    }
     if (
       item.type === 'error' &&
       /^(Model metadata for .* not found|Under-development features enabled:|Reconnecting\.\.\.)/.test(
@@ -34,6 +43,7 @@ export function delegatedReply(model, output) {
   assert.equal(typeof content, 'string');
   return {
     model,
+    ...(httpsFallback && { httpsFallback }),
     usage: {
       prompt_tokens: usage.input_tokens,
       completion_tokens: usage.output_tokens,

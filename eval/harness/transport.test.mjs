@@ -139,6 +139,21 @@ test('CLI pilot accepts one final text reply, rejects unexpected tools and prese
   assert.equal(answer.cachedTokens, 8);
   assert.equal(answer.inputTokens, 15);
   assert.equal(answer.action.path, 'guide.md');
+  const notice = 'Falling back from WebSockets to HTTPS transport. request timed out';
+  const warning = (message) => JSON.stringify({ item: { type: 'error', message } }) + '\n';
+  assert.deepEqual(decode('P7', delegatedReply(model, warning(notice) + text)), {
+    ...answer,
+    httpsFallback: true,
+  });
+  assert.throws(() => delegatedReply(model, warning(notice + ' extra') + text), /unexpected/);
+  assert.throws(
+    () => delegatedReply(model, warning(notice) + '{"type":"turn.failed"}'),
+    /incomplete/,
+  );
+  assert.throws(
+    () => decode('P7', delegatedReply(model, warning(notice) + text.replace('15', '-1'))),
+    /usage/,
+  );
   assert.throws(
     () => delegatedReply(model, '{"item":{"type":"command_execution"}}\n' + text),
     /unexpected delegated/,

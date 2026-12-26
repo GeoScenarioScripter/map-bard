@@ -79,7 +79,16 @@ export function decode(slot, response) {
     /* invalid action consumes one turn */
   }
   if (!action || typeof action.tool !== 'string') action = { tool: 'invalid', content };
-  return { action, model: pin.id, inputTokens, outputTokens, cachedTokens, usd, finishReason };
+  return {
+    action,
+    model: pin.id,
+    inputTokens,
+    outputTokens,
+    cachedTokens,
+    usd,
+    finishReason,
+    ...(pin.provider === 'codex' && response.httpsFallback && { httpsFallback: true }),
+  };
 }
 
 // Slow CPU inference can exceed fetch's response-header timeout. Keep the

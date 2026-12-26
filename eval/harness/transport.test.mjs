@@ -1,5 +1,9 @@
 import process from 'node:process';
-import { delegatedReply } from './delegated.mjs';
+import childProcess from 'node:child_process';
+import { EventEmitter } from 'node:events';
+import { existsSync } from 'node:fs';
+import { PassThrough } from 'node:stream';
+import { delegated, delegatedReply } from './delegated.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveModel, windowMessages, decode, generate } from './transport.mjs';
@@ -118,6 +122,33 @@ test('Bailian pins use only the Beijing endpoint with explicit slot consent, wit
   assert.equal(fetch.mock.callCount(), 1);
   assert.equal(resolveModel('P3').id, 'deepseek-v4.1-flash-1017');
   assert.equal(resolveModel('P4').id, 'glm-5.4');
+});
+test('delegated timeout waits for child close before removing the working directory', async (t) => {
+  const previous = process.env.MAPBARD_CODEX;
+  process.env.MAPBARD_CODEX = process.execPath;
+  t.after(() => {
+    if (previous === undefined) delete process.env.MAPBARD_CODEX;
+    else process.env.MAPBARD_CODEX = previous;
+  });
+  const controller = new globalThis.AbortController();
+  const child = new EventEmitter();
+  child.stdin = new PassThrough();
+  let cwd;
+  t.mock.method(childProcess, 'execFile', (_exe, _args, options, callback) => {
+    cwd = options.cwd;
+    options.signal.addEventListener('abort', () => callback(options.signal.reason));
+    return child;
+  });
+  const reason = new globalThis.DOMException('deadline', 'TimeoutError');
+  const pending = delegated({ ...resolveModel('P7'), cli: process.version }, [], controller.signal);
+  const rejected = assert.rejects(pending, (error) => error === reason);
+  controller.abort(reason);
+  await new Promise((done) => globalThis.setImmediate(done));
+  const retained = existsSync(cwd);
+  child.emit('close');
+  await rejected;
+  assert(retained);
+  assert(!existsSync(cwd));
 });
 test('CLI pilot accepts one final text reply, rejects unexpected tools and preserves unpriced usage', () => {
   const model = resolveModel('P5').id;

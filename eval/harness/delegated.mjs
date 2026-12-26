@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFile, execFileSync } from 'node:child_process';
+import childProcess, { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -63,6 +63,7 @@ export async function delegated(pin, messages, signal) {
   for (const k of Object.keys(env))
     if (/(?:API_KEY|TOKEN|SECRET|PASSWORD|MAPBARD_|^CODEX_)/i.test(k)) delete env[k];
   const options = { cwd, env, windowsHide: true, encoding: 'utf8' };
+  let closed;
   try {
     assert.equal(execFileSync(exe, ['--version'], { ...options, timeout: 5000 }).trim(), pin.cli);
     const args = [
@@ -90,7 +91,7 @@ export async function delegated(pin, messages, signal) {
       '-',
     ];
     const output = await new Promise((resolve, reject) => {
-      const proc = execFile(
+      const proc = childProcess.execFile(
         exe,
         args,
         { ...options, signal, maxBuffer: 4194304 },
@@ -110,6 +111,8 @@ export async function delegated(pin, messages, signal) {
           resolve(stdout);
         },
       );
+      // Abort can invoke the callback before Windows releases the child's cwd.
+      closed = new Promise((done) => proc.once('close', done));
       proc.stdin.on('error', () => {});
       proc.stdin.end(
         'You are the isolated author. No external tools. Reply only with the next single JSON action, without markdown. Here is the ordered broker transcript.\n' +
@@ -118,6 +121,7 @@ export async function delegated(pin, messages, signal) {
     });
     return delegatedReply(pin.id, output);
   } finally {
+    await closed;
     rmdirSync(cwd);
   }
 }

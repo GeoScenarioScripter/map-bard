@@ -131,3 +131,16 @@ Neither API key was configured in process, user or machine environment
 variables. There was no listener on port 18931 at review time.
 The Codex subscription cannot verify API entitlements. No live M1–M6 requests,
 server attestation, hardware qualification or provider billing review took place.
+
+### Catalog review on 2026-12-26
+
+The [Wave 3.10C check](../../docs/m3-eval/3.10C-blinding-and-models.md)
+confirmed all four published short-context price triples, both dated OpenAI
+snapshots and both Qwen revision pages. Anthropic's
+[lifecycle table](https://platform.claude.com/docs/en/about-claude/model-deprecations)
+lists Opus 5.5 and Haiku 5.5 as active. The M1 warning reflects the December 24
+review and remains flagged for the owner. All pins are unchanged.
+
+The metadata-only preflight exited 1 with no live slot verified. Both API
+credentials were absent and no server listened on loopback port 18931.
+Account entitlements and serving conditions remain open.

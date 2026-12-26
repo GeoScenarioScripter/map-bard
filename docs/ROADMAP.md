@@ -2,9 +2,8 @@
 
 Updated 2026-12-26. Current state lives in [STATUS.md](STATUS.md).
 M1 and M2 are complete. This roadmap covers the MapBard package.
-The [community platform](community-hub.md) has its own plan, identity and
-[proposed repository](community-hub/repository.md). The hub team can start
-its design work independently of package releases.
+The [community platform](community-hub.md) lives in the independent
+`mapbard-hub` repository and has its own release cycle.
 [M3](#m3--evidence-bound-narration-summary) remains open. Paper evaluation
 can resume separately.
 The [V4 execution plan](m2-v4.md) covers
@@ -154,7 +153,7 @@ design, launch schedule and acceptance review belong to the platform.
 
 ### M7 — Independent platform
 
-The former M7 hosting proposal has moved to a [standalone handoff](community-hub.md).
+The former M7 hosting proposal moved to the [Hub repository](community-hub.md).
 Keep the identifier for existing references. The platform consumes released
 packages. The CLI, project formats and player remain independent of hub
 identity, asset hosting, analytics and availability. Future general-purpose
@@ -165,6 +164,5 @@ interoperability changes get separate package proposals.
 General raster analytics, unrestricted generated code execution, branching
 story trees, real-time collaboration, multiple built-in LLM providers, and
 pricing and payments. Defer full [paper evaluation](experiment-readiness.md).
-The hub keeps [operational records](community-hub/publishing.md#records-that-earn-their-keep)
-for feedback, corrections and reuse. Community activity stays separate from
-the research protocol.
+The independent Hub owns records for feedback, corrections and reuse.
+Community activity stays separate from the research protocol.

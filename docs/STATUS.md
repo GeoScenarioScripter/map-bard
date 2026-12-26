@@ -1,7 +1,7 @@
 # MapBard — Status
 
 **Updated 2026-12-26. [M2 — Visual Engine](visual-engine.md) is complete.
-The [community hub](community-hub.md) is planned as an independent platform. [Wave 1.2](community-hub/repository.md#first-hub-commit) covers the repository handoff. The package retains its own release cycle. Paper evaluation is deferred.
+The [community platform](community-hub.md) lives in its own `mapbard-hub` repository. The package retains its own release cycle. Paper evaluation is deferred.
 [M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. [Wave 3.2](m3-eval/3.2A.md) completed the pilot with 0/25 usable publications. [P5](m3-eval/3.4A.md) completed 25 cells with six offline browser passes. [P6](m3-eval/3.5A.md) passed all 25 offline browser checks. The [workspace replay](m3-eval/3.6A.md) cleared the 41 draft alerts. [Wave 3.7](m3-eval/3.7A.md) failed the phone cue screen. [Wave 3.8](m3-eval/3.8A.md) passed all three new inspections. Two existing Linux evidence mismatches keep both waves and Stage 3 open.
 [V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
@@ -329,7 +329,9 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Log
 
-- 2026-12-26 Separated the [hub plan](community-hub.md) from the package roadmap and replaced both homepage studies with a [3D design brief](community-hub/experience.md). Checked portable links, formatting, diffs and the cutaway concept in Chromium at six widths and without WebGL. Next, hand off to a separate hub repository.
+- 2026-12-26 Moved the [community plan](community-hub.md) to the independent `mapbard-hub` repository at `a4633dd`. Verified transfer hashes, links, formatting and diffs. Next, continue Hub planning there and keep package releases independent.
+
+- 2026-12-26 Separated the [hub plan](community-hub.md) from the package roadmap and replaced both homepage studies with a 3D design brief. Checked portable links, formatting, diffs and the cutaway concept in Chromium at six widths and without WebGL. Next, hand off to a separate hub repository.
 
 - 2026-12-26 Planned the [community hub](community-hub.md) from animated discovery through permission to distribute. All 11 atlas tests, four Playwright gallery sizes, concept checks, Markdown links, formatting and diff checks passed. Next, run Wave 1.2 against the live stories and a guest project.
 

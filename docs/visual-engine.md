@@ -110,7 +110,7 @@ specific one wins:
 1. Built-in defaults.
 2. Story-wide `motion` in `mapbard.json`.
 3. Named presets in `motionPresets`, reusable across scenes. Later they can be
-   shared through the community hub (M7).
+   distributed as files through the independent community platform.
 4. Scene-level `motion` in `story.json`.
 5. Per-track overrides on a camera, layer or annotation.
 
@@ -196,12 +196,12 @@ Models, icons, textures, themes, palettes and motion presets are all
 | ------------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Starter pack | `builtin:<id>`              | A curated set of free models and icons in a separate package (`@mapbard/assets-starter`) so the CLI stays small. Only CC0 sources such as Kenney, Poly Haven and CC0 items from Smithsonian Open Access (Quaternius moved to a no-redistribution licence on 2026-08-28); each asset's license is verified when it is added |
 | Author's own | `./assets/…` (project path) | Registered with `mapbard add`; licence and credit fields are required                                                                                                                                                                                                                                                      |
-| Community    | `community:<user>/<id>@<v>` | M7: shared through the hosted hub with licence, attribution and version pinning                                                                                                                                                                                                                                            |
+| Community    | Local file after download   | A separate platform may distribute permitted assets. Register them locally with licence and attribution. A hosted resolver is outside the package plan.                                                                                                                                                                    |
 
 - **Licence metadata is mandatory** for every asset. `build` writes the credits
   into the story, and `check` rejects assets with an unknown licence.
 - **Builds copy assets locally,** so stories stay portable and offline-capable.
-  Community assets are pinned by version and content hash.
+  Keep the distribution version in the asset receipt and verify the local content hash.
 - **Budgets:** `check` warns about models over a size or triangle limit and
   suggests compressing them (glTF with Draco/meshopt compression).
 

@@ -9,13 +9,12 @@ the first guest needs to publish.
 **Local work stays local by default.** Continue using `init`, `add`, `lock`,
 `check`, `preview` and `build --offline`. No background sync, account check
 or telemetry in the CLI, compiler or standalone player. The first hub
-submission uses a browser file review. Consider a separate, explicit CLI
-upload command only after watching creators repeat the workflow.
+submission uses a browser file review. The hub owns this workflow and its
+[compatibility checks](repository.md#release-independence).
 
 1. **Prepare.** Show a version-aware checklist based on `mapbard --json capabilities`.
-   Accept supported 0.2 and 0.3 plain-file projects with fresh locks.
-   Test a released 0.5.0 installation on a 0.2 project and a pinned workspace
-   build on the 0.3 atlas. Name the required build for every recipe. Reject
+   Accept only formats supported by a tested, released worker toolchain.
+   Check fresh locks and name the required release for every recipe. Reject
    unknown formats with a diagnostic, path and remedy. Offer a non-destructive
    migration guide when supported.
 2. **Review locally.** Read the manifest, story, lock and explicitly referenced
@@ -45,20 +44,19 @@ upload command only after watching creators repeat the workflow.
    edition and change note. Retries deduplicate. A failed update leaves the
    current edition live.
 
-The [atlas builder](../../examples/scripts/build-atlas.mjs) already shows how
-to assemble a trusted offline build. The [renderer payload](../../packages/renderer/src/compiled.ts)
-includes source features, derived data and evidence. At `7877f05`, **24 of
+Built stories can include source features, derived data and evidence.
+At MapBard revision `7877f05`, **24 of
 50** atlas data declarations lack `attribution.license`, including ten
-MapBard grids. Counted across `resources.data` in the ten
-[listed projects](../../examples/atlas/editions.mjs). This flags missing
+MapBard grids. Counted across `resources.data` in the ten projects listed
+in that revision's `examples/atlas/editions.mjs`. This flags missing
 metadata. Review actual rights separately for the story, data, maps, fonts,
 models, media, stills and each proposed use. A credit or public URL alone
 does not clear a use. Keep uncertain material local pending review.
 
 ## Keep the reader separate
 
-Use one private TypeScript workspace, proposed as `packages/hub`, with
-server-rendered HTML, CSS, small browser modules and static catalog output.
+Build in the [independent hub repository](repository.md). Render the catalog
+and [homepage](experience.md) as HTML with a deferred interactive layer.
 Start with filesystem fixtures. For contributions add one Node application,
 a relational database for accounts, permissions, search and jobs, a private
 artifact store and an isolated worker. Use a transactional publish job and
@@ -71,24 +69,21 @@ and licenses at selection. No required third-party key or model.
   creator, editor and moderator privileges. Guests read without an account.
   Keep private account data apart from the public byline.
 - **Contracts.** Version hub-only metadata and events with strict Zod schemas
-  in the private workspace. Validate incoming writes and generated catalogs.
+  in the hub. Validate incoming writes and generated catalogs.
   Keep comments, ratings, grants and login data out of `story.json`,
-  `mapbard.lock.json` and the published bundle. Changes to shared package
-  contracts require coordinated schema, compiler, CLI and player work.
+  `mapbard.lock.json` and the published bundle. Support new package contracts
+  only after their independent release and compatibility tests.
 - **Addresses.** A proposed `/works/{work}` resolves the latest available
-  edition. `/works/{work}/editions/{edition}/scenes/{sceneId}` opens the exact
-  authored scene. Share this address from the player. Use stable IDs, never
+  edition. `/works/{work}/editions/{edition}/scenes/{sceneId}` cites the exact
+  authored scene. Share this address from the hub. Use stable IDs, never
   scroll pixels or array offsets. Pin comments, ratings, trails and grants
   to the edition. A missing scene offers the edition index. A removed
   edition shows a neutral notice. Never silently redirect a citation.
-- **Playback.** Serve generated stories on a separate cookie-free origin.
-  A hosted-only adapter validates a scene ID against the loaded edition,
-  scrolls to its resting section after layout, confirms the active scene
-  and releases control to normal [scroll tracking](../../packages/renderer/player/scroll.ts).
-  Exchange only validated readiness, navigation and scene changes between
-  expected frame and host origins. Test chapters, Back, resizing and rapid
-  revisits. Keep `MAPBARD_CAPTURE` for QA. No player fork or capture controls
-  in public navigation. Keep standalone `file://` playback unchanged.
+- **Playback.** Serve generated stories unchanged on a separate cookie-free
+  origin. Follow the [public capability contract](repository.md#what-crosses-the-boundary)
+  for scene previews and direct entry. The hub owns the scene picker,
+  social controls and return path. Test cold URLs, Back, resizing and
+  rapid revisits. Standalone `file://` playback stays independent.
 
 ## Permission to distribute
 
@@ -99,14 +94,15 @@ needs a documented basis for the exact action and all included material.
 The hub’s controls govern what it serves. They cannot prevent copying
 browser-visible bytes or override independent licenses.
 
-| Requested use      | Default and scope                                                                               | Receipt or fallback                                                                                                 |
-| ------------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Read and link      | Public, approved edition only. A trail references a link.                                       | Byline, edition and source credits. Use text when a preview image is uncleared.                                     |
-| Repost a still     | Off. Select a cleared frame and permitted destination.                                          | Supply caption, credit and canonical scene link. Otherwise offer the link alone.                                    |
-| Embed              | Off. Exact edition, named site, scope and optional end date.                                    | Serve a revocable hosted frame with attribution and an accessible link. Refuse other origins.                       |
-| Distribute offline | Off. Separately clear all bytes for portable redistribution.                                    | Edition archive with checksums, notices and credits. State that delivered copies cannot be recalled.                |
-| Adapt a recipe     | Enable per approved recipe. Specify the portions that can travel.                               | Versioned instructions or template, data requirements and credit. Omit underlying data unless separately cleared.   |
-| Fork a project     | Off. Require permission for editable sources, assets, modification and intended redistribution. | Reviewed plain files, lock, parent edition, attribution and required terms. Recheck every child before publication. |
+| Requested use       | Default and scope                                                                               | Receipt or fallback                                                                                                 |
+| ------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Read and link       | Public, approved edition only. A trail references a link.                                       | Byline, edition and source credits. Use text when a preview image is uncleared.                                     |
+| Repost a still      | Off. Select a cleared frame and permitted destination.                                          | Supply caption, credit and canonical scene link. Otherwise offer the link alone.                                    |
+| Create a 3D feature | Off. Review the geometry, transformation, display license and byline with the creator.          | Record the approved asset digest, attribution and scope. Use a separately cleared poster or text if unavailable.    |
+| Embed               | Off. Exact edition, named site, scope and optional end date.                                    | Serve a revocable hosted frame with attribution and an accessible link. Refuse other origins.                       |
+| Distribute offline  | Off. Separately clear all bytes for portable redistribution.                                    | Edition archive with checksums, notices and credits. State that delivered copies cannot be recalled.                |
+| Adapt a recipe      | Enable per approved recipe. Specify the portions that can travel.                               | Versioned instructions or template, data requirements and credit. Omit underlying data unless separately cleared.   |
+| Fork a project      | Off. Require permission for editable sources, assets, modification and intended redistribution. | Reviewed plain files, lock, parent edition, attribution and required terms. Recheck every child before publication. |
 
 **One worked case.** A teacher requests the reef comparison for a class
 website. Record the requester, edition, action, destination, purpose and
@@ -171,7 +167,7 @@ and snapshot date. Suppress small groups in public reports.
 
 **Paper later.** Community ratings are self-selected opinions. They cannot
 establish factual accuracy, comprehension or causal effects. Keep production
-records separate from the [M3 protocol](../experiment-readiness.md), held-out
+records separate from the MapBard research protocol, held-out
 tasks and blind reviews. Any later study needs its own prospective purpose,
 consent, withdrawal path, access and retention review, versioned instruments
 and sampling design. No automatic enrollment, retrospective repurposing of

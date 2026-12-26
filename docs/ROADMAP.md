@@ -1,9 +1,10 @@
 # MapBard — Product Roadmap
 
 Updated 2026-12-26. Current state lives in [STATUS.md](STATUS.md).
-M1 and M2 are complete. The [community hub plan](community-hub.md) brings the
-M4 showcase and the publishing part of M7 forward together. The first product
-priority is a visually distinctive atlas people can read, share and learn from.
+M1 and M2 are complete. This roadmap covers the MapBard package.
+The [community platform](community-hub.md) has its own plan, identity and
+[proposed repository](community-hub/repository.md). The hub team can start
+its design work independently of package releases.
 [M3](#m3--evidence-bound-narration-summary) remains open. Paper evaluation
 can resume separately.
 The [V4 execution plan](m2-v4.md) covers
@@ -96,15 +97,15 @@ that subagents run in parallel in separate worktrees. There are no gates
 beyond each stage's done-when list and the named owner checkpoints. See
 [m2-v3.md](m2-v3.md#how-this-plan-is-organised-stages-waves-sessions).
 
-| #      | Milestone                 | Outcome                                                                                                                                                                                | Status       |
-| ------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| **M1** | CLI and foundation        | `mapbard` CLI and agent skill pack, format 0.2 with a CLI-managed lockfile, live preview, free online basemaps, legacy code retired, published to npm as `mapbard`. [Plan](m1-cli.md)  | **Complete** |
-| **M2** | Visual engine             | Multi-tier renderer (MapLibre + deck.gl + three.js), cinematic camera/scroll motion, technique catalog v1, layouts/themes, visual QA. [Design](visual-engine.md), [plan](m2-visual.md) | **Complete** |
-| **M3** | Evidence-bound narration  | Computed results, `{{bindings}}` in narration/annotations/legends, number linter, evidence popovers, staleness on data change. [M3 & validation plan](experiment-readiness.md)         | Open         |
-| **M4** | Showcase and recipes      | 3–5 flagship stories, reusable recipes, animated discovery and shareable scenes. [Hub Stages 1–2](community-hub.md#stage-1--art-direction)                                             | Next         |
-| **M5** | Local workbench           | Browser workbench over the same project: scene outline, live preview, camera capture, style tweaks, evidence inspector                                                                 | Outline      |
-| **M6** | Built-in agent            | One LLM + system prompt + dynamically loaded skills + purpose-built harness, reusing the CLI operations and the M1 skill pack                                                          | Outline      |
-| **M7** | Community center (hosted) | Creator publishing, discussion, ratings, curation and permission to distribute. [Hub Stages 3–5](community-hub.md#stage-3--creator-publishing) precede the shared asset library.       | Planned      |
+| #      | Milestone                               | Outcome                                                                                                                                                                                | Status       |
+| ------ | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| **M1** | CLI and foundation                      | `mapbard` CLI and agent skill pack, format 0.2 with a CLI-managed lockfile, live preview, free online basemaps, legacy code retired, published to npm as `mapbard`. [Plan](m1-cli.md)  | **Complete** |
+| **M2** | Visual engine                           | Multi-tier renderer (MapLibre + deck.gl + three.js), cinematic camera/scroll motion, technique catalog v1, layouts/themes, visual QA. [Design](visual-engine.md), [plan](m2-visual.md) | **Complete** |
+| **M3** | Evidence-bound narration                | Computed results, `{{bindings}}` in narration/annotations/legends, number linter, evidence popovers, staleness on data change. [M3 & validation plan](experiment-readiness.md)         | Open         |
+| **M4** | Showcase and recipes                    | 3–5 flagship stories, reusable recipes, local example builds and guidance for package users.                                                                                           | Planned      |
+| **M5** | Local workbench                         | Browser workbench over the same project: scene outline, live preview, camera capture, style tweaks, evidence inspector                                                                 | Outline      |
+| **M6** | Built-in agent                          | One LLM + system prompt + dynamically loaded skills + purpose-built harness, reusing the CLI operations and the M1 skill pack                                                          | Outline      |
+| **M7** | Community center (historical reference) | [Independent platform plan](community-hub.md). No hosted application or delivery dependency in this repository.                                                                        | Separate     |
 
 Use the [M3 handoff](m2-v4/4.4A.md#m3-handoff) when planning changes to
 shared schemas, compiled versions and player entry points.
@@ -137,11 +138,11 @@ must score **≥ 85/100** on the [visual rubric](visual-engine.md#quality-bar),
 as judged by the product owner, and pass the visual QA pipeline. Each one adds a
 recipe (a scene pattern plus a skill reference) that agents can reuse.
 Start from the ten [World atlas projects](../examples/atlas/README.md).
-The [first hub edition](community-hub/experience.md) connects a playable scene
-to its creator, source notes and recipe. Keep standalone publication and
-the offline gallery available without an account.
+Keep standalone publication and the offline example gallery available
+without an account. The separate hub can feature cleared works. Its web
+design, launch schedule and acceptance review belong to the platform.
 
-### M5–M7 (outlines)
+### M5–M6 (outlines)
 
 - **M5 workbench:** a local browser app talking to `mapbard preview`'s server.
   It edits the same files with revision checks, and its camera capture writes
@@ -150,13 +151,14 @@ the offline gallery available without an account.
   prompt, dynamically loaded skills and a purpose-built harness. No LangGraph-style
   framework or specialized-agent team. The retired DashScope planner is not
   reused. The provider choice is made when M6 starts.
-- **M7 community center** starts with [hosted contributions](community-hub/publishing.md)
-  after the atlas preview, independently of M5 and M6. Separate public story
-  bytes from restricted sources. Include moderation, takedown and explicit
-  distribution permissions. Later, share 3D models, icons, themes, palettes,
-  motion presets and recipes as `community:<user>/<id>@<version>`, pinned
-  by content hash with mandatory licence and attribution metadata.
-  Commercial terms are deferred.
+
+### M7 — Independent platform
+
+The former M7 hosting proposal has moved to a [standalone handoff](community-hub.md).
+Keep the identifier for existing references. The platform consumes released
+packages. The CLI, project formats and player remain independent of hub
+identity, asset hosting, analytics and availability. Future general-purpose
+interoperability changes get separate package proposals.
 
 ## Deferred
 

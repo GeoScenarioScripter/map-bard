@@ -1,156 +1,158 @@
-# MapBard community hub
+# Community hub · delivery plan
 
-Planned 2026-12-26 against `7877f05`. **Planning session 1.1A is complete.
-Wave 1.2 comes next with two motion studies and a test with a guest project.** This is a
-proposal for [M4 and the first part of M7](ROADMAP.md#milestones). No hosted
-service, new package command or public release is implied.
+**Revised 2026-12-26. Next is 1.2A, the independent repository handoff.**
+Build the community as a separate product. Use `mapbard-hub` as the proposed
+repository name. **Strata** is a working name for design studies only. No name,
+remote, domain or launch has been claimed.
+
+The [repository brief](community-hub/repository.md) defines the handoff and
+package boundary. The [design brief](community-hub/experience.md) sets the
+visual direction. The [publishing brief](community-hub/publishing.md) covers
+permissions, moderation and records. These four files travel together.
 
 ## The first visit
 
-Open on **The storm that gathered twice**. A line of light follows Beryl’s
-track across the illustrated Caribbean. Open the circle and the story fills
-the window. At **A bend in the Gulf**, send just that scene to someone.
-They can read it without joining, sign in to ask how the turn was mapped, then follow
-the author’s recipe to tell a different story about a place they know.
-When they publish, both works credit and lead readers to one another.
+A long strip of Caribbean coastline in milky porcelain floats over cobalt
+glass. A hot pink line bends through the islands. Pull the layers apart to
+see the course of Hurricane Beryl. Choose **A bend in the Gulf**. The camera
+squares up, the sculpture gives way to the author's work and the story
+takes over. Below it, discover who made it and how to tell a story of
+your own.
 
-Build **a place to discover and make map stories**. Give a scene its own
-address, an author, a conversation and, when permitted, a way to learn from
-it. That makes a single beautiful moment useful to a reader, a creator and
-a publisher. Keep the package independently useful from install to offline
-publication. Only contributing or saving work on the hub requires an account.
+The home is a changing exhibition of community work. Its first job is to
+make a stranger curious enough to open a story. Its second is to give
+that reader a reason to remember the creator. A newcomer gets the same
+art direction as a featured author. Make the link between the original
+scene, a response, a reusable technique and a credited adaptation visible.
 
-| Decision                   | Recommendation and trade-off                                                                                                                                                              |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First release              | A curated, playable atlas with scene links, creator pages and recipes. It has a reason to visit on day one, even with no members. Defer accounts until the reading experience earns them. |
-| First contributors         | Invite package users to publish from their own folders. Give every debut a real editorial response. Limit intake to what the editors can review.                                          |
-| First social unit          | A note on a specific scene and edition. Add a simple story rating, private saves and curator-made trails. Give newcomers space independent of vote totals.                                |
-| First distribution partner | An educator or newsroom can request one credited embed for a named site. Offer portable copies and editable projects as separate choices.                                                 |
-| Later                      | A versioned asset exchange stays in M7. Defer a browser editor, paid marketplace, direct messages, live multi-user editing, autoplay feed and personalized ranking.                       |
-
-Read the [experience storyboard](community-hub/experience.md) for the competing
-directions, motion, community program and product measures. The
-[publishing design](community-hub/publishing.md) covers the package boundary,
-permissions and the small set of records worth keeping.
+| Decision            | Recommendation                                                                                                                                     |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public preview      | Lead with one kinetic work, an open index of stories, bylines, trails and recipes. Reading and sharing links need no account.                      |
+| Creator invitations | Accept work made locally. Give each debut an editorial response and keep intake within the team's ability to review.                               |
+| Participation       | Discuss one scene on one edition. Offer optional ratings, private saves, follows and public trails. Keep room for people without votes.            |
+| Distribution        | Try a credited embed on one approved site. Treat a portable copy and an editable project as separate choices.                                      |
+| Later               | Consider an asset exchange after credited reuse works. Defer payments, direct messages, a browser editor, autoplay feeds and personalized ranking. |
 
 ## Starting point
 
-The [World atlas](../examples/atlas/README.md) has ten projects, 40 scenes
-and 78 calculations. The [edition list](../examples/atlas/editions.mjs),
-[illustrations](../examples/atlas/covers.mjs) and [offline builder](../examples/scripts/build-atlas.mjs)
-give us a launch collection. The illustrations have project-specific code.
-A new creator should be able to make an equally attractive cover without writing code.
+Ten example stories, 40 scenes and 78 calculations are available for
+evaluation in the MapBard source project at `7877f05`. Retain the stories
+as content candidates. **Start the interface from a blank canvas.** Retire
+both earlier homepage studies and the circular covers, split hero, blue
+and amber styling, serif titles, carousel and filmstrip. The original
+offline example remains intact in its own project.
 
-- Keep all ten for local design tests. Nominate Beryl, the reef and East Asian
-  ports as flagships for movement, comparison and depth. Keep M4’s **≥85/100
-  per flagship** [owner rubric](visual-engine.md#quality-bar), visual QA and
-  reusable recipe. Scores and clearance are still outstanding. Choose another
-  cleared flagship if needed.
-- [The renderer](../packages/renderer/src/compiled.ts) exposes active scene and
-  progress. Its seek hook is capture-only. Public scene navigation needs a
-  supported hosted path. A publication also contains the actual GeoJSON.
-  Hiding a download button cannot keep those attributes private.
-- The [released 0.5.0 baseline](m2-v4/4.4A.md#npm-release) and this workspace’s
-  [0.6.0 CLI](../packages/cli/package.json) differ. Test an installed package
-  user alongside the atlas. Keep [M3 Stage 3](experiment-readiness.md) open
-  and separate. Paper runs, a new evaluation freeze and M5–M6 are outside
-  the critical path.
+Use a cleared subset as independent fixtures. Try Beryl for a time path,
+the reef for comparison and ports for depth. Include a debut with no
+bespoke artwork. The hub has its own quality review and delivery schedule.
+No package milestone, research freeze or unpublished build is a prerequisite.
 
 ## Execution
 
-Follow the [V3 convention](m2-v3.md#how-this-plan-is-organised-stages-waves-sessions).
-Stages and their waves run in order. A solo A belongs to the lead. Letters
-within a parallel wave start together, one session per subagent and worktree
-from the same verified integration SHA. Use `codex/hub-<id>-<slug>` and
-`codex/spike-hub-<id>`. Leave existing worktrees intact. Keep spikes separate.
+Stages and waves run in order. The lead runs solo sessions. Inside a parallel
+wave, one subagent per letter works in its own worktree from the same verified
+hub commit. Use `hub/<id>-<slug>` and `spike/hub-<id>`. No hub development
+branches or worktrees in the package repository.
 
-Before branching, the lead freezes shared types, fixtures, routes and file
-ownership. Each session owns the named area, its tests and its own
-`docs/community-hub/<id>.md` as-built note with commands, evidence, omissions,
-decisions and commit. Report collisions to the lead. Commit locally. The
-lead merges production sessions in letter order, checks the combined tree,
-reruns timing alone, logs one STATUS line per wave and records the next SHA.
-Only the stage outcomes and named owner reviews below govern progression.
-Push, deploy, publish packages or contact contributors only on request.
+The lead fixes file ownership, shared types, fixtures and interfaces before
+branching. Each session owns the named area, tests and a separate
+`docs/community-hub/<id>.md` as-built note with commands, results, omissions
+and commit. Report conflicts to the lead. Commit locally. Keep studies on
+their branches. The lead merges production sessions in letter order, checks
+the combined tree, reruns timings alone, logs one hub STATUS line per wave
+and records the next SHA. Use the stage outcomes and named owner reviews
+below. Push, deployment and external invitations require a separate request.
 
-| Stage                                                           | Waves                     | What we can show at the end                                              |
-| --------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| [1. Art direction](#stage-1--art-direction)                     | 1.1 A → 1.2 A/B/C → 1.3 A | Two moving alternatives and a chosen direction that works for a newcomer |
-| [2. Atlas preview](#stage-2--atlas-preview)                     | 2.1 A → 2.2 A/B/C → 2.3 A | A shareable edition worth visiting before signup exists                  |
-| [3. Creator publishing](#stage-3--creator-publishing)           | 3.1 A → 3.2 A/B/C → 3.3 A | An invited creator publishes and revises a real project                  |
-| [4. Community beta](#stage-4--community-beta)                   | 4.1 A → 4.2 A/B/C → 4.3 A | Readers respond, curators connect works and authors return               |
-| [5. Distribution and launch](#stage-5--distribution-and-launch) | 5.1 A → 5.2 A/B/C → 5.3 A | One permitted reuse from request through credit and withdrawal           |
+| Stage                                                           | Waves                             | What to show                                                                          |
+| --------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------- |
+| [1. Art direction](#stage-1--art-direction)                     | 1.1 A → 1.2 A → 1.3 A/B/C → 1.4 A | Independent repository, two original animated studies and a newcomer test             |
+| [2. Public exhibition](#stage-2--public-exhibition)             | 2.1 A → 2.2 A/B/C → 2.3 A         | A shareable first edition with a live 3D feature, fast fallback and creator discovery |
+| [3. Creator publishing](#stage-3--creator-publishing)           | 3.1 A → 3.2 A/B/C → 3.3 A         | An invited creator publishes and revises a real project                               |
+| [4. Community beta](#stage-4--community-beta)                   | 4.1 A → 4.2 A/B/C → 4.3 A         | Readers respond, curators connect works and authors return                            |
+| [5. Distribution and launch](#stage-5--distribution-and-launch) | 5.1 A → 5.2 A/B/C → 5.3 A         | A permitted reuse from request through credit and withdrawal                          |
 
 ## Stage 1 — Art direction
 
 ### Wave 1.1 — Frame the decision
 
-**1.1A · Lead.** Own this plan, its two companion briefs, roadmap and status.
-Review desktop and phone atlas captures, the builder, player and package
-tests. Set the comparison task and [visual targets](community-hub/experience.md#review-the-motion).
+**1.1A · Lead, complete.** The original review verified the example projects
+and explored two layouts using captured stills. The owner superseded both
+directions and called for a separate platform. This revision records that
+decision and resets the design review. Prior gallery checks provide evidence
+about the source material only.
 
-**As built.** The 11 atlas tests passed. Built a fresh atlas with
-`node examples/scripts/build-atlas.mjs out/hub-plan-atlas` and ran
-`node examples/scripts/check-atlas.mjs out/hub-plan-atlas out/hub-plan-review`.
-Playwright checked ten covers at four sizes. The reef and electricity
-access projects retain phone text-length warnings. Two concept studies
-used captured stills of Beryl, totality and the reef. The live transition,
-guest cover, hardware timing and owner review remain for Waves 1.2–1.3.
+The revised Cutaway sketch tested separate Three.js meshes for ocean,
+coast and storm track using a Caribbean subset of Beryl. The planning
+preview opens a captured scene still. Chromium exercised layer separation,
+return, reduced motion and six viewport widths from 320 to 1024 px. Both
+fallback poses also worked with WebGL disabled. The sketch stays outside
+the package. Rebuild the production study in the hub. Full player handoff,
+hardware timing, physical phones and guest art remain unverified.
 
-### Wave 1.2 — Compare the openings and test a guest project
+### Wave 1.2 — Establish the independent hub
 
-Use independent local studies. A and B each show Beryl → reef → scene link →
-return, on desktop and phone. C tests the limit of both approaches. No APIs,
-sign-in screens or new renderer features in these studies.
+**1.2A · Lead.** Follow the [handoff checklist](community-hub/repository.md#first-hub-commit).
+Set up the sibling repository, transfer the plan and freeze a small fixture
+set, a poster contract and the shared interaction task. Include a clean
+checkout test with no MapBard checkout present. Review the proposed
+[library shortlist](community-hub/experience.md#choose-the-smallest-useful-tools)
+against license, accessibility and transfer costs. Keep the same content,
+viewports and tasks for both studies.
 
-| Session  | Owns                                | Bring to review                                                                                                                                                                                                                            |
-| -------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **1.2A** | Atlas opening study                 | The illustrated rim opens into a real reading frame. Show the track reveal, interrupted transition, return and still version.                                                                                                              |
-| **1.2B** | Screening room study                | A sequence of wide, playable scene excerpts with a filmstrip. Show why a second story earns a click, including touch and keyboard.                                                                                                         |
-| **1.2C** | Creator cover and feasibility study | Use a project outside the ten, such as [migration flows](../examples/projects/migration-flows/). Compare a chosen frame with an automatically composed poster. Inventory rights gaps, entry bytes and which scene links can land reliably. |
+### Wave 1.3 — Prototype the homepage in motion
 
-### Wave 1.3 — Choose the opening
+Each visual study is a working vertical slice from entry to creator to story
+and back. Design the phone composition from the first iteration. Record
+the result with sound off, including a rapid reversal mid-transition.
 
-**1.3A · Lead and owner review.** Compare recordings under the same conditions.
-Test a cold open, quick reversal and a slow phone. Pick one home, one
-transition and one fallback. Record what to cut and why. Start with the
-atlas opening as favorite and keep the filmstrip for the story page if it
-makes scenes easier to share.
+| Session  | Owns                                              | Bring to review                                                                                                                                                                                                            |
+| -------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1.3A** | Cutaway study                                     | Generate a lit, layered Three.js sculpture from cleared geometry. Separate and reunite layers, open a scene and return to the same position. Include a static render from the identical camera.                            |
+| **1.3B** | Night crossing study                              | Fly at grazing height along an illuminated path with a fixed reading surface. Demonstrate a distinct composition, bounded camera controls, native scroll and a phone cut.                                                  |
+| **1.3C** | Guest work, compatibility and performance harness | Generate a poster for an unfamiliar project from reviewed inputs alone. Provide a repeatable cold-load, interruption, context-loss and reduced-motion harness. Compare a minimal canvas with one eligible registry helper. |
 
-**Done when** the owner has selected a direction from moving and reduced-motion
-examples, a non-atlas cover holds up beside the originals, and the handoff
-names the poster, loading, ready, interrupted, failed and return states.
+### Wave 1.4 — Select the visual system
 
-## Stage 2 — Atlas preview
+**1.4A · Lead and owner review.** Run both studies through the same
+[review](community-hub/experience.md#review-the-motion). Capture the guest
+story in each. Show the poster and live result side by side. Select one
+direction, name its strongest gesture and cut the effects that obscure
+the work. Record the selected tools, measurements and remaining defects.
 
-### Wave 2.1 — Establish the public read path
+**Done when** the owner has seen the alternatives moving on desktop and
+phone, chosen the design, and confirmed it also works for a new creator.
+Document first paint, ready, interrupted, reduced motion, failure and return.
 
-**2.1A · Lead.** Create the private hub workspace, entry points, dependencies,
-design tokens, versioned Zod catalog, URL contract and shared fixtures.
-Prove one offline project can open at a hosted scene and resume ordinary
-scrolling. Set the supported navigation adapter here before others branch.
-Record the review status of each candidate and the public allowlist.
+## Stage 2 — Public exhibition
+
+### Wave 2.1 — Establish the read path
+
+**2.1A · Lead.** Own hub entry points, design tokens, the initial static
+render, strict catalog schema, route contract, approved asset manifest and
+the transition between the hub and a separately hosted story. Prove one
+real scene citation in a clean browser. Distinguish direct player entry from
+the [scene preview fallback](community-hub/repository.md#what-crosses-the-boundary).
+Freeze interfaces before branching.
 
 ### Wave 2.2 — Build the first edition
 
-| Session  | Owns                                                       | Demonstration                                                                                                                                                                                                                                                  |
-| -------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **2.2A** | Home, collection, search and motion styles                 | Selected opening, browse by place, topic or technique, a curated trail and a working list with motion disabled. Back restores focus and scroll.                                                                                                                |
-| **2.2B** | Story reader, hosted adapter and share UI                  | Enter a real scene from a cold link, inspect evidence, share a different scene, open sources, return. Test missing ID, unavailable WebGL and a long phone sheet.                                                                                               |
-| **2.2C** | Catalog generator, poster assets, creator and recipe pages | Produce credited link previews and stills only from cleared inputs. All ten local entries resolve. Three recipes include source guidance, skill references and an installed-version check. Prepare the reciprocal link from the package quickstart for launch. |
+| Session  | Owns                                                            | Demonstration                                                                                                                                                                                |
+| -------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **2.2A** | Homepage, 3D scene, materials and motion                        | Production version of the selected interaction. Progressive loading, accessible DOM actions, resource disposal and poster parity. Demonstrate a second contributor without per-story code.   |
+| **2.2B** | Story page, scene links, share controls and reader handoff      | Enter from a cold URL, inspect evidence, open sources, share and return. Test unsupported navigation, missing ID, unavailable WebGL and long phone sheets.                                   |
+| **2.2C** | Explore, search, profiles, trails, poster generator and recipes | Browse by place, topic and technique. Restore list position. Generate cleared previews for social links. Each recipe names compatible tools and credits. Showcase a debut beside a flagship. |
 
-### Wave 2.3 — Rehearse a share
+### Wave 2.3 — Rehearse discovery and sharing
 
-**2.3A · Lead and owner review.** Run the [preview checks](#verification)
-on the combined build. Open a copied scene in a clean browser, then get to
-the author, recipe and next story. Score the flagships separately from
-the hub design. Review first-screen and phone recordings with the owner.
-Prepare a static, public-safe edition and a rollback to the prior catalog.
+**2.3A · Lead and owner review.** Run [verification](#verification) against
+the assembled site. Follow a share from a clean browser to the creator,
+recipe and another work. Compare first-screen recordings with the selected
+prototype. Prepare a static public edition and rehearse rollback.
 
-**Done when** every local scene link lands on its named scene, three cleared
-flagships meet M4’s bar, only permitted work and previews enter the public
-build, and the owner accepts the reading experience. This is the **first
-independently releasable slice**. It can stay local while hosting is decided.
+**Done when** three cleared works from different story types are discoverable,
+every listed scene resolves to the promised experience, and the owner
+accepts the complete journey in both motion modes. A hub deployment needs
+no npm release. This is the **first independently releasable slice**.
 
 ## Stage 3 — Creator publishing
 
@@ -165,7 +167,7 @@ fixtures for a valid project, a leak, a rejected build and a second edition.
 
 | Session  | Owns                                                      | Demonstration                                                                                                                                                                               |
 | -------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **3.2A** | Local preparation, file picker, compatibility guide       | Show exactly what leaves disk. A clean installed CLI project and a workspace atlas project pass. An unsupported version, stale lock or sensitive property gets an actionable remedy.        |
+| **3.2A** | Local preparation, file picker, compatibility guide       | Show exactly what leaves disk. Submit a project built with the supported installed CLI. An unsupported version, stale lock or sensitive property gets an actionable remedy.                 |
 | **3.2B** | Isolated build worker, artifact store and reader delivery | Rebuild with trusted packages, inspect output, enforce limits, capture previews and serve only the selected release. Duplicate jobs and partial failures leave the previous release intact. |
 | **3.2C** | Creator studio, public profile and editorial queue        | Choose cover and opening scene, describe a technique, preview phone and desktop, confirm public contents, submit, request changes, approve, revise or withdraw.                             |
 
@@ -242,18 +244,17 @@ Record local readiness, live deployment and adoption separately.
 
 ## Verification
 
-- **Every production wave.** Build, tests and lint on the merge. Use the
-  repo’s pinned pnpm. Add package smoke when packaging changes. Keep
-  [atlas regressions](../tests/atlas.test.mjs) and the original offline
-  [gallery check](../examples/scripts/check-atlas.mjs) passing in a fresh
-  output directory. Ordinary tests use local fixtures and no external network.
-- **Visual waves.** Build the examples. Inspect Playwright screenshots and
-  recordings, verify keyboard and touch, test reduced motion, errors and
-  slow loading. Follow the [motion review](community-hub/experience.md#review-the-motion).
-  Run `check --visual --network offline` for affected stories. Separate
-  hardware timings from headless screenshots and phone emulation.
-- **Hosted waves.** Test two unrelated accounts, an editor and a guest,
-  including direct resource requests, search, cached previews, blocked users,
-  retries, deletions and backup restore. Before a public release, run the
-  relevant CI, installation and visual suites on the final revision. Report
-  unrun checks, unverified devices and outstanding rights explicitly.
+- **Every production wave.** In a clean hub checkout install from the hub
+  lockfile, build, test and lint. Test with reviewed local fixtures and
+  network access disabled after install. Verify the hub deploys and rolls
+  back without a package checkout, release token or matching source branch.
+- **Visual waves.** Build real examples with the supported installed tool.
+  Inspect Playwright screenshots and recordings. Verify keyboard and touch,
+  reduced motion, failure and slow loading. Follow the
+  [motion review](community-hub/experience.md#review-the-motion). Separate
+  hardware timing from emulation and headless checks.
+- **Hosted waves.** Run the [compatibility checks](community-hub/repository.md#release-independence)
+  and test two unrelated accounts, a moderator and a guest. Include direct
+  resource requests, search, cached previews, blocked users, retries,
+  deletion and backup restore. Report unrun checks, unverified devices
+  and outstanding rights explicitly.

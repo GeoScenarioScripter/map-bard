@@ -12,16 +12,17 @@ const tasks = ['T4', 'T5', 'T7', 'T8'];
 const unbound = 'CLAIM_NUMBER_UNBOUND';
 const contradicted = 'CLAIM_NUMBER_CONTRADICTED';
 
-// Mirror the 0.6.0 lexer in evidence/lint.ts. Keep authored UTF-16 offsets:
+// Mirror the slot's frozen lexer in evidence/lint.ts. Keep authored UTF-16 offsets:
 // mask entire bindings (including precision digits), dates, station IDs and
 // superscript exponents. Retain literal candidates even if exempted by lint.
 const numbers =
   /(?<![\w.])[+−-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?(?!\d)/gu;
 const dates = /\b\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)?)?\b/g;
 const stationIds = /\b[A-Za-z]\w*-(?:\w+-)*\d\w*\b/g;
+const stationIds061 = /\b(?!under-)[A-Za-z]\w*-(?:\w+-)*\d\w*\b/gi;
 const blank = (text) => ' '.repeat(text.length);
 
-function scan(project, story, lock) {
+function scan(project, story, lock, slot) {
   const items = [];
   function inspect(text, path, surface) {
     function add(kind, token, start, value, binding) {
@@ -40,7 +41,7 @@ function scan(project, story, lock) {
         return blank(token);
       })
       .replace(dates, blank)
-      .replace(stationIds, blank)
+      .replace(slot === 'P7' ? stationIds061 : stationIds, blank)
       .replace(/\^[+-]?\d+/g, blank);
     for (const match of literal.matchAll(numbers)) {
       const token = match[0];
@@ -113,7 +114,7 @@ export function inspectAttempt(root, project, target, snapshot, slot) {
   const story = json(join(dir, 'story.json'));
   assert.equal(story.formatVersion, '0.3.0');
   if (compiled) assert.equal(check.result.scenes, story.scenes.length);
-  const items = scan(project, story, lock);
+  const items = scan(project, story, lock, slot);
   return {
     ...base,
     reached: true,

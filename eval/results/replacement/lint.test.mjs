@@ -107,6 +107,22 @@ test('rejected and terminal checks keep both alert types and all four authored s
   assert.throws(() => lintInventory(root));
 });
 
+test('P7 retains under-5 literals without changing historical station ID masking', () => {
+  const narration = 'At AB-032, Under-5 and under-5.';
+  const check = { ok: true, diagnostics: [], result: { scenes: 1 } };
+  const root = fixture([check, { ...check, cliVersion: '0.6.1' }], {
+    ...story,
+    scenes: [{ ...scene, narration }],
+  });
+  const offsets = (attempt) =>
+    attempt.items.filter((i) => i.path.at(-1) === 'narration').map((i) => [i.start, i.token]);
+  assert.deepEqual(offsets(inspectAttempt(root, 'T4-C3', 'tool-1', 'snapshot-0', 'P6')), []);
+  assert.deepEqual(offsets(inspectAttempt(root, 'T4-C3', 'terminal', 'final', 'P7')), [
+    [narration.indexOf('5'), '5'],
+    [narration.lastIndexOf('5'), '5'],
+  ]);
+});
+
 test('P7 accepts 0.6.1 checks and preserves optional top-level lock credits separately', () => {
   const root = fixture([rejected, { ...rejected, cliVersion: '0.6.1' }]);
   const inspect = (slot) => inspectAttempt(root, 'T4-C3', 'terminal', 'final', slot);

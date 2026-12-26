@@ -1,5 +1,14 @@
 # Experiment execution decisions
 
+## Wave 3.9
+
+On 2026-12-26 the owner explicitly approved all four [pre-wave decisions](wave-3.9.md#pre-wave-prerequisites-lead).
+
+- Adopt the v2 shared layout brief and syntax supplements with SHA-256 `d646c2dc3e995f83fd727305b64c878d55cb8c1c6a11f428811551f48298f7b4`. Preserve P6's v1 inputs for replay.
+- Accept the [C1 fairness review](3.7C-fairness-and-sampling.md) and [distance-scale addendum](3.8A.md#c1-fairness-addendum). The scripted estimates establish feasibility only. Equal author effort and completion within 900 seconds remain unverified.
+- Use `sequence` frame sampling and the v3 chrome cue screen. Human blinding remains open.
+- Freeze the five 0.6.1 packages locally. No npm publication, live pilot, paid study runs or protocol tag in this wave.
+
 ## Wave 3.2
 
 - [Pilot gate failed](3.2A.md). Keep all 25 attempts, disclose T4/T5/T7/T8 exposure and separate P1 from future work. The independent methods agent verified the run and terminal hashes. The visual agent found no map in the 36 captured frames. These are technical reviews only. No participant or external expert result exists.

@@ -1,7 +1,7 @@
 ---
 name: mapbard
 description: Author and verify a MapBard map story from local geographic data with the mapbard CLI, including comparison maps, linked charts, flow particles and local GLB models.
-version: 0.6.0
+version: 0.6.1
 ---
 
 # MapBard authoring

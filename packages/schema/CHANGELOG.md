@@ -1,5 +1,14 @@
 # @mapbard/schema
 
+## 0.6.1
+
+### Patch Changes
+
+- Shared-scale diagnostics now use only supported identifiers.
+  The lock can track source notices with `creditsSha256`. Matching packages
+  improve metadata checks and count traces, dock phone sheets and reserve
+  space for the rail on narrow desktops.
+
 ## 0.6.0
 
 ### Minor Changes

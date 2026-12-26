@@ -128,7 +128,7 @@ describe('CLI binary', () => {
     expect((await cli('--project', root, 'build', '--offline', '--out', 'offline')).code).toBe(0);
     const skill = await cli('--project', root, 'skill', 'install', '--codex');
     expect(skill.code).toBe(0);
-    expect(skill.envelope.result.version).toBe('0.6.0');
+    expect(skill.envelope.result.version).toBe(skill.envelope.cliVersion);
     const pack = join(root, 'skills', 'mapbard');
     const paths = (await readdir(pack, { recursive: true })).filter((file) => file.endsWith('.md'));
     const docs = (await Promise.all(paths.map((file) => readFile(join(pack, file), 'utf8')))).join(

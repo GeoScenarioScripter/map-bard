@@ -172,6 +172,7 @@ test(
       );
 
       const installed = join(consumer, 'node_modules');
+      const freeze = process.env.MAPBARD_FREEZE_PACK === '1';
       let cliVersion;
       for (const name of ['mapbard', ...packages.slice(0, -1).map((item) => `@mapbard/${item}`)]) {
         await access(join(installed, name, 'LICENSE'));
@@ -183,6 +184,7 @@ test(
         );
         assert.equal(manifest.version, source.version);
         if (name === 'mapbard') cliVersion = source.version;
+        else if (freeze) assert.equal(manifest.version, cliVersion, name + ' freeze version');
         assert(
           !Object.values(manifest.dependencies ?? {}).some((value) =>
             value.startsWith('workspace:'),
@@ -290,6 +292,7 @@ test(
       await build(project, []);
 
       const skill = await cli('--project', project, 'skill', 'install', '--codex');
+      assert.equal(skill.version, cliVersion);
       const sourceSkill = join(repository, 'skills', 'mapbard');
       const installedSkill = join(project, 'skills', 'mapbard');
       const pages = (await readdir(sourceSkill, { recursive: true })).filter((file) =>
@@ -365,7 +368,7 @@ test(
         /<a href="https:\/\/github\.com\/GeoScenarioScripter\/map-bard">Wind turbine by MapBard<\/a>[^<]*CC0-1\.0/,
       );
       // Preserve the exact consumer-tested bytes only after every assertion passes.
-      if (process.env.MAPBARD_FREEZE_PACK === '1') {
+      if (freeze) {
         const root = join(repository, 'out', 'm3');
         await mkdir(root, { recursive: true });
         const destination = join(root, 'release-' + cliVersion);

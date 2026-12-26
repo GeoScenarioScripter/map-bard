@@ -1,5 +1,14 @@
 # @mapbard/core
 
+## 0.6.1
+
+### Patch Changes
+
+- Run `mapbard lock` again for projects with `CREDITS.md` source notices.
+  The 0.6.1 packages fix malformed shared-scale diagnostics, distinguish
+  documented metadata from measurements and clarify count traces. Phone
+  sheets dock at the bottom and narrow desktop maps reserve space for the rail.
+
 ## 0.6.0
 
 ### Minor Changes

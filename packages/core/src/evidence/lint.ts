@@ -8,12 +8,14 @@ import {
 } from '@mapbard/schema';
 import { failure } from '../project/types.js';
 import { fieldUnit } from './bindings.js';
+import { metadataMask } from './metadata.js';
 
 const numbers =
   /(?<![\w.])[+−-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?(?!\d)/gu;
 const dates = /\b\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)?)?\b/g;
-const stationIds = /\b[A-Za-z]\w*-(?:\w+-)*\d\w*\b/g;
-const blank = (s: string) => ' '.repeat(s.length);
+const stationIds = /\b(?!under-)[A-Za-z]\w*-(?:\w+-)*\d\w*\b/gi;
+// A masked span must not join independent fragments into a metadata phrase.
+const blank = (s: string) => '\uFFFC'.repeat(s.length);
 const units = [
   '%',
   'km',
@@ -39,28 +41,20 @@ const units = [
 export function lintNumbers(project: LoadedProject, compiled: Compiled): Diagnostic[] {
   if (!project.authoredEvidence) return [];
   const diagnostics: Diagnostic[] = [];
-  const exempt = new Set<number>();
-  const confidence = new Set<number>();
+  const years = new Set<string>();
+  const metadata = metadataMask(project);
   const known = new Set(units);
   function allowYear(label?: string) {
-    for (const match of label?.matchAll(/\b\d{4}\b/g) ?? []) exempt.add(Number(match[0]));
+    for (const match of label?.matchAll(/\b\d{4}\b/g) ?? []) years.add(match[0]);
   }
   for (const source of project.project.resources.data) {
     allowYear(source.observationLabel);
     for (const attr of source.attributes) {
       if (attr.unit) known.add(formatUnit(attr.unit));
-      if (attr.confidenceLevel) confidence.add(attr.confidenceLevel);
     }
   }
-  for (const source of project.narrative.dataSources) exempt.add(source.profile.featureCount);
   for (const scale of project.design.sharedScales)
     for (const member of scale.members) allowYear(member.observationLabel);
-  for (const scene of project.narrative.scenes)
-    for (const layer of scene.layers) if (layer.trip) exempt.add(layer.trip.trailHours);
-  for (const layer of project.design.scenes.flatMap((s) => s.layers))
-    if (typeof layer.filter?.value === 'number') exempt.add(layer.filter.value);
-  for (const calc of project.authoredEvidence.calculations)
-    if ('filter' in calc && typeof calc.filter?.value === 'number') exempt.add(calc.filter.value);
   const facts: Array<{ value: number; unit: string | null }> = [];
   for (const result of Object.values(project.authoredEvidence.results)) {
     for (const field of EvidenceFieldSchema.options) {
@@ -110,15 +104,17 @@ export function lintNumbers(project: LoadedProject, compiled: Compiled): Diagnos
           ),
         );
       }
-      literal = literal.slice(0, start) + ' '.repeat(end - start) + literal.slice(end);
+      literal = literal.slice(0, start) + blank(span) + literal.slice(end);
     }
-    literal = formatUnit(literal.replace(dates, blank).replace(stationIds, blank));
+    literal = formatUnit(literal.replace(dates, blank));
+    const excluded = metadata(literal, ids.sceneId, unitAfter);
+    literal = literal.replace(stationIds, blank);
     for (const match of literal.matchAll(numbers)) {
       const token = match[0].replace('−', '-').replaceAll(',', '');
       const value = Number(token);
       const rest = literal.slice(match.index! + match[0].length).trimStart();
       const unit = unitAfter(rest);
-      if ((!unit && exempt.has(value)) || (unit === '%' && confidence.has(value))) continue;
+      if (excluded.has(match.index!) || (!unit && years.has(match[0]))) continue;
       const [mantissa, exponent = '0'] = token.toLowerCase().split('e');
       const tolerance = 0.5 * 10 ** (Number(exponent) - (mantissa!.split('.')[1]?.length ?? 0));
       const matched =

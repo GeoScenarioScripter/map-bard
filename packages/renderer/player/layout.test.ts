@@ -6,6 +6,24 @@ const desktop = { width: 1440, height: 900 };
 const phone = { width: 390, height: 844 };
 
 describe('cameraPadding', () => {
+  it.each(['sidecar', 'overlay-cards'] as const)(
+    'keeps the narrow %s map between the rail and scales without a linked view',
+    (template) => {
+      const layout = resolveLayout(template);
+      const { gutter, reserve } = layout.desktop;
+      const rail = { left: 464, right: 609, top: 32, bottom: 204 };
+      const controls = { left: 474, right: 580, top: 785, bottom: 834 };
+      for (const width of [641, 768]) {
+        expect(cameraPadding(layout, { width, height: 844 }, rail, controls)).toEqual({
+          left: reserve.size,
+          right: gutter,
+          top: rail.bottom + gutter,
+          bottom: 844 - controls.top + gutter,
+        });
+      }
+    },
+  );
+
   it('keeps linked panels below a compact rail and above wrapped credits', () => {
     const sidecar = resolveLayout('sidecar');
     const narrow = { width: 641, height: 844 };

@@ -121,6 +121,8 @@ export function parseProjectManifestV3(raw: unknown): Result<ProjectV3> {
 type Version = '0.2.0' | '0.3.0';
 type Lock = LockV2 | LockV3;
 type Inputs = {
+  credits?: NonNullable<LoadedProject['authoredEvidence']>['credits'];
+  creditsSha256?: string;
   root: string;
   manifest: ProjectV2 | ProjectV3;
   story: StoryV2 | StoryV3;
@@ -276,6 +278,31 @@ async function readInputs(
     models.push(model.value);
     diagnostics.push(...model.diagnostics);
   }
+  // Consider notices alongside registered data and the raw inputs for derived data.
+  // Keep the text out of publications and invalidate the lock on any edit.
+  const credits: NonNullable<Inputs['credits']> = [];
+  if (version === '0.3.0') {
+    const paths = manifest.resources.data.map(
+      ({ path }) => path.slice(0, path.lastIndexOf('/') + 1) + 'CREDITS.md',
+    );
+    if (paths.includes('derived/CREDITS.md')) paths.push('raw/CREDITS.md');
+    for (const path of new Set(paths)) {
+      try {
+        const file = await existingProjectFile(projectRoot, path);
+        if ((await lstat(file)).size > 256 * 1024) throw Error('Large notice');
+        credits.push({ path, text: decoder.decode(textBytes(await readFile(file))) });
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue;
+        return problem(
+          'ASSET_PATH_INVALID',
+          'project',
+          [path],
+          'Cannot read the source notice.',
+          'Use a project-local UTF-8 CREDITS.md of at most 256 KiB.',
+        );
+      }
+    }
+  }
   const dataBytes: Inputs['dataBytes'] = [];
   const dataMap: Inputs['dataMap'] = {};
   const assets: Inputs['assets'] = [];
@@ -378,6 +405,7 @@ async function readInputs(
       models,
       modelProfiles: Object.fromEntries(models.map((m) => [m.resource.id, m.profile])),
       hashes: { manifestSha256: sha256(manifestBytes), storySha256: sha256(storyBytes), resources },
+      ...(credits.length && { credits, creditsSha256: sha256(encoder.encode(canonical(credits))) }),
     },
     diagnostics,
   };
@@ -415,7 +443,8 @@ export async function prepareLock(
   const changed =
     !previous ||
     (previous.lockVersion === '0.3.0' &&
-      canonical(previous.calculations) !== canonical(calculated?.value)) ||
+      (previous.creditsSha256 !== input.value.creditsSha256 ||
+        canonical(previous.calculations) !== canonical(calculated?.value))) ||
     canonical(previous.inputs) !== canonical(hashes) ||
     canonical(previous.modelProfiles ?? {}) !== canonical(modelProfiles) ||
     canonical(previous.profiles) !== canonical(profiles);
@@ -423,6 +452,7 @@ export async function prepareLock(
   // `build` reorder each other's output.
   const lock: Lock = schema.parse({
     lockVersion: version,
+    ...(input.value.creditsSha256 && { creditsSha256: input.value.creditsSha256 }),
     ...(calculated ? { calculations: calculated.value } : {}),
     projectId: manifest.id,
     revision: previous ? previous.revision + (changed ? 1 : 0) : 1,
@@ -582,6 +612,7 @@ export async function loadLocked(root: string, version: Version): Promise<Result
   }
   if (
     lock.projectId !== manifest.id ||
+    (lock.lockVersion === '0.3.0' && lock.creditsSha256 !== input.value.creditsSha256) ||
     canonical(lock.inputs) !== canonical(hashes) ||
     canonical(lock.modelProfiles ?? {}) !== canonical(modelProfiles) ||
     canonical(lock.profiles) !== canonical(profiles)
@@ -739,6 +770,7 @@ function normalize(
     ...(story.formatVersion === '0.3.0'
       ? {
           authoredEvidence: {
+            ...(input.credits && { credits: input.credits }),
             calculations: story.calculations ?? [],
             results,
             scenarios: Object.fromEntries(

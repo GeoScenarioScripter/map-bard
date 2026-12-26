@@ -195,6 +195,7 @@ export type EvidenceCatalog = z.infer<typeof EvidenceCatalogSchema>;
 
 export const AuthoredEvidenceSchema = z
   .object({
+    credits: z.array(z.object({ path: z.string(), text: z.string() }).strict()).optional(),
     calculations: CalculationsSchema,
     results: EvidenceCatalogSchema,
     scenarios: modelRecord(ScenarioSchema),

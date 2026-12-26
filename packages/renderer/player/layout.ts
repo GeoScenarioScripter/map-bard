@@ -56,11 +56,15 @@ export function cameraPadding(
   const padding: Padding = { top: gutter, right: gutter, bottom: gutter, left: gutter };
   const reserve = reservePixels(frame.reserve, viewport);
   padding[frame.reserve.edge] = Math.max(padding[frame.reserve.edge], reserve);
+  // The sidecar and floating card also stack their rail above the map
+  // just past the phone breakpoint. Keep this in sync with runtime/style.css.
+  const compactColumn = frame.reserve.edge === 'left' && viewport.width <= 768;
   if (rail && rail.right > rail.left && rail.bottom > rail.top) {
     // In a narrow desktop window a second column would consume the entire
     // remaining map. Keep the rail above the map as in runtime/style.css.
     if (
       frame.rail === 'right' &&
+      !compactColumn &&
       !((linked || layout.template === 'chapter') && viewport.width <= 1000)
     )
       padding.right = Math.max(padding.right, viewport.width - rail.left + gutter);
@@ -68,6 +72,7 @@ export function cameraPadding(
   }
   if (
     (linked ||
+      compactColumn ||
       layout.template === 'split' ||
       layout.template === 'chapter' ||
       frame.reserve.edge === 'bottom') &&

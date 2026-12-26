@@ -78,7 +78,7 @@ const result: CalculationResult = {
   ],
 };
 afterEach(() => vi.unstubAllGlobals());
-it('shows rank uncertainty, input-level qualifications and inert untrusted source text', () => {
+function traceFixture(traceResult: CalculationResult) {
   class Element {
     children: (Element | string)[] = [];
     append(...elements: (Element | string)[]) {
@@ -100,9 +100,48 @@ it('shows rank uncertainty, input-level qualifications and inert untrusted sourc
         ],
       },
     })),
-    evidenceCatalog: { [span.calculationId]: result },
+    evidenceCatalog: { [span.calculationId]: traceResult },
   } as unknown as Compiled;
   renderTrace(story, span, body as unknown as HTMLElement);
+  return { body, story };
+}
+
+it('distinguishes counted features, missing values and empty source traces', () => {
+  const input = { ...result.inputs[0]!, attribute: undefined, unit: null, value: null };
+  const count: CalculationResult = {
+    op: 'aggregate',
+    formula: 'count(*) where active == true',
+    specSha256: result.specSha256,
+    value: 1,
+    count: 1,
+    counts: { valid: 1, missing: 0, invalid: 0 },
+    inputs: [input],
+    qualifications: [],
+    unit: null,
+  };
+  const text = (change: Partial<CalculationResult>) =>
+    JSON.stringify(traceFixture({ ...count, ...change }).body);
+  expect(text({})).toMatch(/Count.*1 valid.*River gauge.*Counted.*SHA-256/);
+  expect(text({})).not.toContain('Missing');
+  expect(text({ formula: 'count(name)', inputs: [{ ...input, attribute: 'name' }] })).toContain(
+    'Counted',
+  );
+  const zero = { ...count, count: 0, value: 0, counts: { valid: 0, missing: 0, invalid: 0 } };
+  const empty = text({ ...zero, inputs: [{ ...input, featureId: undefined }] });
+  expect(empty).toContain('No matching rows');
+  expect(empty).not.toContain('Observations · 1');
+  expect(
+    text({
+      ...zero,
+      formula: 'count(level)',
+      inputs: [{ ...input, attribute: 'level' }],
+      counts: { ...zero.counts, missing: 1 },
+    }),
+  ).toContain('Missing');
+});
+
+it('shows rank uncertainty, input-level qualifications and inert untrusted source text', () => {
+  const { body, story } = traceFixture(result);
   const trace = JSON.stringify(body);
   for (const text of [
     'Rank 2 of 7',

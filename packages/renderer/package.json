@@ -1,6 +1,6 @@
 {
   "name": "@mapbard/renderer",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Static map-story renderer with a bundled MapLibre browser player for MapBard",
   "keywords": [
     "mapbard",

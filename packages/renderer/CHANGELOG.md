@@ -1,5 +1,14 @@
 # @mapbard/renderer
 
+## 0.6.1
+
+### Patch Changes
+
+- The player docks sidecar, split and chapter cards through 640 CSS pixels.
+  Narrow desktop maps reserve space for the rail. Count traces label each
+  counted feature. Matching packages correct shared-scale diagnostics and
+  distinguish documented metadata from measurements.
+
 ## 0.6.0
 
 ### Minor Changes

@@ -1,7 +1,11 @@
 # MapBard — Product Roadmap
 
-Updated 2026-12-23. Current state lives in [STATUS.md](STATUS.md).
-M1 and M2 are complete. [M3](#m3--evidence-bound-narration-summary) is next.
+Updated 2026-12-26. Current state lives in [STATUS.md](STATUS.md).
+M1 and M2 are complete. The [community hub plan](community-hub.md) brings the
+M4 showcase and the publishing part of M7 forward together. The first product
+priority is a visually distinctive atlas people can read, share and learn from.
+[M3](#m3--evidence-bound-narration-summary) remains open. Paper evaluation
+can resume separately.
 The [V4 execution plan](m2-v4.md) covers
 swipe, synchronized maps, small multiples, linked charts, split and chapter.
 [Wave 4.4](m2-v4/4.4A.md#final-ci) closed M2 on 2026-12-23 after all 12 jobs
@@ -96,11 +100,11 @@ beyond each stage's done-when list and the named owner checkpoints. See
 | ------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | **M1** | CLI and foundation        | `mapbard` CLI and agent skill pack, format 0.2 with a CLI-managed lockfile, live preview, free online basemaps, legacy code retired, published to npm as `mapbard`. [Plan](m1-cli.md)  | **Complete** |
 | **M2** | Visual engine             | Multi-tier renderer (MapLibre + deck.gl + three.js), cinematic camera/scroll motion, technique catalog v1, layouts/themes, visual QA. [Design](visual-engine.md), [plan](m2-visual.md) | **Complete** |
-| **M3** | Evidence-bound narration  | Computed results, `{{bindings}}` in narration/annotations/legends, number linter, evidence popovers, staleness on data change. [M3 & validation plan](experiment-readiness.md)         | Next         |
-| **M4** | Showcase and recipes      | 3–5 flagship stories (hydrology, socioeconomic, movement/flows, urban 3D, terrain); reusable recipes; landing page                                                                     | Planned      |
+| **M3** | Evidence-bound narration  | Computed results, `{{bindings}}` in narration/annotations/legends, number linter, evidence popovers, staleness on data change. [M3 & validation plan](experiment-readiness.md)         | Open         |
+| **M4** | Showcase and recipes      | 3–5 flagship stories, reusable recipes, animated discovery and shareable scenes. [Hub Stages 1–2](community-hub.md#stage-1--art-direction)                                             | Next         |
 | **M5** | Local workbench           | Browser workbench over the same project: scene outline, live preview, camera capture, style tweaks, evidence inspector                                                                 | Outline      |
 | **M6** | Built-in agent            | One LLM + system prompt + dynamically loaded skills + purpose-built harness, reusing the CLI operations and the M1 skill pack                                                          | Outline      |
-| **M7** | Community center (hosted) | Upload, serve and discover stories; share and remix recipes and assets (models, icons, themes, motion presets); attribution and reuse terms                                            | Outline      |
+| **M7** | Community center (hosted) | Creator publishing, discussion, ratings, curation and permission to distribute. [Hub Stages 3–5](community-hub.md#stage-3--creator-publishing) precede the shared asset library.       | Planned      |
 
 Use the [M3 handoff](m2-v4/4.4A.md#m3-handoff) when planning changes to
 shared schemas, compiled versions and player entry points.
@@ -131,8 +135,11 @@ and [hand-checked oracle](../fixtures/potomac-change/method-case.json).
 Stories are the product's marketing and its hardest test. Each flagship story
 must score **≥ 85/100** on the [visual rubric](visual-engine.md#quality-bar),
 as judged by the product owner, and pass the visual QA pipeline. Each one adds a
-recipe (a scene pattern plus a skill reference) that agents can reuse. The
-Potomac story is redesigned first as the M2 acceptance demo.
+recipe (a scene pattern plus a skill reference) that agents can reuse.
+Start from the ten [World atlas projects](../examples/atlas/README.md).
+The [first hub edition](community-hub/experience.md) connects a playable scene
+to its creator, source notes and recipe. Keep standalone publication and
+the offline gallery available without an account.
 
 ### M5–M7 (outlines)
 
@@ -143,17 +150,19 @@ Potomac story is redesigned first as the M2 acceptance demo.
   prompt, dynamically loaded skills and a purpose-built harness. No LangGraph-style
   framework or specialized-agent team. The retired DashScope planner is not
   reused. The provider choice is made when M6 starts.
-- **M7 community center:** hosted upload/serve/discover for published stories,
-  plus a shared library of story elements: 3D models, icons, themes, palettes,
-  motion presets and recipes. Elements are referenced as `community:<user>/<id>@<version>`
-  and pinned by content hash, with mandatory licence and attribution
-  metadata. Also covers separating public story assets from restricted source
-  data, and moderation and takedown. Commercial terms are deferred.
+- **M7 community center** starts with [hosted contributions](community-hub/publishing.md)
+  after the atlas preview, independently of M5 and M6. Separate public story
+  bytes from restricted sources. Include moderation, takedown and explicit
+  distribution permissions. Later, share 3D models, icons, themes, palettes,
+  motion presets and recipes as `community:<user>/<id>@<version>`, pinned
+  by content hash with mandatory licence and attribution metadata.
+  Commercial terms are deferred.
 
 ## Deferred
 
 General raster analytics, unrestricted generated code execution, branching
 story trees, real-time collaboration, multiple built-in LLM providers, and
-pricing and payments. The research evaluation protocol is planned in
-[experiment-readiness.md](experiment-readiness.md) and executes its full runs
-alongside M2–M4 without delaying product milestones.
+pricing and payments. Defer full [paper evaluation](experiment-readiness.md).
+The hub keeps [operational records](community-hub/publishing.md#records-that-earn-their-keep)
+for feedback, corrections and reuse. Community activity stays separate from
+the research protocol.

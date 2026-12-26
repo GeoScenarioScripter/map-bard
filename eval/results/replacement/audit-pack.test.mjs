@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { PNG } from 'playwright-core/lib/utilsBundle';
-import { digest, inventory, json, read, repo, save } from '../../harness/inputs.mjs';
+import { digest, inventory, json, read, repo, save, hash } from '../../harness/inputs.mjs';
+import { candidateReferencesDigest, referenceText } from '../../harness/references.mjs';
 import { audit } from '../../rubric/neutrality.mjs';
 import { auditPack, sequence } from './audit-pack.mjs';
 
@@ -166,7 +167,7 @@ test('screen selected visible DOM including short-story fallbacks without resamp
   ];
   const select = (captures) => sequence(captures, 390, (c) => c.screen);
   assert.deepEqual(select(frames), frames.slice(1, 3));
-  for (const label of ['mApBaRd', 'C1', 'C2.5', 'C4', 'P1', 'P6', 'M1', 'm6']) {
+  for (const label of ['mApBaRd', 'C1', 'C2.5', 'C4', 'P1', 'P6', 'p7', 'M1', 'm6']) {
     frames[2].blocks[0].text = 'Figure (' + label + ')';
     assert.throws(() => select(frames), /Visible identifier in 200\.png/);
   }
@@ -208,4 +209,52 @@ test('replacement metadata rehearsals distinguish the revised cohort', () => {
   assert.equal(auditPack(root, dest, summary).specimens, 25);
   const key = Object.values(json(join(dest, 'pack/private.json')));
   assert(key.every((row) => row.model === 'P6'));
+});
+
+test('P7 inspection binds sequence frames to the audited runtime and prompt digests', () => {
+  const { root, dest, summary } = fixture();
+  const archives = Object.fromEntries(
+    ['mapbard', 'core', 'schema', 'renderer', 'knowledge'].map((name) => [
+      name + '-0.6.1.tgz',
+      hash(name),
+    ]),
+  );
+  const metadata = {
+    slot: 'P7',
+    cohort: 'pilot-v7',
+    release: '0.6.1',
+    referenceVersion: 'v2',
+    contextBytes: 98304,
+    referencesDigest: candidateReferencesDigest,
+    archives,
+    installed: hash('installed'),
+    vendor: hash('vendor'),
+  };
+  Object.assign(summary, metadata);
+  for (const row of summary.rows) {
+    const { task, arm } = row;
+    const dir = join(root, task + '-' + arm);
+    const syntax = referenceText(arm, 'v2');
+    row.referenceSha256 = hash(syntax);
+    save(join(dir, 'run.json'), { ...metadata, task, arm, referenceSha256: row.referenceSha256 });
+    row.recordSha256 = digest(join(dir, 'run.json'));
+    save(join(dir, 'prompt.json'), { docs: { 'syntax.md': syntax } });
+    row.promptSha256 = digest(join(dir, 'prompt.json'));
+  }
+  for (const edit of [
+    { cohort: 'pilot-v6' },
+    { release: '0.6.0' },
+    { referenceVersion: 'v1' },
+    { referencesDigest: hash('v1') },
+    { contextBytes: 27000 },
+  ])
+    assert.throws(() => auditPack(root, dest, { ...summary, ...edit }));
+  assert.throws(() => auditPack(root, dest, summary, 'openings'), /sequence/);
+  const result = auditPack(root, dest, summary);
+  assert.equal(result.sampling, 'sequence');
+  assert.equal(result.images, 100);
+  assert.doesNotMatch(read(join(dest, 'pack/review/index.html')), /\bP7\b/i);
+  assert.throws(() => auditPack(root, dest + '-runtime', { ...summary, installed: hash('other') }));
+  save(join(root, 'T1-C1/prompt.json'), {});
+  assert.throws(() => auditPack(root, dest + '-prompt', summary));
 });

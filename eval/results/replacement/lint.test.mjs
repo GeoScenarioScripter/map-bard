@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { digest, save } from '../../harness/inputs.mjs';
-import { lintInventory } from './lint.mjs';
+import { digest, json, save } from '../../harness/inputs.mjs';
+import { inspectAttempt, lintInventory } from './lint.mjs';
 
 const contradicted = 'CLAIM_NUMBER_CONTRADICTED';
 const unbound = 'CLAIM_NUMBER_UNBOUND';
@@ -105,6 +105,24 @@ test('rejected and terminal checks keep both alert types and all four authored s
   }
   save(join(root, 'T4-C3/snapshot-0/story.json'), {});
   assert.throws(() => lintInventory(root));
+});
+
+test('P7 accepts 0.6.1 checks and preserves optional top-level lock credits separately', () => {
+  const root = fixture([rejected, { ...rejected, cliVersion: '0.6.1' }]);
+  const inspect = (slot) => inspectAttempt(root, 'T4-C3', 'terminal', 'final', slot);
+  assert.equal(inspect('P7').reached, true);
+  assert.throws(() => inspect('P6'));
+  assert.throws(() => inspectAttempt(root, 'T4-C3', 'tool-1', 'snapshot-0', 'P7'));
+  const path = join(root, 'T4-C3/terminal/mapbard.lock.json');
+  const lock = json(path);
+  const creditsSha256 = 'sha256:' + 'a'.repeat(64);
+  save(path, { ...lock, creditsSha256 });
+  const attempt = inspect('P7');
+  assert.equal(attempt.creditsSha256, creditsSha256);
+  assert.deepEqual(attempt.inputs, lock.inputs);
+  assert.equal(attempt.alerts.length, 2);
+  save(path, { ...lock, creditsSha256: 'invalid' });
+  assert.throws(() => inspect('P7'));
 });
 
 test('exclude missing, lock-only and unconfirmed checks but keep compiled visual rejections', () => {

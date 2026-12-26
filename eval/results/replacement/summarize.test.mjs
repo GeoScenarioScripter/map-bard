@@ -1,6 +1,25 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readHistory, verifyWindow } from './summarize.mjs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { referenceText } from '../../harness/references.mjs';
+import { initialPrompt, readHistory, verifyWindow } from './summarize.mjs';
+
+test('independent neutral prompt replay separates P7 layout advice from P6 syntax', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'prompt-replay-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, 'vendor'));
+  const previous = initialPrompt('P6', dir, null, 'C1');
+  assert.equal(previous.docs['syntax.md'], referenceText('C1', 'v1'));
+  assert(!Object.hasOwn(previous.docs, 'layout-brief.md'));
+  const current = initialPrompt('P7', dir, null, 'C1');
+  assert.equal(current.docs['syntax.md'], referenceText('C1', 'v2'));
+  assert(current.messages[0].content.includes(current.docs['layout-brief.md']));
+  assert(current.messages[0].content.endsWith(current.docs['syntax.md']));
+  assert(current.messages[1].content.includes('layout-brief.md'));
+  assert.throws(() => initialPrompt('P8', dir, null, 'C1'));
+});
 
 test('only identical responses at the same path and offset count, using the last copy', () => {
   const read = (turn, truncatedPairs, offset, feedback = 'same') => ({

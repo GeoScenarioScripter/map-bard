@@ -61,7 +61,7 @@ export function select(rows, phase, inspection = false) {
     } else if (phase === 'pilot') {
       if (
         typeof model !== 'string' ||
-        !/^P[1-6]$/.test(model) ||
+        !/^P[1-7]$/.test(model) ||
         model !== rows[0].model ||
         (row.protocol !== undefined && row.protocol !== 'pilot-v' + model.slice(1)) ||
         !/^T[14578]$/.test(task) ||

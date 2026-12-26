@@ -78,6 +78,7 @@ post-Wave 3.9 commit. Their file footprints are strictly disjoint.
 **Owned files:**
 
 - `eval/results/replacement/pilot-v7.json` (new, public counts and digests only)
+- `eval/results/replacement/linked-probe.mjs`, its offline browser adapters and tests
 - `docs/m3-eval/3.10A-matrix-and-browser.md` (new)
 
 **Scope:**
@@ -92,7 +93,10 @@ post-Wave 3.9 commit. Their file footprints are strictly disjoint.
      renders real source data across all five arms (`C1`–`C4`) with offline
      `file:` and `http:` boot, zero logged errors, zero external requests and
      visible data at both `1440 × 900` and `390 × 844`.
-   - Run `eval/results/replacement/linked-probe.mjs` on eligible `T7`
+   - The existing supplemental probe is specific to T8 in P5 and P6.
+     After sealing P7, adapt it to the eligible publications, verify
+     the P7 summary and artifact hashes, and preserve the historical paths.
+     Run `eval/results/replacement/linked-probe.mjs` on eligible `T7`
      four-panel and `T8` synchronized comparison builds in isolated offline
      Chromium to confirm genuine paired map motion and map ↔ chart selection at
      both widths (preserving common probe scores separately).

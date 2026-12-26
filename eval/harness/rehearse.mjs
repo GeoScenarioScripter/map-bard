@@ -7,12 +7,20 @@ import process from 'node:process';
 import { runtime, kit, edit, probe, transform } from './broker.mjs';
 import { stage, repo, save, json, digest } from './inputs.mjs';
 import { revise } from './run-drift.mjs';
-const dir = runtime();
+import { authorDocs } from './references.mjs';
+
+const version = process.argv[2] ?? '0.6.0';
+const dir = runtime(version);
+const prospective = version === '0.6.1';
+const browserKit = (site) => {
+  const docs = kit('C1', dir, site);
+  return prospective ? authorDocs('P7', 'C1', docs) : docs;
+};
 const root = mkdtempSync(join(tmpdir(), 'ablation-test-'));
 process.stdout.write(root + '\n');
 const work = join(root, 'project');
 const before = stage('T1', work);
-const docs = kit('C1', dir, work);
+const docs = browserKit(work);
 const body = "return {'derived/map.js':'window.data='+JSON.stringify(raw['2025.geojson'])}";
 assert(transform(work, body, 15000).ok);
 edit(
@@ -51,11 +59,11 @@ assert(
   JSON.stringify(c1),
 );
 for (const [path, sha] of Object.entries(before)) assert.equal(digest(join(work, path)), sha);
-// Load the original meshes from a classic script under file://, without fetch.
-for (const task of ['T3', 'T9']) {
+// The prospective rehearsal exercises mesh decoding on development data only.
+for (const task of prospective ? ['T3'] : ['T3', 'T9']) {
   const site = join(root, task);
   const hashes = stage(task, site);
-  const guide = kit('C1', dir, site);
+  const guide = browserKit(site);
   const script =
     "return {'derived/mesh.js':'window.mesh='+JSON.stringify(raw[Object.keys(raw).find(f=>f.endsWith('.glb'))])}";
   assert(transform(site, script, 30000).ok);
@@ -112,6 +120,7 @@ save(join(project, 'story.json'), {
 });
 const basic = probe({ work: project, arm: 'C2', target: join(root, 'C2'), operation: 'build' });
 assert(basic.ok, JSON.stringify(basic));
+assert.equal(basic.calls.at(-1).cliVersion, version);
 const trusted = join(repo, 'examples/projects/potomac-evidence');
 assert(!probe({ work: trusted, arm: 'C2', target: join(root, 'blocked') }).ok);
 // An authored publication has no Ubuntu CI reference images.
@@ -128,6 +137,7 @@ for (const arm of ['C2.5', 'C3', 'C4']) {
     operation: 'build',
   });
   assert(result.ok, JSON.stringify(result).slice(0, 2000));
+  assert.equal(result.calls.at(-1).cliVersion, version);
   process.stdout.write(arm + ' ' + result.calls.at(-1).diagnostics.map((d) => d.code) + '\n');
 }
 const mutation = json(join(repo, 'eval/benchmarks/T1-potomac/mutations.json'));

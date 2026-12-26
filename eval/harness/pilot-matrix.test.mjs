@@ -9,6 +9,7 @@ import { setImmediate } from 'node:timers';
 import { digest, here, json, repo, save } from './inputs.mjs';
 import { runMatrix } from './pilot-matrix.mjs';
 import { resolveModel } from './transport.mjs';
+import { referencePolicy } from './references.mjs';
 
 function fixture(t, slot = 'P5') {
   const base = mkdtempSync(join(tmpdir(), 'matrix-'));
@@ -25,6 +26,7 @@ function fixture(t, slot = 'P5') {
     slot,
     model,
     phase: 'qualification',
+    ...(slot === 'P7' && { arm: 'C1', ...referencePolicy(slot, 'C1', model) }),
     status: 'submitted',
     qualified: true,
     metered: true,
@@ -61,6 +63,7 @@ function workers(f, alter = () => {}) {
       arm,
       repeat,
       model: f.q.model,
+      ...(slot === 'P7' && referencePolicy(slot, arm, f.q.model)),
       qualification: f.sha,
       status: 'submitted',
       turns: [{ model: f.q.model.id }],
@@ -81,20 +84,43 @@ function workers(f, alter = () => {}) {
   return { launch, calls };
 }
 
-test('P6 dispatches T4 first in each period and preserves the original rotation', async (t) => {
-  const f = fixture(t, 'P6');
-  const { launch, calls } = workers(f);
-  const report = await runMatrix('P6', f.root, f.sha, launch);
-  assert.equal(report.status, 'complete');
-  assert.equal(new Set(calls.map((c) => c.dir)).size, 25);
-  for (const { period, cells } of report.periods) {
-    assert.equal(calls[period * 5].task, 'T4');
-    assert.equal(calls[period * 5].arm, ['C2', 'C2.5', 'C3', 'C4', 'C1'][period]);
-    assert.deepEqual(
-      cells.map((c) => c.task),
-      ['T1', 'T4', 'T5', 'T7', 'T8'],
-    );
-  }
+for (const slot of ['P6', 'P7'])
+  test(
+    slot + ' dispatches T4 first in each period and preserves the original rotation',
+    async (t) => {
+      const f = fixture(t, slot);
+      const { launch, calls } = workers(f);
+      const report = await runMatrix(slot, f.root, f.sha, launch);
+      assert.equal(report.status, 'complete');
+      assert.equal(new Set(calls.map((c) => c.dir)).size, 25);
+      for (const { period, cells } of report.periods) {
+        assert.equal(calls[period * 5].task, 'T4');
+        assert.equal(calls[period * 5].arm, ['C2', 'C2.5', 'C3', 'C4', 'C1'][period]);
+        assert.deepEqual(
+          cells.map((c) => c.arm),
+          cells.map((_, i) => ['C1', 'C2', 'C2.5', 'C3', 'C4'][(i + period) % 5]),
+        );
+        assert.deepEqual(
+          cells.map((c) => c.task),
+          ['T1', 'T4', 'T5', 'T7', 'T8'],
+        );
+      }
+    },
+  );
+
+test('P7 rejects a mismatched qualification and halts on a stale worker policy', async (t) => {
+  const f = fixture(t, 'P7');
+  const { launch, calls } = workers(f, (index, r) => {
+    if (index === 0) r.release = '0.6.0';
+  });
+  save(f.path, { ...f.q, referenceVersion: 'v1' });
+  await assert.rejects(runMatrix('P7', f.root, digest(f.path), launch), /qualification/);
+  assert.equal(calls.length, 0);
+  save(f.path, f.q);
+  const report = await runMatrix('P7', f.root, f.sha, launch);
+  assert.equal(report.status, 'halted');
+  assert.equal(calls.length, 5);
+  assert.equal(report.periods[0].cells[1].fault, 'missing-or-invalid-record');
 });
 
 test('launch five workers per period and retain all 25 cells, including failed builds', async (t) => {
@@ -133,7 +159,7 @@ test('launch five workers per period and retain all 25 cells, including failed b
 test('reject invalid qualification, slot and repository paths before launching', async (t) => {
   const f = fixture(t);
   const { launch, calls } = workers(f);
-  for (const slot of ['P1', 'M1', 'P6', 'P2'])
+  for (const slot of ['P1', 'M1', 'P6', 'P7', 'P8', 'P2'])
     await assert.rejects(runMatrix(slot, f.root, f.sha, launch));
   await assert.rejects(runMatrix('P5', repo, f.sha, launch), /outside all git/);
   await assert.rejects(runMatrix('P5', f.root, '0'.repeat(64), launch), /digest/);

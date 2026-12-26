@@ -3,7 +3,15 @@ import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync, statSync } f
 import { Buffer } from 'node:buffer';
 import { join, dirname } from 'node:path';
 import process from 'node:process';
-import { external, inventory, json, read, save, verifyRelease } from './inputs.mjs';
+import {
+  external,
+  inventory,
+  json,
+  read,
+  save,
+  verifyInstalled,
+  verifyRelease,
+} from './inputs.mjs';
 import { runWorker } from './docker.mjs';
 
 export const modes = {
@@ -13,9 +21,10 @@ export const modes = {
   C3: 'static',
   C4: 'full',
 };
-export function runtime() {
+export function runtime(version = '0.6.0') {
   const dir = external(process.env.MAPBARD_RUNTIME);
-  verifyRelease(dir);
+  verifyRelease(dir, version);
+  verifyInstalled(dir, version);
   for (const [folder, key] of [
     ['node_modules', 'installed'],
     ['vendor', 'vendor'],

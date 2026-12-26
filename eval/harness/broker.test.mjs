@@ -1,14 +1,68 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, cpSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, cpSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { plan } from './run-ablation.mjs';
 import { revise } from './run-drift.mjs';
 import { edit, kit, modes, safePath, instructions } from './broker.mjs';
-import { external, inventory, json, repo, stage, verifyCorpus } from './inputs.mjs';
+import {
+  external,
+  hash,
+  here,
+  inventory,
+  json,
+  repo,
+  save,
+  stage,
+  verifyCorpus,
+} from './inputs.mjs';
 import { withReference } from './references.mjs';
 const tmp = mkdtempSync(join(tmpdir(), 'ablation-unit-'));
+
+test('verify the requested release and reject mixed installations without real tarballs', async () => {
+  // Put the verifier beside two synthetic manifests. No repository digest or archive is modified.
+  const dir = join(tmp, 'consumer');
+  const manifests = join(dir, 'docs/m3-eval');
+  mkdirSync(manifests, { recursive: true });
+  const script = join(dir, 'eval/harness/inputs.mjs');
+  cpSync(join(here, 'inputs.mjs'), script);
+  const { verifyRelease, verifyInstalled } = await import(pathToFileURL(script));
+  const packages = [
+    'mapbard',
+    '@mapbard/schema',
+    '@mapbard/knowledge',
+    '@mapbard/core',
+    '@mapbard/renderer',
+  ];
+  for (const version of ['0.6.0', '0.6.1']) {
+    const sums = [];
+    for (const name of packages) {
+      const file = name.replace('@mapbard/', 'mapbard-') + '-' + version + '.tgz';
+      writeFileSync(join(dir, file), file);
+      sums.push(hash(file) + '  ' + file);
+      const installed = join(dir, 'node_modules', name);
+      mkdirSync(installed, { recursive: true });
+      save(join(installed, 'package.json'), { version });
+    }
+    writeFileSync(join(manifests, 'release-' + version + '.sha256'), sums.join('\n') + '\n');
+    assert.equal(Object.keys(verifyRelease(dir, version)).length, 5);
+    verifyInstalled(dir, version);
+  }
+  assert.deepEqual(verifyRelease(dir), verifyRelease(dir, '0.6.0'));
+  assert.throws(() => verifyInstalled(dir));
+  assert.throws(() => verifyRelease(dir, '../untrusted'), /unsupported runtime/);
+  writeFileSync(join(dir, 'mapbard-0.6.1.tgz'), 'mapbard-0.6.0.tgz');
+  assert.throws(() => verifyRelease(dir, '0.6.1'), /mapbard-0.6.1.tgz/);
+  assert.equal(Object.keys(verifyRelease(dir)).length, 5);
+  for (const name of packages) {
+    const path = join(dir, 'node_modules', name, 'package.json');
+    save(path, { version: '0.6.0' });
+    assert.throws(() => verifyInstalled(dir, '0.6.1'));
+    save(path, { version: '0.6.1' });
+  }
+});
 
 test('strict separation and exact cardinalities', () => {
   let pilot = 0,

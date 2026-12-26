@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { digest, external, hash, here, read, save } from './inputs.mjs';
 import { resolveModel } from './transport.mjs';
+import { referencePolicy } from './references.mjs';
 
 const tasks = ['T1', 'T4', 'T5', 'T7', 'T8'];
 const arms = ['C1', 'C2', 'C2.5', 'C3', 'C4'];
@@ -47,6 +48,7 @@ async function cell(spec, root, qualification, launch) {
       r.arm !== arm ||
       r.repeat !== '1' ||
       !isDeepStrictEqual(r.model, model) ||
+      (slot === 'P7' && !matchesPolicy(r, arm, model)) ||
       !Array.isArray(r.turns) ||
       r.turns.some((t) => t.model !== undefined && t.model !== model.id)
     )
@@ -66,8 +68,14 @@ async function cell(spec, root, qualification, launch) {
   return row;
 }
 
+function matchesPolicy(record, arm, model) {
+  return Object.entries(referencePolicy('P7', arm, model)).every(
+    ([key, value]) => record[key] === value,
+  );
+}
+
 export async function runMatrix(slot, destination, qualificationSha256, launch = spawn) {
-  assert.match(slot, /^P[2-6]$/);
+  assert.match(slot, /^P[2-7]$/);
   assert.match(qualificationSha256, /^[a-f0-9]{64}$/);
   assert(process.env.MAPBARD_QUALIFICATION, 'missing MAPBARD_QUALIFICATION');
   const qualification = external(process.env.MAPBARD_QUALIFICATION);
@@ -82,6 +90,7 @@ export async function runMatrix(slot, destination, qualificationSha256, launch =
       q.qualified === true &&
       q.metered === true &&
       q.status === 'submitted' &&
+      (slot !== 'P7' || (q.arm === 'C1' && matchesPolicy(q, 'C1', model))) &&
       isDeepStrictEqual(q.model, model),
     'qualification does not match the selected slot and model',
   );
@@ -98,9 +107,10 @@ export async function runMatrix(slot, destination, qualificationSha256, launch =
   const record = () => save(join(root, 'matrix.json'), report);
   record();
   for (let period = 0; period < arms.length; period++) {
-    // P6 dispatches the earthquake story first without changing the Latin
+    // P6 and P7 dispatch the earthquake story first without changing the Latin
     // rotation or the canonical task order of the archived period.
-    const order = slot === 'P6' ? ['T4', ...tasks.filter((task) => task !== 'T4')] : tasks;
+    const order =
+      slot === 'P6' || slot === 'P7' ? ['T4', ...tasks.filter((task) => task !== 'T4')] : tasks;
     const cells = await Promise.all(
       order.map((task) =>
         cell(

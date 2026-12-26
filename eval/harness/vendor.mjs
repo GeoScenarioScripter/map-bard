@@ -4,10 +4,21 @@ import { createRequire } from 'node:module';
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import process from 'node:process';
-import { external, inventory, json, read, repo, save, verifyRelease } from './inputs.mjs';
+import {
+  external,
+  inventory,
+  json,
+  read,
+  repo,
+  save,
+  verifyInstalled,
+  verifyRelease,
+} from './inputs.mjs';
 
 const runtime = external(process.env.MAPBARD_RUNTIME);
-verifyRelease(runtime);
+const version = process.argv[2];
+verifyRelease(runtime, version);
+verifyInstalled(runtime, version);
 const deps = resolve(
   process.env.MAPBARD_VENDOR_DEPS ?? join(repo, 'packages/renderer/node_modules'),
 );

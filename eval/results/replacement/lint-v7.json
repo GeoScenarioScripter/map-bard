@@ -1,0 +1,56 @@
+{
+  "protocol": "pilot-v7",
+  "matrixStatus": "halted",
+  "matrixSha256": "356c3cf5501bdf5b25f63dcab88b4eeb71b792bd732367ee004783b800c008ce",
+  "archiveSha256": "952c273f9efbc86cb8b0e5820a9c1a36a44895bae6c6a8ecb679e38b56bd4277",
+  "inventorySha256": "82684bde4b07f94042af1b094b1c9c99b7ba8a275e3e43313b107e26138f5c12",
+  "eligibleProjectsPlanned": 12,
+  "eligibleProjectsLaunched": 3,
+  "attempts": 3,
+  "draftChecks": 0,
+  "missingTerminalResults": 3,
+  "reached": 0,
+  "byArm": {
+    "C2.5": {
+      "attempts": 1,
+      "missing": 1,
+      "projectsReached": 0
+    },
+    "C3": {
+      "attempts": 1,
+      "missing": 1,
+      "projectsReached": 0
+    },
+    "C4": {
+      "attempts": 1,
+      "missing": 1,
+      "projectsReached": 0
+    }
+  },
+  "raw": {
+    "opportunities": 0,
+    "literal": 0,
+    "bindingEdge": 0,
+    "alerts": 0,
+    "unbound": 0,
+    "contradicted": 0,
+    "adjudicatedNegatives": 0,
+    "fp": null,
+    "tn": null,
+    "fpOverNegatives": null,
+    "fpOverAlerts": null
+  },
+  "unique": {
+    "opportunities": 0,
+    "literal": 0,
+    "bindingEdge": 0,
+    "alerts": 0,
+    "unbound": 0,
+    "contradicted": 0,
+    "adjudicatedNegatives": 0,
+    "fp": null,
+    "tn": null,
+    "fpOverNegatives": null,
+    "fpOverAlerts": null
+  }
+}

@@ -8,6 +8,11 @@ tasks (`T4`–`T9`) untouched and preserves the frozen `0.6.0` tarballs, histori
 
 ## Purpose
 
+**[As built](3.9A.md) on 2026-12-26.** All three sessions merged locally.
+The 0.6.1 archive and inventory checks, isolated validator, offline rehearsal
+and regression checks passed. The [owner decisions](decisions.md#wave-39)
+cover the local freeze. P7 execution belongs to Wave 3.10.
+
 The workspace now carries three sets of verified fixes that are absent from the
 frozen `0.6.0` consumer tarballs:
 

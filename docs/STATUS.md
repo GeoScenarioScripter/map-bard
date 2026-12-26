@@ -2,7 +2,7 @@
 
 **Updated 2026-12-26. [M2 — Visual Engine](visual-engine.md) is complete.
 The [community platform](community-hub.md) lives in its own `mapbard-hub` repository. The package retains its own release cycle. Paper evaluation is deferred.
-[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. [Wave 3.2](m3-eval/3.2A.md) completed the pilot with 0/25 usable publications. [P5](m3-eval/3.4A.md) completed 25 cells with six offline browser passes. [P6](m3-eval/3.5A.md) passed all 25 offline browser checks. The [workspace replay](m3-eval/3.6A.md) cleared the 41 draft alerts. [Wave 3.7](m3-eval/3.7A.md) and [Wave 3.8](m3-eval/3.8A.md) closed after three fresh inspections and 260 Ubuntu visual comparisons passed. Stage 3 remains open.
+[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. [Wave 3.2](m3-eval/3.2A.md) completed the pilot with 0/25 usable publications. [P5](m3-eval/3.4A.md) completed 25 cells with six offline browser passes. [P6](m3-eval/3.5A.md) passed all 25 offline browser checks. The [workspace replay](m3-eval/3.6A.md) cleared the 41 draft alerts. [Wave 3.7](m3-eval/3.7A.md) and [Wave 3.8](m3-eval/3.8A.md) closed after three fresh inspections and 260 Ubuntu visual comparisons passed. [Wave 3.9](m3-eval/3.9A.md) froze 0.6.1 locally and prepared P7 without spending pilot quota. Stage 3 remains open.
 [V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
@@ -53,6 +53,8 @@ Version 0.3.0 is an intermediate local step.** [M1](m1-cli.md) is complete. The 
 Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
+
+- [Wave 3.9](m3-eval/3.9A.md) pins the local 0.6.1 consumer and v2 brief for P7 and gated confirmatory runs. All 120 expected diagnostic codes passed strict validation with no findings on controls. The harness verifies historical P6 prompts and can dry-run all six model slots offline.
 
 - The [World atlas](../examples/atlas/README.md) collects ten real-world projects in 40 scenes with an illustrated offline gallery and 78 evidence calculations. The reef and electricity access charts trigger phone length warnings. All chart values fit at 390 × 844, and the source notes scroll.
 
@@ -229,11 +231,11 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Known issues
 
-- [P6 failed the zero-false-positive gate](m3-eval/3.5A.md#number-review). The frozen runtime still has the checker and count display defects. [Three preliminary AI inspections](m3-eval/3.6A.md#preliminary-ai-inspection--2026-12-25) failed the layout cue screen. Human blinding, C1 fairness approval and M1–M6 access checks remain open. No freeze or Stage 4.
+- [P6 failed the zero-false-positive gate](m3-eval/3.5A.md#number-review) on 0.6.0 and [all three P6 inspections](m3-eval/3.6A.md#preliminary-ai-inspection--2026-12-25) still fail the layout cue screen. The owner [approved C1 fairness and the prospective brief](m3-eval/decisions.md#wave-39). Fresh P7 qualification, pilot audits, human blinding and M1–M6 access checks remain open. No protocol tag or Stage 4.
 
 - [P1 failed the pilot gate](m3-eval/3.2A.md). No author-requested checks, eligible number-lint observations or comparable maps. Thirteen interrupted replies lack usage. Keep P1 separate from later cohorts.
 
-- The [frozen 0.6.0 validator](m3-eval/2.1C.md) returned three malformed shared-scale diagnostics. Local fix `7676484` passed the strict rerun. The [120 Hz Intel Arc repeat](m3-eval/decisions.md#local-timing) passed locally. The 144 Hz RTX 4070 check remains outstanding.
+- The [frozen 0.6.0 validator](m3-eval/2.1C.md) returned three malformed shared-scale diagnostics. The [isolated 0.6.1 consumer](m3-eval/3.9A.md#strict-validator) returned none. The [120 Hz Intel Arc repeat](m3-eval/decisions.md#local-timing) passed locally. The 144 Hz RTX 4070 check remains outstanding.
 
 - [M3 on Intel Arc at 60 Hz](m3-eval/1.4A.md#hardware-timing) measured a 16.9 ms blank p99 and 16.9–17.1 ms full scroll. Verify the 0.6.0 candidate on the 144 Hz RTX 4070 before release or timing claims. The [agent review](m2-scoring.md#m3-review--wave-14) also identifies two minor callout limitations.
 
@@ -326,6 +328,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   beyond M1 on 2026-10-21. The direct CLI trial passed.
 
 ## Log
+
+- 2026-12-26 Integrated [Wave 3.9](m3-eval/3.9A.md) locally. Froze 0.6.1, wired P7 and added model preflight. Build, lint, package smoke, workspace and evaluation tests, P6 replay, strict validation (120/120) and the solo Docker retry passed. Next, check runtime and quota before [Wave 3.10](m3-eval/wave-3.10.md) qualification.
 
 - 2026-12-26 Moved the [community plan](community-hub.md) to the independent `mapbard-hub` repository at `a4633dd`. Verified transfer hashes, links, formatting and diffs. Next, continue Hub planning there and keep package releases independent.
 

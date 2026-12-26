@@ -74,18 +74,18 @@ test('pilot review accepts one complete slot and keeps replacement IDs private',
       model: 'P' + i,
       protocol: 'pilot-v' + i,
     }));
-  for (let i = 1; i <= 6; i++) assert.equal(select(slot(i), 'pilot').length, 25);
-  assert.throws(() => select(slot(7), 'pilot'));
+  for (let i = 1; i <= 7; i++) assert.equal(select(slot(i), 'pilot').length, 25);
+  assert.throws(() => select(slot(8), 'pilot'));
   assert.throws(() => select([slot(2)[0], ...slot(3).slice(1)], 'pilot'));
   const rows = slot(5);
   rows[0].protocol = 'pilot-v4';
   assert.throws(() => select(rows, 'pilot'));
   const root = join(dir, 'pack');
-  pack(slot(5), root, 'pilot');
+  pack(slot(7), root, 'pilot');
   assert.equal(audit(root).guesses, 3);
   const page = join(root, 'review', 'index.html');
   const html = readFileSync(page, 'utf8');
-  for (let i = 2; i <= 5; i++) {
+  for (let i = 1; i <= 7; i++) {
     writeFileSync(page, html + '<!-- P' + i + ' -->');
     assert.throws(() => audit(root), /not match/);
   }

@@ -86,7 +86,7 @@ function align(items, alerts) {
   });
 }
 
-function inspectAttempt(root, project, target, snapshot) {
+export function inspectAttempt(root, project, target, snapshot, slot) {
   const resultPath = join(root, project, target, 'result.json');
   const base = { project, target, snapshot, reached: false, alerts: [] };
   if (!existsSync(resultPath)) return { ...base, reason: 'missing-result' };
@@ -94,7 +94,7 @@ function inspectAttempt(root, project, target, snapshot) {
   base.resultSha256 = digest(resultPath);
   const check = result.calls.find((c) => c.command === 'check');
   if (!check) return { ...base, reason: result.calls.length ? 'lock-rejected' : 'invalid-project' };
-  assert.equal(check.cliVersion, '0.6.0');
+  assert.equal(check.cliVersion, slot === 'P7' ? '0.6.1' : '0.6.0');
   base.truncated = check.truncated;
   base.checkOk = check.ok;
   const flags = check.diagnostics.filter((d) => d.code === unbound || d.code === contradicted);
@@ -104,6 +104,10 @@ function inspectAttempt(root, project, target, snapshot) {
   const lockPath = join(root, project, target, 'mapbard.lock.json');
   const lock = json(lockPath);
   assert.equal(lock.lockVersion, '0.3.0');
+  if (slot === 'P7' && lock.creditsSha256 !== undefined) {
+    assert.match(lock.creditsSha256, /^sha256:[a-f0-9]{64}$/);
+    base.creditsSha256 = lock.creditsSha256;
+  }
   assert.equal(lock.inputs.storySha256, 'sha256:' + digest(join(dir, 'story.json')));
   assert.equal(lock.inputs.manifestSha256, 'sha256:' + digest(join(dir, 'mapbard.json')));
   const story = json(join(dir, 'story.json'));
@@ -163,8 +167,8 @@ export function lintInventory(base) {
   const raw = read(matrixPath);
   const matrix = JSON.parse(raw);
   assert.equal(matrix.phase, 'pilot');
-  assert.match(matrix.slot, /^P[2-6]$/);
-  if (matrix.slot === 'P6') {
+  assert.match(matrix.slot, /^P[2-7]$/);
+  if (matrix.slot === 'P6' || matrix.slot === 'P7') {
     const summary = summarize(root, process.env.MAPBARD_ARCHIVES);
     assert.equal(summary.matrixSha256, hash(raw));
   }
@@ -186,10 +190,16 @@ export function lintInventory(base) {
         if (turn.action?.tool !== 'check' || turn.snapshot === undefined) continue;
         assert(Number.isSafeInteger(turn.turn) && Number.isSafeInteger(turn.snapshot));
         attempts.push(
-          inspectAttempt(root, project, 'tool-' + turn.turn, 'snapshot-' + turn.snapshot),
+          inspectAttempt(
+            root,
+            project,
+            'tool-' + turn.turn,
+            'snapshot-' + turn.snapshot,
+            matrix.slot,
+          ),
         );
       }
-      attempts.push(inspectAttempt(root, project, 'terminal', 'final'));
+      attempts.push(inspectAttempt(root, project, 'terminal', 'final', matrix.slot));
     }
   if (matrix.status === 'complete') assert.equal(projects.size, tasks.length * arms.length);
   const opportunities = new Map();

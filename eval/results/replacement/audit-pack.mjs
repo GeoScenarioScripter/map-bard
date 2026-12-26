@@ -7,6 +7,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'playwright-core/lib/utilsBundle';
 import { digest, external, hash, inventory, json, save } from '../../harness/inputs.mjs';
+import { candidateReferencesDigest, referenceText } from '../../harness/references.mjs';
 import { build, pixels } from '../../rubric/blind-pack.mjs';
 import { audit } from '../../rubric/neutrality.mjs';
 import { summarize } from './summarize.mjs';
@@ -23,7 +24,7 @@ export function assertNeutralFrame(capture) {
   for (const { text } of capture.blocks) {
     assert.equal(typeof text, 'string', 'Invalid visible text block');
     assert(
-      !/mapbard|\b(?:C[1-4]|[PM][1-6])\b/i.test(text),
+      !/mapbard|\b(?:C[1-4]|M[1-6]|P[1-7])\b/i.test(text),
       'Visible identifier in ' + capture.screen,
     );
   }
@@ -64,12 +65,25 @@ function sample(captures, width, digestOf) {
   return [frames[0] ?? opening, undefined];
 }
 
-function specimen(root, slot, row, blanks, sampling) {
+function specimen(root, summary, row, blanks, sampling) {
+  const { slot } = summary;
   const { task, arm, recordSha256, outcomeSha256 } = row;
   assert.match(task, /^T[14578]$/);
   assert.match(arm, /^C(1|2|2\.5|3|4)$/);
   const dir = join(root, task + '-' + arm);
   assert.equal(digest(join(dir, 'run.json')), recordSha256);
+  if (slot === 'P7') {
+    // summarize() verified the frozen archives and reconstructed every prompt.
+    // Bind the captures to those same records, including the per-arm supplement.
+    const run = json(join(dir, 'run.json'));
+    assert.deepEqual([run.slot, run.task, run.arm], [slot, task, arm]);
+    assert.deepEqual(run.archives, summary.archives);
+    assert.equal(run.installed, summary.installed);
+    assert.equal(run.vendor, summary.vendor);
+    assert.equal(run.referenceSha256, hash(referenceText(arm, 'v2')));
+    assert.equal(row.referenceSha256, run.referenceSha256);
+    assert.equal(digest(join(dir, 'prompt.json')), row.promptSha256);
+  }
   const screens = join(dir, 'screens');
   let captures = [];
   let files = {};
@@ -143,8 +157,19 @@ export function auditPack(base, destination, summary, sampling = 'sequence') {
   const root = external(base);
   const dest = external(destination);
   assert.equal(digest(join(root, 'matrix.json')), summary.matrixSha256);
-  assert.match(summary.slot, /^P[2-6]$/);
+  assert.match(summary.slot, /^P[2-7]$/);
   if (summary.slot === 'P6') assert.equal(summary.cohort, 'pilot-v6');
+  if (summary.slot === 'P7') {
+    assert.equal(summary.cohort, 'pilot-v7');
+    assert.equal(summary.release, '0.6.1');
+    assert.equal(summary.referenceVersion, 'v2');
+    assert.equal(summary.referencesDigest, candidateReferencesDigest);
+    assert.equal(summary.contextBytes, 98304);
+    assert.equal(sampling, 'sequence');
+    assert.equal(Object.keys(summary.archives).length, 5);
+    for (const digest of [summary.installed, summary.vendor, ...Object.values(summary.archives)])
+      assert.match(digest, /^[a-f0-9]{64}$/);
+  }
   assert(summary.finished && !summary.faults && !summary.lateDispatches, 'invalid pilot matrix');
   mkdirSync(dest);
   const blanks = {};
@@ -154,7 +179,7 @@ export function auditPack(base, destination, summary, sampling = 'sequence') {
     blanks[view] = join(dest, 'missing-' + view + '.png');
     writeFileSync(blanks[view], PNG.sync.write(frame, { colorType: 2 }));
   }
-  const rows = summary.rows.map((row) => specimen(root, summary.slot, row, blanks, sampling));
+  const rows = summary.rows.map((row) => specimen(root, summary, row, blanks, sampling));
   const pack = join(dest, 'pack');
   build(rows, pack, 'pilot', true);
   const checks = audit(pack);

@@ -20,23 +20,36 @@ import { image } from '../../harness/docker.mjs';
 import { plan } from '../../harness/run-ablation.mjs';
 import { instructions, kit, runtime } from '../../harness/broker.mjs';
 import { verifyQualification } from '../../harness/qualify.mjs';
-import { authorDocs, referencesDigest } from '../../harness/references.mjs';
+import { resolveModel } from '../../harness/transport.mjs';
+import {
+  withReference,
+  referencesDigest,
+  candidateReferencesDigest,
+} from '../../harness/references.mjs';
 import { windowMessages } from '../../harness/window.mjs';
 
 const sum = (rows, key) => rows.reduce((total, r) => total + r[key], 0);
 
 function verifyCohort(matrix, release) {
-  const trial = json(new URL('./capacity.json', import.meta.url));
-  assert.equal(trial.contextBytes, 98304);
-  assert.equal(trial.referencesDigest, referencesDigest);
-  assert.deepEqual(matrix.model, { ...trial.model, transcriptBytes: trial.contextBytes });
-  const dir = runtime();
+  const { slot, model } = matrix;
+  if (slot === 'P6') {
+    const trial = json(new URL('./capacity.json', import.meta.url));
+    assert.equal(trial.contextBytes, 98304);
+    assert.equal(trial.referencesDigest, referencesDigest);
+    assert.deepEqual(model, { ...trial.model, transcriptBytes: trial.contextBytes });
+  } else {
+    assert.deepEqual(model, resolveModel('P7'));
+    assert.equal(model.release, '0.6.1');
+    assert.equal(model.referenceVersion, 'v2');
+    assert.equal(model.transcriptBytes, 98304);
+  }
+  const dir = runtime(model.release);
   const root = external(process.env.MAPBARD_QUALIFICATION);
   const path = join(root, 'run.json');
   assert.equal(digest(path), matrix.qualificationSha256);
   const q = json(path);
   assert.equal(q.phase, 'qualification');
-  assert.equal(q.slot, 'P6');
+  assert.equal(q.slot, slot);
   assert.deepEqual(q.model, matrix.model);
   assert.deepEqual(q.archives, release);
   assert.equal(q.image, image);
@@ -45,19 +58,20 @@ function verifyCohort(matrix, release) {
   assert(q.qualified === true && q.metered === true);
   assert.deepEqual(q.screens, verifyQualification(q, root));
   const prompt = json(join(root, 'prompt.json'));
-  assert.deepEqual(prompt, initialPrompt(dir, null, 'C1'), 'wrong qualification prompt');
+  assert.deepEqual(prompt, initialPrompt(slot, dir, null, 'C1'), 'wrong qualification prompt');
   verifyWindow(prompt.messages, q);
   return dir;
 }
 
 // Recreate only the initial files. Never replay a model action or modify the archive.
-function initialPrompt(dir, task, arm) {
+export function initialPrompt(slot, dir, task, arm) {
+  assert(slot === 'P6' || slot === 'P7');
   const temporary = mkdtempSync(external(join(tmpdir(), 'mapbard-prompt-')));
   try {
     const work = join(temporary, 'project');
     if (task === null) cpSync(join(here, 'neutral'), work, { recursive: true });
     else stage(task, work);
-    const docs = authorDocs('P6', arm, kit(arm, dir, work));
+    const docs = withReference(kit(arm, dir, work), arm, slot === 'P7' ? 'v2' : 'v1');
     return { docs, messages: instructions(work, docs) };
   } finally {
     rmSync(temporary, { recursive: true });
@@ -131,12 +145,19 @@ export function summarize(base, archives) {
   const matrixPath = join(root, 'matrix.json');
   const matrix = json(matrixPath);
   const { slot, qualificationSha256, periods } = matrix;
-  assert.match(slot, /^P[2-6]$/);
+  assert.match(slot, /^P[2-7]$/);
   assert.equal(matrix.phase, 'pilot');
   assert(periods.length <= 5);
-  const release = verifyRelease(archives);
-  const v6 = slot === 'P6';
-  const runtimeDir = v6 && verifyCohort(matrix, release);
+  const v7 = slot === 'P7';
+  const replay = slot === 'P6' || v7;
+  const release = verifyRelease(archives, v7 ? '0.6.1' : '0.6.0');
+  const runtimeDir = replay && verifyCohort(matrix, release);
+  const installed = v7
+    ? digest(join(runtimeDir, 'installed.json'))
+    : '3c7e529873f276d1fa3fb39a6be6527e12e1157feeb3278d9d0aedc19c58c0fb';
+  const vendor = v7
+    ? digest(join(runtimeDir, 'vendor.json'))
+    : '9543f76ea4ab17c22d2e86865c04384301d01213d855ab45d927a57bc4068b51';
   const rows = [];
   const actions = {};
   for (const [p, { period, cells }] of periods.entries()) {
@@ -156,16 +177,20 @@ export function summarize(base, archives) {
       assert.deepEqual(r.model, matrix.model);
       assert.deepEqual(r.archives, release);
       assert.equal(r.image, image);
-      assert.equal(r.installed, '3c7e529873f276d1fa3fb39a6be6527e12e1157feeb3278d9d0aedc19c58c0fb');
-      assert.equal(r.vendor, '9543f76ea4ab17c22d2e86865c04384301d01213d855ab45d927a57bc4068b51');
+      assert.equal(r.installed, installed);
+      assert.equal(r.vendor, vendor);
       const { taskDir, hashes } = verifyCorpus(task);
       assert.deepEqual(r.before, hashes);
       assert.deepEqual(r.after, hashes);
       assert(r.integrity);
       const prompt = join(dir, 'prompt.json');
       const archived = json(prompt);
-      if (v6)
-        assert.deepEqual(archived, initialPrompt(runtimeDir, task, arm), 'wrong pilot prompt');
+      if (replay)
+        assert.deepEqual(
+          archived,
+          initialPrompt(slot, runtimeDir, task, arm),
+          'wrong pilot prompt',
+        );
       const { messages } = archived;
       const submitted = messages[1].content;
       assert.equal(
@@ -175,7 +200,7 @@ export function summarize(base, archives) {
       assert.equal(Date.parse(r.cutoffAt) - Date.parse(r.startedAt), 900000);
       assert.equal(r.overrunMs, Math.max(0, r.authorMs - 900000));
       assert(r.turns.length > 0 && r.turns.length <= 25);
-      if (v6 && !cell.fault) {
+      if (replay && !cell.fault) {
         assert.equal(cell.fault, null);
         assert.equal(cell.exitCode, 0);
         assert.equal(cell.signal, null);
@@ -205,7 +230,7 @@ export function summarize(base, archives) {
       if (!cell.fault) {
         assert.equal(r.status, cell.status);
         assert.deepEqual(inventory(join(dir, 'final')), r.final);
-        if (v6 && arm === 'C1') {
+        if (replay && arm === 'C1') {
           const vendor = json(join(runtimeDir, 'vendor.json'));
           for (const [file, sha] of Object.entries(vendor)) {
             assert.equal(r.final['vendor/' + file], sha);
@@ -220,7 +245,7 @@ export function summarize(base, archives) {
       rows.push({
         task,
         arm,
-        ...(v6 && {
+        ...(replay && {
           referenceSha256: r.referenceSha256,
           truncatedRequests: verifyWindow(messages, r),
         }),
@@ -255,11 +280,12 @@ export function summarize(base, archives) {
   return {
     phase: 'pilot',
     slot,
-    ...(v6 && {
-      cohort: 'pilot-v6',
-      protocol: 'pilot-v6',
+    ...(replay && {
+      cohort: v7 ? 'pilot-v7' : 'pilot-v6',
+      protocol: v7 ? 'pilot-v7' : 'pilot-v6',
       contextBytes: matrix.model.transcriptBytes,
-      referencesDigest,
+      referencesDigest: v7 ? candidateReferencesDigest : referencesDigest,
+      ...(v7 && { release: '0.6.1', referenceVersion: 'v2', archives: release, installed, vendor }),
       truncatedRequests: sum(rows, 'truncatedRequests'),
     }),
     qualificationSha256,

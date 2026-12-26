@@ -28,7 +28,7 @@ export function plan(phase, slot, task, arm, repeat) {
   assert.match(task, /^T[1-9]$/);
   assert(Object.hasOwn(modes, arm));
   if (phase === 'pilot') {
-    assert.match(slot, /^P[1-6]$/);
+    assert.match(slot, /^P[1-7]$/);
     assert(['T1', 'T4', 'T5', 'T7', 'T8'].includes(task));
     assert.equal(repeat, '1');
   } else {
@@ -61,7 +61,8 @@ export async function run(spec, destination) {
   if (spec.phase === 'confirmatory') requireProtocol();
   const { task, arm } = spec;
   const { taskDir } = verifyCorpus(task);
-  const dir = runtime();
+  const dir = runtime(spec.release);
+  const archives = verifyRelease(dir, spec.release);
   let qualification;
   if (spec.phase === 'pilot' && spec.slot !== 'P1') {
     const path = external(process.env.MAPBARD_QUALIFICATION);
@@ -70,11 +71,12 @@ export async function run(spec, destination) {
     assert.equal(q.phase, 'qualification');
     assert.equal(q.slot, spec.slot);
     assert.deepEqual(q.model, spec.model);
+    assert.deepEqual(q.archives, archives);
     assert.equal(q.image, image);
     assert.equal(q.installed, digest(join(dir, 'installed.json')));
     assert.equal(q.vendor, digest(join(dir, 'vendor.json')));
     assert(q.qualified && q.metered);
-    assert.deepEqual(q.screens, verifyQualification(q, path));
+    assert.deepEqual(q.screens, verifyQualification(q, path, dir));
     qualification = digest(file);
   }
   const root = external(destination);
@@ -88,7 +90,7 @@ export async function run(spec, destination) {
     ...spec,
     qualification,
     image,
-    archives: verifyRelease(dir),
+    archives,
     installed: digest(join(dir, 'installed.json')),
     vendor: digest(join(dir, 'vendor.json')),
     before,

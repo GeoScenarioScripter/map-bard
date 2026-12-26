@@ -44,46 +44,74 @@
     "effort": "low",
     "transcriptBytes": 98304
   },
+  "P7": {
+    "id": "gpt-6.1-terra",
+    "provider": "codex",
+    "tier": "pilot",
+    "cli": "codex-cli 0.160.1",
+    "effort": "low",
+    "transcriptBytes": 98304,
+    "release": "0.6.1",
+    "referenceVersion": "v2"
+  },
   "M1": {
     "id": "claude-opus-5-5",
     "provider": "anthropic",
     "series": "A",
     "tier": "Flagship",
-    "usdPerMillion": [4, 0.2, 20]
+    "usdPerMillion": [4, 0.2, 20],
+    "transcriptBytes": 98304,
+    "release": "0.6.1",
+    "referenceVersion": "v2"
   },
   "M2": {
     "id": "claude-haiku-5-5",
     "provider": "anthropic",
     "series": "A",
     "tier": "Efficient",
-    "usdPerMillion": [0.1, 0.01, 0.5]
+    "usdPerMillion": [0.1, 0.01, 0.5],
+    "transcriptBytes": 98304,
+    "release": "0.6.1",
+    "referenceVersion": "v2"
   },
   "M3": {
     "id": "gpt-5.4-2026-03-05",
     "provider": "openai",
     "series": "B",
     "tier": "Flagship",
-    "usdPerMillion": [2.5, 0.25, 15]
+    "usdPerMillion": [2.5, 0.25, 15],
+    "transcriptBytes": 98304,
+    "release": "0.6.1",
+    "referenceVersion": "v2"
   },
   "M4": {
     "id": "gpt-5.4-mini-2026-03-17",
     "provider": "openai",
     "series": "B",
     "tier": "Efficient",
-    "usdPerMillion": [0.75, 0.075, 4.5]
+    "usdPerMillion": [0.75, 0.075, 4.5],
+    "transcriptBytes": 98304,
+    "release": "0.6.1",
+    "referenceVersion": "v2"
   },
   "M5": {
     "id": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
     "revision": "9d90cf8fca1bf7b7acca42d3fc9ae694a2194069",
     "provider": "local",
     "series": "C",
-    "tier": "Flagship"
+    "tier": "Flagship",
+    "transcriptBytes": 98304,
+    "release": "0.6.1",
+    "referenceVersion": "v2"
   },
   "M6": {
     "id": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
     "revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
     "provider": "local",
     "series": "C",
-    "tier": "Efficient"
+    "tier": "Efficient",
+    "transcriptBytes": 98304,
+    "release": "0.6.1",
+    "referenceVersion": "v2"
   }
 }

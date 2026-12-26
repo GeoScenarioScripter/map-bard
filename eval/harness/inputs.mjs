@@ -59,12 +59,29 @@ function manifest(path) {
   );
 }
 
-export function verifyRelease(dir) {
-  const expected = manifest(join(repo, 'docs/m3-eval/release-0.6.0.sha256'));
-  assert.equal(Object.keys(expected).length, 5);
-  for (const [file, sha] of Object.entries(expected))
-    assert.equal(digest(join(dir, file)), sha, file);
+const packages = [
+  'mapbard',
+  '@mapbard/core',
+  '@mapbard/renderer',
+  '@mapbard/schema',
+  '@mapbard/knowledge',
+];
+
+export function verifyRelease(dir, version = '0.6.0') {
+  assert(['0.6.0', '0.6.1'].includes(version), 'unsupported runtime release');
+  const expected = manifest(join(repo, 'docs/m3-eval/release-' + version + '.sha256'));
+  assert.equal(Object.keys(expected).length, packages.length);
+  for (const name of packages) {
+    const file = name.replace('@', '').replace('/', '-') + '-' + version + '.tgz';
+    assert(Object.hasOwn(expected, file), 'missing archive digest for ' + file);
+    assert.equal(digest(join(dir, file)), expected[file], file);
+  }
   return expected;
+}
+
+export function verifyInstalled(dir, version = '0.6.0') {
+  for (const name of packages)
+    assert.equal(json(join(dir, 'node_modules', name, 'package.json')).version, version, name);
 }
 
 export function verifyCorpus(task) {

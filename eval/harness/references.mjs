@@ -14,7 +14,7 @@ const guides = Object.fromEntries(
 );
 export const referencesDigest = hash(JSON.stringify(guides));
 
-// Development only. Extend the frozen syntax so the two versions differ only in layout advice.
+// Extend the frozen syntax so the two versions differ only in layout advice.
 const candidate = {
   ...guides,
   browser: guides.browser + '\n\n' + guide('v2/browser'),
@@ -52,10 +52,27 @@ export function withReference(docs, arm, version = 'v1') {
   };
 }
 
-// P6 alone applies the capacity trial settings to qualification and every cell.
+const usesLayoutBrief = (slot) => slot === 'P7' || /^M[1-6]$/.test(slot);
+
 export function referencePolicy(slot, arm, model) {
-  if (slot !== 'P6') return {};
+  const v2 = usesLayoutBrief(slot);
+  if (!v2 && slot !== 'P6') return {};
   assert.equal(model.transcriptBytes, 98304);
+  if (v2) {
+    assert.equal(model.release, '0.6.1');
+    assert.equal(model.referenceVersion, 'v2');
+    return {
+      ...(slot === 'P7' && { cohort: 'pilot-v7' }),
+      release: model.release,
+      referenceVersion: model.referenceVersion,
+      contextBytes: model.transcriptBytes,
+      referencesDigest: candidateReferencesDigest,
+      referenceSha256: hash(referenceText(arm, model.referenceVersion)),
+    };
+  }
+  // Archived P6 records predate the release and reference version fields.
+  assert.equal(model.release, undefined);
+  assert.equal(model.referenceVersion, undefined);
   assert.equal(
     referencesDigest,
     '653684ae10acf95661dbf05df74bccdb3eb2b805512cbb4e8343cd824935afe3',
@@ -70,5 +87,6 @@ export function referencePolicy(slot, arm, model) {
 }
 
 export function authorDocs(slot, arm, docs) {
+  if (usesLayoutBrief(slot)) return withReference(docs, arm, 'v2');
   return slot === 'P6' ? withReference(docs, arm) : docs;
 }

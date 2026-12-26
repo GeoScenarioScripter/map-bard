@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { probe, runtime, transform } from './broker.mjs';
 import { external, inventory, json, repo, save, verifyCorpus, digest } from './inputs.mjs';
 import { evaluateOutcome } from './evaluate-outcome.mjs';
+import { resolveModel } from './transport.mjs';
 
 export function revise(work, mutation) {
   assert.match(mutation.file, /^data\/[\w.-]+\.geojson$/);
@@ -36,7 +37,9 @@ export async function drift(source, destination) {
     }),
   );
   const root = external(destination);
-  const dir = runtime();
+  const { release } = resolveModel(run.slot);
+  assert.equal(run.release, release);
+  const dir = runtime(release);
   assert.equal(run.vendor, digest(join(dir, 'vendor.json')));
   assert.equal(run.installed, digest(join(dir, 'installed.json')));
   assert.deepEqual(inventory(join(source, 'final')), run.final);

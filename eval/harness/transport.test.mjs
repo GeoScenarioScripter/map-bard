@@ -36,6 +36,19 @@ test('discard complete old pairs only and preserve UTF-8 instructions', () => {
   assert.deepEqual(backend, resolveModel('P5'));
   assert.equal(transcriptBytes, 98304);
   assert.deepEqual(windowMessages(long, transcriptBytes), { kept: long, truncatedPairs: 0 });
+  assert.deepEqual(resolveModel('P7'), {
+    ...resolveModel('P6'),
+    release: '0.6.1',
+    referenceVersion: 'v2',
+  });
+  for (const slot of ['P7', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6']) {
+    const model = resolveModel(slot);
+    assert.equal(model.transcriptBytes, 98304);
+    assert.deepEqual(windowMessages(long, model.transcriptBytes), {
+      kept: long,
+      truncatedPairs: 0,
+    });
+  }
 });
 test('meter cached GPT usage, fail on wrong snapshot or missing usage', () => {
   const record = {
@@ -121,6 +134,7 @@ test('CLI pilot accepts one final text reply, rejects unexpected tools and prese
     .map((x) => JSON.stringify(x))
     .join('\n');
   const answer = decode('P5', delegatedReply(model, text));
+  assert.deepEqual(decode('P7', delegatedReply(model, text)), answer);
   assert.equal(answer.usd, null);
   assert.equal(answer.cachedTokens, 8);
   assert.equal(answer.inputTokens, 15);

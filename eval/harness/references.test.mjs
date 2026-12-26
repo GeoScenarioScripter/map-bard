@@ -90,7 +90,7 @@ test('v2 delivers a shared brief and comparable, arm-specific layout advice', ()
   assert.throws(() => referenceText('constructor', 'v2'), /Unknown arm/);
 });
 
-test('only P6 adds the capacity trial reference and transcript policy to every arm', () => {
+test('P6 preserves the capacity trial reference and P1–P5 retain original prompts', () => {
   const docs = { 'guide.md': 'Base' };
   for (const arm of arms) {
     const p6 = plan('pilot', 'P6', 'T4', arm, '1');
@@ -100,14 +100,48 @@ test('only P6 adds the capacity trial reference and transcript policy to every a
     assert.equal(p6.referencesDigest, referencesDigest);
     assert.equal(p6.referenceSha256, hash(referenceText(arm)));
     assert.deepEqual(authorDocs(p6.slot, arm, docs), withReference(docs, arm));
-    for (const slot of ['P1', 'P2', 'P3', 'P4', 'P5', 'M1']) {
-      const spec = plan(slot === 'M1' ? 'confirmatory' : 'pilot', slot, 'T4', arm, '1');
+    assert.equal(p6.release, undefined);
+    assert.equal(p6.referenceVersion, undefined);
+    for (const slot of ['P1', 'P2', 'P3', 'P4', 'P5']) {
+      const spec = plan('pilot', slot, 'T4', arm, '1');
+      assert.equal(spec.model.release, undefined);
       assert.equal(authorDocs(slot, arm, docs), docs);
       assert.deepEqual(referencePolicy(slot, arm, spec.model), {});
       assert.equal(spec.referencesDigest, undefined);
     }
   }
   assert.throws(() => referencePolicy('P6', 'C1', resolveModel('P5')));
-  assert.throws(() => plan('pilot', 'P7', 'T4', 'C1', '1'));
+  assert.throws(() => referencePolicy('P6', 'C1', resolveModel('P7')));
+  assert.throws(() => plan('pilot', 'P8', 'T4', 'C1', '1'));
   assert.throws(() => plan('confirmatory', 'P6', 'T4', 'C1', '1'));
+});
+
+test('P7 and all eligible confirmatory arms pin the v2 bundle and 0.6.1 runtime', () => {
+  const docs = { 'guide.md': 'Base' };
+  for (const slot of ['P7', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6']) {
+    const pilot = slot === 'P7';
+    for (const arm of arms) {
+      if (arm === 'C2.5' && /^M[3-6]$/.test(slot)) continue;
+      const spec = plan(pilot ? 'pilot' : 'confirmatory', slot, 'T1', arm, '1');
+      assert.equal(spec.cohort, pilot ? 'pilot-v7' : undefined);
+      assert.equal(spec.release, '0.6.1');
+      assert.equal(spec.referenceVersion, 'v2');
+      assert.equal(spec.contextBytes, 98304);
+      assert.equal(
+        spec.referencesDigest,
+        'd646c2dc3e995f83fd727305b64c878d55cb8c1c6a11f428811551f48298f7b4',
+      );
+      assert.equal(spec.referenceSha256, hash(referenceText(arm, 'v2')));
+      assert.deepEqual(authorDocs(slot, arm, docs), withReference(docs, arm, 'v2'));
+    }
+  }
+  for (const change of [
+    { release: '0.6.0' },
+    { referenceVersion: 'v1' },
+    { transcriptBytes: 27000 },
+  ])
+    assert.throws(() => referencePolicy('P7', 'C1', { ...resolveModel('P7'), ...change }));
+  assert.throws(() => plan('confirmatory', 'P7', 'T1', 'C1', '1'));
+  for (const task of ['T2', 'T3', 'T6', 'T9'])
+    assert.throws(() => plan('pilot', 'P7', task, 'C1', '1'));
 });

@@ -108,8 +108,40 @@ async function rehearsal(docker = false) {
 }
 
 test('qualification refuses the prior pilot, confirmatory slots and repository paths', async () => {
-  for (const slot of ['P1', 'M1', 'P7']) await assert.rejects(qualify(slot, repo), /match/);
-  for (const slot of ['P2', 'P6']) await assert.rejects(qualify(slot, repo), /outside all git/);
+  for (const slot of ['P1', 'M1', 'P8']) await assert.rejects(qualify(slot, repo), /match/);
+  for (const slot of ['P2', 'P6', 'P7'])
+    await assert.rejects(qualify(slot, repo), /outside all git/);
+});
+
+test('P7 verifies the entire neutral prompt, policy and original vendor inventory', async () => {
+  const { root, report } = await rehearsal();
+  const slot = 'P7',
+    arm = 'C1',
+    model = resolveModel(slot);
+  const dir = join(root, 'runtime');
+  mkdirSync(join(dir, 'vendor'), { recursive: true });
+  const work = join(root, 'pristine');
+  cpSync(join(here, 'neutral'), work, { recursive: true });
+  const docs = authorDocs(slot, arm, kit(arm, dir, work));
+  const messages = instructions(work, docs);
+  const prompt = join(root, 'prompt.json');
+  save(prompt, { docs, messages });
+  const policy = referencePolicy(slot, arm, model);
+  Object.assign(report, { slot, arm, model, ...policy });
+  assert.equal(Object.keys(verifyQualification(report, root, dir)).length, 2);
+  for (const field of Object.keys(policy))
+    assert.throws(() => verifyQualification({ ...report, [field]: undefined }, root, dir));
+  for (const changed of [
+    { docs: { ...docs, 'layout-brief.md': 'other' }, messages },
+    { docs, messages: [messages[0], { ...messages[1], content: 'other' }] },
+    { docs, messages: [{ ...messages[0], content: 'extra' + messages[0].content }, messages[1]] },
+  ]) {
+    save(prompt, changed);
+    assert.throws(() => verifyQualification(report, root, dir), /wrong qualification prompt/);
+  }
+  save(prompt, { docs, messages });
+  writeFileSync(join(dir, 'vendor', 'extra.js'), '');
+  assert.throws(() => verifyQualification(report, root, dir));
 });
 
 test('P6 neutral review requires the current reference and the corresponding system prompt', async () => {

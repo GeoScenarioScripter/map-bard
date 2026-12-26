@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, readFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -42,16 +43,35 @@ function verifyFrame(file, width, height) {
   return hash(bytes);
 }
 
-export function verifyQualification(report, root) {
+// Rebuild the initial prompt without exposing any files from the submitted project.
+function verifyNeutralPrompt(root, dir) {
+  const work = mkdtempSync(external(join(tmpdir(), 'mapbard-neutral-')));
+  try {
+    cpSync(neutral, work, { recursive: true });
+    const docs = authorDocs('P7', 'C1', kit('C1', dir, work));
+    const expected = { docs, messages: instructions(work, docs) };
+    assert.deepEqual(json(join(root, 'prompt.json')), expected, 'wrong qualification prompt');
+    return inventory(work);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+}
+
+export function verifyQualification(report, root, dir = process.env.MAPBARD_RUNTIME) {
   const { turns, before } = report;
-  if (report.slot === 'P6') {
+  if (report.slot === 'P6' || report.slot === 'P7') {
     assert.equal(report.arm, 'C1');
     const policy = referencePolicy(report.slot, report.arm, report.model);
     for (const [key, expected] of Object.entries(policy)) assert.equal(report[key], expected);
-    const { docs, messages } = json(join(root, 'prompt.json'));
-    assert.equal(docs['syntax.md'], referenceText('C1'));
-    assert(docs['guide.md'].endsWith(docs['syntax.md']));
-    assert(messages[0].role === 'system' && messages[0].content.endsWith(docs['guide.md']));
+    if (report.slot === 'P7') {
+      assert.deepEqual(report.model, resolveModel('P7'));
+      assert.deepEqual(before, verifyNeutralPrompt(root, external(dir)));
+    } else {
+      const { docs, messages } = json(join(root, 'prompt.json'));
+      assert.equal(docs['syntax.md'], referenceText('C1'));
+      assert(docs['guide.md'].endsWith(docs['syntax.md']));
+      assert(messages[0].role === 'system' && messages[0].content.endsWith(docs['guide.md']));
+    }
   }
   const finish = turns.at(-1);
   assert(report.status === 'submitted' && finish?.action?.tool === 'finish', 'no submission');
@@ -121,7 +141,7 @@ export function verifyQualification(report, root) {
 }
 
 export async function qualify(slot, destination) {
-  assert.match(slot, /^P[2-6]$/);
+  assert.match(slot, /^P[2-7]$/);
   const root = external(destination);
   mkdirSync(root);
   const arm = 'C1';
@@ -143,8 +163,8 @@ export async function qualify(slot, destination) {
   try {
     report.model = resolveModel(slot);
     Object.assign(report, referencePolicy(slot, arm, report.model));
-    const dir = runtime();
-    report.archives = verifyRelease(dir);
+    const dir = runtime(report.release);
+    report.archives = verifyRelease(dir, report.release);
     report.installed = digest(join(dir, 'installed.json'));
     report.vendor = digest(join(dir, 'vendor.json'));
     cpSync(neutral, work, { recursive: true });
@@ -154,7 +174,7 @@ export async function qualify(slot, destination) {
     save(join(root, 'prompt.json'), { docs, messages });
     record();
     await author({ report, work, arm, docs, messages, root, record });
-    report.screens = verifyQualification(report, root);
+    report.screens = verifyQualification(report, root, dir);
     report.qualified = true;
     return report;
   } catch (error) {

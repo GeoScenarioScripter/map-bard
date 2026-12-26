@@ -91,6 +91,10 @@ base commit (`9ee70b8` or its planning tip). Their file footprints are disjoint.
 **Owned files:**
 
 - `packages/renderer/runtime/style.css`
+- `packages/renderer/player/layout.ts` for the measured rail collision at
+  641 px. In the 641–768 px range, keep the rail clear of sidecar and
+  overlay prose and reserve space above the map for it. Preserve phone
+  and wide-desktop camera behavior.
 - `packages/renderer/player/layout.test.ts` (and/or `packages/renderer/src/compiled.test.ts`)
 - `tests/v4.smoke.mjs` (or targeted phone regression in `tests/`)
 - `skills/mapbard/layout.md`
@@ -156,6 +160,10 @@ base commit (`9ee70b8` or its planning tip). Their file footprints are disjoint.
 
 - `eval/results/replacement/rehearse-layout.mjs`
 - `eval/results/replacement/rehearse-layout.test.mjs`
+- `eval/harness/outcome-browser.mjs` for an opt-in check after the standard
+  captures. Reuse the same offline browser visits and request guards to
+  test both sampled stops over both transports. Leave default captures
+  and pilot results unchanged.
 
 **Scope:**
 
@@ -211,6 +219,13 @@ base commit (`9ee70b8` or its planning tip). Their file footprints are disjoint.
    status and add one log line to [STATUS.md](../STATUS.md).
 
 ## Done-when criteria and open gates
+
+**As built on 2026-12-25.** [The integration report](3.8A.md) records
+the three parallel changes, 108 reviewed phone references, 48 offline
+visits and three passing blind inspections. The local Linux rerun passed
+258 of 260 comparisons. Both failures also occur on the planning commit.
+Keep the protected references intact and both waves open pending a
+separate review of the evidence count labels.
 
 **Wave 3.8 (and Wave 3.7) close when:**
 

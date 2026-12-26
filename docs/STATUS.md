@@ -1,7 +1,7 @@
 # MapBard — Status
 
 **Updated 2026-12-25. [M2 — Visual Engine](visual-engine.md) is complete.
-[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. [Wave 3.2](m3-eval/3.2A.md) completed the pilot with 0/25 usable publications. [P5](m3-eval/3.4A.md) completed 25 cells with six offline browser passes. [P6](m3-eval/3.5A.md) passed all 25 offline browser checks. The [workspace replay](m3-eval/3.6A.md) cleared the 41 draft alerts. [Wave 3.7](m3-eval/3.7A.md) passed the offline rehearsal but failed the phone cue screen. Stage 3 remains open.
+[M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. [Wave 3.2](m3-eval/3.2A.md) completed the pilot with 0/25 usable publications. [P5](m3-eval/3.4A.md) completed 25 cells with six offline browser passes. [P6](m3-eval/3.5A.md) passed all 25 offline browser checks. The [workspace replay](m3-eval/3.6A.md) cleared the 41 draft alerts. [Wave 3.7](m3-eval/3.7A.md) failed the phone cue screen. [Wave 3.8](m3-eval/3.8A.md) passed all three new inspections. Two existing Linux evidence mismatches keep both waves and Stage 3 open.
 [V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
 and Waves [3.1](m2-v4.md#wave-31--three-parallel-implementations), [3.2](m2-v4/3.2A.md)
 and [3.3](m2-v4/wave-3.3.md) are integrated on `main`. Both live sweeps passed on retry.
@@ -53,7 +53,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
 
-- [Development layout rehearsal](m3-eval/3.7A.md) pairs 12 offline stories across three tasks. The opt-in v2 brief covers all five arms. Inspection separates layouts, branding and generic controls and blocks rehearsal keys from scoring.
+- [Development layout rehearsal](m3-eval/3.8A.md) pairs 12 offline stories across three tasks. Column layouts dock phone sheets through 640 px. Over-map layouts keep inset cards. Inspection distinguishes single and dual scales, verifies both unit systems in the rehearsal and blocks rehearsal keys from scoring.
 
 - [Post-P6 workspace changes](m3-eval/3.6A.md) check metadata against locked source notices, distinguish counted rows from missing measurements and screen review frames for repeated layout cues before scoring.
 
@@ -226,7 +226,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Known issues
 
-- [Wave 3.7](m3-eval/3.7A.md#before-another-freeze) found full-width docked phone sheets only in C1. Single and dual distance scales also distinguish the families in this sample. Review both before another freeze.
+- [Wave 3.8 Linux comparisons](m3-eval/3.8A.md#linux-visual-comparisons) still fail the desktop and phone destinations evidence panels in `gallery-evidence`. Review the Wave 3.6 count labels against the protected Ubuntu references before closing the waves.
 
 - [P6 failed the zero-false-positive gate](m3-eval/3.5A.md#number-review). The frozen runtime still has the checker and count display defects. [Three preliminary AI inspections](m3-eval/3.6A.md#preliminary-ai-inspection--2026-12-25) failed the layout cue screen. Human blinding, C1 fairness approval and M1–M6 access checks remain open. No freeze or Stage 4.
 
@@ -325,6 +325,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   beyond M1 on 2026-10-21. The direct CLI trial passed.
 
 ## Log
+
+- 2026-12-25 Integrated [Wave 3.8](m3-eval/3.8A.md) and refreshed 108 phone captures. Build, lint, workspace tests, 11 benchmark checks, 80 evaluation tests, 48 visits and three blind inspections passed. Next, resolve the two inherited mismatches in 260 Linux comparisons.
 
 - 2026-12-25 Planned [Wave 3.8](m3-eval/wave-3.8.md) (docked phone sheet for `sidecar`/`split`/`chapter`, distance-scale parity and `chrome` cue granularity, scoped Linux phone golden refresh and fresh `T1`–`T3` blind AI re-inspection). Docs formatted with Prettier and `git diff --check` passed; no code or tests changed. Next, launch `3.8A`–`3.8C`.
 

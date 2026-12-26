@@ -4,6 +4,7 @@ import { Buffer } from 'node:buffer';
 import { join, dirname } from 'node:path';
 import process from 'node:process';
 import {
+  digest,
   external,
   inventory,
   json,
@@ -25,6 +26,20 @@ export function runtime(version = '0.6.0') {
   const dir = external(process.env.MAPBARD_RUNTIME);
   verifyRelease(dir, version);
   verifyInstalled(dir, version);
+  // Pin the inventories independently of the consumer they describe. A rebuilt
+  // inventory must not silently admit a different dependency tree or C1 kit.
+  if (version === '0.6.1') {
+    assert.equal(
+      digest(join(dir, 'installed.json')),
+      'c36fe92c00da16f10f27c9ffad107e3ef683f1b0ed4e105bad53ad974e6d4595',
+      '0.6.1 installation differs from the local freeze',
+    );
+    assert.equal(
+      digest(join(dir, 'vendor.json')),
+      '9543f76ea4ab17c22d2e86865c04384301d01213d855ab45d927a57bc4068b51',
+      '0.6.1 browser kit differs from the local freeze',
+    );
+  }
   for (const [folder, key] of [
     ['node_modules', 'installed'],
     ['vendor', 'vendor'],

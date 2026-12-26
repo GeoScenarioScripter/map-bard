@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, cpSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import { plan } from './run-ablation.mjs';
 import { revise } from './run-drift.mjs';
@@ -53,6 +54,21 @@ test('verify the requested release and reject mixed installations without real t
   assert.deepEqual(verifyRelease(dir), verifyRelease(dir, '0.6.0'));
   assert.throws(() => verifyInstalled(dir));
   assert.throws(() => verifyRelease(dir, '../untrusted'), /unsupported runtime/);
+  // A replacement tree can agree with its own inventory and still differ from the freeze.
+  for (const file of ['broker.mjs', 'docker.mjs'])
+    cpSync(join(here, file), join(dir, 'eval/harness', file));
+  const { runtime } = await import(pathToFileURL(join(dir, 'eval/harness/broker.mjs')));
+  mkdirSync(join(dir, 'vendor'));
+  save(join(dir, 'vendor.json'), {});
+  save(join(dir, 'installed.json'), inventory(join(dir, 'node_modules')));
+  const previous = process.env.MAPBARD_RUNTIME;
+  try {
+    process.env.MAPBARD_RUNTIME = dir;
+    assert.throws(() => runtime('0.6.1'), /installation differs from the local freeze/);
+  } finally {
+    if (previous === undefined) delete process.env.MAPBARD_RUNTIME;
+    else process.env.MAPBARD_RUNTIME = previous;
+  }
   writeFileSync(join(dir, 'mapbard-0.6.1.tgz'), 'mapbard-0.6.0.tgz');
   assert.throws(() => verifyRelease(dir, '0.6.1'), /mapbard-0.6.1.tgz/);
   assert.equal(Object.keys(verifyRelease(dir)).length, 5);

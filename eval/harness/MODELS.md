@@ -85,6 +85,15 @@ configuration check. Once live preflight is authorized, inspect the two
 loopback deployments separately using `--slot M5` or `--slot M6` with
 the corresponding checkpoint loaded. Preflight does not authorize a study run.
 
+For M5 set `MAPBARD_M5_GGUF_FILE` to the absolute path reported by the
+local server and `MAPBARD_M5_GGUF_SHA256` to the independently verified
+lowercase digest. Use `MAPBARD_M6_GGUF_FILE` and `MAPBARD_M6_GGUF_SHA256`
+for M6. The probe hashes only the operator-specified file when the paths
+match. Keep build, precision, hardware and provenance records separately.
+Cloud probes use the slot's model metadata endpoint. A live check exits
+with status 1 for warnings or a missing match, including the M1 legacy
+warning. Review the JSON report before drawing conclusions about access.
+
 - A uses [Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview)
   and [Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview).
   These [versioned IDs](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions)

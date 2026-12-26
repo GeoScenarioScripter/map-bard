@@ -1,0 +1,557 @@
+{
+  "lockVersion": "0.3.0",
+  "projectId": "connected",
+  "revision": 4,
+  "inputs": {
+    "manifestSha256": "sha256:b60449e6a96c8a0c3f72e56d114251b503f48f61c5c4de9f2b72b5987e79a231",
+    "storySha256": "sha256:b80c4f5d0373d455a287b15970fc916432c4619f54f2a40608f999c5b59250ff",
+    "resources": [
+      {
+        "id": "access-2013",
+        "sha256": "sha256:1ad13cdfc111666296747a5a936ce520d987519306dd06ca7e3b3b268933286b"
+      },
+      {
+        "id": "access-2023",
+        "sha256": "sha256:9401f1fb2aedc6fcca3f5e4ad66f496b060ff0fba7fd0683c578848deb0908b1"
+      },
+      {
+        "id": "grid",
+        "sha256": "sha256:a5ae7afd21212aec00e718fa5070514f072efbf3f41788ecd5b34ac26b5e3f66"
+      },
+      {
+        "id": "lakes",
+        "sha256": "sha256:67a08fb366c917e96db822894d68bf545521d88031050ebcaaee228c6805080b"
+      },
+      {
+        "id": "land",
+        "sha256": "sha256:8c8656cd5b4d323b683703289530a9660fbd5a42405ff2387246407aa95cf6c1"
+      },
+      {
+        "id": "rivers",
+        "sha256": "sha256:45e42132c8358acc3c8d7a4e6e74422a0bff3bafde010464f4d522c853b56602"
+      }
+    ]
+  },
+  "profiles": {
+    "land": {
+      "geometryType": "polygon",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Coasts and borders"
+          ]
+        }
+      ],
+      "extent": [
+        -28,
+        -58.4923,
+        93,
+        55
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "grid": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Geographic graticule"
+          ]
+        }
+      ],
+      "extent": [
+        -28,
+        -65,
+        93,
+        55
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "rivers": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Rivers"
+          ]
+        }
+      ],
+      "extent": [
+        -16.5352,
+        -30.6792,
+        92.9928,
+        54.9862
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "lakes": {
+      "geometryType": "polygon",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Lakes"
+          ]
+        }
+      ],
+      "extent": [
+        -6.5847,
+        -17.9584,
+        93,
+        55
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "access-2013": {
+      "geometryType": "point",
+      "featureCount": 10,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Ethiopia",
+            "Kenya",
+            "Uganda",
+            "Tanzania",
+            "Rwanda"
+          ]
+        },
+        {
+          "name": "access",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            30.8,
+            40.1,
+            13.9,
+            16.4,
+            15.2
+          ]
+        },
+        {
+          "name": "code",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "ETH",
+            "KEN",
+            "UGA",
+            "TZA",
+            "RWA"
+          ]
+        }
+      ],
+      "extent": [
+        26.3953,
+        -18.9116,
+        39.0886,
+        8.0328
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 10,
+          "missing": 0
+        },
+        "access": {
+          "present": 10,
+          "missing": 0,
+          "min": 6.9,
+          "max": 40.6
+        },
+        "code": {
+          "present": 10,
+          "missing": 0
+        }
+      }
+    },
+    "access-2023": {
+      "geometryType": "point",
+      "featureCount": 10,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Ethiopia",
+            "Kenya",
+            "Uganda",
+            "Tanzania",
+            "Rwanda"
+          ]
+        },
+        {
+          "name": "access",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            55.4,
+            76.2,
+            51.5,
+            48.3,
+            63.9
+          ]
+        },
+        {
+          "name": "code",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "ETH",
+            "KEN",
+            "UGA",
+            "TZA",
+            "RWA"
+          ]
+        }
+      ],
+      "extent": [
+        26.3953,
+        -18.9116,
+        39.0886,
+        8.0328
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 10,
+          "missing": 0
+        },
+        "access": {
+          "present": 10,
+          "missing": 0,
+          "min": 11.6,
+          "max": 76.2
+        },
+        "code": {
+          "present": 10,
+          "missing": 0
+        }
+      }
+    }
+  },
+  "calculations": {
+    "KEN0": {
+      "specSha256": "sha256:ed4c9b074675570b663e3bf5826d817036c23b254af4750a38281e591e0937f6",
+      "op": "value",
+      "value": 40.1,
+      "unit": "%",
+      "formula": "Observed access",
+      "inputs": [
+        {
+          "sourceId": "access-2013",
+          "featureId": "KEN",
+          "attribute": "access",
+          "label": "World Bank · EG.ELC.ACCS.ZS",
+          "value": 40.1,
+          "unit": "%",
+          "date": "2013",
+          "sha256": "sha256:1ad13cdfc111666296747a5a936ce520d987519306dd06ca7e3b3b268933286b",
+          "url": "https://api.worldbank.org/v2/country/all/indicator/EG.ELC.ACCS.ZS?format=json&date=2013&per_page=400",
+          "qualification": "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+        }
+      ],
+      "qualifications": [
+        "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+      ]
+    },
+    "RWA0": {
+      "specSha256": "sha256:998ddc3743002bc8a0f52b0ffb4730911c7604e23267fc572207a0baee01e100",
+      "op": "value",
+      "value": 15.2,
+      "unit": "%",
+      "formula": "Observed access",
+      "inputs": [
+        {
+          "sourceId": "access-2013",
+          "featureId": "RWA",
+          "attribute": "access",
+          "label": "World Bank · EG.ELC.ACCS.ZS",
+          "value": 15.2,
+          "unit": "%",
+          "date": "2013",
+          "sha256": "sha256:1ad13cdfc111666296747a5a936ce520d987519306dd06ca7e3b3b268933286b",
+          "url": "https://api.worldbank.org/v2/country/all/indicator/EG.ELC.ACCS.ZS?format=json&date=2013&per_page=400",
+          "qualification": "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+        }
+      ],
+      "qualifications": [
+        "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+      ]
+    },
+    "UGA0": {
+      "specSha256": "sha256:f35a9e1e82f8ea5cc082b49731cca615bd2afb548fc2b735df84d78345edaa5c",
+      "op": "value",
+      "value": 13.9,
+      "unit": "%",
+      "formula": "Observed access",
+      "inputs": [
+        {
+          "sourceId": "access-2013",
+          "featureId": "UGA",
+          "attribute": "access",
+          "label": "World Bank · EG.ELC.ACCS.ZS",
+          "value": 13.9,
+          "unit": "%",
+          "date": "2013",
+          "sha256": "sha256:1ad13cdfc111666296747a5a936ce520d987519306dd06ca7e3b3b268933286b",
+          "url": "https://api.worldbank.org/v2/country/all/indicator/EG.ELC.ACCS.ZS?format=json&date=2013&per_page=400",
+          "qualification": "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+        }
+      ],
+      "qualifications": [
+        "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+      ]
+    },
+    "BDI0": {
+      "specSha256": "sha256:79f76e50674b5fa9b6ebb1868edd9f480fcce8a349434a0286ad1ce2a601f8cb",
+      "op": "value",
+      "value": 6.9,
+      "unit": "%",
+      "formula": "Observed access",
+      "inputs": [
+        {
+          "sourceId": "access-2013",
+          "featureId": "BDI",
+          "attribute": "access",
+          "label": "World Bank · EG.ELC.ACCS.ZS",
+          "value": 6.9,
+          "unit": "%",
+          "date": "2013",
+          "sha256": "sha256:1ad13cdfc111666296747a5a936ce520d987519306dd06ca7e3b3b268933286b",
+          "url": "https://api.worldbank.org/v2/country/all/indicator/EG.ELC.ACCS.ZS?format=json&date=2013&per_page=400",
+          "qualification": "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+        }
+      ],
+      "qualifications": [
+        "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+      ]
+    },
+    "MWI0": {
+      "specSha256": "sha256:3b6da40c960b7ee9e645280d84dc02690793bdd3a903ebcc746619808669641a",
+      "op": "value",
+      "value": 9,
+      "unit": "%",
+      "formula": "Observed access",
+      "inputs": [
+        {
+          "sourceId": "access-2013",
+          "featureId": "MWI",
+          "attribute": "access",
+          "label": "World Bank · EG.ELC.ACCS.ZS",
+          "value": 9,
+          "unit": "%",
+          "date": "2013",
+          "sha256": "sha256:1ad13cdfc111666296747a5a936ce520d987519306dd06ca7e3b3b268933286b",
+          "url": "https://api.worldbank.org/v2/country/all/indicator/EG.ELC.ACCS.ZS?format=json&date=2013&per_page=400",
+          "qualification": "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+        }
+      ],
+      "qualifications": [
+        "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+      ]
+    },
+    "KEN1": {
+      "specSha256": "sha256:aeb337478eea03b6bbbf4f57e0455196a71d0c9ade81391aa8fe65637e1cc8c2",
+      "op": "value",
+      "value": 76.2,
+      "unit": "%",
+      "formula": "Observed access",
+      "inputs": [
+        {
+          "sourceId": "access-2023",
+          "featureId": "KEN",
+          "attribute": "access",
+          "label": "World Bank · EG.ELC.ACCS.ZS",
+          "value": 76.2,
+          "unit": "%",
+          "date": "2023",
+          "sha256": "sha256:9401f1fb2aedc6fcca3f5e4ad66f496b060ff0fba7fd0683c578848deb0908b1",
+          "url": "https://api.worldbank.org/v2/country/all/indicator/EG.ELC.ACCS.ZS?format=json&date=2023&per_page=400",
+          "qualification": "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+        }
+      ],
+      "qualifications": [
+        "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+      ]
+    },
+    "RWA1": {
+      "specSha256": "sha256:84d0da778db8e433065f44a3127646c2c63210d4470b5cbda89a4e6199be840e",
+      "op": "value",
+      "value": 63.9,
+      "unit": "%",
+      "formula": "Observed access",
+      "inputs": [
+        {
+          "sourceId": "access-2023",
+          "featureId": "RWA",
+          "attribute": "access",
+          "label": "World Bank · EG.ELC.ACCS.ZS",
+          "value": 63.9,
+          "unit": "%",
+          "date": "2023",
+          "sha256": "sha256:9401f1fb2aedc6fcca3f5e4ad66f496b060ff0fba7fd0683c578848deb0908b1",
+          "url": "https://api.worldbank.org/v2/country/all/indicator/EG.ELC.ACCS.ZS?format=json&date=2023&per_page=400",
+          "qualification": "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+        }
+      ],
+      "qualifications": [
+        "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+      ]
+    },
+    "UGA1": {
+      "specSha256": "sha256:262d5c4f5a8c2acff4f60d3a1724a02f93291db035d09197f2a8946860a6ba36",
+      "op": "value",
+      "value": 51.5,
+      "unit": "%",
+      "formula": "Observed access",
+      "inputs": [
+        {
+          "sourceId": "access-2023",
+          "featureId": "UGA",
+          "attribute": "access",
+          "label": "World Bank · EG.ELC.ACCS.ZS",
+          "value": 51.5,
+          "unit": "%",
+          "date": "2023",
+          "sha256": "sha256:9401f1fb2aedc6fcca3f5e4ad66f496b060ff0fba7fd0683c578848deb0908b1",
+          "url": "https://api.worldbank.org/v2/country/all/indicator/EG.ELC.ACCS.ZS?format=json&date=2023&per_page=400",
+          "qualification": "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+        }
+      ],
+      "qualifications": [
+        "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+      ]
+    },
+    "BDI1": {
+      "specSha256": "sha256:172c626b4c8ea6860ec5684ee00e9d44bd9923f54da40001f59db8c02b8d30ab",
+      "op": "value",
+      "value": 11.6,
+      "unit": "%",
+      "formula": "Observed access",
+      "inputs": [
+        {
+          "sourceId": "access-2023",
+          "featureId": "BDI",
+          "attribute": "access",
+          "label": "World Bank · EG.ELC.ACCS.ZS",
+          "value": 11.6,
+          "unit": "%",
+          "date": "2023",
+          "sha256": "sha256:9401f1fb2aedc6fcca3f5e4ad66f496b060ff0fba7fd0683c578848deb0908b1",
+          "url": "https://api.worldbank.org/v2/country/all/indicator/EG.ELC.ACCS.ZS?format=json&date=2023&per_page=400",
+          "qualification": "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+        }
+      ],
+      "qualifications": [
+        "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+      ]
+    },
+    "MWI1": {
+      "specSha256": "sha256:f93280bdb828cdc595ce8cc7bc33f7027f0db18dc940eeac08eac3620721b2df",
+      "op": "value",
+      "value": 15.6,
+      "unit": "%",
+      "formula": "Observed access",
+      "inputs": [
+        {
+          "sourceId": "access-2023",
+          "featureId": "MWI",
+          "attribute": "access",
+          "label": "World Bank · EG.ELC.ACCS.ZS",
+          "value": 15.6,
+          "unit": "%",
+          "date": "2023",
+          "sha256": "sha256:9401f1fb2aedc6fcca3f5e4ad66f496b060ff0fba7fd0683c578848deb0908b1",
+          "url": "https://api.worldbank.org/v2/country/all/indicator/EG.ELC.ACCS.ZS?format=json&date=2023&per_page=400",
+          "qualification": "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+        }
+      ],
+      "qualifications": [
+        "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+      ]
+    },
+    "rise": {
+      "specSha256": "sha256:06d3d3990ec8916d5f52367365d7f021756fe6a6d1b8ecccf182292268375e05",
+      "op": "change",
+      "value": 48.7,
+      "unit": "%",
+      "formula": "after − before",
+      "inputs": [
+        {
+          "sourceId": "access-2013",
+          "featureId": "RWA",
+          "attribute": "access",
+          "label": "World Bank · EG.ELC.ACCS.ZS",
+          "value": 15.2,
+          "unit": "%",
+          "date": "2013",
+          "sha256": "sha256:1ad13cdfc111666296747a5a936ce520d987519306dd06ca7e3b3b268933286b",
+          "url": "https://api.worldbank.org/v2/country/all/indicator/EG.ELC.ACCS.ZS?format=json&date=2013&per_page=400",
+          "qualification": "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+        },
+        {
+          "sourceId": "access-2023",
+          "featureId": "RWA",
+          "attribute": "access",
+          "label": "World Bank · EG.ELC.ACCS.ZS",
+          "value": 63.9,
+          "unit": "%",
+          "date": "2023",
+          "sha256": "sha256:9401f1fb2aedc6fcca3f5e4ad66f496b060ff0fba7fd0683c578848deb0908b1",
+          "url": "https://api.worldbank.org/v2/country/all/indicator/EG.ELC.ACCS.ZS?format=json&date=2023&per_page=400",
+          "qualification": "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+        }
+      ],
+      "qualifications": [
+        "National share of the population with access to electricity. Selected countries at Natural Earth label points. Access alone says nothing about daily reliability, cost or household usage."
+      ],
+      "before": 15.2,
+      "after": 63.9,
+      "change": 48.7,
+      "percent": 320.3947368421053
+    }
+  }
+}

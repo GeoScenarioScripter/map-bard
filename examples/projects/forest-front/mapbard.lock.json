@@ -1,0 +1,762 @@
+{
+  "lockVersion": "0.3.0",
+  "projectId": "forest-front",
+  "revision": 4,
+  "inputs": {
+    "manifestSha256": "sha256:52136f75902326eda43a820f494ea108ae0671410cc1e681dad360e95af470f8",
+    "storySha256": "sha256:00dffc805c8a7838bbdc13f9e4a70329d98ce15b6d24a5d5fdd1a17239257531",
+    "resources": [
+      {
+        "id": "grid",
+        "sha256": "sha256:8b6cdbdafe790867af5120928918d6af8ff49fe0d4f69d55b9bd97703a59146b"
+      },
+      {
+        "id": "land",
+        "sha256": "sha256:7f5625fb7f5159bfd1c3cbc80225819a3d82035b7cb20d8b9f60515d212ac76b"
+      },
+      {
+        "id": "loss-2024",
+        "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d"
+      },
+      {
+        "id": "loss-2025",
+        "sha256": "sha256:f80e644ac9bddb9e835697c6b46fa25b770758379154335237d6ef5668eecde3"
+      },
+      {
+        "id": "rivers",
+        "sha256": "sha256:818e316c4c19200f0e7eb557024a98afc0ad37a9bad92a3411b846f568aa1b85"
+      }
+    ]
+  },
+  "profiles": {
+    "land": {
+      "geometryType": "polygon",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Coasts and borders"
+          ]
+        }
+      ],
+      "extent": [
+        -114,
+        -65,
+        1,
+        45
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "grid": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Geographic graticule"
+          ]
+        }
+      ],
+      "extent": [
+        -114,
+        -65,
+        1,
+        45
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "rivers": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Rivers"
+          ]
+        }
+      ],
+      "extent": [
+        -113.9495,
+        -50.2401,
+        0.965,
+        44.9929
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "loss-2024": {
+      "geometryType": "point",
+      "featureCount": 9,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Acre",
+            "Amazonas",
+            "Amapá",
+            "Maranhão",
+            "Mato Grosso"
+          ]
+        },
+        {
+          "name": "loss",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            449,
+            1223,
+            27,
+            307,
+            1257
+          ]
+        },
+        {
+          "name": "code",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "AC",
+            "AM",
+            "AP",
+            "MA",
+            "MT"
+          ]
+        }
+      ],
+      "extent": [
+        -70.2976,
+        -13.3926,
+        -45.389,
+        1.938
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 9,
+          "missing": 0
+        },
+        "loss": {
+          "present": 9,
+          "missing": 0,
+          "min": 27,
+          "max": 2395
+        },
+        "code": {
+          "present": 9,
+          "missing": 0
+        }
+      }
+    },
+    "loss-2025": {
+      "geometryType": "point",
+      "featureCount": 9,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Acre",
+            "Amazonas",
+            "Amapá",
+            "Maranhão",
+            "Mato Grosso"
+          ]
+        },
+        {
+          "name": "loss",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            325,
+            1016,
+            14,
+            227,
+            1572
+          ]
+        },
+        {
+          "name": "code",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "AC",
+            "AM",
+            "AP",
+            "MA",
+            "MT"
+          ]
+        }
+      ],
+      "extent": [
+        -70.2976,
+        -13.3926,
+        -45.389,
+        1.938
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 9,
+          "missing": 0
+        },
+        "loss": {
+          "present": 9,
+          "missing": 0,
+          "min": 12,
+          "max": 2098
+        },
+        "code": {
+          "present": 9,
+          "missing": 0
+        }
+      }
+    }
+  },
+  "calculations": {
+    "sum0": {
+      "specSha256": "sha256:63a9037b77e7e03343fbab3b2a7fd43958fe066d3d066b729c32982e3bd0bc93",
+      "op": "aggregate",
+      "value": 6518,
+      "unit": "km²",
+      "formula": "sum(loss)",
+      "inputs": [
+        {
+          "sourceId": "loss-2024",
+          "featureId": "AC",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 449,
+          "unit": "km²",
+          "date": "2024 final",
+          "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2024",
+          "featureId": "AM",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 1223,
+          "unit": "km²",
+          "date": "2024 final",
+          "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2024",
+          "featureId": "AP",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 27,
+          "unit": "km²",
+          "date": "2024 final",
+          "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2024",
+          "featureId": "MA",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 307,
+          "unit": "km²",
+          "date": "2024 final",
+          "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2024",
+          "featureId": "MT",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 1257,
+          "unit": "km²",
+          "date": "2024 final",
+          "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2024",
+          "featureId": "PA",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 2395,
+          "unit": "km²",
+          "date": "2024 final",
+          "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2024",
+          "featureId": "RO",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 360,
+          "unit": "km²",
+          "date": "2024 final",
+          "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2024",
+          "featureId": "RR",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 468,
+          "unit": "km²",
+          "date": "2024 final",
+          "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2024",
+          "featureId": "TO",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 32,
+          "unit": "km²",
+          "date": "2024 final",
+          "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        }
+      ],
+      "qualifications": [
+        "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+      ],
+      "count": 9,
+      "counts": {
+        "valid": 9,
+        "missing": 0,
+        "invalid": 0
+      }
+    },
+    "PA0": {
+      "specSha256": "sha256:65f04485f91efbc0ab65d11843175d05b52957633e269b61cb82824bd3a92101",
+      "op": "value",
+      "value": 2395,
+      "unit": "km²",
+      "formula": "Observed loss",
+      "inputs": [
+        {
+          "sourceId": "loss-2024",
+          "featureId": "PA",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 2395,
+          "unit": "km²",
+          "date": "2024 final",
+          "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        }
+      ],
+      "qualifications": [
+        "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+      ]
+    },
+    "MT0": {
+      "specSha256": "sha256:b77bf320e19c95b4d1a5411f9aff44c14925b92a323f6cdaff086ecc4a8e4821",
+      "op": "value",
+      "value": 1257,
+      "unit": "km²",
+      "formula": "Observed loss",
+      "inputs": [
+        {
+          "sourceId": "loss-2024",
+          "featureId": "MT",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 1257,
+          "unit": "km²",
+          "date": "2024 final",
+          "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        }
+      ],
+      "qualifications": [
+        "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+      ]
+    },
+    "AM0": {
+      "specSha256": "sha256:a45305bcedf8821440d3ac321f7fd827468ab6734ba6b8c2e23fd0ab6d4b2ba4",
+      "op": "value",
+      "value": 1223,
+      "unit": "km²",
+      "formula": "Observed loss",
+      "inputs": [
+        {
+          "sourceId": "loss-2024",
+          "featureId": "AM",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 1223,
+          "unit": "km²",
+          "date": "2024 final",
+          "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        }
+      ],
+      "qualifications": [
+        "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+      ]
+    },
+    "sum1": {
+      "specSha256": "sha256:7e2b842417addd2b42f0e135c2382287e46b32f4e46e9c9ccf15c3af96103651",
+      "op": "aggregate",
+      "value": 5796,
+      "unit": "km²",
+      "formula": "sum(loss)",
+      "inputs": [
+        {
+          "sourceId": "loss-2025",
+          "featureId": "AC",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 325,
+          "unit": "km²",
+          "date": "2025 estimate",
+          "sha256": "sha256:f80e644ac9bddb9e835697c6b46fa25b770758379154335237d6ef5668eecde3",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2025",
+          "featureId": "AM",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 1016,
+          "unit": "km²",
+          "date": "2025 estimate",
+          "sha256": "sha256:f80e644ac9bddb9e835697c6b46fa25b770758379154335237d6ef5668eecde3",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2025",
+          "featureId": "AP",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 14,
+          "unit": "km²",
+          "date": "2025 estimate",
+          "sha256": "sha256:f80e644ac9bddb9e835697c6b46fa25b770758379154335237d6ef5668eecde3",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2025",
+          "featureId": "MA",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 227,
+          "unit": "km²",
+          "date": "2025 estimate",
+          "sha256": "sha256:f80e644ac9bddb9e835697c6b46fa25b770758379154335237d6ef5668eecde3",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2025",
+          "featureId": "MT",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 1572,
+          "unit": "km²",
+          "date": "2025 estimate",
+          "sha256": "sha256:f80e644ac9bddb9e835697c6b46fa25b770758379154335237d6ef5668eecde3",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2025",
+          "featureId": "PA",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 2098,
+          "unit": "km²",
+          "date": "2025 estimate",
+          "sha256": "sha256:f80e644ac9bddb9e835697c6b46fa25b770758379154335237d6ef5668eecde3",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2025",
+          "featureId": "RO",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 239,
+          "unit": "km²",
+          "date": "2025 estimate",
+          "sha256": "sha256:f80e644ac9bddb9e835697c6b46fa25b770758379154335237d6ef5668eecde3",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2025",
+          "featureId": "RR",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 293,
+          "unit": "km²",
+          "date": "2025 estimate",
+          "sha256": "sha256:f80e644ac9bddb9e835697c6b46fa25b770758379154335237d6ef5668eecde3",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2025",
+          "featureId": "TO",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 12,
+          "unit": "km²",
+          "date": "2025 estimate",
+          "sha256": "sha256:f80e644ac9bddb9e835697c6b46fa25b770758379154335237d6ef5668eecde3",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        }
+      ],
+      "qualifications": [
+        "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+      ],
+      "count": 9,
+      "counts": {
+        "valid": 9,
+        "missing": 0,
+        "invalid": 0
+      }
+    },
+    "PA1": {
+      "specSha256": "sha256:eabc26aa9432ef34cb962ba03bfc50a6a8547066bc8749cbf65aedf94f0350f3",
+      "op": "value",
+      "value": 2098,
+      "unit": "km²",
+      "formula": "Observed loss",
+      "inputs": [
+        {
+          "sourceId": "loss-2025",
+          "featureId": "PA",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 2098,
+          "unit": "km²",
+          "date": "2025 estimate",
+          "sha256": "sha256:f80e644ac9bddb9e835697c6b46fa25b770758379154335237d6ef5668eecde3",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        }
+      ],
+      "qualifications": [
+        "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+      ]
+    },
+    "MT1": {
+      "specSha256": "sha256:3b3001cdf7b72a79dd0337c0f0958e489029b5d28df67b398773de353a0b848a",
+      "op": "value",
+      "value": 1572,
+      "unit": "km²",
+      "formula": "Observed loss",
+      "inputs": [
+        {
+          "sourceId": "loss-2025",
+          "featureId": "MT",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 1572,
+          "unit": "km²",
+          "date": "2025 estimate",
+          "sha256": "sha256:f80e644ac9bddb9e835697c6b46fa25b770758379154335237d6ef5668eecde3",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        }
+      ],
+      "qualifications": [
+        "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+      ]
+    },
+    "change-MT": {
+      "specSha256": "sha256:5f1d471f8b29614b4ba2e4fbb863430ba676afe14ece4c673ae2297eead71428",
+      "op": "change",
+      "value": 315,
+      "unit": "km²",
+      "formula": "after − before",
+      "inputs": [
+        {
+          "sourceId": "loss-2024",
+          "featureId": "MT",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 1257,
+          "unit": "km²",
+          "date": "2024 final",
+          "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2025",
+          "featureId": "MT",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 1572,
+          "unit": "km²",
+          "date": "2025 estimate",
+          "sha256": "sha256:f80e644ac9bddb9e835697c6b46fa25b770758379154335237d6ef5668eecde3",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        }
+      ],
+      "qualifications": [
+        "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+      ],
+      "before": 1257,
+      "after": 1572,
+      "change": 315,
+      "percent": 25.059665871121716
+    },
+    "change-PA": {
+      "specSha256": "sha256:fa140b12e3d98564094e10df7e271f7ea51e5f2686dacedcae9989d105ba08dc",
+      "op": "change",
+      "value": -297,
+      "unit": "km²",
+      "formula": "after − before",
+      "inputs": [
+        {
+          "sourceId": "loss-2024",
+          "featureId": "PA",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 2395,
+          "unit": "km²",
+          "date": "2024 final",
+          "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2025",
+          "featureId": "PA",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 2098,
+          "unit": "km²",
+          "date": "2025 estimate",
+          "sha256": "sha256:f80e644ac9bddb9e835697c6b46fa25b770758379154335237d6ef5668eecde3",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        }
+      ],
+      "qualifications": [
+        "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+      ],
+      "before": 2395,
+      "after": 2098,
+      "change": -297,
+      "percent": -12.400835073068892
+    },
+    "change-TO": {
+      "specSha256": "sha256:646a0dc5f97f46fc9b9969212ff2da4b9aa737d62f7e010ee9f949c2160cd887",
+      "op": "change",
+      "value": -20,
+      "unit": "km²",
+      "formula": "after − before",
+      "inputs": [
+        {
+          "sourceId": "loss-2024",
+          "featureId": "TO",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 32,
+          "unit": "km²",
+          "date": "2024 final",
+          "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        {
+          "sourceId": "loss-2025",
+          "featureId": "TO",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 12,
+          "unit": "km²",
+          "date": "2025 estimate",
+          "sha256": "sha256:f80e644ac9bddb9e835697c6b46fa25b770758379154335237d6ef5668eecde3",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        }
+      ],
+      "qualifications": [
+        "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+      ],
+      "before": 32,
+      "after": 12,
+      "change": -20,
+      "percent": -62.5
+    },
+    "tocantins": {
+      "specSha256": "sha256:d2d5233fde3a126848fae4b73ee9ff637d10dcd861114babbfa6eeb0be7f687a",
+      "op": "value",
+      "value": 32,
+      "unit": "km²",
+      "formula": "Observed loss",
+      "inputs": [
+        {
+          "sourceId": "loss-2024",
+          "featureId": "TO",
+          "attribute": "loss",
+          "label": "INPE · PRODES, Table 2",
+          "value": 32,
+          "unit": "km²",
+          "date": "2024 final",
+          "sha256": "sha256:f761785d168e49105198f384adc038f445e1135ed4234110c3da4ac5bbc5818d",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        }
+      ],
+      "qualifications": [
+        "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+      ]
+    }
+  }
+}

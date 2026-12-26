@@ -1,0 +1,238 @@
+{
+  "formatVersion": "0.3.0",
+  "scenes": [
+    {
+      "id": "opening",
+      "title": "The first shocks",
+      "narration": "Near Mandalay on 2025-03-28, USGS recorded a magnitude {{bind:main|precision=1|unit=false}} earthquake. Minutes later came another of magnitude {{bind:second|precision=1|unit=false}} to the south.",
+      "discourse": { "narrativeRole": "establish", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#1b3942", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "rivers",
+          "sourceId": "rivers",
+          "technique": "line",
+          "constant": { "color": "#489fb0", "opacity": 0.6 }
+        },
+        {
+          "id": "events",
+          "sourceId": "events",
+          "technique": "point",
+          "constant": { "radius": 11, "color": "#ffaf67" },
+          "filter": { "attribute": "magnitude", "op": ">=", "value": 6 }
+        }
+      ],
+      "camera": { "center": [95.93, 21.85], "zoom": 8.52, "pitch": 10, "bearing": 0 },
+      "transitionIn": "cut",
+      "annotations": [
+        {
+          "id": "pin-us7000pn9s",
+          "text": "Main shock · M {{bind:main|precision=1|unit=false}}",
+          "at": [95.9363, 22.011],
+          "target": { "kind": "features", "sourceId": "events", "featureIds": ["us7000pn9s"] }
+        },
+        {
+          "id": "pin-us7000pn9z",
+          "text": "Next shock · M {{bind:second|precision=1|unit=false}}",
+          "at": [95.969, 21.6975],
+          "target": { "kind": "features", "sourceId": "events", "featureIds": ["us7000pn9z"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "camera": {
+          "easing": "ease-in-out",
+          "keyframes": [
+            { "at": 0, "center": [95.94, 21.85], "zoom": 7.45, "pitch": 28, "bearing": -12 },
+            { "at": 1, "center": [95.93, 21.85], "zoom": 8.52, "pitch": 10, "bearing": 0 }
+          ]
+        }
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "spread",
+      "title": "By midnight UTC",
+      "narration": "USGS catalogued {{bind:first-day}} earthquakes of magnitude four or higher in this area on 2025-03-28. Each dot marks an epicenter. Follow the river valleys south to find a second cluster.",
+      "discourse": { "narrativeRole": "develop", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#1b3942", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "rivers",
+          "sourceId": "rivers",
+          "technique": "line",
+          "constant": { "color": "#489fb0", "opacity": 0.6 }
+        },
+        {
+          "id": "events",
+          "sourceId": "events",
+          "technique": "point",
+          "constant": { "radius": 4, "color": "#ffb073", "opacity": 0.85 },
+          "filter": { "attribute": "day", "op": "==", "value": "2025-03-28" }
+        }
+      ],
+      "camera": { "center": [96, 21.33], "zoom": 6.35, "pitch": 8, "bearing": 0 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-us7000pn9s",
+          "text": "Main shock · M {{bind:main|precision=1|unit=false}}",
+          "at": [95.9363, 22.011],
+          "target": { "kind": "features", "sourceId": "events", "featureIds": ["us7000pn9s"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "layers": [
+          { "layerId": "events", "property": "opacity", "from": 0.2, "to": 1, "durationMs": 850 }
+        ]
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "cells",
+      "title": "The whole week",
+      "narration": "Through 2025-04-03 the count reached {{bind:week}}. Shading groups nearby epicenters into equal-width cells. The brightest cells contain the most recorded events.",
+      "discourse": { "narrativeRole": "develop", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#1b3942", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "rivers",
+          "sourceId": "rivers",
+          "technique": "line",
+          "constant": { "color": "#489fb0", "opacity": 0.6 }
+        },
+        {
+          "id": "cells",
+          "technique": "hexbin",
+          "sourceId": "events",
+          "aggregate": { "cellKm": 35, "op": "count" },
+          "classification": { "method": "natural-breaks", "classes": 4 }
+        }
+      ],
+      "camera": { "center": [96, 21.3], "zoom": 6.25, "pitch": 0, "bearing": 0 },
+      "transitionIn": "ease",
+      "annotations": [],
+      "motion": {
+        "scrollLength": 1,
+        "layers": [
+          { "layerId": "cells", "property": "opacity", "from": 0.2, "to": 1, "durationMs": 850 }
+        ]
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "depth",
+      "title": "Where the catalog is busiest",
+      "narration": "Height shows how many of the week’s {{bind:week}} events fell in each cell. A taller cell can contain many smaller shocks. It tells us little about damage on the ground.",
+      "discourse": { "narrativeRole": "resolve", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#1b3942", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "rivers",
+          "sourceId": "rivers",
+          "technique": "line",
+          "constant": { "color": "#489fb0", "opacity": 0.6 }
+        },
+        {
+          "id": "cells",
+          "technique": "hexbin",
+          "sourceId": "events",
+          "aggregate": { "cellKm": 35, "op": "count" },
+          "classification": { "method": "natural-breaks", "classes": 4 },
+          "extrude": { "maxHeightMeters": 84000 }
+        }
+      ],
+      "camera": { "center": [96, 21.4], "zoom": 6.46, "pitch": 49, "bearing": -24 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-us7000pn9s",
+          "text": "Main shock · M {{bind:main|precision=1|unit=false}}",
+          "at": [95.9363, 22.011],
+          "target": { "kind": "features", "sourceId": "events", "featureIds": ["us7000pn9s"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "camera": {
+          "easing": "ease-in-out",
+          "keyframes": [
+            { "at": 0, "center": [96, 21.4], "zoom": 6.28, "pitch": 22, "bearing": 3 },
+            { "at": 1, "center": [96, 21.4], "zoom": 6.46, "pitch": 49, "bearing": -24 }
+          ]
+        }
+      },
+      "scenario": { "mechanism": "descriptive" }
+    }
+  ],
+  "calculations": [
+    {
+      "id": "main",
+      "op": "value",
+      "sourceId": "events",
+      "featureId": "us7000pn9s",
+      "attribute": "magnitude"
+    },
+    {
+      "id": "second",
+      "op": "value",
+      "sourceId": "events",
+      "featureId": "us7000pn9z",
+      "attribute": "magnitude"
+    },
+    { "id": "week", "op": "aggregate", "sourceId": "events", "agg": "count" },
+    {
+      "id": "first-day",
+      "op": "aggregate",
+      "sourceId": "events",
+      "agg": "count",
+      "filter": { "attribute": "day", "op": "==", "value": "2025-03-28" }
+    }
+  ],
+  "sharedScales": []
+}

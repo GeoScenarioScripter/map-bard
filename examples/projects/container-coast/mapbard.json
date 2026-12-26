@@ -1,0 +1,204 @@
+{
+  "formatVersion": "0.3.0",
+  "id": "container-coast",
+  "title": "A coastline of cranes",
+  "intent": "Compare annual container throughput at East Asian ports that appeared in the global top ten in both 2009 and 2023.",
+  "theme": {
+    "preset": "night",
+    "colors": {
+      "page": "#111d35",
+      "land": "#101c38",
+      "water": "#101c38",
+      "accent": "#70e2d9",
+      "card": "#111d35",
+      "ink": "#f3f9ff",
+      "muted": "#b5c5da",
+      "rule": "#778fa5",
+      "labelHalo": "#101c38"
+    }
+  },
+  "layout": "sidecar",
+  "basemap": { "provider": "none" },
+  "resources": {
+    "data": [
+      {
+        "id": "shelf",
+        "name": "Marine contours at 200 and 1,000 m",
+        "kind": "geojson",
+        "path": "data/shelf.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "Natural Earth · regional context",
+          "url": "https://www.naturalearthdata.com/",
+          "qualification": "Generalized 1:50m outlines and hydrography where shown. Offshore contours and reef traces use 1:10m data. Locations are for orientation only.",
+          "license": "Public domain"
+        }
+      },
+      {
+        "id": "land",
+        "name": "Coastlines",
+        "kind": "geojson",
+        "path": "data/land.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "Natural Earth · regional context",
+          "url": "https://www.naturalearthdata.com/",
+          "qualification": "Generalized 1:10m coastline. Port symbols use city locations.",
+          "license": "Public domain"
+        }
+      },
+      {
+        "id": "grid",
+        "name": "Geographic graticule",
+        "kind": "geojson",
+        "path": "data/grid.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "MapBard · geographic grid",
+          "url": "https://epsg.org/crs_4326/WGS-84.html",
+          "qualification": "Meridians and parallels at 5° intervals."
+        }
+      },
+      {
+        "id": "rivers",
+        "name": "Rivers",
+        "kind": "geojson",
+        "path": "data/rivers.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "Natural Earth · regional context",
+          "url": "https://www.naturalearthdata.com/",
+          "qualification": "Generalized 1:10m river centerlines.",
+          "license": "Public domain"
+        }
+      },
+      {
+        "id": "ports-2009",
+        "name": "Container throughput, 2009",
+        "kind": "geojson",
+        "path": "data/ports-2009.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "code",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "identifier",
+            "unit": null
+          },
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          },
+          {
+            "name": "teu",
+            "label": "Container throughput",
+            "unit": "TEU",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "role": "quantity"
+          }
+        ],
+        "attribution": {
+          "label": "Hong Kong Marine Department · world port rankings",
+          "url": "https://www.mardep.gov.hk/filemanager/en/share/fact/pdf/portstat_2_y_b5.pdf",
+          "qualification": "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+        },
+        "observationLabel": "2009"
+      },
+      {
+        "id": "ports-2023",
+        "name": "Container throughput, 2023",
+        "kind": "geojson",
+        "path": "data/ports-2023.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "code",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "identifier",
+            "unit": null
+          },
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          },
+          {
+            "name": "teu",
+            "label": "Container throughput",
+            "unit": "TEU",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "role": "quantity"
+          }
+        ],
+        "attribution": {
+          "label": "Hong Kong Marine Department · world port rankings",
+          "url": "https://www.mardep.gov.hk/filemanager/en/share/fact/pdf/portstat_2_y_b5.pdf",
+          "qualification": "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+        },
+        "observationLabel": "2023"
+      }
+    ],
+    "media": []
+  }
+}

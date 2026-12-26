@@ -1,0 +1,383 @@
+{
+  "formatVersion": "0.3.0",
+  "scenes": [
+    {
+      "id": "start",
+      "title": "Who could switch on a light?",
+      "narration": "In 2013, {{bind:KEN0|precision=1}} of people in Kenya had access to electricity. Across the border in Uganda the figure was {{bind:UGA0|precision=1}}. The height of each column shows a national share.",
+      "discourse": { "narrativeRole": "establish", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#e7e9e0", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#30617d", "opacity": 0.07 }
+        },
+        {
+          "id": "rivers",
+          "sourceId": "rivers",
+          "technique": "line",
+          "constant": { "color": "#316988", "opacity": 0.6 }
+        },
+        {
+          "id": "lakes",
+          "sourceId": "lakes",
+          "technique": "fill",
+          "constant": { "color": "#b7d6e6", "opacity": 1 }
+        },
+        {
+          "id": "marks",
+          "sourceId": "access-2013",
+          "technique": "column",
+          "column": { "radiusMeters": 97000 },
+          "encode": { "attribute": "access", "visualVariable": "height" }
+        }
+      ],
+      "camera": { "center": [34.7, -6.5], "zoom": 3.96, "pitch": 46, "bearing": 7 },
+      "transitionIn": "cut",
+      "annotations": [
+        {
+          "id": "pin-KEN",
+          "text": "Kenya · {{bind:KEN0|precision=1}}",
+          "at": [37.9076, 0.549],
+          "target": { "kind": "features", "sourceId": "access-2013", "featureIds": ["KEN"] }
+        },
+        {
+          "id": "pin-UGA",
+          "text": "Uganda · {{bind:UGA0|precision=1}}",
+          "at": [32.9486, 1.9726],
+          "target": { "kind": "features", "sourceId": "access-2013", "featureIds": ["UGA"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "layers": [
+          {
+            "layerId": "marks",
+            "property": "grow",
+            "durationMs": 1050,
+            "stagger": { "delayMs": 85, "order": "ascending" }
+          }
+        ]
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "decade",
+      "title": "A decade later",
+      "narration": "By 2023, Kenya had reached {{bind:KEN1|precision=1}} and Uganda {{bind:UGA1|precision=1}}. Farther south, Malawi moved from {{bind:MWI0|precision=1}} to {{bind:MWI1|precision=1}}. The scale stays fixed.",
+      "discourse": { "narrativeRole": "compare", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#e7e9e0", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#30617d", "opacity": 0.07 }
+        },
+        {
+          "id": "rivers",
+          "sourceId": "rivers",
+          "technique": "line",
+          "constant": { "color": "#316988", "opacity": 0.6 }
+        },
+        {
+          "id": "lakes",
+          "sourceId": "lakes",
+          "technique": "fill",
+          "constant": { "color": "#b7d6e6", "opacity": 1 }
+        },
+        {
+          "id": "marks",
+          "sourceId": "access-2023",
+          "technique": "column",
+          "column": { "radiusMeters": 97000 },
+          "encode": { "attribute": "access", "visualVariable": "height" },
+          "transition": { "from": { "sceneId": "start" } }
+        }
+      ],
+      "camera": { "center": [34.7, -6.5], "zoom": 3.96, "pitch": 46, "bearing": 7 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-KEN",
+          "text": "Kenya · {{bind:KEN1|precision=1}}",
+          "at": [37.9076, 0.549],
+          "target": { "kind": "features", "sourceId": "access-2023", "featureIds": ["KEN"] }
+        },
+        {
+          "id": "pin-MWI",
+          "text": "Malawi · {{bind:MWI1|precision=1}}",
+          "at": [33.6081, -13.3867],
+          "target": { "kind": "features", "sourceId": "access-2023", "featureIds": ["MWI"] }
+        }
+      ],
+      "motion": { "scrollLength": 1 },
+      "scenario": {
+        "mechanism": "descriptive",
+        "process": { "kind": "change", "temporalBasis": "2013 and 2023 national estimates" }
+      }
+    },
+    {
+      "id": "lake",
+      "title": "Around Lake Victoria",
+      "narration": "Rwanda rose from {{bind:RWA0|precision=1}} to {{bind:RWA1|precision=1}}, a gain of {{bind:rise|precision=1|unit=false}} percentage points. Pan either map or select a bar to find a country.",
+      "discourse": { "narrativeRole": "compare", "emphasis": "high", "readerAgency": "open" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#e7e9e0", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#30617d", "opacity": 0.07 }
+        },
+        {
+          "id": "rivers",
+          "sourceId": "rivers",
+          "technique": "line",
+          "constant": { "color": "#316988", "opacity": 0.6 }
+        },
+        {
+          "id": "lakes",
+          "sourceId": "lakes",
+          "technique": "fill",
+          "constant": { "color": "#b7d6e6", "opacity": 1 }
+        },
+        {
+          "id": "before",
+          "sourceId": "access-2013",
+          "technique": "graduated-symbol",
+          "encode": { "attribute": "access", "visualVariable": "size" }
+        },
+        {
+          "id": "after",
+          "sourceId": "access-2023",
+          "technique": "graduated-symbol",
+          "encode": { "attribute": "access", "visualVariable": "size" }
+        }
+      ],
+      "camera": { "center": [34.7, -6.5], "zoom": 3.55, "pitch": 0, "bearing": 0 },
+      "transitionIn": "ease",
+      "annotations": [],
+      "motion": { "scrollLength": 1 },
+      "scenario": { "mechanism": "descriptive" },
+      "comparison": {
+        "mode": "synced",
+        "panels": [
+          { "id": "before", "layerId": "before" },
+          { "id": "after", "layerId": "after" }
+        ]
+      },
+      "chart": {
+        "kind": "bar",
+        "layerIds": ["before", "after"],
+        "featureIds": ["RWA", "BDI", "UGA"],
+        "labels": { "RWA": "Rwanda", "BDI": "Burundi", "UGA": "Uganda" }
+      }
+    },
+    {
+      "id": "edge",
+      "title": "What access leaves out",
+      "narration": "In Burundi the share rose from {{bind:BDI0|precision=1}} to {{bind:BDI1|precision=1}}. A connection can count even when service is intermittent. These snapshots cannot tell us how many evenings the lights stayed on.",
+      "discourse": { "narrativeRole": "resolve", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#e7e9e0", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#30617d", "opacity": 0.07 }
+        },
+        {
+          "id": "rivers",
+          "sourceId": "rivers",
+          "technique": "line",
+          "constant": { "color": "#316988", "opacity": 0.6 }
+        },
+        {
+          "id": "lakes",
+          "sourceId": "lakes",
+          "technique": "fill",
+          "constant": { "color": "#b7d6e6", "opacity": 1 }
+        },
+        {
+          "id": "marks",
+          "sourceId": "access-2023",
+          "technique": "graduated-symbol",
+          "encode": { "attribute": "access", "visualVariable": "size" },
+          "filter": { "attribute": "name", "op": "==", "value": "Burundi" }
+        }
+      ],
+      "camera": { "center": [29.9, -3.25], "zoom": 6.52, "pitch": 10, "bearing": 0 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-BDI",
+          "text": "Burundi · {{bind:BDI1|precision=1}}",
+          "at": [29.9171, -3.3328],
+          "target": { "kind": "features", "sourceId": "access-2023", "featureIds": ["BDI"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "camera": {
+          "easing": "ease-in-out",
+          "keyframes": [
+            { "at": 0, "center": [30, -3.4], "zoom": 5.87, "pitch": 0, "bearing": 0 },
+            { "at": 1, "center": [29.9, -3.25], "zoom": 6.52, "pitch": 10, "bearing": 0 }
+          ]
+        }
+      },
+      "scenario": { "mechanism": "descriptive" }
+    }
+  ],
+  "calculations": [
+    {
+      "id": "KEN0",
+      "op": "value",
+      "sourceId": "access-2013",
+      "featureId": "KEN",
+      "attribute": "access"
+    },
+    {
+      "id": "RWA0",
+      "op": "value",
+      "sourceId": "access-2013",
+      "featureId": "RWA",
+      "attribute": "access"
+    },
+    {
+      "id": "UGA0",
+      "op": "value",
+      "sourceId": "access-2013",
+      "featureId": "UGA",
+      "attribute": "access"
+    },
+    {
+      "id": "BDI0",
+      "op": "value",
+      "sourceId": "access-2013",
+      "featureId": "BDI",
+      "attribute": "access"
+    },
+    {
+      "id": "MWI0",
+      "op": "value",
+      "sourceId": "access-2013",
+      "featureId": "MWI",
+      "attribute": "access"
+    },
+    {
+      "id": "KEN1",
+      "op": "value",
+      "sourceId": "access-2023",
+      "featureId": "KEN",
+      "attribute": "access"
+    },
+    {
+      "id": "RWA1",
+      "op": "value",
+      "sourceId": "access-2023",
+      "featureId": "RWA",
+      "attribute": "access"
+    },
+    {
+      "id": "UGA1",
+      "op": "value",
+      "sourceId": "access-2023",
+      "featureId": "UGA",
+      "attribute": "access"
+    },
+    {
+      "id": "BDI1",
+      "op": "value",
+      "sourceId": "access-2023",
+      "featureId": "BDI",
+      "attribute": "access"
+    },
+    {
+      "id": "MWI1",
+      "op": "value",
+      "sourceId": "access-2023",
+      "featureId": "MWI",
+      "attribute": "access"
+    },
+    {
+      "id": "rise",
+      "op": "change",
+      "beforeSourceId": "access-2013",
+      "afterSourceId": "access-2023",
+      "featureId": "RWA",
+      "attribute": "access"
+    }
+  ],
+  "sharedScales": [
+    {
+      "id": "height-scale",
+      "title": "Electricity access",
+      "visualVariable": "height",
+      "members": [
+        {
+          "sceneId": "start",
+          "layerId": "marks",
+          "sourceId": "access-2013",
+          "observationLabel": "2013"
+        },
+        {
+          "sceneId": "decade",
+          "layerId": "marks",
+          "sourceId": "access-2023",
+          "observationLabel": "2023"
+        }
+      ],
+      "maxHeightMeters": 860000
+    },
+    {
+      "id": "size-scale",
+      "title": "Electricity access",
+      "visualVariable": "size",
+      "members": [
+        {
+          "sceneId": "lake",
+          "layerId": "before",
+          "sourceId": "access-2013",
+          "observationLabel": "2013"
+        },
+        {
+          "sceneId": "lake",
+          "layerId": "after",
+          "sourceId": "access-2023",
+          "observationLabel": "2023"
+        },
+        {
+          "sceneId": "edge",
+          "layerId": "marks",
+          "sourceId": "access-2023",
+          "observationLabel": "2023"
+        }
+      ],
+      "maxRadius": 16
+    }
+  ]
+}

@@ -1,0 +1,300 @@
+{
+  "formatVersion": "0.3.0",
+  "scenes": [
+    {
+      "id": "before",
+      "title": "Two doors to the Red Sea",
+      "narration": "In 2023 the Bab el-Mandeb strait carried {{bind:gate0|precision=1}} of oil. At the northern end, Suez and the SUMED pipeline together carried {{bind:suez0|precision=1}}. The unit is million barrels per day.",
+      "discourse": { "narrativeRole": "establish", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#779cb7", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#284354", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "marks",
+          "sourceId": "oil-2023",
+          "technique": "graduated-symbol",
+          "encode": { "attribute": "flow", "visualVariable": "size" },
+          "filter": { "attribute": "name", "op": "!=", "value": "Cape of Good Hope" }
+        }
+      ],
+      "camera": { "center": [38.3, 23.4], "zoom": 3.91, "pitch": 12, "bearing": 0 },
+      "transitionIn": "cut",
+      "annotations": [
+        {
+          "id": "pin-gate",
+          "text": "Bab el-Mandeb · {{bind:gate0|precision=1|unit=false}}",
+          "at": [43.34, 12.58],
+          "target": { "kind": "features", "sourceId": "oil-2023", "featureIds": ["gate"] }
+        },
+        {
+          "id": "pin-suez",
+          "text": "Suez and SUMED · {{bind:suez0|precision=1|unit=false}}",
+          "at": [32.45, 30.35],
+          "target": { "kind": "features", "sourceId": "oil-2023", "featureIds": ["suez"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "layers": [
+          { "layerId": "marks", "property": "opacity", "from": 0.2, "to": 1, "durationMs": 850 }
+        ]
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "strait",
+      "title": "A quieter passage",
+      "narration": "Amid attacks on shipping, flows through Bab el-Mandeb dropped to {{bind:gate1|precision=1}} in 2024. The ring shows the previous year. The northern gateway also fell, to {{bind:suez1|precision=1}}.",
+      "discourse": { "narrativeRole": "compare", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#779cb7", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#284354", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "paired",
+          "sourceId": "oil-2024",
+          "technique": "change",
+          "encode": { "attribute": "flow", "visualVariable": "size", "maxRadius": 36 },
+          "compare": { "sourceId": "oil-2023" },
+          "filter": { "attribute": "name", "op": "!=", "value": "Cape of Good Hope" }
+        }
+      ],
+      "camera": { "center": [38.3, 23.4], "zoom": 3.91, "pitch": 12, "bearing": 0 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-gate",
+          "text": "Bab el-Mandeb · {{bind:gate1|precision=1|unit=false}}",
+          "at": [43.34, 12.58],
+          "target": { "kind": "features", "sourceId": "oil-2024", "featureIds": ["gate"] }
+        },
+        {
+          "id": "pin-suez",
+          "text": "Suez and SUMED · {{bind:suez1|precision=1|unit=false}}",
+          "at": [32.45, 30.35],
+          "target": { "kind": "features", "sourceId": "oil-2024", "featureIds": ["suez"] }
+        }
+      ],
+      "motion": { "scrollLength": 1 },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "detour",
+      "title": "Around southern Africa",
+      "narration": "Far to the south, flow past the Cape of Good Hope rose from {{bind:cape0|precision=1}} to {{bind:cape1|precision=1}}. The enlarged disc now reaches beyond the old ring.",
+      "discourse": { "narrativeRole": "compare", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#779cb7", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#284354", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "paired",
+          "sourceId": "oil-2024",
+          "technique": "change",
+          "encode": { "attribute": "flow", "visualVariable": "size", "maxRadius": 36 },
+          "compare": { "sourceId": "oil-2023" },
+          "filter": { "attribute": "name", "op": "==", "value": "Cape of Good Hope" }
+        }
+      ],
+      "camera": { "center": [19, -33], "zoom": 5.37, "pitch": 34, "bearing": -8 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-cape",
+          "text": "Cape of Good Hope · {{bind:cape1|precision=1|unit=false}}",
+          "at": [18.47, -34.36],
+          "target": { "kind": "features", "sourceId": "oil-2024", "featureIds": ["cape"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "camera": {
+          "easing": "ease-in-out",
+          "keyframes": [
+            { "at": 0, "center": [19, -32], "zoom": 4.88, "pitch": 16, "bearing": -14 },
+            { "at": 1, "center": [19, -33], "zoom": 5.37, "pitch": 34, "bearing": -8 }
+          ]
+        }
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "balance",
+      "title": "Where did the oil go?",
+      "narration": "The change at the cape was {{bind:diff-cape|precision=1}}, against {{bind:diff-gate|precision=1}} at Bab el-Mandeb. We cannot match individual cargoes. A tanker can also pass both Red Sea gates on one trip.",
+      "discourse": { "narrativeRole": "resolve", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#779cb7", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#284354", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "marks",
+          "sourceId": "oil-2024",
+          "technique": "graduated-symbol",
+          "encode": { "attribute": "flow", "visualVariable": "size" }
+        }
+      ],
+      "camera": { "center": [31, -1], "zoom": 2.45, "pitch": 12, "bearing": 8 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-cape",
+          "text": "Cape of Good Hope · {{bind:cape1|precision=1|unit=false}}",
+          "at": [18.47, -34.36],
+          "target": { "kind": "features", "sourceId": "oil-2024", "featureIds": ["cape"] }
+        },
+        {
+          "id": "pin-gate",
+          "text": "Bab el-Mandeb · {{bind:gate1|precision=1|unit=false}}",
+          "at": [43.34, 12.58],
+          "target": { "kind": "features", "sourceId": "oil-2024", "featureIds": ["gate"] }
+        }
+      ],
+      "motion": { "scrollLength": 1 },
+      "scenario": { "mechanism": "descriptive" }
+    }
+  ],
+  "calculations": [
+    {
+      "id": "suez0",
+      "op": "value",
+      "sourceId": "oil-2023",
+      "featureId": "suez",
+      "attribute": "flow"
+    },
+    {
+      "id": "gate0",
+      "op": "value",
+      "sourceId": "oil-2023",
+      "featureId": "gate",
+      "attribute": "flow"
+    },
+    {
+      "id": "cape0",
+      "op": "value",
+      "sourceId": "oil-2023",
+      "featureId": "cape",
+      "attribute": "flow"
+    },
+    {
+      "id": "suez1",
+      "op": "value",
+      "sourceId": "oil-2024",
+      "featureId": "suez",
+      "attribute": "flow"
+    },
+    {
+      "id": "gate1",
+      "op": "value",
+      "sourceId": "oil-2024",
+      "featureId": "gate",
+      "attribute": "flow"
+    },
+    {
+      "id": "cape1",
+      "op": "value",
+      "sourceId": "oil-2024",
+      "featureId": "cape",
+      "attribute": "flow"
+    },
+    {
+      "id": "diff-gate",
+      "op": "change",
+      "beforeSourceId": "oil-2023",
+      "afterSourceId": "oil-2024",
+      "featureId": "gate",
+      "attribute": "flow"
+    },
+    {
+      "id": "diff-cape",
+      "op": "change",
+      "beforeSourceId": "oil-2023",
+      "afterSourceId": "oil-2024",
+      "featureId": "cape",
+      "attribute": "flow"
+    }
+  ],
+  "sharedScales": [
+    {
+      "id": "size-scale",
+      "title": "Oil flow",
+      "visualVariable": "size",
+      "members": [
+        {
+          "sceneId": "before",
+          "layerId": "marks",
+          "sourceId": "oil-2023",
+          "observationLabel": "2023"
+        },
+        {
+          "sceneId": "balance",
+          "layerId": "marks",
+          "sourceId": "oil-2024",
+          "observationLabel": "2024"
+        }
+      ],
+      "maxRadius": 36
+    }
+  ]
+}

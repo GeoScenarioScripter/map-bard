@@ -1,0 +1,350 @@
+{
+  "formatVersion": "0.3.0",
+  "scenes": [
+    {
+      "id": "baseline",
+      "title": "A small slice of the grid",
+      "narration": "In 2020 solar supplied {{bind:hu-start|precision=1}} of the electricity generated in Hungary and {{bind:es-start|precision=1}} in Spain. The colored areas show EU members. Dark land outside the EU is unmeasured here.",
+      "discourse": { "narrativeRole": "establish", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#223756", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "mix",
+          "technique": "choropleth",
+          "sourceId": "power-2020",
+          "classification": {
+            "method": "manual",
+            "classes": 9,
+            "breaks": [1, 2.4, 5, 7.5, 12, 20, 22, 25]
+          },
+          "encode": { "attribute": "share", "visualVariable": "color" }
+        }
+      ],
+      "camera": { "center": [11.5, 50], "zoom": 3.5, "pitch": 0, "bearing": 0 },
+      "transitionIn": "cut",
+      "annotations": [
+        {
+          "id": "pin-HUN",
+          "text": "Hungary · {{bind:hu-start|precision=1}}",
+          "at": [19.4479, 47.0868],
+          "target": { "kind": "features", "sourceId": "power-2020", "featureIds": ["HUN"] }
+        },
+        {
+          "id": "pin-ESP",
+          "text": "Spain · {{bind:es-start|precision=1}}",
+          "at": [-3.4647, 40.091],
+          "target": { "kind": "features", "sourceId": "power-2020", "featureIds": ["ESP"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "layers": [
+          { "layerId": "mix", "property": "opacity", "from": 0.2, "to": 1, "durationMs": 850 }
+        ]
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "surge",
+      "title": "An inland surprise",
+      "narration": "In 2025 Hungary reached {{bind:HUN|precision=1}}, a gain of {{bind:hu-change|precision=1|unit=false}} percentage points. Its solar share exceeded even Spain’s {{bind:ESP|precision=1}}.",
+      "discourse": { "narrativeRole": "compare", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#223756", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "mix",
+          "technique": "choropleth",
+          "sourceId": "power-2025",
+          "classification": {
+            "method": "manual",
+            "classes": 9,
+            "breaks": [1, 2.4, 5, 7.5, 12, 20, 22, 25]
+          },
+          "encode": { "attribute": "share", "visualVariable": "color" }
+        }
+      ],
+      "camera": { "center": [11.5, 50], "zoom": 3.5, "pitch": 0, "bearing": 0 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-HUN",
+          "text": "Hungary · {{bind:HUN|precision=1}}",
+          "at": [19.4479, 47.0868],
+          "target": { "kind": "features", "sourceId": "power-2025", "featureIds": ["HUN"] }
+        },
+        {
+          "id": "pin-ESP",
+          "text": "Spain · {{bind:ESP|precision=1}}",
+          "at": [-3.4647, 40.091],
+          "target": { "kind": "features", "sourceId": "power-2025", "featureIds": ["ESP"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "layers": [
+          { "layerId": "mix", "property": "opacity", "from": 0.2, "to": 1, "durationMs": 850 }
+        ]
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "north",
+      "title": "Beyond the Mediterranean",
+      "narration": "Look north to the Netherlands. At {{bind:NLD|precision=1}}, its solar share came close to Greece’s {{bind:GRC|precision=1}}. The map measures the mix of generation. Sunlight alone cannot explain that mix.",
+      "discourse": { "narrativeRole": "develop", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#223756", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "mix",
+          "technique": "choropleth",
+          "sourceId": "power-2025",
+          "classification": {
+            "method": "manual",
+            "classes": 9,
+            "breaks": [1, 2.4, 5, 7.5, 12, 20, 22, 25]
+          },
+          "encode": { "attribute": "share", "visualVariable": "color" }
+        }
+      ],
+      "camera": { "center": [14, 46], "zoom": 4.05, "pitch": 33, "bearing": -12 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-NLD",
+          "text": "Netherlands · {{bind:NLD|precision=1}}",
+          "at": [5.6114, 52.4222],
+          "target": { "kind": "features", "sourceId": "power-2025", "featureIds": ["NLD"] }
+        },
+        {
+          "id": "pin-GRC",
+          "text": "Greece · {{bind:GRC|precision=1}}",
+          "at": [21.7257, 39.4928],
+          "target": { "kind": "features", "sourceId": "power-2025", "featureIds": ["GRC"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "camera": {
+          "easing": "ease-in-out",
+          "keyframes": [
+            { "at": 0, "center": [11.5, 50], "zoom": 3.5, "pitch": 0, "bearing": 0 },
+            { "at": 1, "center": [14, 46], "zoom": 4.05, "pitch": 33, "bearing": -12 }
+          ]
+        }
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "volume",
+      "title": "A smaller share, more power",
+      "narration": "Germany generated {{bind:volume-DEU|precision=2}} from solar, far more than Hungary’s {{bind:volume-HUN|precision=2}}. But German power plants produced more electricity overall, so solar’s share was only {{bind:DEU|precision=1}}.",
+      "discourse": { "narrativeRole": "resolve", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#223756", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "mix",
+          "technique": "choropleth",
+          "sourceId": "power-2025",
+          "classification": {
+            "method": "manual",
+            "classes": 9,
+            "breaks": [1, 2.4, 5, 7.5, 12, 20, 22, 25]
+          },
+          "encode": { "attribute": "share", "visualVariable": "color" }
+        }
+      ],
+      "camera": { "center": [15, 49], "zoom": 4.95, "pitch": 26, "bearing": 9 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-DEU",
+          "text": "Germany · {{bind:DEU|precision=1}}",
+          "at": [9.6783, 50.9617],
+          "target": { "kind": "features", "sourceId": "power-2025", "featureIds": ["DEU"] }
+        },
+        {
+          "id": "pin-HUN",
+          "text": "Hungary · {{bind:HUN|precision=1}}",
+          "at": [19.4479, 47.0868],
+          "target": { "kind": "features", "sourceId": "power-2025", "featureIds": ["HUN"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "camera": {
+          "easing": "ease-in-out",
+          "keyframes": [
+            { "at": 0, "center": [14, 49], "zoom": 4.34, "pitch": 12, "bearing": 0 },
+            { "at": 1, "center": [15, 49], "zoom": 4.95, "pitch": 26, "bearing": 9 }
+          ]
+        }
+      },
+      "scenario": { "mechanism": "descriptive" }
+    }
+  ],
+  "calculations": [
+    {
+      "id": "ESP",
+      "op": "value",
+      "sourceId": "power-2025",
+      "featureId": "ESP",
+      "attribute": "share"
+    },
+    {
+      "id": "HUN",
+      "op": "value",
+      "sourceId": "power-2025",
+      "featureId": "HUN",
+      "attribute": "share"
+    },
+    {
+      "id": "GRC",
+      "op": "value",
+      "sourceId": "power-2025",
+      "featureId": "GRC",
+      "attribute": "share"
+    },
+    {
+      "id": "NLD",
+      "op": "value",
+      "sourceId": "power-2025",
+      "featureId": "NLD",
+      "attribute": "share"
+    },
+    {
+      "id": "DEU",
+      "op": "value",
+      "sourceId": "power-2025",
+      "featureId": "DEU",
+      "attribute": "share"
+    },
+    {
+      "id": "hu-start",
+      "op": "value",
+      "sourceId": "power-2020",
+      "featureId": "HUN",
+      "attribute": "share"
+    },
+    {
+      "id": "es-start",
+      "op": "value",
+      "sourceId": "power-2020",
+      "featureId": "ESP",
+      "attribute": "share"
+    },
+    {
+      "id": "volume-HUN",
+      "op": "value",
+      "sourceId": "power-2025",
+      "featureId": "HUN",
+      "attribute": "solar"
+    },
+    {
+      "id": "volume-DEU",
+      "op": "value",
+      "sourceId": "power-2025",
+      "featureId": "DEU",
+      "attribute": "solar"
+    },
+    {
+      "id": "hu-change",
+      "op": "change",
+      "beforeSourceId": "power-2020",
+      "afterSourceId": "power-2025",
+      "featureId": "HUN",
+      "attribute": "share"
+    }
+  ],
+  "sharedScales": [
+    {
+      "id": "color-scale",
+      "title": "Solar share",
+      "visualVariable": "color",
+      "members": [
+        {
+          "sceneId": "baseline",
+          "layerId": "mix",
+          "sourceId": "power-2020",
+          "observationLabel": "2020"
+        },
+        {
+          "sceneId": "surge",
+          "layerId": "mix",
+          "sourceId": "power-2025",
+          "observationLabel": "2025"
+        },
+        {
+          "sceneId": "north",
+          "layerId": "mix",
+          "sourceId": "power-2025",
+          "observationLabel": "2025"
+        },
+        {
+          "sceneId": "volume",
+          "layerId": "mix",
+          "sourceId": "power-2025",
+          "observationLabel": "2025"
+        }
+      ],
+      "method": "manual",
+      "classes": 9,
+      "breaks": [1, 2.4, 5, 7.5, 12, 20, 22, 25],
+      "palette": [
+        "#7269ae",
+        "#5c83c3",
+        "#56a9d1",
+        "#51c3ba",
+        "#9cdab2",
+        "#eef3a4",
+        "#ffcf72",
+        "#ff915a",
+        "#ff5874"
+      ],
+      "domain": [0, 35]
+    }
+  ]
+}

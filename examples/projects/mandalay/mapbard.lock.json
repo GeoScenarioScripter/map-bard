@@ -1,0 +1,982 @@
+{
+  "lockVersion": "0.3.0",
+  "projectId": "mandalay",
+  "revision": 5,
+  "inputs": {
+    "manifestSha256": "sha256:b119729378b2a3fa5892afeb1024dba6ecef41de003ab90386b9725362b0d390",
+    "storySha256": "sha256:f04682b333eb07b3428915ff7c6c9405e4e794716dec960c7fafe7082214f66d",
+    "resources": [
+      {
+        "id": "events",
+        "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1"
+      },
+      {
+        "id": "grid",
+        "sha256": "sha256:51ae198640cd0608e5c1b17ab61627a823020a71015a887b88216d3230a0e792"
+      },
+      {
+        "id": "land",
+        "sha256": "sha256:27e181f01485b1e6fa34f4cdcf01bf0ba134d2ce090aa87e01bcf9cacec3c7af"
+      },
+      {
+        "id": "rivers",
+        "sha256": "sha256:7c22a573b7db7ab25f180e2eb35fb3d8f3473cb5632b963efab06ae564474665"
+      }
+    ]
+  },
+  "profiles": {
+    "land": {
+      "geometryType": "polygon",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Coasts and borders"
+          ]
+        }
+      ],
+      "extent": [
+        80,
+        11,
+        112,
+        34
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "grid": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Geographic graticule"
+          ]
+        }
+      ],
+      "extent": [
+        80,
+        11,
+        112,
+        34
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "rivers": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Rivers"
+          ]
+        }
+      ],
+      "extent": [
+        80.0009,
+        11.0067,
+        111.9978,
+        33.9988
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "events": {
+      "geometryType": "point",
+      "featureCount": 39,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "date",
+          "measurement": "interval",
+          "sample": [
+            "2025-03-28T06:20:52.715Z",
+            "2025-03-28T06:32:04.777Z",
+            "2025-03-28T06:39:14.645Z",
+            "2025-03-28T06:42:24.760Z",
+            "2025-03-28T06:45:44.906Z"
+          ]
+        },
+        {
+          "name": "depth",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            10,
+            9.999,
+            4.465
+          ]
+        },
+        {
+          "name": "magnitude",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            7.7,
+            6.7,
+            4.8,
+            4.9,
+            4.5
+          ]
+        },
+        {
+          "name": "kind",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "mww",
+            "mb",
+            "mwr"
+          ]
+        },
+        {
+          "name": "day",
+          "dataType": "date",
+          "measurement": "interval",
+          "sample": [
+            "2025-03-28",
+            "2025-03-29",
+            "2025-03-30",
+            "2025-03-31",
+            "2025-04-01"
+          ]
+        },
+        {
+          "name": "code",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "us7000pn9s",
+            "us7000pn9z",
+            "us7000pncy",
+            "us7000pncv",
+            "us7000pnb6"
+          ]
+        }
+      ],
+      "extent": [
+        95.3761,
+        19.1284,
+        96.5422,
+        23.579
+      ],
+      "temporalExtent": [
+        "2025-03-28",
+        "2025-04-02T10:45:05.983Z"
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 39,
+          "missing": 0
+        },
+        "depth": {
+          "present": 39,
+          "missing": 0,
+          "min": 4.465,
+          "max": 10
+        },
+        "magnitude": {
+          "present": 39,
+          "missing": 0,
+          "min": 4.1,
+          "max": 7.7
+        },
+        "kind": {
+          "present": 39,
+          "missing": 0
+        },
+        "day": {
+          "present": 39,
+          "missing": 0
+        },
+        "code": {
+          "present": 39,
+          "missing": 0
+        }
+      }
+    }
+  },
+  "calculations": {
+    "main": {
+      "specSha256": "sha256:96a50ec7b07e391d389d731d6907f9fc5ace2b8e0b6a46d90e209d81cf6f337c",
+      "op": "value",
+      "value": 7.7,
+      "unit": "M",
+      "formula": "Observed magnitude",
+      "inputs": [
+        {
+          "sourceId": "events",
+          "featureId": "us7000pn9s",
+          "attribute": "magnitude",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": 7.7,
+          "unit": "M",
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        }
+      ],
+      "qualifications": [
+        "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+      ]
+    },
+    "second": {
+      "specSha256": "sha256:ae4ed440e394dfdc43f8529d79751b4e1495523155b130e6f3e2b49aebb22446",
+      "op": "value",
+      "value": 6.7,
+      "unit": "M",
+      "formula": "Observed magnitude",
+      "inputs": [
+        {
+          "sourceId": "events",
+          "featureId": "us7000pn9z",
+          "attribute": "magnitude",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": 6.7,
+          "unit": "M",
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        }
+      ],
+      "qualifications": [
+        "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+      ]
+    },
+    "week": {
+      "specSha256": "sha256:26b3d9df61b80edfaace712acdf655d192ecdf4e42a109f4625e88f6bb9fda35",
+      "op": "aggregate",
+      "value": 39,
+      "unit": null,
+      "formula": "count(*)",
+      "inputs": [
+        {
+          "sourceId": "events",
+          "featureId": "us6000q4ji",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q4jp",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q4jt",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q4k2",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q4kb",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q4ke",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q4ru",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q4s3",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q4xp",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q4xv",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q55u",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q55v",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q565",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q5fg",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pn9s",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pn9z",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnb6",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnb8",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnba",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnbe",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnbh",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnbt",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnc5",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pncv",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pncy",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pne5",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnf1",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnfs",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnfz",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnkj",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnq3",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnqp",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnsb",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnsw",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnwl",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pp3w",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pp7z",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pp91",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000ppf6",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        }
+      ],
+      "qualifications": [
+        "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+      ],
+      "count": 39,
+      "counts": {
+        "valid": 39,
+        "missing": 0,
+        "invalid": 0
+      }
+    },
+    "first-day": {
+      "specSha256": "sha256:ee61453f4024d6db92416e691b992ef4573b1d70391fd2dd62afdac5ffcd7c78",
+      "op": "aggregate",
+      "value": 22,
+      "unit": null,
+      "formula": "count(*) where day == \"2025-03-28\"",
+      "inputs": [
+        {
+          "sourceId": "events",
+          "featureId": "us6000q4ji",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q4jp",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q4jt",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q4k2",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q4kb",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us6000q4ke",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pn9s",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pn9z",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnb6",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnb8",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnba",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnbe",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnbh",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnbt",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnc5",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pncv",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pncy",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pne5",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnf1",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnfs",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnfz",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        },
+        {
+          "sourceId": "events",
+          "featureId": "us7000pnq3",
+          "label": "USGS · ComCat earthquake catalog",
+          "value": null,
+          "unit": null,
+          "date": "2025-03-28 to 2025-04-03",
+          "sha256": "sha256:e0825c5e4681a76541087a6b746ebb746f0ff4dbc539995e624b571855a533e1",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+        }
+      ],
+      "qualifications": [
+        "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship."
+      ],
+      "count": 22,
+      "counts": {
+        "valid": 22,
+        "missing": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

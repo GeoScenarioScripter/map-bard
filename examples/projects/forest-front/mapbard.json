@@ -1,0 +1,182 @@
+{
+  "formatVersion": "0.3.0",
+  "id": "forest-front",
+  "title": "One state against the tide",
+  "intent": "Compare the 2025 deforestation estimate for Brazil’s Legal Amazon with the consolidated 2024 baseline in the same INPE bulletin.",
+  "theme": {
+    "preset": "atlas",
+    "colors": {
+      "page": "#fbfaf1",
+      "land": "#afced0",
+      "water": "#afced0",
+      "accent": "#a03625",
+      "card": "#fbfaf1",
+      "ink": "#18382e",
+      "muted": "#47665d",
+      "rule": "#779f97",
+      "labelHalo": "#afced0"
+    }
+  },
+  "layout": "sidecar",
+  "basemap": { "provider": "none" },
+  "resources": {
+    "data": [
+      {
+        "id": "land",
+        "name": "Coasts and borders",
+        "kind": "geojson",
+        "path": "data/land.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "Natural Earth · regional context",
+          "url": "https://www.naturalearthdata.com/",
+          "qualification": "Generalized 1:50m outlines and hydrography where shown. Offshore contours and reef traces use 1:10m data. Locations are for orientation only.",
+          "license": "Public domain"
+        }
+      },
+      {
+        "id": "grid",
+        "name": "Geographic graticule",
+        "kind": "geojson",
+        "path": "data/grid.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "MapBard · geographic grid",
+          "url": "https://epsg.org/crs_4326/WGS-84.html",
+          "qualification": "Meridians and parallels at 5° intervals."
+        }
+      },
+      {
+        "id": "rivers",
+        "name": "Rivers",
+        "kind": "geojson",
+        "path": "data/rivers.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "Natural Earth · regional context",
+          "url": "https://www.naturalearthdata.com/",
+          "qualification": "Generalized 1:50m outlines and hydrography where shown. Offshore contours and reef traces use 1:10m data. Locations are for orientation only.",
+          "license": "Public domain"
+        }
+      },
+      {
+        "id": "loss-2024",
+        "name": "Deforestation, PRODES 2024",
+        "kind": "geojson",
+        "path": "data/loss-2024.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "code",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "identifier",
+            "unit": null
+          },
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          },
+          {
+            "name": "loss",
+            "label": "Area cleared",
+            "unit": "km²",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "role": "quantity",
+            "additive": true
+          }
+        ],
+        "attribution": {
+          "label": "INPE · PRODES, Table 2",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        "observationLabel": "2024 final"
+      },
+      {
+        "id": "loss-2025",
+        "name": "Deforestation, PRODES 2025",
+        "kind": "geojson",
+        "path": "data/loss-2025.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "code",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "identifier",
+            "unit": null
+          },
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          },
+          {
+            "name": "loss",
+            "label": "Area cleared",
+            "unit": "km²",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "role": "quantity",
+            "additive": true
+          }
+        ],
+        "attribution": {
+          "label": "INPE · PRODES, Table 2",
+          "url": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/20251015Nota_tcnica_EstimativaPRODES_2025.pdf",
+          "qualification": "August–July reporting years. 2024 consolidated against the October 2025 estimate for 2025. State totals within the Legal Amazon at Natural Earth label points. These symbols do not locate clearings."
+        },
+        "observationLabel": "2025 estimate"
+      }
+    ],
+    "media": []
+  }
+}

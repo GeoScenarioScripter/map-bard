@@ -1,0 +1,107 @@
+{
+  "formatVersion": "0.3.0",
+  "id": "grain-corridor",
+  "title": "Beyond the Black Sea",
+  "intent": "Follow the declared destinations of early food shipments under the Black Sea Grain Initiative and learn where the public records stop.",
+  "theme": {
+    "preset": "atlas",
+    "colors": {
+      "page": "#f9faef",
+      "land": "#96c6cc",
+      "water": "#96c6cc",
+      "accent": "#873552",
+      "card": "#f9faef",
+      "ink": "#203b39",
+      "muted": "#475e5a",
+      "rule": "#53828a",
+      "labelHalo": "#96c6cc"
+    }
+  },
+  "layout": "overlay-cards",
+  "basemap": { "provider": "none" },
+  "resources": {
+    "data": [
+      {
+        "id": "land",
+        "name": "Coasts and borders",
+        "kind": "geojson",
+        "path": "data/land.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "Natural Earth · regional context",
+          "url": "https://www.naturalearthdata.com/",
+          "qualification": "Generalized 1:50m outlines and hydrography where shown. Offshore contours and reef traces use 1:10m data. Locations are for orientation only.",
+          "license": "Public domain"
+        }
+      },
+      {
+        "id": "grid",
+        "name": "Geographic graticule",
+        "kind": "geojson",
+        "path": "data/grid.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "MapBard · geographic grid",
+          "url": "https://epsg.org/crs_4326/WGS-84.html",
+          "qualification": "Meridians and parallels at 10° intervals."
+        }
+      },
+      {
+        "id": "cargo",
+        "name": "Declared destination shares",
+        "kind": "geojson",
+        "path": "data/cargo.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          },
+          {
+            "name": "share",
+            "label": "Share of cargo",
+            "unit": "%",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "role": "quantity"
+          }
+        ],
+        "attribution": {
+          "label": "UN Joint Coordination Centre · September 12 factsheet",
+          "url": "https://www.un.org/sites/un2.un.org/files/12_september_2022_-_black_sea_grain_initiative_factsheet_final.pdf",
+          "qualification": "Noon on 2022-09-12. Rounded percentages of all grain and foodstuff tonnage shipped under the initiative. Selected destinations. Natural Earth label points and Odesa represent countries and the three departure ports. No ship routes or final consumers are inferred."
+        },
+        "observationLabel": "2022-09-12"
+      }
+    ],
+    "media": []
+  }
+}

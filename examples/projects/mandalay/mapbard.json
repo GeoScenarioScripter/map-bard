@@ -1,0 +1,166 @@
+{
+  "formatVersion": "0.3.0",
+  "id": "mandalay",
+  "title": "The week the ground moved",
+  "intent": "Where did the ground move in central Myanmar? Follow a week of USGS earthquake records, starting with the shock near Mandalay.",
+  "theme": {
+    "preset": "night",
+    "colors": {
+      "page": "#122933",
+      "land": "#092431",
+      "water": "#092431",
+      "accent": "#ffbd76",
+      "card": "#122933",
+      "ink": "#fff7ed",
+      "muted": "#c8dadd",
+      "rule": "#47636c",
+      "labelHalo": "#092431"
+    },
+    "palette": ["#70bfbc", "#ffcf82", "#ff8d62", "#f35355"]
+  },
+  "layout": "sidecar",
+  "basemap": { "provider": "none" },
+  "resources": {
+    "data": [
+      {
+        "id": "land",
+        "name": "Coasts and borders",
+        "kind": "geojson",
+        "path": "data/land.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "Natural Earth · regional context",
+          "url": "https://www.naturalearthdata.com/",
+          "qualification": "Generalized 1:50m outlines and hydrography where shown. Offshore contours and reef traces use 1:10m data. Locations are for orientation only.",
+          "license": "Public domain"
+        }
+      },
+      {
+        "id": "grid",
+        "name": "Geographic graticule",
+        "kind": "geojson",
+        "path": "data/grid.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "MapBard · geographic grid",
+          "url": "https://epsg.org/crs_4326/WGS-84.html",
+          "qualification": "Meridians and parallels at 1° intervals."
+        }
+      },
+      {
+        "id": "rivers",
+        "name": "Rivers",
+        "kind": "geojson",
+        "path": "data/rivers.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "Natural Earth · regional context",
+          "url": "https://www.naturalearthdata.com/",
+          "qualification": "Generalized 1:10m river centerlines.",
+          "license": "Public domain"
+        }
+      },
+      {
+        "id": "events",
+        "name": "Central Myanmar earthquakes",
+        "kind": "geojson",
+        "path": "data/events.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "code",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "identifier",
+            "unit": null
+          },
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          },
+          {
+            "name": "day",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          },
+          {
+            "name": "kind",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          },
+          {
+            "name": "depth",
+            "label": "Depth",
+            "unit": "km",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "role": "quantity"
+          },
+          {
+            "name": "magnitude",
+            "label": "Magnitude",
+            "unit": "M",
+            "level": "interval",
+            "inferredLevel": "interval",
+            "observedType": "number",
+            "role": "quantity"
+          }
+        ],
+        "attribution": {
+          "label": "USGS · ComCat earthquake catalog",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-03-28&endtime=2025-04-04&minlatitude=18&maxlatitude=25&minlongitude=94&maxlongitude=98&minmagnitude=4&orderby=time-asc",
+          "qualification": "Reviewed events of magnitude 4 or higher in 18–25° N, 94–98° E, March 28 through April 3 UTC. Magnitude types vary. Proximity alone does not establish an aftershock relationship.",
+          "license": "U.S. public domain"
+        },
+        "observationLabel": "2025-03-28 to 2025-04-03"
+      }
+    ],
+    "media": []
+  }
+}

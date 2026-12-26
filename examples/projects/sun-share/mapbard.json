@@ -1,0 +1,209 @@
+{
+  "formatVersion": "0.3.0",
+  "id": "sun-share",
+  "title": "A different solar map",
+  "intent": "See how solar generation changed as a share of domestic electricity production across the European Union between 2020 and 2025.",
+  "theme": {
+    "preset": "night",
+    "colors": {
+      "page": "#0b1c38",
+      "land": "#091934",
+      "water": "#091934",
+      "accent": "#ffde85",
+      "card": "#0b1c38",
+      "ink": "#fffafa",
+      "muted": "#c8dcef",
+      "rule": "#6b90b8",
+      "labelHalo": "#091934"
+    },
+    "palette": [
+      "#7269ae",
+      "#5c83c3",
+      "#56a9d1",
+      "#51c3ba",
+      "#9cdab2",
+      "#eef3a4",
+      "#ffcf72",
+      "#ff915a",
+      "#ff5874"
+    ]
+  },
+  "layout": "overlay-cards",
+  "basemap": { "provider": "none" },
+  "resources": {
+    "data": [
+      {
+        "id": "land",
+        "name": "Coasts and borders",
+        "kind": "geojson",
+        "path": "data/land.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "Natural Earth · regional context",
+          "url": "https://www.naturalearthdata.com/",
+          "qualification": "Generalized 1:50m outlines and hydrography where shown. Offshore contours and reef traces use 1:10m data. Locations are for orientation only.",
+          "license": "Public domain"
+        }
+      },
+      {
+        "id": "grid",
+        "name": "Geographic graticule",
+        "kind": "geojson",
+        "path": "data/grid.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "MapBard · geographic grid",
+          "url": "https://epsg.org/crs_4326/WGS-84.html",
+          "qualification": "Meridians and parallels at 10° intervals."
+        }
+      },
+      {
+        "id": "power-2020",
+        "name": "EU solar share, 2020",
+        "kind": "geojson",
+        "path": "data/power-2020.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "code",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "identifier",
+            "unit": null
+          },
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          },
+          {
+            "name": "solar",
+            "label": "Solar generation",
+            "unit": "TWh",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "role": "quantity"
+          },
+          {
+            "name": "total",
+            "label": "Electricity generation",
+            "unit": "TWh",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "role": "quantity"
+          },
+          {
+            "name": "share",
+            "label": "Solar share",
+            "unit": "%",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "role": "quantity",
+            "numerator": { "sourceId": "power-2020", "attribute": "solar" },
+            "denominator": { "sourceId": "power-2020", "attribute": "total", "unit": "TWh" },
+            "multiplier": 100
+          }
+        ],
+        "attribution": {
+          "label": "Ember via Our World in Data · electricity generation",
+          "url": "https://github.com/owid/energy-data",
+          "qualification": "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+        },
+        "observationLabel": "2020"
+      },
+      {
+        "id": "power-2025",
+        "name": "EU solar share, 2025",
+        "kind": "geojson",
+        "path": "data/power-2025.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "code",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "identifier",
+            "unit": null
+          },
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          },
+          {
+            "name": "solar",
+            "label": "Solar generation",
+            "unit": "TWh",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "role": "quantity"
+          },
+          {
+            "name": "total",
+            "label": "Electricity generation",
+            "unit": "TWh",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "role": "quantity"
+          },
+          {
+            "name": "share",
+            "label": "Solar share",
+            "unit": "%",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "role": "quantity",
+            "numerator": { "sourceId": "power-2025", "attribute": "solar" },
+            "denominator": { "sourceId": "power-2025", "attribute": "total", "unit": "TWh" },
+            "multiplier": 100
+          }
+        ],
+        "attribution": {
+          "label": "Ember via Our World in Data · electricity generation",
+          "url": "https://github.com/owid/energy-data",
+          "qualification": "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+        },
+        "observationLabel": "2025"
+      }
+    ],
+    "media": []
+  }
+}

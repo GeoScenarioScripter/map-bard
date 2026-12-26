@@ -1,0 +1,298 @@
+{
+  "lockVersion": "0.3.0",
+  "projectId": "grain-corridor",
+  "revision": 4,
+  "inputs": {
+    "manifestSha256": "sha256:79d31acd9557f0bb491b75a682306f2552ad5c4cb01e690d9309a1160c9925e8",
+    "storySha256": "sha256:0541a0756153186388f338bc9c775f24ccfa1a99d0f61c05e897e33515e31069",
+    "resources": [
+      {
+        "id": "cargo",
+        "sha256": "sha256:0b1cd58f6aa93f934cd3c5e48c9d8f442982a3f38e6b7c907aaa4938614a89be"
+      },
+      {
+        "id": "grid",
+        "sha256": "sha256:8a91bf70e61fc6b0c244d5f18cc075b3c0ac177716250a242cd21aca0c8c347e"
+      },
+      {
+        "id": "land",
+        "sha256": "sha256:ebac0f9fa2b059763a6e9b93a939abae06e6a6fa76820e6f908570b2902ab982"
+      }
+    ]
+  },
+  "profiles": {
+    "land": {
+      "geometryType": "polygon",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Coasts and borders"
+          ]
+        }
+      ],
+      "extent": [
+        -64,
+        -62,
+        97,
+        77
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "grid": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Geographic graticule"
+          ]
+        }
+      ],
+      "extent": [
+        -64,
+        -62,
+        97,
+        77
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "cargo": {
+      "geometryType": "line",
+      "featureCount": 12,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Türkiye",
+            "Spain",
+            "Egypt",
+            "Italy",
+            "Netherlands"
+          ]
+        },
+        {
+          "name": "share",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            19,
+            13,
+            10,
+            7,
+            8
+          ]
+        }
+      ],
+      "extent": [
+        -7.7986,
+        26.1862,
+        35.9929,
+        53.0787
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 12,
+          "missing": 0
+        },
+        "share": {
+          "present": 12,
+          "missing": 0,
+          "min": 1,
+          "max": 19
+        }
+      }
+    }
+  },
+  "calculations": {
+    "TUR": {
+      "specSha256": "sha256:32a1e3bcbddca24201eaf3868a890ea905dac3b1dc08bfd7af1b09154d18d65b",
+      "op": "value",
+      "value": 19,
+      "unit": "%",
+      "formula": "Observed share",
+      "inputs": [
+        {
+          "sourceId": "cargo",
+          "featureId": "TUR",
+          "attribute": "share",
+          "label": "UN Joint Coordination Centre · September 12 factsheet",
+          "value": 19,
+          "unit": "%",
+          "date": "2022-09-12",
+          "sha256": "sha256:0b1cd58f6aa93f934cd3c5e48c9d8f442982a3f38e6b7c907aaa4938614a89be",
+          "url": "https://www.un.org/sites/un2.un.org/files/12_september_2022_-_black_sea_grain_initiative_factsheet_final.pdf",
+          "qualification": "Noon on 2022-09-12. Rounded percentages of all grain and foodstuff tonnage shipped under the initiative. Selected destinations. Natural Earth label points and Odesa represent countries and the three departure ports. No ship routes or final consumers are inferred."
+        }
+      ],
+      "qualifications": [
+        "Noon on 2022-09-12. Rounded percentages of all grain and foodstuff tonnage shipped under the initiative. Selected destinations. Natural Earth label points and Odesa represent countries and the three departure ports. No ship routes or final consumers are inferred."
+      ]
+    },
+    "ESP": {
+      "specSha256": "sha256:4663aa3dc38ae2e2617e4a93abc1130ff8a52821d1bd205c19010e71622e05e4",
+      "op": "value",
+      "value": 13,
+      "unit": "%",
+      "formula": "Observed share",
+      "inputs": [
+        {
+          "sourceId": "cargo",
+          "featureId": "ESP",
+          "attribute": "share",
+          "label": "UN Joint Coordination Centre · September 12 factsheet",
+          "value": 13,
+          "unit": "%",
+          "date": "2022-09-12",
+          "sha256": "sha256:0b1cd58f6aa93f934cd3c5e48c9d8f442982a3f38e6b7c907aaa4938614a89be",
+          "url": "https://www.un.org/sites/un2.un.org/files/12_september_2022_-_black_sea_grain_initiative_factsheet_final.pdf",
+          "qualification": "Noon on 2022-09-12. Rounded percentages of all grain and foodstuff tonnage shipped under the initiative. Selected destinations. Natural Earth label points and Odesa represent countries and the three departure ports. No ship routes or final consumers are inferred."
+        }
+      ],
+      "qualifications": [
+        "Noon on 2022-09-12. Rounded percentages of all grain and foodstuff tonnage shipped under the initiative. Selected destinations. Natural Earth label points and Odesa represent countries and the three departure ports. No ship routes or final consumers are inferred."
+      ]
+    },
+    "EGY": {
+      "specSha256": "sha256:5e3bc1e1524d2844edc5eb9de9b8a60e552629f2594cd868501a09212552a35f",
+      "op": "value",
+      "value": 10,
+      "unit": "%",
+      "formula": "Observed share",
+      "inputs": [
+        {
+          "sourceId": "cargo",
+          "featureId": "EGY",
+          "attribute": "share",
+          "label": "UN Joint Coordination Centre · September 12 factsheet",
+          "value": 10,
+          "unit": "%",
+          "date": "2022-09-12",
+          "sha256": "sha256:0b1cd58f6aa93f934cd3c5e48c9d8f442982a3f38e6b7c907aaa4938614a89be",
+          "url": "https://www.un.org/sites/un2.un.org/files/12_september_2022_-_black_sea_grain_initiative_factsheet_final.pdf",
+          "qualification": "Noon on 2022-09-12. Rounded percentages of all grain and foodstuff tonnage shipped under the initiative. Selected destinations. Natural Earth label points and Odesa represent countries and the three departure ports. No ship routes or final consumers are inferred."
+        }
+      ],
+      "qualifications": [
+        "Noon on 2022-09-12. Rounded percentages of all grain and foodstuff tonnage shipped under the initiative. Selected destinations. Natural Earth label points and Odesa represent countries and the three departure ports. No ship routes or final consumers are inferred."
+      ]
+    },
+    "ITA": {
+      "specSha256": "sha256:04724d413e4bdfeaf7fa0ad5aabb35a71f7cbb8c55f911e975c2f6509aa2b71d",
+      "op": "value",
+      "value": 7,
+      "unit": "%",
+      "formula": "Observed share",
+      "inputs": [
+        {
+          "sourceId": "cargo",
+          "featureId": "ITA",
+          "attribute": "share",
+          "label": "UN Joint Coordination Centre · September 12 factsheet",
+          "value": 7,
+          "unit": "%",
+          "date": "2022-09-12",
+          "sha256": "sha256:0b1cd58f6aa93f934cd3c5e48c9d8f442982a3f38e6b7c907aaa4938614a89be",
+          "url": "https://www.un.org/sites/un2.un.org/files/12_september_2022_-_black_sea_grain_initiative_factsheet_final.pdf",
+          "qualification": "Noon on 2022-09-12. Rounded percentages of all grain and foodstuff tonnage shipped under the initiative. Selected destinations. Natural Earth label points and Odesa represent countries and the three departure ports. No ship routes or final consumers are inferred."
+        }
+      ],
+      "qualifications": [
+        "Noon on 2022-09-12. Rounded percentages of all grain and foodstuff tonnage shipped under the initiative. Selected destinations. Natural Earth label points and Odesa represent countries and the three departure ports. No ship routes or final consumers are inferred."
+      ]
+    },
+    "NLD": {
+      "specSha256": "sha256:ede98f930db27e59ca659ea7e6897604d2f52a9e1c14dca307f34b199ef8936a",
+      "op": "value",
+      "value": 8,
+      "unit": "%",
+      "formula": "Observed share",
+      "inputs": [
+        {
+          "sourceId": "cargo",
+          "featureId": "NLD",
+          "attribute": "share",
+          "label": "UN Joint Coordination Centre · September 12 factsheet",
+          "value": 8,
+          "unit": "%",
+          "date": "2022-09-12",
+          "sha256": "sha256:0b1cd58f6aa93f934cd3c5e48c9d8f442982a3f38e6b7c907aaa4938614a89be",
+          "url": "https://www.un.org/sites/un2.un.org/files/12_september_2022_-_black_sea_grain_initiative_factsheet_final.pdf",
+          "qualification": "Noon on 2022-09-12. Rounded percentages of all grain and foodstuff tonnage shipped under the initiative. Selected destinations. Natural Earth label points and Odesa represent countries and the three departure ports. No ship routes or final consumers are inferred."
+        }
+      ],
+      "qualifications": [
+        "Noon on 2022-09-12. Rounded percentages of all grain and foodstuff tonnage shipped under the initiative. Selected destinations. Natural Earth label points and Odesa represent countries and the three departure ports. No ship routes or final consumers are inferred."
+      ]
+    },
+    "GRC": {
+      "specSha256": "sha256:b827e8244ccaa09eb9ed4cb532d645f153c2b297b7c43031418c158c9652d095",
+      "op": "value",
+      "value": 1,
+      "unit": "%",
+      "formula": "Observed share",
+      "inputs": [
+        {
+          "sourceId": "cargo",
+          "featureId": "GRC",
+          "attribute": "share",
+          "label": "UN Joint Coordination Centre · September 12 factsheet",
+          "value": 1,
+          "unit": "%",
+          "date": "2022-09-12",
+          "sha256": "sha256:0b1cd58f6aa93f934cd3c5e48c9d8f442982a3f38e6b7c907aaa4938614a89be",
+          "url": "https://www.un.org/sites/un2.un.org/files/12_september_2022_-_black_sea_grain_initiative_factsheet_final.pdf",
+          "qualification": "Noon on 2022-09-12. Rounded percentages of all grain and foodstuff tonnage shipped under the initiative. Selected destinations. Natural Earth label points and Odesa represent countries and the three departure ports. No ship routes or final consumers are inferred."
+        }
+      ],
+      "qualifications": [
+        "Noon on 2022-09-12. Rounded percentages of all grain and foodstuff tonnage shipped under the initiative. Selected destinations. Natural Earth label points and Odesa represent countries and the three departure ports. No ship routes or final consumers are inferred."
+      ]
+    },
+    "LBN": {
+      "specSha256": "sha256:39267f613f8ca5c11172bfdc1aa5bb2da79a5237b7f6084abd9b334923802cb1",
+      "op": "value",
+      "value": 1,
+      "unit": "%",
+      "formula": "Observed share",
+      "inputs": [
+        {
+          "sourceId": "cargo",
+          "featureId": "LBN",
+          "attribute": "share",
+          "label": "UN Joint Coordination Centre · September 12 factsheet",
+          "value": 1,
+          "unit": "%",
+          "date": "2022-09-12",
+          "sha256": "sha256:0b1cd58f6aa93f934cd3c5e48c9d8f442982a3f38e6b7c907aaa4938614a89be",
+          "url": "https://www.un.org/sites/un2.un.org/files/12_september_2022_-_black_sea_grain_initiative_factsheet_final.pdf",
+          "qualification": "Noon on 2022-09-12. Rounded percentages of all grain and foodstuff tonnage shipped under the initiative. Selected destinations. Natural Earth label points and Odesa represent countries and the three departure ports. No ship routes or final consumers are inferred."
+        }
+      ],
+      "qualifications": [
+        "Noon on 2022-09-12. Rounded percentages of all grain and foodstuff tonnage shipped under the initiative. Selected destinations. Natural Earth label points and Odesa represent countries and the three departure ports. No ship routes or final consumers are inferred."
+      ]
+    }
+  }
+}

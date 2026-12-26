@@ -1,0 +1,315 @@
+{
+  "formatVersion": "0.3.0",
+  "scenes": [
+    {
+      "id": "path",
+      "title": "A shadow across the ocean",
+      "narration": "On 2026-08-12 the Moon’s shadow swept past Iceland toward Spain. NASA put the width of totality at {{bind:span}} near Iceland. The gold line follows the center of the shadow.",
+      "discourse": { "narrativeRole": "establish", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#6767b8", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#292c57", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "shadow",
+          "sourceId": "shadow",
+          "technique": "fill",
+          "constant": { "color": "#9471f5", "opacity": 0.62 }
+        },
+        {
+          "id": "axis",
+          "sourceId": "axis",
+          "technique": "line",
+          "constant": { "color": "#ffe4a7", "opacity": 1 }
+        },
+        {
+          "id": "clock",
+          "sourceId": "clock",
+          "technique": "point",
+          "constant": { "color": "#fff4ce", "radius": 3 }
+        }
+      ],
+      "camera": { "center": [-19, 57], "zoom": 3.28, "pitch": 12, "bearing": -10 },
+      "transitionIn": "cut",
+      "annotations": [
+        {
+          "id": "pin-ut1746",
+          "text": "Off Iceland · {{bind:span|precision=0}}",
+          "at": [-25.205, 65.1717],
+          "target": { "kind": "features", "sourceId": "clock", "featureIds": ["ut1746"] }
+        },
+        {
+          "id": "pin-ut1830",
+          "text": "Spain · {{bind:late|precision=1}}",
+          "at": [-3.185, 41.8167],
+          "target": { "kind": "features", "sourceId": "clock", "featureIds": ["ut1830"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "layers": [
+          { "layerId": "axis", "property": "line-reveal", "durationMs": 1800, "mode": "play" }
+        ]
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "iceland",
+      "title": "West of Iceland",
+      "narration": "At the offshore mark the Sun stood {{bind:high}} above the horizon. NASA predicted {{bind:long|precision=1}} of totality. Dots mark equal intervals of time.",
+      "discourse": { "narrativeRole": "develop", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#6767b8", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#292c57", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "shadow",
+          "sourceId": "shadow",
+          "technique": "fill",
+          "constant": { "color": "#9471f5", "opacity": 0.62 }
+        },
+        {
+          "id": "axis",
+          "sourceId": "axis",
+          "technique": "line",
+          "constant": { "color": "#ffe4a7", "opacity": 1 }
+        },
+        {
+          "id": "clock",
+          "sourceId": "clock",
+          "technique": "point",
+          "constant": { "color": "#fff4ce", "radius": 3 },
+          "filter": { "attribute": "altitude", "op": ">=", "value": 24 }
+        }
+      ],
+      "camera": { "center": [-23.8, 65.1], "zoom": 5, "pitch": 20, "bearing": -16 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-ut1746",
+          "text": "Off Iceland · {{bind:long|precision=1}}",
+          "at": [-25.205, 65.1717],
+          "target": { "kind": "features", "sourceId": "clock", "featureIds": ["ut1746"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "camera": {
+          "easing": "ease-in-out",
+          "keyframes": [
+            { "at": 0, "center": [-24, 65], "zoom": 4.34, "pitch": 0, "bearing": 0 },
+            { "at": 1, "center": [-23.8, 65.1], "zoom": 5, "pitch": 20, "bearing": -16 }
+          ]
+        }
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "atlantic",
+      "title": "A wider stripe",
+      "narration": "Over the Atlantic, the band widened to {{bind:sea}}. Farther south the dots spread apart. The shadow covered more ground in the same time as it approached Spain.",
+      "discourse": { "narrativeRole": "develop", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#6767b8", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#292c57", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "shadow",
+          "sourceId": "shadow",
+          "technique": "fill",
+          "constant": { "color": "#9471f5", "opacity": 0.62 }
+        },
+        {
+          "id": "axis",
+          "sourceId": "axis",
+          "technique": "line",
+          "constant": { "color": "#ffe4a7", "opacity": 1 }
+        },
+        {
+          "id": "clock",
+          "sourceId": "clock",
+          "technique": "point",
+          "constant": { "color": "#fff4ce", "radius": 3 },
+          "filter": { "attribute": "width", "op": ">=", "value": 307 }
+        }
+      ],
+      "camera": { "center": [-12, 48.5], "zoom": 4.4, "pitch": 24, "bearing": 18 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-ut1816",
+          "text": "Atlantic · {{bind:sea|precision=0}}",
+          "at": [-15.3167, 50.3333],
+          "target": { "kind": "features", "sourceId": "clock", "featureIds": ["ut1816"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "camera": {
+          "easing": "ease-in-out",
+          "keyframes": [
+            { "at": 0, "center": [-14, 50], "zoom": 3.97, "pitch": 8, "bearing": -6 },
+            { "at": 1, "center": [-12, 48.5], "zoom": 4.4, "pitch": 24, "bearing": 18 }
+          ]
+        }
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "spain",
+      "title": "Low over Spain",
+      "narration": "At the Spanish marker, the Sun was just {{bind:sun}} above the horizon. NASA predicted {{bind:late|precision=1}} of totality. A ridge or cloud could have hidden the view.",
+      "discourse": { "narrativeRole": "resolve", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#6767b8", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#292c57", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "shadow",
+          "sourceId": "shadow",
+          "technique": "fill",
+          "constant": { "color": "#9471f5", "opacity": 0.62 }
+        },
+        {
+          "id": "axis",
+          "sourceId": "axis",
+          "technique": "line",
+          "constant": { "color": "#ffe4a7", "opacity": 1 }
+        },
+        {
+          "id": "clock",
+          "sourceId": "clock",
+          "technique": "point",
+          "constant": { "color": "#fff4ce", "radius": 3 },
+          "filter": { "attribute": "altitude", "op": "<=", "value": 14 }
+        }
+      ],
+      "camera": { "center": [-3.8, 42.2], "zoom": 5.45, "pitch": 0, "bearing": 0 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-ut1830",
+          "text": "Spain · {{bind:late|precision=1}}",
+          "at": [-3.185, 41.8167],
+          "target": { "kind": "features", "sourceId": "clock", "featureIds": ["ut1830"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "camera": {
+          "easing": "ease-in-out",
+          "keyframes": [
+            { "at": 0, "center": [-5, 42.8], "zoom": 4.84, "pitch": 15, "bearing": 0 },
+            { "at": 1, "center": [-3.8, 42.2], "zoom": 5.45, "pitch": 0, "bearing": 0 }
+          ]
+        }
+      },
+      "scenario": { "mechanism": "descriptive" }
+    }
+  ],
+  "calculations": [
+    {
+      "id": "long",
+      "op": "value",
+      "sourceId": "clock",
+      "featureId": "ut1746",
+      "attribute": "duration"
+    },
+    {
+      "id": "span",
+      "op": "value",
+      "sourceId": "clock",
+      "featureId": "ut1746",
+      "attribute": "width"
+    },
+    {
+      "id": "sea",
+      "op": "value",
+      "sourceId": "clock",
+      "featureId": "ut1816",
+      "attribute": "width"
+    },
+    {
+      "id": "late",
+      "op": "value",
+      "sourceId": "clock",
+      "featureId": "ut1830",
+      "attribute": "duration"
+    },
+    {
+      "id": "high",
+      "op": "value",
+      "sourceId": "clock",
+      "featureId": "ut1746",
+      "attribute": "altitude"
+    },
+    {
+      "id": "sun",
+      "op": "value",
+      "sourceId": "clock",
+      "featureId": "ut1830",
+      "attribute": "altitude"
+    }
+  ],
+  "sharedScales": []
+}

@@ -1,0 +1,501 @@
+{
+  "lockVersion": "0.3.0",
+  "projectId": "container-coast",
+  "revision": 4,
+  "inputs": {
+    "manifestSha256": "sha256:870c8c2212967359e495d243c6413c3240d5be01b67474cbc00bcecedc67a7b9",
+    "storySha256": "sha256:41c336eb3a18c14ab6ec7c59647a6ff68e3d6284b3568b9345dc2af7060b98ca",
+    "resources": [
+      {
+        "id": "grid",
+        "sha256": "sha256:e7f0c39b3b9eedaeb254f3d735608294212e6589e82b09681462e4cdb5154709"
+      },
+      {
+        "id": "land",
+        "sha256": "sha256:532bb05e3d1010e28d5e24d157e009805d67a8a878274af41c18bfa9b3e70035"
+      },
+      {
+        "id": "ports-2009",
+        "sha256": "sha256:68537268e73346c7067443586f70cb548687a8c2dcd21fed5bba5e7d5d1f4aa5"
+      },
+      {
+        "id": "ports-2023",
+        "sha256": "sha256:9a740d4789256e13f2ddcc8e2886a1c56deb60e71ea1528ef0f65eb94ad6d581"
+      },
+      {
+        "id": "rivers",
+        "sha256": "sha256:73c35428ba075c922c4c94d29c78797472f77634f545e848c63d8a614fb2ef0a"
+      },
+      {
+        "id": "shelf",
+        "sha256": "sha256:184c5a49a5cf7e2edfa332154bbbfb3adce8902407ff28e14e0f7039c27cd5cd"
+      }
+    ]
+  },
+  "profiles": {
+    "shelf": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Marine contours at 200 and 1,000 m"
+          ]
+        }
+      ],
+      "extent": [
+        77.0707,
+        -8.9999,
+        162.9967,
+        57.9947
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "land": {
+      "geometryType": "polygon",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Coastlines"
+          ]
+        }
+      ],
+      "extent": [
+        77,
+        -9,
+        163,
+        58
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "grid": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Geographic graticule"
+          ]
+        }
+      ],
+      "extent": [
+        77,
+        -9,
+        163,
+        58
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "rivers": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Rivers"
+          ]
+        }
+      ],
+      "extent": [
+        77.0005,
+        -8.2274,
+        162.478,
+        57.9997
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "ports-2009": {
+      "geometryType": "point",
+      "featureCount": 7,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Shanghai",
+            "Hong Kong",
+            "Shenzhen",
+            "Busan",
+            "Guangzhou"
+          ]
+        },
+        {
+          "name": "teu",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            25002000,
+            21040000,
+            18250000,
+            11980000,
+            11200000
+          ]
+        },
+        {
+          "name": "code",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "sha",
+            "hk",
+            "sz",
+            "bus",
+            "gz"
+          ]
+        }
+      ],
+      "extent": [
+        113.2618,
+        22.3069,
+        129.0081,
+        36.0919
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 7,
+          "missing": 0
+        },
+        "teu": {
+          "present": 7,
+          "missing": 0,
+          "min": 10276000,
+          "max": 25002000
+        },
+        "code": {
+          "present": 7,
+          "missing": 0
+        }
+      }
+    },
+    "ports-2023": {
+      "geometryType": "point",
+      "featureCount": 7,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Shanghai",
+            "Hong Kong",
+            "Shenzhen",
+            "Busan",
+            "Guangzhou"
+          ]
+        },
+        {
+          "name": "teu",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            49158000,
+            14401000,
+            29880000,
+            23151000,
+            25414000
+          ]
+        },
+        {
+          "name": "code",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "sha",
+            "hk",
+            "sz",
+            "bus",
+            "gz"
+          ]
+        }
+      ],
+      "extent": [
+        113.2618,
+        22.3069,
+        129.0081,
+        36.0919
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 7,
+          "missing": 0
+        },
+        "teu": {
+          "present": 7,
+          "missing": 0,
+          "min": 14401000,
+          "max": 49158000
+        },
+        "code": {
+          "present": 7,
+          "missing": 0
+        }
+      }
+    }
+  },
+  "calculations": {
+    "sha0": {
+      "specSha256": "sha256:94419818d5681d438621701fde1c4a5e467e688bc6867c34d38610bf70ca360d",
+      "op": "value",
+      "value": 25002000,
+      "unit": "TEU",
+      "formula": "Observed teu",
+      "inputs": [
+        {
+          "sourceId": "ports-2009",
+          "featureId": "sha",
+          "attribute": "teu",
+          "label": "Hong Kong Marine Department · world port rankings",
+          "value": 25002000,
+          "unit": "TEU",
+          "date": "2009",
+          "sha256": "sha256:68537268e73346c7067443586f70cb548687a8c2dcd21fed5bba5e7d5d1f4aa5",
+          "url": "https://www.mardep.gov.hk/filemanager/en/share/fact/pdf/portstat_2_y_b5.pdf",
+          "qualification": "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+        }
+      ],
+      "qualifications": [
+        "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+      ]
+    },
+    "hk0": {
+      "specSha256": "sha256:0b479cad07421c8ad5380d2aa80138e6ce5f541372d12a9820acd62b6c1ed009",
+      "op": "value",
+      "value": 21040000,
+      "unit": "TEU",
+      "formula": "Observed teu",
+      "inputs": [
+        {
+          "sourceId": "ports-2009",
+          "featureId": "hk",
+          "attribute": "teu",
+          "label": "Hong Kong Marine Department · world port rankings",
+          "value": 21040000,
+          "unit": "TEU",
+          "date": "2009",
+          "sha256": "sha256:68537268e73346c7067443586f70cb548687a8c2dcd21fed5bba5e7d5d1f4aa5",
+          "url": "https://www.mardep.gov.hk/filemanager/en/share/fact/pdf/portstat_2_y_b5.pdf",
+          "qualification": "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+        }
+      ],
+      "qualifications": [
+        "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+      ]
+    },
+    "sha1": {
+      "specSha256": "sha256:bd42b1234ecbc44e883abfa18ba0520301c62513ce3e3c20aeee19864aad0d08",
+      "op": "value",
+      "value": 49158000,
+      "unit": "TEU",
+      "formula": "Observed teu",
+      "inputs": [
+        {
+          "sourceId": "ports-2023",
+          "featureId": "sha",
+          "attribute": "teu",
+          "label": "Hong Kong Marine Department · world port rankings",
+          "value": 49158000,
+          "unit": "TEU",
+          "date": "2023",
+          "sha256": "sha256:9a740d4789256e13f2ddcc8e2886a1c56deb60e71ea1528ef0f65eb94ad6d581",
+          "url": "https://www.mardep.gov.hk/filemanager/en/share/fact/pdf/portstat_2_y_b5.pdf",
+          "qualification": "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+        }
+      ],
+      "qualifications": [
+        "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+      ]
+    },
+    "hk1": {
+      "specSha256": "sha256:983f83c65c1523c2412904d0545c4fe5a13e96e597da9fc5ec797d15c5b89b1f",
+      "op": "value",
+      "value": 14401000,
+      "unit": "TEU",
+      "formula": "Observed teu",
+      "inputs": [
+        {
+          "sourceId": "ports-2023",
+          "featureId": "hk",
+          "attribute": "teu",
+          "label": "Hong Kong Marine Department · world port rankings",
+          "value": 14401000,
+          "unit": "TEU",
+          "date": "2023",
+          "sha256": "sha256:9a740d4789256e13f2ddcc8e2886a1c56deb60e71ea1528ef0f65eb94ad6d581",
+          "url": "https://www.mardep.gov.hk/filemanager/en/share/fact/pdf/portstat_2_y_b5.pdf",
+          "qualification": "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+        }
+      ],
+      "qualifications": [
+        "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+      ]
+    },
+    "sz1": {
+      "specSha256": "sha256:1f73421db802eb5fa5b9693cb92f8d117540a8efd1ead72094fd035408c35e24",
+      "op": "value",
+      "value": 29880000,
+      "unit": "TEU",
+      "formula": "Observed teu",
+      "inputs": [
+        {
+          "sourceId": "ports-2023",
+          "featureId": "sz",
+          "attribute": "teu",
+          "label": "Hong Kong Marine Department · world port rankings",
+          "value": 29880000,
+          "unit": "TEU",
+          "date": "2023",
+          "sha256": "sha256:9a740d4789256e13f2ddcc8e2886a1c56deb60e71ea1528ef0f65eb94ad6d581",
+          "url": "https://www.mardep.gov.hk/filemanager/en/share/fact/pdf/portstat_2_y_b5.pdf",
+          "qualification": "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+        }
+      ],
+      "qualifications": [
+        "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+      ]
+    },
+    "nb1": {
+      "specSha256": "sha256:5535a8324f23b338a44d59ba07243fb2517f18df18fe31ebc2ebff1d7d921c11",
+      "op": "value",
+      "value": 35301000,
+      "unit": "TEU",
+      "formula": "Observed teu",
+      "inputs": [
+        {
+          "sourceId": "ports-2023",
+          "featureId": "nb",
+          "attribute": "teu",
+          "label": "Hong Kong Marine Department · world port rankings",
+          "value": 35301000,
+          "unit": "TEU",
+          "date": "2023",
+          "sha256": "sha256:9a740d4789256e13f2ddcc8e2886a1c56deb60e71ea1528ef0f65eb94ad6d581",
+          "url": "https://www.mardep.gov.hk/filemanager/en/share/fact/pdf/portstat_2_y_b5.pdf",
+          "qualification": "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+        }
+      ],
+      "qualifications": [
+        "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+      ]
+    },
+    "surge": {
+      "specSha256": "sha256:527c487a3a9e9bc0c57a714eb54a3b9e7fd4fd5146285ddcbbf48e4ebaf06c1f",
+      "op": "percent-change",
+      "value": 236.10397029420164,
+      "unit": "%",
+      "formula": "(after − before) / |before| × 100",
+      "inputs": [
+        {
+          "sourceId": "ports-2009",
+          "featureId": "nb",
+          "attribute": "teu",
+          "label": "Hong Kong Marine Department · world port rankings",
+          "value": 10503000,
+          "unit": "TEU",
+          "date": "2009",
+          "sha256": "sha256:68537268e73346c7067443586f70cb548687a8c2dcd21fed5bba5e7d5d1f4aa5",
+          "url": "https://www.mardep.gov.hk/filemanager/en/share/fact/pdf/portstat_2_y_b5.pdf",
+          "qualification": "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+        },
+        {
+          "sourceId": "ports-2023",
+          "featureId": "nb",
+          "attribute": "teu",
+          "label": "Hong Kong Marine Department · world port rankings",
+          "value": 35301000,
+          "unit": "TEU",
+          "date": "2023",
+          "sha256": "sha256:9a740d4789256e13f2ddcc8e2886a1c56deb60e71ea1528ef0f65eb94ad6d581",
+          "url": "https://www.mardep.gov.hk/filemanager/en/share/fact/pdf/portstat_2_y_b5.pdf",
+          "qualification": "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+        }
+      ],
+      "qualifications": [
+        "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+      ],
+      "before": 10503000,
+      "after": 35301000,
+      "change": 24798000,
+      "percent": 236.10397029420164
+    },
+    "fall": {
+      "specSha256": "sha256:edfb76532b019bbe68e3e8ae3364e34a8265b2bdcbbca0a5de038f7c848cf928",
+      "op": "change",
+      "value": -6639000,
+      "unit": "TEU",
+      "formula": "after − before",
+      "inputs": [
+        {
+          "sourceId": "ports-2009",
+          "featureId": "hk",
+          "attribute": "teu",
+          "label": "Hong Kong Marine Department · world port rankings",
+          "value": 21040000,
+          "unit": "TEU",
+          "date": "2009",
+          "sha256": "sha256:68537268e73346c7067443586f70cb548687a8c2dcd21fed5bba5e7d5d1f4aa5",
+          "url": "https://www.mardep.gov.hk/filemanager/en/share/fact/pdf/portstat_2_y_b5.pdf",
+          "qualification": "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+        },
+        {
+          "sourceId": "ports-2023",
+          "featureId": "hk",
+          "attribute": "teu",
+          "label": "Hong Kong Marine Department · world port rankings",
+          "value": 14401000,
+          "unit": "TEU",
+          "date": "2023",
+          "sha256": "sha256:9a740d4789256e13f2ddcc8e2886a1c56deb60e71ea1528ef0f65eb94ad6d581",
+          "url": "https://www.mardep.gov.hk/filemanager/en/share/fact/pdf/portstat_2_y_b5.pdf",
+          "qualification": "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+        }
+      ],
+      "qualifications": [
+        "Table dated 16 May 2024. Figures in thousands of twenty-foot equivalent units converted to TEU. East Asian ports in both top tens. Natural Earth city positions represent port complexes. Ningbo stands for Ningbo-Zhoushan."
+      ],
+      "before": 21040000,
+      "after": 14401000,
+      "change": -6639000,
+      "percent": -31.5541825095057
+    }
+  }
+}

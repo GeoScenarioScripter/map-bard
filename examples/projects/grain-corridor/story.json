@@ -1,0 +1,246 @@
+{
+  "formatVersion": "0.3.0",
+  "scenes": [
+    {
+      "id": "opening",
+      "title": "A corridor opens",
+      "narration": "In 2022, Ukrainian ports resumed food exports under a UN-backed agreement. By 2022-09-12, shippers had listed Türkiye for {{bind:TUR}} of the tonnage. Wider arcs mean larger shares.",
+      "discourse": { "narrativeRole": "establish", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#e6ead8", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#30617d", "opacity": 0.07 }
+        },
+        {
+          "id": "routes",
+          "sourceId": "cargo",
+          "technique": "arc",
+          "encode": { "attribute": "share", "visualVariable": "width" }
+        }
+      ],
+      "camera": { "center": [17, 42], "zoom": 3.31, "pitch": 31, "bearing": -8 },
+      "transitionIn": "cut",
+      "annotations": [
+        {
+          "id": "pin-TUR",
+          "text": "Türkiye · {{bind:TUR}}",
+          "at": [34.5083, 39.3454],
+          "target": { "kind": "features", "sourceId": "cargo", "featureIds": ["TUR"] }
+        },
+        {
+          "id": "pin-ESP",
+          "text": "Spain · {{bind:ESP}}",
+          "at": [-3.4647, 40.091],
+          "target": { "kind": "features", "sourceId": "cargo", "featureIds": ["ESP"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "layers": [
+          { "layerId": "routes", "property": "line-reveal", "durationMs": 1800, "mode": "play" }
+        ]
+      },
+      "scenario": { "mechanism": "descriptive", "relationship": { "kind": "flow" } }
+    },
+    {
+      "id": "south",
+      "title": "Across the Mediterranean",
+      "narration": "Shippers listed Spain for {{bind:ESP}} of the tonnage and Egypt for {{bind:EGY}}. Odesa represents all the departure ports here. The arcs link destinations to that marker. Ships sailed through the Turkish Straits.",
+      "discourse": { "narrativeRole": "develop", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#e6ead8", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#30617d", "opacity": 0.07 }
+        },
+        {
+          "id": "routes",
+          "sourceId": "cargo",
+          "technique": "arc",
+          "encode": { "attribute": "share", "visualVariable": "width" },
+          "filter": { "attribute": "share", "op": ">=", "value": 10 }
+        }
+      ],
+      "camera": { "center": [16, 38], "zoom": 3.66, "pitch": 32, "bearing": 15 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-ESP",
+          "text": "Spain · {{bind:ESP}}",
+          "at": [-3.4647, 40.091],
+          "target": { "kind": "features", "sourceId": "cargo", "featureIds": ["ESP"] }
+        },
+        {
+          "id": "pin-EGY",
+          "text": "Egypt · {{bind:EGY}}",
+          "at": [29.4458, 26.1862],
+          "target": { "kind": "features", "sourceId": "cargo", "featureIds": ["EGY"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "camera": {
+          "easing": "ease-in-out",
+          "keyframes": [
+            { "at": 0, "center": [17, 39], "zoom": 3.29, "pitch": 15, "bearing": -7 },
+            { "at": 1, "center": [16, 38], "zoom": 3.66, "pitch": 32, "bearing": 15 }
+          ]
+        }
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "west",
+      "title": "Smaller shares",
+      "narration": "Narrow the view to smaller shares. The Netherlands accounted for {{bind:NLD}} and Italy {{bind:ITA}}. Both figures use the full shipment total, including countries beyond this map.",
+      "discourse": { "narrativeRole": "develop", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#e6ead8", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#30617d", "opacity": 0.07 }
+        },
+        {
+          "id": "routes",
+          "sourceId": "cargo",
+          "technique": "arc",
+          "encode": { "attribute": "share", "visualVariable": "width" },
+          "filter": { "attribute": "share", "op": "<", "value": 10 }
+        }
+      ],
+      "camera": { "center": [15, 46], "zoom": 3.6, "pitch": 24, "bearing": 0 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-NLD",
+          "text": "Netherlands · {{bind:NLD}}",
+          "at": [5.6114, 52.4222],
+          "target": { "kind": "features", "sourceId": "cargo", "featureIds": ["NLD"] }
+        },
+        {
+          "id": "pin-ITA",
+          "text": "Italy · {{bind:ITA}}",
+          "at": [11.0769, 44.7325],
+          "target": { "kind": "features", "sourceId": "cargo", "featureIds": ["ITA"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "layers": [
+          { "layerId": "routes", "property": "line-reveal", "durationMs": 1800, "mode": "play" }
+        ]
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "limits",
+      "title": "Where the records stop",
+      "narration": "Lebanon appears at {{bind:LBN}} and Greece at {{bind:GRC}} after rounding. A cargo could be processed or sold onward. The first destination tells us little about who eventually ate the food.",
+      "discourse": { "narrativeRole": "resolve", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#e6ead8", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#30617d", "opacity": 0.07 }
+        },
+        {
+          "id": "routes",
+          "sourceId": "cargo",
+          "technique": "arc",
+          "encode": { "attribute": "share", "visualVariable": "width" },
+          "filter": { "attribute": "share", "op": "==", "value": 1 }
+        }
+      ],
+      "camera": { "center": [29, 40], "zoom": 4.22, "pitch": 20, "bearing": 5 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-LBN",
+          "text": "Lebanon · {{bind:LBN}}",
+          "at": [35.9929, 34.1334],
+          "target": { "kind": "features", "sourceId": "cargo", "featureIds": ["LBN"] }
+        },
+        {
+          "id": "pin-GRC",
+          "text": "Greece · {{bind:GRC}}",
+          "at": [21.7257, 39.4928],
+          "target": { "kind": "features", "sourceId": "cargo", "featureIds": ["GRC"] }
+        }
+      ],
+      "motion": { "scrollLength": 1 },
+      "scenario": { "mechanism": "descriptive" }
+    }
+  ],
+  "calculations": [
+    { "id": "TUR", "op": "value", "sourceId": "cargo", "featureId": "TUR", "attribute": "share" },
+    { "id": "ESP", "op": "value", "sourceId": "cargo", "featureId": "ESP", "attribute": "share" },
+    { "id": "EGY", "op": "value", "sourceId": "cargo", "featureId": "EGY", "attribute": "share" },
+    { "id": "ITA", "op": "value", "sourceId": "cargo", "featureId": "ITA", "attribute": "share" },
+    { "id": "NLD", "op": "value", "sourceId": "cargo", "featureId": "NLD", "attribute": "share" },
+    { "id": "GRC", "op": "value", "sourceId": "cargo", "featureId": "GRC", "attribute": "share" },
+    { "id": "LBN", "op": "value", "sourceId": "cargo", "featureId": "LBN", "attribute": "share" }
+  ],
+  "sharedScales": [
+    {
+      "id": "width-scale",
+      "title": "Share of all cargo",
+      "visualVariable": "width",
+      "members": [
+        {
+          "sceneId": "opening",
+          "layerId": "routes",
+          "sourceId": "cargo",
+          "observationLabel": "2022-09-12"
+        },
+        {
+          "sceneId": "south",
+          "layerId": "routes",
+          "sourceId": "cargo",
+          "observationLabel": "2022-09-12"
+        },
+        {
+          "sceneId": "west",
+          "layerId": "routes",
+          "sourceId": "cargo",
+          "observationLabel": "2022-09-12"
+        },
+        {
+          "sceneId": "limits",
+          "layerId": "routes",
+          "sourceId": "cargo",
+          "observationLabel": "2022-09-12"
+        }
+      ],
+      "maxWidth": 14
+    }
+  ]
+}

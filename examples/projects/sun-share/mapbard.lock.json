@@ -1,0 +1,543 @@
+{
+  "lockVersion": "0.3.0",
+  "projectId": "sun-share",
+  "revision": 4,
+  "inputs": {
+    "manifestSha256": "sha256:2996fa603cca1e0b42e6a0d374dba1ca5394f27cb3cac1efe00ec03bbfb22afc",
+    "storySha256": "sha256:6d71ea330beebd8398614caac20e270731229799a3788835fe51c2735f67422d",
+    "resources": [
+      {
+        "id": "grid",
+        "sha256": "sha256:25694605b9affa94a27bf1002d128996c59a40524b8712a33216a0aac58d1860"
+      },
+      {
+        "id": "land",
+        "sha256": "sha256:c9b040eda6e69c7c44151767539962f0e42635792a47f16599356721eb0cba3b"
+      },
+      {
+        "id": "power-2020",
+        "sha256": "sha256:f282445f9453acd45a5e2e76baeed64b40dc22f81663f329637d82536965b85b"
+      },
+      {
+        "id": "power-2025",
+        "sha256": "sha256:5b566d186560724fd98964fe32f6e2390811cb35d9295d07f1e02b2f2d0e28da"
+      }
+    ]
+  },
+  "profiles": {
+    "land": {
+      "geometryType": "polygon",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Coasts and borders"
+          ]
+        }
+      ],
+      "extent": [
+        -54,
+        -3,
+        80,
+        78
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "grid": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Geographic graticule"
+          ]
+        }
+      ],
+      "extent": [
+        -54,
+        -3,
+        80,
+        78
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "power-2020": {
+      "geometryType": "polygon",
+      "featureCount": 27,
+      "attributes": [
+        {
+          "name": "code",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "ESP",
+            "PRT",
+            "FRA",
+            "DEU",
+            "NLD"
+          ]
+        },
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Spain",
+            "Portugal",
+            "France",
+            "Germany",
+            "Netherlands"
+          ]
+        },
+        {
+          "name": "solar",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            20.67,
+            1.72,
+            13.09,
+            49.5,
+            8.57
+          ]
+        },
+        {
+          "name": "total",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            259.47,
+            51.39,
+            527.25,
+            566.75,
+            121.96
+          ]
+        },
+        {
+          "name": "share",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            7.966238871545843,
+            3.346954660439774,
+            2.482693219535325,
+            8.734009704455227,
+            7.026894063627418
+          ]
+        }
+      ],
+      "extent": [
+        -31.283,
+        27.6464,
+        34.0502,
+        70.0617
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "code": {
+          "present": 27,
+          "missing": 0
+        },
+        "name": {
+          "present": 27,
+          "missing": 0
+        },
+        "solar": {
+          "present": 27,
+          "missing": 0,
+          "min": 0,
+          "max": 49.5
+        },
+        "total": {
+          "present": 27,
+          "missing": 0,
+          "min": 1.22,
+          "max": 566.75
+        },
+        "share": {
+          "present": 27,
+          "missing": 0,
+          "min": 0,
+          "max": 13.114754098360656
+        }
+      }
+    },
+    "power-2025": {
+      "geometryType": "polygon",
+      "featureCount": 27,
+      "attributes": [
+        {
+          "name": "code",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "ESP",
+            "PRT",
+            "FRA",
+            "DEU",
+            "NLD"
+          ]
+        },
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Spain",
+            "Portugal",
+            "France",
+            "Germany",
+            "Netherlands"
+          ]
+        },
+        {
+          "name": "solar",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            62.9,
+            8.86,
+            31.82,
+            89.62,
+            28.5
+          ]
+        },
+        {
+          "name": "total",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            287.89,
+            51.13,
+            569.98,
+            500.47,
+            134.96
+          ]
+        },
+        {
+          "name": "share",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            21.848622737851265,
+            17.32837864267553,
+            5.582652022877996,
+            17.907167262772994,
+            21.117368109069353
+          ]
+        }
+      ],
+      "extent": [
+        -31.283,
+        27.6464,
+        34.0502,
+        70.0617
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "code": {
+          "present": 27,
+          "missing": 0
+        },
+        "name": {
+          "present": 27,
+          "missing": 0
+        },
+        "solar": {
+          "present": 27,
+          "missing": 0,
+          "min": 0.34,
+          "max": 89.62
+        },
+        "total": {
+          "present": 27,
+          "missing": 0,
+          "min": 1.54,
+          "max": 569.98
+        },
+        "share": {
+          "present": 27,
+          "missing": 0,
+          "min": 1.1907654921020656,
+          "max": 30.519480519480517
+        }
+      }
+    }
+  },
+  "calculations": {
+    "ESP": {
+      "specSha256": "sha256:87bfea2f3f4561ef65a2a6447795116767e328b3472cf49c13854060b5e5fc43",
+      "op": "value",
+      "value": 21.848622737851265,
+      "unit": "%",
+      "formula": "Observed share",
+      "inputs": [
+        {
+          "sourceId": "power-2025",
+          "featureId": "ESP",
+          "attribute": "share",
+          "label": "Ember via Our World in Data · electricity generation",
+          "value": 21.848622737851265,
+          "unit": "%",
+          "date": "2025",
+          "sha256": "sha256:5b566d186560724fd98964fe32f6e2390811cb35d9295d07f1e02b2f2d0e28da",
+          "url": "https://github.com/owid/energy-data",
+          "qualification": "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+        }
+      ],
+      "qualifications": [
+        "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+      ]
+    },
+    "HUN": {
+      "specSha256": "sha256:ccb5ee88ffcd3b5e072616b876872f02ccbf15f269276815b1df45f2d0d9a110",
+      "op": "value",
+      "value": 27.286282306163024,
+      "unit": "%",
+      "formula": "Observed share",
+      "inputs": [
+        {
+          "sourceId": "power-2025",
+          "featureId": "HUN",
+          "attribute": "share",
+          "label": "Ember via Our World in Data · electricity generation",
+          "value": 27.286282306163024,
+          "unit": "%",
+          "date": "2025",
+          "sha256": "sha256:5b566d186560724fd98964fe32f6e2390811cb35d9295d07f1e02b2f2d0e28da",
+          "url": "https://github.com/owid/energy-data",
+          "qualification": "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+        }
+      ],
+      "qualifications": [
+        "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+      ]
+    },
+    "GRC": {
+      "specSha256": "sha256:72f933761e6eb3ad8beeebd1b934cab42d75219a94368bac8d308fc2a230db08",
+      "op": "value",
+      "value": 22.172644585550024,
+      "unit": "%",
+      "formula": "Observed share",
+      "inputs": [
+        {
+          "sourceId": "power-2025",
+          "featureId": "GRC",
+          "attribute": "share",
+          "label": "Ember via Our World in Data · electricity generation",
+          "value": 22.172644585550024,
+          "unit": "%",
+          "date": "2025",
+          "sha256": "sha256:5b566d186560724fd98964fe32f6e2390811cb35d9295d07f1e02b2f2d0e28da",
+          "url": "https://github.com/owid/energy-data",
+          "qualification": "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+        }
+      ],
+      "qualifications": [
+        "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+      ]
+    },
+    "NLD": {
+      "specSha256": "sha256:915d0adca34d147805ec305b1176f5c909dd2040fde03f6bd7dd46661a0fcf63",
+      "op": "value",
+      "value": 21.117368109069353,
+      "unit": "%",
+      "formula": "Observed share",
+      "inputs": [
+        {
+          "sourceId": "power-2025",
+          "featureId": "NLD",
+          "attribute": "share",
+          "label": "Ember via Our World in Data · electricity generation",
+          "value": 21.117368109069353,
+          "unit": "%",
+          "date": "2025",
+          "sha256": "sha256:5b566d186560724fd98964fe32f6e2390811cb35d9295d07f1e02b2f2d0e28da",
+          "url": "https://github.com/owid/energy-data",
+          "qualification": "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+        }
+      ],
+      "qualifications": [
+        "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+      ]
+    },
+    "DEU": {
+      "specSha256": "sha256:aa4d284b87dde3f105a8077d3bb5025bb19f9ac6b3c9700de2e6a78e231b3857",
+      "op": "value",
+      "value": 17.907167262772994,
+      "unit": "%",
+      "formula": "Observed share",
+      "inputs": [
+        {
+          "sourceId": "power-2025",
+          "featureId": "DEU",
+          "attribute": "share",
+          "label": "Ember via Our World in Data · electricity generation",
+          "value": 17.907167262772994,
+          "unit": "%",
+          "date": "2025",
+          "sha256": "sha256:5b566d186560724fd98964fe32f6e2390811cb35d9295d07f1e02b2f2d0e28da",
+          "url": "https://github.com/owid/energy-data",
+          "qualification": "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+        }
+      ],
+      "qualifications": [
+        "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+      ]
+    },
+    "hu-start": {
+      "specSha256": "sha256:20351b9ec6b65601d25cd758d368daddde03c534dbec827cf7f8247a481d5c70",
+      "op": "value",
+      "value": 7.0446735395189,
+      "unit": "%",
+      "formula": "Observed share",
+      "inputs": [
+        {
+          "sourceId": "power-2020",
+          "featureId": "HUN",
+          "attribute": "share",
+          "label": "Ember via Our World in Data · electricity generation",
+          "value": 7.0446735395189,
+          "unit": "%",
+          "date": "2020",
+          "sha256": "sha256:f282445f9453acd45a5e2e76baeed64b40dc22f81663f329637d82536965b85b",
+          "url": "https://github.com/owid/energy-data",
+          "qualification": "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+        }
+      ],
+      "qualifications": [
+        "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+      ]
+    },
+    "es-start": {
+      "specSha256": "sha256:6c6a93140bc1ed79cbfc6f675617b25f352fcc4b8d8bb171d6f4a39d26107d06",
+      "op": "value",
+      "value": 7.966238871545843,
+      "unit": "%",
+      "formula": "Observed share",
+      "inputs": [
+        {
+          "sourceId": "power-2020",
+          "featureId": "ESP",
+          "attribute": "share",
+          "label": "Ember via Our World in Data · electricity generation",
+          "value": 7.966238871545843,
+          "unit": "%",
+          "date": "2020",
+          "sha256": "sha256:f282445f9453acd45a5e2e76baeed64b40dc22f81663f329637d82536965b85b",
+          "url": "https://github.com/owid/energy-data",
+          "qualification": "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+        }
+      ],
+      "qualifications": [
+        "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+      ]
+    },
+    "volume-HUN": {
+      "specSha256": "sha256:1d0f5d8e5d98eb69e52eff36177db2eb19fa58e89fa7b6a87fe8634abb603d94",
+      "op": "value",
+      "value": 10.98,
+      "unit": "TWh",
+      "formula": "Observed solar",
+      "inputs": [
+        {
+          "sourceId": "power-2025",
+          "featureId": "HUN",
+          "attribute": "solar",
+          "label": "Ember via Our World in Data · electricity generation",
+          "value": 10.98,
+          "unit": "TWh",
+          "date": "2025",
+          "sha256": "sha256:5b566d186560724fd98964fe32f6e2390811cb35d9295d07f1e02b2f2d0e28da",
+          "url": "https://github.com/owid/energy-data",
+          "qualification": "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+        }
+      ],
+      "qualifications": [
+        "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+      ]
+    },
+    "volume-DEU": {
+      "specSha256": "sha256:b73a01cefdc8f45aca94848ae73181a624401d2413c7fba324d24a98619db7e2",
+      "op": "value",
+      "value": 89.62,
+      "unit": "TWh",
+      "formula": "Observed solar",
+      "inputs": [
+        {
+          "sourceId": "power-2025",
+          "featureId": "DEU",
+          "attribute": "solar",
+          "label": "Ember via Our World in Data · electricity generation",
+          "value": 89.62,
+          "unit": "TWh",
+          "date": "2025",
+          "sha256": "sha256:5b566d186560724fd98964fe32f6e2390811cb35d9295d07f1e02b2f2d0e28da",
+          "url": "https://github.com/owid/energy-data",
+          "qualification": "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+        }
+      ],
+      "qualifications": [
+        "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+      ]
+    },
+    "hu-change": {
+      "specSha256": "sha256:b366b0c83927fdeaaa5d046c12ec0d218c88d2e63646edb9fba04f8e644d1212",
+      "op": "change",
+      "value": 20.241608766644124,
+      "unit": "%",
+      "formula": "after − before",
+      "inputs": [
+        {
+          "sourceId": "power-2020",
+          "featureId": "HUN",
+          "attribute": "share",
+          "label": "Ember via Our World in Data · electricity generation",
+          "value": 7.0446735395189,
+          "unit": "%",
+          "date": "2020",
+          "sha256": "sha256:f282445f9453acd45a5e2e76baeed64b40dc22f81663f329637d82536965b85b",
+          "url": "https://github.com/owid/energy-data",
+          "qualification": "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+        },
+        {
+          "sourceId": "power-2025",
+          "featureId": "HUN",
+          "attribute": "share",
+          "label": "Ember via Our World in Data · electricity generation",
+          "value": 27.286282306163024,
+          "unit": "%",
+          "date": "2025",
+          "sha256": "sha256:5b566d186560724fd98964fe32f6e2390811cb35d9295d07f1e02b2f2d0e28da",
+          "url": "https://github.com/owid/energy-data",
+          "qualification": "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+        }
+      ],
+      "qualifications": [
+        "EU members, annual solar generation divided by domestic generation in TWh. Imports are excluded. National figures on generalized Natural Earth geography, cropped to Europe. OWID energy data, 2026 edition."
+      ],
+      "before": 7.0446735395189,
+      "after": 27.286282306163024,
+      "change": 20.241608766644124,
+      "percent": 287.33210493138733
+    }
+  }
+}

@@ -1,0 +1,458 @@
+{
+  "lockVersion": "0.3.0",
+  "projectId": "red-sea",
+  "revision": 4,
+  "inputs": {
+    "manifestSha256": "sha256:75204c77d241b6e57f5b1a3e9c764253e1fb55f60dd84030f868496665d86978",
+    "storySha256": "sha256:ed7fdcd1e869940a1260a7cad734ef17586c2c1d2da4382a2adfcca03dcc4eb0",
+    "resources": [
+      {
+        "id": "grid",
+        "sha256": "sha256:5f69ebe800450e4e05d7ca9ae3b200cf848cfb9f4c3b88d7c7d05360161888d6"
+      },
+      {
+        "id": "land",
+        "sha256": "sha256:e006a247ed442fec95de29d5c552a854dd7bf3517850a5067f33804f730b99c6"
+      },
+      {
+        "id": "oil-2023",
+        "sha256": "sha256:b6e676fb85382b7ececa3ebe6b75ecd6968b7524be172124d17494fa6a4a9f20"
+      },
+      {
+        "id": "oil-2024",
+        "sha256": "sha256:c64c589ad16d4c5ca005ec521b04d091741d4edf98e941a6242e8a97c3ceb74e"
+      },
+      {
+        "id": "shelf",
+        "sha256": "sha256:83069fcceae4813734f00ebf39dbed4b09b4668d9f78e97f4ba148469ebd9752"
+      }
+    ]
+  },
+  "profiles": {
+    "shelf": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Marine contours at 200 and 1,000 m"
+          ]
+        }
+      ],
+      "extent": [
+        -62.9977,
+        -77.9828,
+        132.9985,
+        70.9994
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "land": {
+      "geometryType": "polygon",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Coasts and borders"
+          ]
+        }
+      ],
+      "extent": [
+        -63,
+        -78,
+        133,
+        71
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "grid": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Geographic graticule"
+          ]
+        }
+      ],
+      "extent": [
+        -63,
+        -78,
+        133,
+        71
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "oil-2023": {
+      "geometryType": "point",
+      "featureCount": 3,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Suez and SUMED",
+            "Bab el-Mandeb",
+            "Cape of Good Hope"
+          ]
+        },
+        {
+          "name": "flow",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            8.8,
+            9.3,
+            6.2
+          ]
+        },
+        {
+          "name": "code",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "suez",
+            "gate",
+            "cape"
+          ]
+        }
+      ],
+      "extent": [
+        18.47,
+        -34.36,
+        43.34,
+        30.35
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 3,
+          "missing": 0
+        },
+        "flow": {
+          "present": 3,
+          "missing": 0,
+          "min": 6.2,
+          "max": 9.3
+        },
+        "code": {
+          "present": 3,
+          "missing": 0
+        }
+      }
+    },
+    "oil-2024": {
+      "geometryType": "point",
+      "featureCount": 3,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Suez and SUMED",
+            "Bab el-Mandeb",
+            "Cape of Good Hope"
+          ]
+        },
+        {
+          "name": "flow",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            4.8,
+            4.1,
+            9.3
+          ]
+        },
+        {
+          "name": "code",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "suez",
+            "gate",
+            "cape"
+          ]
+        }
+      ],
+      "extent": [
+        18.47,
+        -34.36,
+        43.34,
+        30.35
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 3,
+          "missing": 0
+        },
+        "flow": {
+          "present": 3,
+          "missing": 0,
+          "min": 4.1,
+          "max": 9.3
+        },
+        "code": {
+          "present": 3,
+          "missing": 0
+        }
+      }
+    }
+  },
+  "calculations": {
+    "suez0": {
+      "specSha256": "sha256:99e39f135298c2560430897248d141b988dd0d532639c342fb88de96e8b65164",
+      "op": "value",
+      "value": 8.8,
+      "unit": "million b/d",
+      "formula": "Observed flow",
+      "inputs": [
+        {
+          "sourceId": "oil-2023",
+          "featureId": "suez",
+          "attribute": "flow",
+          "label": "US EIA · world oil transit chokepoints, Table 1",
+          "value": 8.8,
+          "unit": "million b/d",
+          "date": "2023",
+          "sha256": "sha256:b6e676fb85382b7ececa3ebe6b75ecd6968b7524be172124d17494fa6a4a9f20",
+          "url": "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/",
+          "qualification": "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+        }
+      ],
+      "qualifications": [
+        "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+      ]
+    },
+    "gate0": {
+      "specSha256": "sha256:78085955273de155db41f42c32aab671d67084912b8bf3a5ebc6d79080417115",
+      "op": "value",
+      "value": 9.3,
+      "unit": "million b/d",
+      "formula": "Observed flow",
+      "inputs": [
+        {
+          "sourceId": "oil-2023",
+          "featureId": "gate",
+          "attribute": "flow",
+          "label": "US EIA · world oil transit chokepoints, Table 1",
+          "value": 9.3,
+          "unit": "million b/d",
+          "date": "2023",
+          "sha256": "sha256:b6e676fb85382b7ececa3ebe6b75ecd6968b7524be172124d17494fa6a4a9f20",
+          "url": "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/",
+          "qualification": "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+        }
+      ],
+      "qualifications": [
+        "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+      ]
+    },
+    "cape0": {
+      "specSha256": "sha256:4fbfc10cb40520f5058df6b28404a73aaab7f7ba4c605161e1ce946da3f4b09f",
+      "op": "value",
+      "value": 6.2,
+      "unit": "million b/d",
+      "formula": "Observed flow",
+      "inputs": [
+        {
+          "sourceId": "oil-2023",
+          "featureId": "cape",
+          "attribute": "flow",
+          "label": "US EIA · world oil transit chokepoints, Table 1",
+          "value": 6.2,
+          "unit": "million b/d",
+          "date": "2023",
+          "sha256": "sha256:b6e676fb85382b7ececa3ebe6b75ecd6968b7524be172124d17494fa6a4a9f20",
+          "url": "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/",
+          "qualification": "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+        }
+      ],
+      "qualifications": [
+        "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+      ]
+    },
+    "suez1": {
+      "specSha256": "sha256:287644cf1368a636772dadccafcaf6e15b426b824d3c024dfcc98ddf49c267c9",
+      "op": "value",
+      "value": 4.8,
+      "unit": "million b/d",
+      "formula": "Observed flow",
+      "inputs": [
+        {
+          "sourceId": "oil-2024",
+          "featureId": "suez",
+          "attribute": "flow",
+          "label": "US EIA · world oil transit chokepoints, Table 1",
+          "value": 4.8,
+          "unit": "million b/d",
+          "date": "2024",
+          "sha256": "sha256:c64c589ad16d4c5ca005ec521b04d091741d4edf98e941a6242e8a97c3ceb74e",
+          "url": "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/",
+          "qualification": "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+        }
+      ],
+      "qualifications": [
+        "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+      ]
+    },
+    "gate1": {
+      "specSha256": "sha256:f0b09552e861a395bba5777f788775d9d647603bdf9267c4292e5573789131cc",
+      "op": "value",
+      "value": 4.1,
+      "unit": "million b/d",
+      "formula": "Observed flow",
+      "inputs": [
+        {
+          "sourceId": "oil-2024",
+          "featureId": "gate",
+          "attribute": "flow",
+          "label": "US EIA · world oil transit chokepoints, Table 1",
+          "value": 4.1,
+          "unit": "million b/d",
+          "date": "2024",
+          "sha256": "sha256:c64c589ad16d4c5ca005ec521b04d091741d4edf98e941a6242e8a97c3ceb74e",
+          "url": "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/",
+          "qualification": "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+        }
+      ],
+      "qualifications": [
+        "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+      ]
+    },
+    "cape1": {
+      "specSha256": "sha256:8897733b7419bdcb855fcfcbc6ae158a3d2e3853f96f8faf5ff25cf96a4d6cab",
+      "op": "value",
+      "value": 9.3,
+      "unit": "million b/d",
+      "formula": "Observed flow",
+      "inputs": [
+        {
+          "sourceId": "oil-2024",
+          "featureId": "cape",
+          "attribute": "flow",
+          "label": "US EIA · world oil transit chokepoints, Table 1",
+          "value": 9.3,
+          "unit": "million b/d",
+          "date": "2024",
+          "sha256": "sha256:c64c589ad16d4c5ca005ec521b04d091741d4edf98e941a6242e8a97c3ceb74e",
+          "url": "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/",
+          "qualification": "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+        }
+      ],
+      "qualifications": [
+        "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+      ]
+    },
+    "diff-gate": {
+      "specSha256": "sha256:aaa7a41dfadf264d65fa7f8b47a2cc28f666f5a9f263a5a67bef1420dbd37d39",
+      "op": "change",
+      "value": -5.200000000000001,
+      "unit": "million b/d",
+      "formula": "after − before",
+      "inputs": [
+        {
+          "sourceId": "oil-2023",
+          "featureId": "gate",
+          "attribute": "flow",
+          "label": "US EIA · world oil transit chokepoints, Table 1",
+          "value": 9.3,
+          "unit": "million b/d",
+          "date": "2023",
+          "sha256": "sha256:b6e676fb85382b7ececa3ebe6b75ecd6968b7524be172124d17494fa6a4a9f20",
+          "url": "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/",
+          "qualification": "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+        },
+        {
+          "sourceId": "oil-2024",
+          "featureId": "gate",
+          "attribute": "flow",
+          "label": "US EIA · world oil transit chokepoints, Table 1",
+          "value": 4.1,
+          "unit": "million b/d",
+          "date": "2024",
+          "sha256": "sha256:c64c589ad16d4c5ca005ec521b04d091741d4edf98e941a6242e8a97c3ceb74e",
+          "url": "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/",
+          "qualification": "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+        }
+      ],
+      "qualifications": [
+        "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+      ],
+      "before": 9.3,
+      "after": 4.1,
+      "change": -5.200000000000001,
+      "percent": -55.91397849462366
+    },
+    "diff-cape": {
+      "specSha256": "sha256:8083ea018dc3ac6d0eae6798c997b6e7b670b3b63813dc61dd13df1ce1a6e259",
+      "op": "change",
+      "value": 3.1000000000000005,
+      "unit": "million b/d",
+      "formula": "after − before",
+      "inputs": [
+        {
+          "sourceId": "oil-2023",
+          "featureId": "cape",
+          "attribute": "flow",
+          "label": "US EIA · world oil transit chokepoints, Table 1",
+          "value": 6.2,
+          "unit": "million b/d",
+          "date": "2023",
+          "sha256": "sha256:b6e676fb85382b7ececa3ebe6b75ecd6968b7524be172124d17494fa6a4a9f20",
+          "url": "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/",
+          "qualification": "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+        },
+        {
+          "sourceId": "oil-2024",
+          "featureId": "cape",
+          "attribute": "flow",
+          "label": "US EIA · world oil transit chokepoints, Table 1",
+          "value": 9.3,
+          "unit": "million b/d",
+          "date": "2024",
+          "sha256": "sha256:c64c589ad16d4c5ca005ec521b04d091741d4edf98e941a6242e8a97c3ceb74e",
+          "url": "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/",
+          "qualification": "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+        }
+      ],
+      "qualifications": [
+        "Annual average crude oil and petroleum liquids in millions of barrels per day. EIA analysis using Vortexa data. Suez includes SUMED pipeline flows. Approximate geographic locators. Cargo can cross more than one gateway."
+      ],
+      "before": 6.2,
+      "after": 9.3,
+      "change": 3.1000000000000005,
+      "percent": 50.000000000000014
+    }
+  }
+}

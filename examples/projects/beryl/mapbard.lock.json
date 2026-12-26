@@ -1,0 +1,401 @@
+{
+  "lockVersion": "0.3.0",
+  "projectId": "beryl",
+  "revision": 4,
+  "inputs": {
+    "manifestSha256": "sha256:1915bfde61b2719c1c81c9d09ea48ab9235e66a4be4755d634400baf9ecd2bb0",
+    "storySha256": "sha256:4fb7f0ac1a3889a5ff1c8b79cc10a860ed7c325b42a57ed40124b783b4534377",
+    "resources": [
+      {
+        "id": "fixes",
+        "sha256": "sha256:e05c158f505eb01fc32c75b00cd3a54cbbf38f4fa02db9d1b6c7156bdf388d95"
+      },
+      {
+        "id": "grid",
+        "sha256": "sha256:5fccfe38641f4af2a87d25936534e7076e29a8838ee59d9e057adc0c319b236f"
+      },
+      {
+        "id": "land",
+        "sha256": "sha256:0c541541d8341c5b080dedbb0229890a2a3fe9aae21aa016d36be1b5c19bd5ba"
+      },
+      {
+        "id": "shelf",
+        "sha256": "sha256:229d72b9c6e3925ab64d5083ba74c3c0f3f96b8836ad1a7911fe89601dc1814a"
+      },
+      {
+        "id": "track",
+        "sha256": "sha256:239d83fdeb5524d7688cd244cd09c3791831e608da00e90cc5eba07c281c8b6e"
+      }
+    ]
+  },
+  "profiles": {
+    "shelf": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Marine contours at 200 and 1,000 m"
+          ]
+        }
+      ],
+      "extent": [
+        -165.984,
+        -64.9951,
+        18.9994,
+        73.9987
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "land": {
+      "geometryType": "polygon",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Coasts and borders"
+          ]
+        }
+      ],
+      "extent": [
+        -166,
+        -65,
+        19,
+        74
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "grid": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Geographic graticule"
+          ]
+        }
+      ],
+      "extent": [
+        -166,
+        -65,
+        19,
+        74
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "fixes": {
+      "geometryType": "point",
+      "featureCount": 57,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "date",
+          "measurement": "interval",
+          "sample": [
+            "2024-06-28T12:00:00Z",
+            "2024-06-28T18:00:00Z",
+            "2024-06-29T00:00:00Z",
+            "2024-06-29T06:00:00Z",
+            "2024-06-29T12:00:00Z"
+          ]
+        },
+        {
+          "name": "wind",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            30,
+            35,
+            45,
+            55,
+            60
+          ]
+        },
+        {
+          "name": "pressure",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            1007,
+            1006,
+            1003,
+            1000,
+            995
+          ]
+        },
+        {
+          "name": "status",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "TD",
+            "TS",
+            "HU",
+            "EX"
+          ]
+        },
+        {
+          "name": "code",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "t202406281200",
+            "t202406281800",
+            "t202406290000",
+            "t202406290600",
+            "t202406291200"
+          ]
+        }
+      ],
+      "extent": [
+        -96,
+        8.9,
+        -39.6,
+        43.1
+      ],
+      "temporalExtent": [
+        "2024-06-28T12:00:00Z",
+        "2024-07-11T12:00:00Z"
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 57,
+          "missing": 0
+        },
+        "wind": {
+          "present": 57,
+          "missing": 0,
+          "min": 25,
+          "max": 145
+        },
+        "pressure": {
+          "present": 57,
+          "missing": 0,
+          "min": 932,
+          "max": 1009
+        },
+        "status": {
+          "present": 57,
+          "missing": 0
+        },
+        "code": {
+          "present": 57,
+          "missing": 0
+        }
+      }
+    },
+    "track": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Beryl"
+          ]
+        },
+        {
+          "name": "times",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "2024-06-28T12:00:00Z,2024-06-28T18:00:00Z,2024-06-29T00:00:00Z,2024-06-29T06:00:00Z,2024-06-29T12:00:00Z,2024-06-29T18:00:00Z,2024-06-30T00:00:00Z,2024-06-30T06:00:00Z,2024-06-30T12:00:00Z,2024-06-30T18:00:00Z,2024-07-01T00:00:00Z,2024-07-01T06:00:00Z,2024-07-01T12:00:00Z,2024-07-01T15:20:00Z,2024-07-01T18:00:00Z,2024-07-02T00:00:00Z,2024-07-02T06:00:00Z,2024-07-02T09:45:00Z,2024-07-02T12:00:00Z,2024-07-02T18:00:00Z,2024-07-03T00:00:00Z,2024-07-03T06:00:00Z,2024-07-03T12:00:00Z,2024-07-03T18:00:00Z,2024-07-04T00:00:00Z,2024-07-04T06:00:00Z,2024-07-04T12:00:00Z,2024-07-04T18:00:00Z,2024-07-05T00:00:00Z,2024-07-05T06:00:00Z,2024-07-05T11:00:00Z,2024-07-05T12:00:00Z,2024-07-05T18:00:00Z,2024-07-06T00:00:00Z,2024-07-06T06:00:00Z,2024-07-06T12:00:00Z,2024-07-06T18:00:00Z,2024-07-07T00:00:00Z,2024-07-07T06:00:00Z,2024-07-07T12:00:00Z,2024-07-07T18:00:00Z,2024-07-08T00:00:00Z,2024-07-08T06:00:00Z,2024-07-08T08:40:00Z,2024-07-08T12:00:00Z,2024-07-08T18:00:00Z,2024-07-09T00:00:00Z,2024-07-09T06:00:00Z,2024-07-09T12:00:00Z,2024-07-09T18:00:00Z,2024-07-10T00:00:00Z,2024-07-10T06:00:00Z,2024-07-10T12:00:00Z,2024-07-10T18:00:00Z,2024-07-11T00:00:00Z,2024-07-11T06:00:00Z,2024-07-11T12:00:00Z"
+          ]
+        }
+      ],
+      "extent": [
+        -96,
+        8.9,
+        -39.6,
+        43.1
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        },
+        "times": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    }
+  },
+  "calculations": {
+    "first": {
+      "specSha256": "sha256:9288dba45f2da6510a4d634a24f582bcd516feb390cba683e3b6eb92e633e548",
+      "op": "value",
+      "value": 30,
+      "unit": "kt",
+      "formula": "Observed wind",
+      "inputs": [
+        {
+          "sourceId": "fixes",
+          "featureId": "t202406281200",
+          "attribute": "wind",
+          "label": "NOAA NHC · AL02 best track",
+          "value": 30,
+          "unit": "kt",
+          "date": "2024",
+          "sha256": "sha256:e05c158f505eb01fc32c75b00cd3a54cbbf38f4fa02db9d1b6c7156bdf388d95",
+          "url": "https://ftp.nhc.noaa.gov/atcf/archive/2024/bal022024.dat.gz",
+          "qualification": "June–July 2024 UTC. Maximum sustained surface wind and central pressure are retrospective estimates. Straight segments interpolate between fixes."
+        }
+      ],
+      "qualifications": [
+        "June–July 2024 UTC. Maximum sustained surface wind and central pressure are retrospective estimates. Straight segments interpolate between fixes."
+      ]
+    },
+    "island": {
+      "specSha256": "sha256:a42503e030c7a0b24886450e727d2e43d4987c7af43ccc9fde9ad1a9067a8243",
+      "op": "value",
+      "value": 120,
+      "unit": "kt",
+      "formula": "Observed wind",
+      "inputs": [
+        {
+          "sourceId": "fixes",
+          "featureId": "t202407011520",
+          "attribute": "wind",
+          "label": "NOAA NHC · AL02 best track",
+          "value": 120,
+          "unit": "kt",
+          "date": "2024",
+          "sha256": "sha256:e05c158f505eb01fc32c75b00cd3a54cbbf38f4fa02db9d1b6c7156bdf388d95",
+          "url": "https://ftp.nhc.noaa.gov/atcf/archive/2024/bal022024.dat.gz",
+          "qualification": "June–July 2024 UTC. Maximum sustained surface wind and central pressure are retrospective estimates. Straight segments interpolate between fixes."
+        }
+      ],
+      "qualifications": [
+        "June–July 2024 UTC. Maximum sustained surface wind and central pressure are retrospective estimates. Straight segments interpolate between fixes."
+      ]
+    },
+    "top": {
+      "specSha256": "sha256:b5ae304587d5741bbad8bd3824fcbd270cd711ae4ebc7847ee65cfa61eecf79e",
+      "op": "value",
+      "value": 145,
+      "unit": "kt",
+      "formula": "Observed wind",
+      "inputs": [
+        {
+          "sourceId": "fixes",
+          "featureId": "t202407020945",
+          "attribute": "wind",
+          "label": "NOAA NHC · AL02 best track",
+          "value": 145,
+          "unit": "kt",
+          "date": "2024",
+          "sha256": "sha256:e05c158f505eb01fc32c75b00cd3a54cbbf38f4fa02db9d1b6c7156bdf388d95",
+          "url": "https://ftp.nhc.noaa.gov/atcf/archive/2024/bal022024.dat.gz",
+          "qualification": "June–July 2024 UTC. Maximum sustained surface wind and central pressure are retrospective estimates. Straight segments interpolate between fixes."
+        }
+      ],
+      "qualifications": [
+        "June–July 2024 UTC. Maximum sustained surface wind and central pressure are retrospective estimates. Straight segments interpolate between fixes."
+      ]
+    },
+    "low": {
+      "specSha256": "sha256:e034d1650eaef8b399cb6bbccfc9769980381563f7e0ec70ef77c259cf0e9320",
+      "op": "value",
+      "value": 45,
+      "unit": "kt",
+      "formula": "Observed wind",
+      "inputs": [
+        {
+          "sourceId": "fixes",
+          "featureId": "t202407060600",
+          "attribute": "wind",
+          "label": "NOAA NHC · AL02 best track",
+          "value": 45,
+          "unit": "kt",
+          "date": "2024",
+          "sha256": "sha256:e05c158f505eb01fc32c75b00cd3a54cbbf38f4fa02db9d1b6c7156bdf388d95",
+          "url": "https://ftp.nhc.noaa.gov/atcf/archive/2024/bal022024.dat.gz",
+          "qualification": "June–July 2024 UTC. Maximum sustained surface wind and central pressure are retrospective estimates. Straight segments interpolate between fixes."
+        }
+      ],
+      "qualifications": [
+        "June–July 2024 UTC. Maximum sustained surface wind and central pressure are retrospective estimates. Straight segments interpolate between fixes."
+      ]
+    },
+    "texas": {
+      "specSha256": "sha256:0f4f90f4ad6f7374df1a7bfa60becf19edd2f38aa635aa0ff3e66a013859a771",
+      "op": "value",
+      "value": 80,
+      "unit": "kt",
+      "formula": "Observed wind",
+      "inputs": [
+        {
+          "sourceId": "fixes",
+          "featureId": "t202407080840",
+          "attribute": "wind",
+          "label": "NOAA NHC · AL02 best track",
+          "value": 80,
+          "unit": "kt",
+          "date": "2024",
+          "sha256": "sha256:e05c158f505eb01fc32c75b00cd3a54cbbf38f4fa02db9d1b6c7156bdf388d95",
+          "url": "https://ftp.nhc.noaa.gov/atcf/archive/2024/bal022024.dat.gz",
+          "qualification": "June–July 2024 UTC. Maximum sustained surface wind and central pressure are retrospective estimates. Straight segments interpolate between fixes."
+        }
+      ],
+      "qualifications": [
+        "June–July 2024 UTC. Maximum sustained surface wind and central pressure are retrospective estimates. Straight segments interpolate between fixes."
+      ]
+    },
+    "pressure": {
+      "specSha256": "sha256:5d88cc2057bec37bdbcaa4c266ae7eccfa7fd9524de21967b3d8098ddbc12c2b",
+      "op": "value",
+      "value": 932,
+      "unit": "hPa",
+      "formula": "Observed pressure",
+      "inputs": [
+        {
+          "sourceId": "fixes",
+          "featureId": "t202407020945",
+          "attribute": "pressure",
+          "label": "NOAA NHC · AL02 best track",
+          "value": 932,
+          "unit": "hPa",
+          "date": "2024",
+          "sha256": "sha256:e05c158f505eb01fc32c75b00cd3a54cbbf38f4fa02db9d1b6c7156bdf388d95",
+          "url": "https://ftp.nhc.noaa.gov/atcf/archive/2024/bal022024.dat.gz",
+          "qualification": "June–July 2024 UTC. Maximum sustained surface wind and central pressure are retrospective estimates. Straight segments interpolate between fixes."
+        }
+      ],
+      "qualifications": [
+        "June–July 2024 UTC. Maximum sustained surface wind and central pressure are retrospective estimates. Straight segments interpolate between fixes."
+      ]
+    }
+  }
+}

@@ -1,0 +1,308 @@
+{
+  "formatVersion": "0.3.0",
+  "scenes": [
+    {
+      "id": "crossing",
+      "title": "A storm crosses the Atlantic",
+      "narration": "On 2024-06-28, Beryl was far east of the Caribbean. Its winds measured {{bind:first}}. Scroll to move the clock and follow the storm center across the Atlantic.",
+      "discourse": { "narrativeRole": "establish", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#5489b6", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#183b59", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "track",
+          "sourceId": "track",
+          "technique": "line",
+          "constant": { "color": "#80caed", "opacity": 0.65 }
+        },
+        {
+          "id": "tail",
+          "technique": "trip",
+          "sourceId": "track",
+          "trip": { "timeProperty": "times", "trailHours": 40 }
+        },
+        {
+          "id": "fixes",
+          "sourceId": "fixes",
+          "technique": "point",
+          "constant": { "color": "#ffe3b8", "radius": 2 }
+        }
+      ],
+      "camera": { "center": [-70, 23], "zoom": 2.99, "pitch": 16, "bearing": -6 },
+      "transitionIn": "cut",
+      "annotations": [
+        {
+          "id": "pin-t202406281200",
+          "text": "Atlantic · {{bind:first}}",
+          "at": [-39.6, 8.9],
+          "target": { "kind": "features", "sourceId": "fixes", "featureIds": ["t202406281200"] }
+        },
+        {
+          "id": "pin-t202407080840",
+          "text": "Texas · {{bind:texas}}",
+          "at": [-96, 28.6],
+          "target": { "kind": "features", "sourceId": "fixes", "featureIds": ["t202407080840"] }
+        }
+      ],
+      "motion": { "scrollLength": 2, "layers": [{ "layerId": "tail", "property": "trail" }] },
+      "scenario": {
+        "mechanism": "descriptive",
+        "process": { "kind": "movement", "temporalBasis": "NHC best-track fixes in UTC" }
+      }
+    },
+    {
+      "id": "peak",
+      "title": "Stronger past the islands",
+      "narration": "At Carriacou on 2024-07-01, winds reached {{bind:island}}. The next morning Beryl hit {{bind:top}} over open water. Its central pressure fell to {{bind:pressure}}.",
+      "discourse": { "narrativeRole": "develop", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#5489b6", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#183b59", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "track",
+          "sourceId": "track",
+          "technique": "line",
+          "constant": { "color": "#ffbe58", "opacity": 1 }
+        },
+        {
+          "id": "fixes",
+          "sourceId": "fixes",
+          "technique": "point",
+          "constant": { "color": "#fff7e0", "opacity": 1 },
+          "filter": { "attribute": "wind", "op": ">=", "value": 140 }
+        }
+      ],
+      "camera": { "center": [-64, 14], "zoom": 5.35, "pitch": 22, "bearing": 10 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-t202407011520",
+          "text": "Carriacou · {{bind:island}}",
+          "at": [-61.5, 12.5],
+          "target": { "kind": "features", "sourceId": "fixes", "featureIds": ["t202407011520"] }
+        },
+        {
+          "id": "pin-t202407020945",
+          "text": "Caribbean · {{bind:top}}",
+          "at": [-67.2, 14.8],
+          "target": { "kind": "features", "sourceId": "fixes", "featureIds": ["t202407020945"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "camera": {
+          "easing": "ease-in-out",
+          "keyframes": [
+            { "at": 0, "center": [-64, 14], "zoom": 4.7, "pitch": 0, "bearing": -5 },
+            { "at": 1, "center": [-64, 14], "zoom": 5.35, "pitch": 22, "bearing": 10 }
+          ]
+        }
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "turn",
+      "title": "A bend in the Gulf",
+      "narration": "After crossing the Yucatán Peninsula, Beryl weakened to {{bind:low}}. The track turned north. Winds climbed again to {{bind:texas}} by the Texas coast on 2024-07-08.",
+      "discourse": { "narrativeRole": "develop", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#5489b6", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#183b59", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "track",
+          "sourceId": "track",
+          "technique": "line",
+          "constant": { "color": "#f7b251", "opacity": 1 }
+        },
+        {
+          "id": "fixes",
+          "sourceId": "fixes",
+          "technique": "point",
+          "constant": { "color": "#ffbf64", "radius": 5 }
+        }
+      ],
+      "camera": { "center": [-92, 24.5], "zoom": 4.8, "pitch": 18, "bearing": -12 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-t202407060600",
+          "text": "Gulf · {{bind:low}}",
+          "at": [-90.9, 21.9],
+          "target": { "kind": "features", "sourceId": "fixes", "featureIds": ["t202407060600"] }
+        },
+        {
+          "id": "pin-t202407080840",
+          "text": "Texas · {{bind:texas}}",
+          "at": [-96, 28.6],
+          "target": { "kind": "features", "sourceId": "fixes", "featureIds": ["t202407080840"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "camera": {
+          "easing": "ease-in-out",
+          "keyframes": [
+            { "at": 0, "center": [-91, 24], "zoom": 4.36, "pitch": 0, "bearing": 0 },
+            { "at": 1, "center": [-92, 24.5], "zoom": 4.8, "pitch": 18, "bearing": -12 }
+          ]
+        }
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "footprint",
+      "title": "Beyond the centerline",
+      "narration": "The dots mark where winds peaked at {{bind:top}}. The storm was weaker at the Texas crossing, at {{bind:texas}}. A track tells us where the center went. It leaves out how far damaging winds reached.",
+      "discourse": { "narrativeRole": "resolve", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#5489b6", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#183b59", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "track",
+          "sourceId": "track",
+          "technique": "line",
+          "constant": { "color": "#80caed", "opacity": 0.65 }
+        },
+        {
+          "id": "fixes",
+          "sourceId": "fixes",
+          "technique": "point",
+          "constant": { "color": "#ffbc5e", "opacity": 1 },
+          "filter": { "attribute": "wind", "op": "==", "value": 145 }
+        }
+      ],
+      "camera": { "center": [-79, 21], "zoom": 3.53, "pitch": 0, "bearing": 0 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-t202407020945",
+          "text": "Peak winds · {{bind:top}}",
+          "at": [-67.2, 14.8],
+          "target": { "kind": "features", "sourceId": "fixes", "featureIds": ["t202407020945"] }
+        },
+        {
+          "id": "pin-t202407080840",
+          "text": "Texas · {{bind:texas}}",
+          "at": [-96, 28.6],
+          "target": { "kind": "features", "sourceId": "fixes", "featureIds": ["t202407080840"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "layers": [
+          { "layerId": "fixes", "property": "opacity", "from": 0.2, "to": 1, "durationMs": 850 }
+        ]
+      },
+      "scenario": { "mechanism": "descriptive" }
+    }
+  ],
+  "calculations": [
+    {
+      "id": "first",
+      "op": "value",
+      "sourceId": "fixes",
+      "featureId": "t202406281200",
+      "attribute": "wind"
+    },
+    {
+      "id": "island",
+      "op": "value",
+      "sourceId": "fixes",
+      "featureId": "t202407011520",
+      "attribute": "wind"
+    },
+    {
+      "id": "top",
+      "op": "value",
+      "sourceId": "fixes",
+      "featureId": "t202407020945",
+      "attribute": "wind"
+    },
+    {
+      "id": "low",
+      "op": "value",
+      "sourceId": "fixes",
+      "featureId": "t202407060600",
+      "attribute": "wind"
+    },
+    {
+      "id": "texas",
+      "op": "value",
+      "sourceId": "fixes",
+      "featureId": "t202407080840",
+      "attribute": "wind"
+    },
+    {
+      "id": "pressure",
+      "op": "value",
+      "sourceId": "fixes",
+      "featureId": "t202407020945",
+      "attribute": "pressure"
+    }
+  ],
+  "sharedScales": []
+}

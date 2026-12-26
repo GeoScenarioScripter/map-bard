@@ -1,0 +1,350 @@
+{
+  "formatVersion": "0.3.0",
+  "scenes": [
+    {
+      "id": "ports",
+      "title": "The view from the quay",
+      "narration": "In 2009 Shanghai handled {{bind:sha0}} and Hong Kong {{bind:hk0}}. A TEU is the space of a twenty-foot container. Taller columns mean more cargo capacity handled that year.",
+      "discourse": { "narrativeRole": "establish", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#778fa5", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#2f435f", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "rivers",
+          "sourceId": "rivers",
+          "technique": "line",
+          "constant": { "color": "#4d7998", "opacity": 0.32 }
+        },
+        {
+          "id": "marks",
+          "sourceId": "ports-2009",
+          "technique": "column",
+          "column": { "radiusMeters": 30000 },
+          "encode": { "attribute": "teu", "visualVariable": "height" }
+        }
+      ],
+      "camera": { "center": [120.8, 29.9], "zoom": 4.55, "pitch": 51, "bearing": -15 },
+      "transitionIn": "cut",
+      "annotations": [
+        {
+          "id": "pin-sha",
+          "text": "Shanghai · {{bind:sha0|precision=0|unit=false}}",
+          "at": [121.4346, 31.2184],
+          "target": { "kind": "features", "sourceId": "ports-2009", "featureIds": ["sha"] }
+        },
+        {
+          "id": "pin-hk",
+          "text": "Hong Kong · {{bind:hk0|precision=0|unit=false}}",
+          "at": [114.1831, 22.3069],
+          "target": { "kind": "features", "sourceId": "ports-2009", "featureIds": ["hk"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "layers": [
+          {
+            "layerId": "marks",
+            "property": "grow",
+            "durationMs": 1050,
+            "stagger": { "delayMs": 85, "order": "ascending" }
+          }
+        ]
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "shift",
+      "title": "A shift up the coast",
+      "narration": "By 2023 Shanghai handled {{bind:sha1}}. Hong Kong moved the other way, a change of {{bind:fall}}. Each tower keeps the same scale as it moves.",
+      "discourse": { "narrativeRole": "compare", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#778fa5", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#2f435f", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "rivers",
+          "sourceId": "rivers",
+          "technique": "line",
+          "constant": { "color": "#4d7998", "opacity": 0.32 }
+        },
+        {
+          "id": "marks",
+          "sourceId": "ports-2023",
+          "technique": "column",
+          "column": { "radiusMeters": 30000 },
+          "encode": { "attribute": "teu", "visualVariable": "height" },
+          "transition": { "from": { "sceneId": "ports" } }
+        }
+      ],
+      "camera": { "center": [120.8, 29.9], "zoom": 4.55, "pitch": 51, "bearing": -15 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-sha",
+          "text": "Shanghai · {{bind:sha1|precision=0|unit=false}}",
+          "at": [121.4346, 31.2184],
+          "target": { "kind": "features", "sourceId": "ports-2023", "featureIds": ["sha"] }
+        },
+        {
+          "id": "pin-hk",
+          "text": "Hong Kong · {{bind:hk1|precision=0|unit=false}}",
+          "at": [114.1831, 22.3069],
+          "target": { "kind": "features", "sourceId": "ports-2023", "featureIds": ["hk"] }
+        }
+      ],
+      "motion": { "scrollLength": 1 },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "delta",
+      "title": "Two giants, one coast",
+      "narration": "Just south of Shanghai, Ningbo-Zhoushan grew by {{bind:surge|precision=1}} from its 2009 baseline. Its 2023 throughput reached {{bind:nb1}}.",
+      "discourse": { "narrativeRole": "develop", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#778fa5", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#2f435f", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "rivers",
+          "sourceId": "rivers",
+          "technique": "line",
+          "constant": { "color": "#4d7998", "opacity": 0.32 }
+        },
+        {
+          "id": "marks",
+          "sourceId": "ports-2023",
+          "technique": "graduated-symbol",
+          "encode": { "attribute": "teu", "visualVariable": "size" },
+          "filter": { "attribute": "teu", "op": ">=", "value": 35000000 }
+        }
+      ],
+      "camera": { "center": [121.55, 30.65], "zoom": 7.66, "pitch": 22, "bearing": 25 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-nb",
+          "text": "Ningbo-Zhoushan · {{bind:nb1|precision=0|unit=false}}",
+          "at": [121.5481, 29.8819],
+          "target": { "kind": "features", "sourceId": "ports-2023", "featureIds": ["nb"] }
+        },
+        {
+          "id": "pin-sha",
+          "text": "Shanghai · {{bind:sha1|precision=0|unit=false}}",
+          "at": [121.4346, 31.2184],
+          "target": { "kind": "features", "sourceId": "ports-2023", "featureIds": ["sha"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "camera": {
+          "easing": "ease-in-out",
+          "keyframes": [
+            { "at": 0, "center": [121.55, 30.65], "zoom": 6.98, "pitch": 32, "bearing": 15 },
+            { "at": 1, "center": [121.55, 30.65], "zoom": 7.66, "pitch": 22, "bearing": 25 }
+          ]
+        }
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "pearl",
+      "title": "Neighbors diverge",
+      "narration": "In 2023 Shenzhen handled {{bind:sz1}} and nearby Hong Kong {{bind:hk1}}. A container can count at more than one port. These figures cannot tell us how much cargo stayed in the city.",
+      "discourse": { "narrativeRole": "resolve", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#778fa5", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#2f435f", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "rivers",
+          "sourceId": "rivers",
+          "technique": "line",
+          "constant": { "color": "#4d7998", "opacity": 0.32 }
+        },
+        {
+          "id": "marks",
+          "sourceId": "ports-2023",
+          "technique": "graduated-symbol",
+          "encode": { "attribute": "teu", "visualVariable": "size" },
+          "filter": { "attribute": "name", "op": "==", "value": "Hong Kong" }
+        },
+        {
+          "id": "nearby",
+          "sourceId": "ports-2023",
+          "technique": "graduated-symbol",
+          "encode": { "attribute": "teu", "visualVariable": "size" },
+          "filter": { "attribute": "name", "op": "==", "value": "Shenzhen" }
+        }
+      ],
+      "camera": { "center": [114.13, 22.42], "zoom": 9.32, "pitch": 10, "bearing": -18 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-sz",
+          "text": "Shenzhen · {{bind:sz1|precision=0|unit=false}}",
+          "at": [114.0612, 22.5481],
+          "target": { "kind": "features", "sourceId": "ports-2023", "featureIds": ["sz"] }
+        },
+        {
+          "id": "pin-hk",
+          "text": "Hong Kong · {{bind:hk1|precision=0|unit=false}}",
+          "at": [114.1831, 22.3069],
+          "target": { "kind": "features", "sourceId": "ports-2023", "featureIds": ["hk"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "layers": [
+          { "layerId": "marks", "property": "opacity", "from": 0.2, "to": 1, "durationMs": 850 },
+          { "layerId": "nearby", "property": "opacity", "from": 0.2, "to": 1, "durationMs": 850 }
+        ]
+      },
+      "scenario": { "mechanism": "descriptive" }
+    }
+  ],
+  "calculations": [
+    {
+      "id": "sha0",
+      "op": "value",
+      "sourceId": "ports-2009",
+      "featureId": "sha",
+      "attribute": "teu"
+    },
+    { "id": "hk0", "op": "value", "sourceId": "ports-2009", "featureId": "hk", "attribute": "teu" },
+    {
+      "id": "sha1",
+      "op": "value",
+      "sourceId": "ports-2023",
+      "featureId": "sha",
+      "attribute": "teu"
+    },
+    { "id": "hk1", "op": "value", "sourceId": "ports-2023", "featureId": "hk", "attribute": "teu" },
+    { "id": "sz1", "op": "value", "sourceId": "ports-2023", "featureId": "sz", "attribute": "teu" },
+    { "id": "nb1", "op": "value", "sourceId": "ports-2023", "featureId": "nb", "attribute": "teu" },
+    {
+      "id": "surge",
+      "op": "percent-change",
+      "beforeSourceId": "ports-2009",
+      "afterSourceId": "ports-2023",
+      "featureId": "nb",
+      "attribute": "teu"
+    },
+    {
+      "id": "fall",
+      "op": "change",
+      "beforeSourceId": "ports-2009",
+      "afterSourceId": "ports-2023",
+      "featureId": "hk",
+      "attribute": "teu"
+    }
+  ],
+  "sharedScales": [
+    {
+      "id": "size-scale",
+      "title": "Container throughput",
+      "visualVariable": "size",
+      "members": [
+        {
+          "sceneId": "delta",
+          "layerId": "marks",
+          "sourceId": "ports-2023",
+          "observationLabel": "2023"
+        },
+        {
+          "sceneId": "pearl",
+          "layerId": "marks",
+          "sourceId": "ports-2023",
+          "observationLabel": "2023"
+        },
+        {
+          "sceneId": "pearl",
+          "layerId": "nearby",
+          "sourceId": "ports-2023",
+          "observationLabel": "2023"
+        }
+      ],
+      "maxRadius": 31
+    },
+    {
+      "id": "height-scale",
+      "title": "Container throughput",
+      "visualVariable": "height",
+      "members": [
+        {
+          "sceneId": "ports",
+          "layerId": "marks",
+          "sourceId": "ports-2009",
+          "observationLabel": "2009"
+        },
+        {
+          "sceneId": "shift",
+          "layerId": "marks",
+          "sourceId": "ports-2023",
+          "observationLabel": "2023"
+        }
+      ],
+      "maxHeightMeters": 310000
+    }
+  ]
+}

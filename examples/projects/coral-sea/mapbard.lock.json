@@ -1,0 +1,449 @@
+{
+  "lockVersion": "0.3.0",
+  "projectId": "coral-sea",
+  "revision": 4,
+  "inputs": {
+    "manifestSha256": "sha256:6d18409245a43bee92db7249cb0a48951a14f476f6e81a3afcb898d51bc6a996",
+    "storySha256": "sha256:2f1ac5e18defe1be0222227991a16fb5b322c3ac65083aa6932e40f3e2e64511",
+    "resources": [
+      {
+        "id": "cover-2024",
+        "sha256": "sha256:1f184526fb0cab1b297d33d7732ef24d9fcaa9cd4e9be7ab55fc419a71e75e88"
+      },
+      {
+        "id": "cover-2025",
+        "sha256": "sha256:b8b002f7fc3e0b05d359d49f40a7303f45c006cc1d2931ba8d66f8144b92be3c"
+      },
+      {
+        "id": "grid",
+        "sha256": "sha256:13d466c4342e54af093c39653fc26105bf687348cc786a16bace242c45d84768"
+      },
+      {
+        "id": "land",
+        "sha256": "sha256:498122752e0141bad87ed6c1dd1cce4145c522434dca7635fed91d17a81f38fd"
+      },
+      {
+        "id": "reefs",
+        "sha256": "sha256:81595f8bd577732e8ec3db6c74058adc71a62e17991444a98fe0061799cabec4"
+      },
+      {
+        "id": "shelf",
+        "sha256": "sha256:c35461f4cf7584e90b4dc3fcdd8be828d8982361aea392c746ad2aac42745e0c"
+      }
+    ]
+  },
+  "profiles": {
+    "shelf": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Marine contours at 200 and 1,000 m"
+          ]
+        }
+      ],
+      "extent": [
+        114.0009,
+        -52.9999,
+        178.9994,
+        9.9998
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "land": {
+      "geometryType": "polygon",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Coasts and borders"
+          ]
+        }
+      ],
+      "extent": [
+        114,
+        -52.5703,
+        179,
+        10
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "grid": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Geographic graticule"
+          ]
+        }
+      ],
+      "extent": [
+        114,
+        -53,
+        179,
+        10
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "reefs": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Reef outlines"
+          ]
+        }
+      ],
+      "extent": [
+        142.1182,
+        -23.4677,
+        153.9765,
+        -10.0002
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "cover-2024": {
+      "geometryType": "point",
+      "featureCount": 3,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Northern",
+            "Central",
+            "Southern"
+          ]
+        },
+        {
+          "name": "cover",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            39.8,
+            33.2,
+            39.1
+          ]
+        },
+        {
+          "name": "code",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "north",
+            "middle",
+            "south"
+          ]
+        }
+      ],
+      "extent": [
+        144.05,
+        -22.35,
+        151.65,
+        -13.5
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 3,
+          "missing": 0
+        },
+        "cover": {
+          "present": 3,
+          "missing": 0,
+          "min": 33.2,
+          "max": 39.8
+        },
+        "code": {
+          "present": 3,
+          "missing": 0
+        }
+      }
+    },
+    "cover-2025": {
+      "geometryType": "point",
+      "featureCount": 3,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Northern",
+            "Central",
+            "Southern"
+          ]
+        },
+        {
+          "name": "cover",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            30,
+            28.6,
+            26.9
+          ]
+        },
+        {
+          "name": "code",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "north",
+            "middle",
+            "south"
+          ]
+        }
+      ],
+      "extent": [
+        144.05,
+        -22.35,
+        151.65,
+        -13.5
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 3,
+          "missing": 0
+        },
+        "cover": {
+          "present": 3,
+          "missing": 0,
+          "min": 26.9,
+          "max": 30
+        },
+        "code": {
+          "present": 3,
+          "missing": 0
+        }
+      }
+    }
+  },
+  "calculations": {
+    "north0": {
+      "specSha256": "sha256:216bc09165266e58a2a6be6584cc0de490328b6edb9f864140a8a56340a5ec24",
+      "op": "value",
+      "value": 39.8,
+      "unit": "%",
+      "formula": "Observed cover",
+      "inputs": [
+        {
+          "sourceId": "cover-2024",
+          "featureId": "north",
+          "attribute": "cover",
+          "label": "AIMS · annual reef condition report",
+          "value": 39.8,
+          "unit": "%",
+          "date": "2024",
+          "sha256": "sha256:1f184526fb0cab1b297d33d7732ef24d9fcaa9cd4e9be7ab55fc419a71e75e88",
+          "url": "https://www.aims.gov.au/sites/default/files/2025-08/Quick%20Look%20AIMS%20Annual%20GBR%20Report%202024-2025%206th%20August%202025.pdf",
+          "qualification": "AIMS Long-Term Monitoring Program regional hard coral cover estimates. Offshore symbols locate broad regions, not survey sites. The 2025 survey does not capture the full impact of that year’s bleaching."
+        }
+      ],
+      "qualifications": [
+        "AIMS Long-Term Monitoring Program regional hard coral cover estimates. Offshore symbols locate broad regions, not survey sites. The 2025 survey does not capture the full impact of that year’s bleaching."
+      ]
+    },
+    "middle0": {
+      "specSha256": "sha256:e440f576400a94d186bf9f5681a2e9f06c334e5d5c698710137d3334eac651b7",
+      "op": "value",
+      "value": 33.2,
+      "unit": "%",
+      "formula": "Observed cover",
+      "inputs": [
+        {
+          "sourceId": "cover-2024",
+          "featureId": "middle",
+          "attribute": "cover",
+          "label": "AIMS · annual reef condition report",
+          "value": 33.2,
+          "unit": "%",
+          "date": "2024",
+          "sha256": "sha256:1f184526fb0cab1b297d33d7732ef24d9fcaa9cd4e9be7ab55fc419a71e75e88",
+          "url": "https://www.aims.gov.au/sites/default/files/2025-08/Quick%20Look%20AIMS%20Annual%20GBR%20Report%202024-2025%206th%20August%202025.pdf",
+          "qualification": "AIMS Long-Term Monitoring Program regional hard coral cover estimates. Offshore symbols locate broad regions, not survey sites. The 2025 survey does not capture the full impact of that year’s bleaching."
+        }
+      ],
+      "qualifications": [
+        "AIMS Long-Term Monitoring Program regional hard coral cover estimates. Offshore symbols locate broad regions, not survey sites. The 2025 survey does not capture the full impact of that year’s bleaching."
+      ]
+    },
+    "south0": {
+      "specSha256": "sha256:6f5607fa7a6ec7763ab54c1b648d6041c3f5b858ac1cab32de31d60c0a794f56",
+      "op": "value",
+      "value": 39.1,
+      "unit": "%",
+      "formula": "Observed cover",
+      "inputs": [
+        {
+          "sourceId": "cover-2024",
+          "featureId": "south",
+          "attribute": "cover",
+          "label": "AIMS · annual reef condition report",
+          "value": 39.1,
+          "unit": "%",
+          "date": "2024",
+          "sha256": "sha256:1f184526fb0cab1b297d33d7732ef24d9fcaa9cd4e9be7ab55fc419a71e75e88",
+          "url": "https://www.aims.gov.au/sites/default/files/2025-08/Quick%20Look%20AIMS%20Annual%20GBR%20Report%202024-2025%206th%20August%202025.pdf",
+          "qualification": "AIMS Long-Term Monitoring Program regional hard coral cover estimates. Offshore symbols locate broad regions, not survey sites. The 2025 survey does not capture the full impact of that year’s bleaching."
+        }
+      ],
+      "qualifications": [
+        "AIMS Long-Term Monitoring Program regional hard coral cover estimates. Offshore symbols locate broad regions, not survey sites. The 2025 survey does not capture the full impact of that year’s bleaching."
+      ]
+    },
+    "north1": {
+      "specSha256": "sha256:d251ef8a248e30f440188b99a623064479eb5f9634578ab6a5452fb8b70b75bd",
+      "op": "value",
+      "value": 30,
+      "unit": "%",
+      "formula": "Observed cover",
+      "inputs": [
+        {
+          "sourceId": "cover-2025",
+          "featureId": "north",
+          "attribute": "cover",
+          "label": "AIMS · annual reef condition report",
+          "value": 30,
+          "unit": "%",
+          "date": "2025",
+          "sha256": "sha256:b8b002f7fc3e0b05d359d49f40a7303f45c006cc1d2931ba8d66f8144b92be3c",
+          "url": "https://www.aims.gov.au/sites/default/files/2025-08/Quick%20Look%20AIMS%20Annual%20GBR%20Report%202024-2025%206th%20August%202025.pdf",
+          "qualification": "AIMS Long-Term Monitoring Program regional hard coral cover estimates. Offshore symbols locate broad regions, not survey sites. The 2025 survey does not capture the full impact of that year’s bleaching."
+        }
+      ],
+      "qualifications": [
+        "AIMS Long-Term Monitoring Program regional hard coral cover estimates. Offshore symbols locate broad regions, not survey sites. The 2025 survey does not capture the full impact of that year’s bleaching."
+      ]
+    },
+    "middle1": {
+      "specSha256": "sha256:88f261ea6e746a26bd35026b39d162dad146b2a9abc3fe73e7a77e168b0ef98a",
+      "op": "value",
+      "value": 28.6,
+      "unit": "%",
+      "formula": "Observed cover",
+      "inputs": [
+        {
+          "sourceId": "cover-2025",
+          "featureId": "middle",
+          "attribute": "cover",
+          "label": "AIMS · annual reef condition report",
+          "value": 28.6,
+          "unit": "%",
+          "date": "2025",
+          "sha256": "sha256:b8b002f7fc3e0b05d359d49f40a7303f45c006cc1d2931ba8d66f8144b92be3c",
+          "url": "https://www.aims.gov.au/sites/default/files/2025-08/Quick%20Look%20AIMS%20Annual%20GBR%20Report%202024-2025%206th%20August%202025.pdf",
+          "qualification": "AIMS Long-Term Monitoring Program regional hard coral cover estimates. Offshore symbols locate broad regions, not survey sites. The 2025 survey does not capture the full impact of that year’s bleaching."
+        }
+      ],
+      "qualifications": [
+        "AIMS Long-Term Monitoring Program regional hard coral cover estimates. Offshore symbols locate broad regions, not survey sites. The 2025 survey does not capture the full impact of that year’s bleaching."
+      ]
+    },
+    "south1": {
+      "specSha256": "sha256:735ea6008798f3c791987137a9bc9a0489dacd49d636a8e97422a52f8842e7cf",
+      "op": "value",
+      "value": 26.9,
+      "unit": "%",
+      "formula": "Observed cover",
+      "inputs": [
+        {
+          "sourceId": "cover-2025",
+          "featureId": "south",
+          "attribute": "cover",
+          "label": "AIMS · annual reef condition report",
+          "value": 26.9,
+          "unit": "%",
+          "date": "2025",
+          "sha256": "sha256:b8b002f7fc3e0b05d359d49f40a7303f45c006cc1d2931ba8d66f8144b92be3c",
+          "url": "https://www.aims.gov.au/sites/default/files/2025-08/Quick%20Look%20AIMS%20Annual%20GBR%20Report%202024-2025%206th%20August%202025.pdf",
+          "qualification": "AIMS Long-Term Monitoring Program regional hard coral cover estimates. Offshore symbols locate broad regions, not survey sites. The 2025 survey does not capture the full impact of that year’s bleaching."
+        }
+      ],
+      "qualifications": [
+        "AIMS Long-Term Monitoring Program regional hard coral cover estimates. Offshore symbols locate broad regions, not survey sites. The 2025 survey does not capture the full impact of that year’s bleaching."
+      ]
+    },
+    "loss": {
+      "specSha256": "sha256:ed622b87186c31d2ebafd18c6776540460d8741e932eaad62e680e244b12c44b",
+      "op": "change",
+      "value": -12.200000000000003,
+      "unit": "%",
+      "formula": "after − before",
+      "inputs": [
+        {
+          "sourceId": "cover-2024",
+          "featureId": "south",
+          "attribute": "cover",
+          "label": "AIMS · annual reef condition report",
+          "value": 39.1,
+          "unit": "%",
+          "date": "2024",
+          "sha256": "sha256:1f184526fb0cab1b297d33d7732ef24d9fcaa9cd4e9be7ab55fc419a71e75e88",
+          "url": "https://www.aims.gov.au/sites/default/files/2025-08/Quick%20Look%20AIMS%20Annual%20GBR%20Report%202024-2025%206th%20August%202025.pdf",
+          "qualification": "AIMS Long-Term Monitoring Program regional hard coral cover estimates. Offshore symbols locate broad regions, not survey sites. The 2025 survey does not capture the full impact of that year’s bleaching."
+        },
+        {
+          "sourceId": "cover-2025",
+          "featureId": "south",
+          "attribute": "cover",
+          "label": "AIMS · annual reef condition report",
+          "value": 26.9,
+          "unit": "%",
+          "date": "2025",
+          "sha256": "sha256:b8b002f7fc3e0b05d359d49f40a7303f45c006cc1d2931ba8d66f8144b92be3c",
+          "url": "https://www.aims.gov.au/sites/default/files/2025-08/Quick%20Look%20AIMS%20Annual%20GBR%20Report%202024-2025%206th%20August%202025.pdf",
+          "qualification": "AIMS Long-Term Monitoring Program regional hard coral cover estimates. Offshore symbols locate broad regions, not survey sites. The 2025 survey does not capture the full impact of that year’s bleaching."
+        }
+      ],
+      "qualifications": [
+        "AIMS Long-Term Monitoring Program regional hard coral cover estimates. Offshore symbols locate broad regions, not survey sites. The 2025 survey does not capture the full impact of that year’s bleaching."
+      ],
+      "before": 39.1,
+      "after": 26.9,
+      "change": -12.200000000000003,
+      "percent": -31.20204603580563
+    }
+  }
+}

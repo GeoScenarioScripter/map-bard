@@ -1,0 +1,292 @@
+{
+  "formatVersion": "0.3.0",
+  "scenes": [
+    {
+      "id": "baseline",
+      "title": "Where clearing was greatest",
+      "narration": "Across Brazil’s Legal Amazon, INPE counted {{bind:sum0}} of deforestation in the 2024 reporting year. Pará alone accounted for {{bind:PA0}}. Circles represent state totals.",
+      "discourse": { "narrativeRole": "establish", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#e4ecdb", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#30617d", "opacity": 0.07 }
+        },
+        {
+          "id": "rivers",
+          "sourceId": "rivers",
+          "technique": "line",
+          "constant": { "color": "#2e6a76", "opacity": 0.6 }
+        },
+        {
+          "id": "marks",
+          "sourceId": "loss-2024",
+          "technique": "graduated-symbol",
+          "encode": { "attribute": "loss", "visualVariable": "size" }
+        }
+      ],
+      "camera": { "center": [-57.8, -5.7], "zoom": 3.92, "pitch": 15, "bearing": -4 },
+      "transitionIn": "cut",
+      "annotations": [
+        {
+          "id": "pin-PA",
+          "text": "Pará · {{bind:PA0}}",
+          "at": [-52.6491, -4.4431],
+          "target": { "kind": "features", "sourceId": "loss-2024", "featureIds": ["PA"] }
+        },
+        {
+          "id": "pin-AM",
+          "text": "Amazonas · {{bind:AM0}}",
+          "at": [-63.7853, -4.2177],
+          "target": { "kind": "features", "sourceId": "loss-2024", "featureIds": ["AM"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "camera": {
+          "easing": "ease-in-out",
+          "keyframes": [
+            { "at": 0, "center": [-57.8, -6], "zoom": 3.54, "pitch": 0, "bearing": 0 },
+            { "at": 1, "center": [-57.8, -5.7], "zoom": 3.92, "pitch": 15, "bearing": -4 }
+          ]
+        }
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "estimate",
+      "title": "The total fell",
+      "narration": "INPE’s initial estimate for 2025 came to {{bind:sum1}}. In Pará the change was {{bind:change-PA}}. Look just south of Pará.",
+      "discourse": { "narrativeRole": "compare", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#e4ecdb", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#30617d", "opacity": 0.07 }
+        },
+        {
+          "id": "rivers",
+          "sourceId": "rivers",
+          "technique": "line",
+          "constant": { "color": "#2e6a76", "opacity": 0.6 }
+        },
+        {
+          "id": "marks",
+          "sourceId": "loss-2025",
+          "technique": "graduated-symbol",
+          "encode": { "attribute": "loss", "visualVariable": "size" }
+        }
+      ],
+      "camera": { "center": [-57.8, -5.7], "zoom": 3.92, "pitch": 15, "bearing": -4 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-PA",
+          "text": "Pará · {{bind:PA1}}",
+          "at": [-52.6491, -4.4431],
+          "target": { "kind": "features", "sourceId": "loss-2025", "featureIds": ["PA"] }
+        },
+        {
+          "id": "pin-MT",
+          "text": "Mato Grosso · {{bind:MT1}}",
+          "at": [-55.9235, -13.3926],
+          "target": { "kind": "features", "sourceId": "loss-2025", "featureIds": ["MT"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "layers": [
+          { "layerId": "marks", "property": "opacity", "from": 0.2, "to": 1, "durationMs": 850 }
+        ]
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "exception",
+      "title": "Mato Grosso broke ranks",
+      "narration": "Only Mato Grosso increased, from {{bind:MT0}} to an estimated {{bind:MT1}}. The ring holds the earlier area while the disc shows the estimate.",
+      "discourse": { "narrativeRole": "compare", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#e4ecdb", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#30617d", "opacity": 0.07 }
+        },
+        {
+          "id": "rivers",
+          "sourceId": "rivers",
+          "technique": "line",
+          "constant": { "color": "#2e6a76", "opacity": 0.6 }
+        },
+        {
+          "id": "paired",
+          "sourceId": "loss-2025",
+          "technique": "change",
+          "encode": { "attribute": "loss", "visualVariable": "size", "maxRadius": 38 },
+          "compare": { "sourceId": "loss-2024" }
+        }
+      ],
+      "camera": { "center": [-57.5, -7], "zoom": 4, "pitch": 24, "bearing": 8 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-MT",
+          "text": "Mato Grosso · {{bind:change-MT}}",
+          "at": [-55.9235, -13.3926],
+          "target": { "kind": "features", "sourceId": "loss-2025", "featureIds": ["MT"] }
+        },
+        {
+          "id": "pin-PA",
+          "text": "Pará · {{bind:change-PA}}",
+          "at": [-52.6491, -4.4431],
+          "target": { "kind": "features", "sourceId": "loss-2025", "featureIds": ["PA"] }
+        }
+      ],
+      "motion": { "scrollLength": 1 },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "size",
+      "title": "A small circle in Tocantins",
+      "narration": "The estimated change of {{bind:change-TO}} looks small beside Pará. But Tocantins started at just {{bind:tocantins}}. These areas tell us how much land was cleared. How much forest remains is a different question.",
+      "discourse": { "narrativeRole": "resolve", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#e4ecdb", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#30617d", "opacity": 0.07 }
+        },
+        {
+          "id": "rivers",
+          "sourceId": "rivers",
+          "technique": "line",
+          "constant": { "color": "#2e6a76", "opacity": 0.6 }
+        },
+        {
+          "id": "marks",
+          "sourceId": "loss-2025",
+          "technique": "graduated-symbol",
+          "encode": { "attribute": "loss", "visualVariable": "size" },
+          "filter": { "attribute": "name", "op": "==", "value": "Tocantins" }
+        }
+      ],
+      "camera": { "center": [-51.5, -10.3], "zoom": 4.88, "pitch": 0, "bearing": 0 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-TO",
+          "text": "Tocantins · {{bind:change-TO}}",
+          "at": [-48.2502, -10.223],
+          "target": { "kind": "features", "sourceId": "loss-2025", "featureIds": ["TO"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "camera": {
+          "easing": "ease-in-out",
+          "keyframes": [
+            { "at": 0, "center": [-52, -10], "zoom": 4.35, "pitch": 0, "bearing": 0 },
+            { "at": 1, "center": [-51.5, -10.3], "zoom": 4.88, "pitch": 0, "bearing": 0 }
+          ]
+        }
+      },
+      "scenario": { "mechanism": "descriptive" }
+    }
+  ],
+  "calculations": [
+    { "id": "sum0", "op": "aggregate", "sourceId": "loss-2024", "agg": "sum", "attribute": "loss" },
+    { "id": "PA0", "op": "value", "sourceId": "loss-2024", "featureId": "PA", "attribute": "loss" },
+    { "id": "MT0", "op": "value", "sourceId": "loss-2024", "featureId": "MT", "attribute": "loss" },
+    { "id": "AM0", "op": "value", "sourceId": "loss-2024", "featureId": "AM", "attribute": "loss" },
+    { "id": "sum1", "op": "aggregate", "sourceId": "loss-2025", "agg": "sum", "attribute": "loss" },
+    { "id": "PA1", "op": "value", "sourceId": "loss-2025", "featureId": "PA", "attribute": "loss" },
+    { "id": "MT1", "op": "value", "sourceId": "loss-2025", "featureId": "MT", "attribute": "loss" },
+    {
+      "id": "change-MT",
+      "op": "change",
+      "beforeSourceId": "loss-2024",
+      "afterSourceId": "loss-2025",
+      "featureId": "MT",
+      "attribute": "loss"
+    },
+    {
+      "id": "change-PA",
+      "op": "change",
+      "beforeSourceId": "loss-2024",
+      "afterSourceId": "loss-2025",
+      "featureId": "PA",
+      "attribute": "loss"
+    },
+    {
+      "id": "change-TO",
+      "op": "change",
+      "beforeSourceId": "loss-2024",
+      "afterSourceId": "loss-2025",
+      "featureId": "TO",
+      "attribute": "loss"
+    },
+    {
+      "id": "tocantins",
+      "op": "value",
+      "sourceId": "loss-2024",
+      "featureId": "TO",
+      "attribute": "loss"
+    }
+  ],
+  "sharedScales": [
+    {
+      "id": "size-scale",
+      "title": "Deforestation",
+      "visualVariable": "size",
+      "members": [
+        {
+          "sceneId": "baseline",
+          "layerId": "marks",
+          "sourceId": "loss-2024",
+          "observationLabel": "2024 final"
+        },
+        {
+          "sceneId": "estimate",
+          "layerId": "marks",
+          "sourceId": "loss-2025",
+          "observationLabel": "2025 estimate"
+        },
+        {
+          "sceneId": "size",
+          "layerId": "marks",
+          "sourceId": "loss-2025",
+          "observationLabel": "2025 estimate"
+        }
+      ],
+      "maxRadius": 38
+    }
+  ]
+}

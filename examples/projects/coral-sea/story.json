@@ -1,0 +1,356 @@
+{
+  "formatVersion": "0.3.0",
+  "scenes": [
+    {
+      "id": "high",
+      "title": "A high starting point",
+      "narration": "In 2024, hard coral covered {{bind:north0|precision=1}} of the surveyed reef surface in the north and {{bind:south0|precision=1}} in the south. Heights show regional averages. The turquoise traces follow reefs.",
+      "discourse": { "narrativeRole": "establish", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#388892", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#225052", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "reefs",
+          "sourceId": "reefs",
+          "technique": "line",
+          "constant": { "color": "#62ddd4", "opacity": 0.85 }
+        },
+        {
+          "id": "marks",
+          "sourceId": "cover-2024",
+          "technique": "column",
+          "column": { "radiusMeters": 42000 },
+          "encode": { "attribute": "cover", "visualVariable": "height" }
+        }
+      ],
+      "camera": { "center": [147.5, -17.9], "zoom": 5.05, "pitch": 42, "bearing": -18 },
+      "transitionIn": "cut",
+      "annotations": [
+        {
+          "id": "pin-north",
+          "text": "Northern · {{bind:north0|precision=1}}",
+          "at": [144.05, -13.5],
+          "target": { "kind": "features", "sourceId": "cover-2024", "featureIds": ["north"] }
+        },
+        {
+          "id": "pin-south",
+          "text": "Southern · {{bind:south0|precision=1}}",
+          "at": [151.65, -22.35],
+          "target": { "kind": "features", "sourceId": "cover-2024", "featureIds": ["south"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "layers": [
+          {
+            "layerId": "marks",
+            "property": "grow",
+            "durationMs": 1050,
+            "stagger": { "delayMs": 85, "order": "ascending" }
+          }
+        ]
+      },
+      "scenario": { "mechanism": "descriptive" }
+    },
+    {
+      "id": "heat",
+      "title": "After the heat",
+      "narration": "In 2025 the north averaged {{bind:north1|precision=1}} and the south {{bind:south1|precision=1}}. AIMS recorded losses after widespread bleaching. Cyclones and crown-of-thorns starfish also affected parts of the reef.",
+      "discourse": { "narrativeRole": "compare", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#388892", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#225052", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "reefs",
+          "sourceId": "reefs",
+          "technique": "line",
+          "constant": { "color": "#62ddd4", "opacity": 0.85 }
+        },
+        {
+          "id": "marks",
+          "sourceId": "cover-2025",
+          "technique": "column",
+          "column": { "radiusMeters": 42000 },
+          "encode": { "attribute": "cover", "visualVariable": "height" },
+          "transition": { "from": { "sceneId": "high" } }
+        }
+      ],
+      "camera": { "center": [147.6, -18], "zoom": 5.08, "pitch": 41, "bearing": -9 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-north",
+          "text": "Northern · {{bind:north1|precision=1}}",
+          "at": [144.05, -13.5],
+          "target": { "kind": "features", "sourceId": "cover-2025", "featureIds": ["north"] }
+        },
+        {
+          "id": "pin-south",
+          "text": "Southern · {{bind:south1|precision=1}}",
+          "at": [151.65, -22.35],
+          "target": { "kind": "features", "sourceId": "cover-2025", "featureIds": ["south"] }
+        }
+      ],
+      "motion": { "scrollLength": 1 },
+      "scenario": {
+        "mechanism": "descriptive",
+        "process": { "kind": "change", "temporalBasis": "AIMS 2024 and 2025 regional estimates" }
+      }
+    },
+    {
+      "id": "compare",
+      "title": "The south lost most",
+      "narration": "Drag the divider or select a region below. The south saw the largest change in coral cover, at {{bind:loss|precision=1|unit=false}} percentage points.",
+      "discourse": { "narrativeRole": "compare", "emphasis": "high", "readerAgency": "open" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#388892", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#225052", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "reefs",
+          "sourceId": "reefs",
+          "technique": "line",
+          "constant": { "color": "#62ddd4", "opacity": 0.85 }
+        },
+        {
+          "id": "before",
+          "sourceId": "cover-2024",
+          "technique": "graduated-symbol",
+          "encode": { "attribute": "cover", "visualVariable": "size" }
+        },
+        {
+          "id": "after",
+          "sourceId": "cover-2025",
+          "technique": "graduated-symbol",
+          "encode": { "attribute": "cover", "visualVariable": "size" }
+        }
+      ],
+      "camera": { "center": [147.7, -17.9], "zoom": 4.89, "pitch": 0, "bearing": 0 },
+      "transitionIn": "ease",
+      "annotations": [],
+      "motion": { "scrollLength": 1 },
+      "scenario": { "mechanism": "descriptive" },
+      "comparison": {
+        "mode": "swipe",
+        "initialFraction": 0.5,
+        "panels": [
+          { "id": "before", "layerId": "before" },
+          { "id": "after", "layerId": "after" }
+        ]
+      },
+      "chart": {
+        "kind": "bar",
+        "layerIds": ["before", "after"],
+        "featureIds": ["north", "middle", "south"],
+        "labels": { "north": "North", "middle": "Central", "south": "South" }
+      }
+    },
+    {
+      "id": "central",
+      "title": "Inside the average",
+      "narration": "The central region went from {{bind:middle0|precision=1}} to {{bind:middle1|precision=1}}. Individual reefs varied widely. The survey ended too early to capture the full effects of bleaching in 2025.",
+      "discourse": { "narrativeRole": "resolve", "emphasis": "high", "readerAgency": "guided" },
+      "layers": [
+        {
+          "id": "shelf",
+          "sourceId": "shelf",
+          "technique": "line",
+          "constant": { "color": "#388892", "opacity": 0.24 }
+        },
+        {
+          "id": "land",
+          "sourceId": "land",
+          "technique": "fill",
+          "constant": { "color": "#225052", "opacity": 1 }
+        },
+        {
+          "id": "grid",
+          "sourceId": "grid",
+          "technique": "line",
+          "constant": { "color": "#bde6f6", "opacity": 0.07 }
+        },
+        {
+          "id": "reefs",
+          "sourceId": "reefs",
+          "technique": "line",
+          "constant": { "color": "#62ddd4", "opacity": 0.85 }
+        },
+        {
+          "id": "marks",
+          "sourceId": "cover-2025",
+          "technique": "graduated-symbol",
+          "encode": { "attribute": "cover", "visualVariable": "size" },
+          "filter": { "attribute": "name", "op": "==", "value": "Central" }
+        }
+      ],
+      "camera": { "center": [146.75, -17.9], "zoom": 6.5, "pitch": 23, "bearing": 0 },
+      "transitionIn": "ease",
+      "annotations": [
+        {
+          "id": "pin-middle",
+          "text": "Central · {{bind:middle1|precision=1}}",
+          "at": [146.75, -17.9],
+          "target": { "kind": "features", "sourceId": "cover-2025", "featureIds": ["middle"] }
+        }
+      ],
+      "motion": {
+        "scrollLength": 1,
+        "camera": {
+          "easing": "ease-in-out",
+          "keyframes": [
+            { "at": 0, "center": [146.8, -17.9], "zoom": 5.9, "pitch": 10, "bearing": 10 },
+            { "at": 1, "center": [146.75, -17.9], "zoom": 6.5, "pitch": 23, "bearing": 0 }
+          ]
+        }
+      },
+      "scenario": { "mechanism": "descriptive" }
+    }
+  ],
+  "calculations": [
+    {
+      "id": "north0",
+      "op": "value",
+      "sourceId": "cover-2024",
+      "featureId": "north",
+      "attribute": "cover"
+    },
+    {
+      "id": "middle0",
+      "op": "value",
+      "sourceId": "cover-2024",
+      "featureId": "middle",
+      "attribute": "cover"
+    },
+    {
+      "id": "south0",
+      "op": "value",
+      "sourceId": "cover-2024",
+      "featureId": "south",
+      "attribute": "cover"
+    },
+    {
+      "id": "north1",
+      "op": "value",
+      "sourceId": "cover-2025",
+      "featureId": "north",
+      "attribute": "cover"
+    },
+    {
+      "id": "middle1",
+      "op": "value",
+      "sourceId": "cover-2025",
+      "featureId": "middle",
+      "attribute": "cover"
+    },
+    {
+      "id": "south1",
+      "op": "value",
+      "sourceId": "cover-2025",
+      "featureId": "south",
+      "attribute": "cover"
+    },
+    {
+      "id": "loss",
+      "op": "change",
+      "beforeSourceId": "cover-2024",
+      "afterSourceId": "cover-2025",
+      "featureId": "south",
+      "attribute": "cover"
+    }
+  ],
+  "sharedScales": [
+    {
+      "id": "height-scale",
+      "title": "Hard coral cover",
+      "visualVariable": "height",
+      "members": [
+        {
+          "sceneId": "high",
+          "layerId": "marks",
+          "sourceId": "cover-2024",
+          "observationLabel": "2024"
+        },
+        {
+          "sceneId": "heat",
+          "layerId": "marks",
+          "sourceId": "cover-2025",
+          "observationLabel": "2025"
+        }
+      ],
+      "maxHeightMeters": 210000
+    },
+    {
+      "id": "size-scale",
+      "title": "Hard coral cover",
+      "visualVariable": "size",
+      "members": [
+        {
+          "sceneId": "compare",
+          "layerId": "before",
+          "sourceId": "cover-2024",
+          "observationLabel": "2024"
+        },
+        {
+          "sceneId": "compare",
+          "layerId": "after",
+          "sourceId": "cover-2025",
+          "observationLabel": "2025"
+        },
+        {
+          "sceneId": "central",
+          "layerId": "marks",
+          "sourceId": "cover-2025",
+          "observationLabel": "2025"
+        }
+      ],
+      "maxRadius": 29
+    }
+  ]
+}

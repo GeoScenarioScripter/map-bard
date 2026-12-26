@@ -1,0 +1,419 @@
+{
+  "lockVersion": "0.3.0",
+  "projectId": "totality",
+  "revision": 4,
+  "inputs": {
+    "manifestSha256": "sha256:95bd21594fc35d3a1d49aaa9bbfe07ebfafb726f3c3125c0fda427860b874c3e",
+    "storySha256": "sha256:87306104c1c3bb698fc94a9103377f439ac4e554c4e91b2542d364af96e0dd41",
+    "resources": [
+      {
+        "id": "axis",
+        "sha256": "sha256:725aaf4fa15bdce7fece58b4f7efbd969df884494b5b41be155adbc4524d7720"
+      },
+      {
+        "id": "clock",
+        "sha256": "sha256:82dbabde9d7f1b184ad2dfe75e88f45ee533cef0e604bcaaeb6aa2dab5b52e21"
+      },
+      {
+        "id": "grid",
+        "sha256": "sha256:1139037feefaf433477dc595abd9de8e0e2955405158f2026fcb591b98f03cd9"
+      },
+      {
+        "id": "land",
+        "sha256": "sha256:f837a846bacf602a0bf8518c2c1cdb3c4b565ef7873181e25e9b3da26cc558d1"
+      },
+      {
+        "id": "shadow",
+        "sha256": "sha256:b2537216de8c0a4f8708f8ea4fa537421ca5861caaa9c3e92564adc4710ef395"
+      },
+      {
+        "id": "shelf",
+        "sha256": "sha256:9d3e8e34250d896518f299d2bd533caf92691cd763a4e29a56b3bbe92fcec921"
+      }
+    ]
+  },
+  "profiles": {
+    "shelf": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Marine contours at 200 and 1,000 m"
+          ]
+        }
+      ],
+      "extent": [
+        -95.9948,
+        -19.9993,
+        69.9225,
+        82.9998
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "land": {
+      "geometryType": "polygon",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Coasts and borders"
+          ]
+        }
+      ],
+      "extent": [
+        -96,
+        -20,
+        70,
+        83
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "grid": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Geographic graticule"
+          ]
+        }
+      ],
+      "extent": [
+        -96,
+        -20,
+        70,
+        83
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "shadow": {
+      "geometryType": "polygon",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Totality"
+          ]
+        }
+      ],
+      "extent": [
+        -32.805,
+        40.665,
+        3.295,
+        76.6417
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "axis": {
+      "geometryType": "line",
+      "featureCount": 1,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "Centerline"
+          ]
+        }
+      ],
+      "extent": [
+        -27.9283,
+        41.8167,
+        -3.185,
+        76.0183
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 1,
+          "missing": 0
+        }
+      }
+    },
+    "clock": {
+      "geometryType": "point",
+      "featureCount": 33,
+      "attributes": [
+        {
+          "name": "name",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "17:26 UT",
+            "17:28 UT",
+            "17:30 UT",
+            "17:32 UT",
+            "17:34 UT"
+          ]
+        },
+        {
+          "name": "altitude",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            23,
+            24,
+            25,
+            26,
+            22
+          ]
+        },
+        {
+          "name": "width",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            280,
+            281,
+            282,
+            283,
+            285
+          ]
+        },
+        {
+          "name": "duration",
+          "dataType": "number",
+          "measurement": "ratio",
+          "sample": [
+            133.7,
+            134.6,
+            135.4,
+            136.2,
+            136.8
+          ]
+        },
+        {
+          "name": "code",
+          "dataType": "string",
+          "measurement": "nominal",
+          "sample": [
+            "ut1726",
+            "ut1728",
+            "ut1730",
+            "ut1732",
+            "ut1734"
+          ]
+        }
+      ],
+      "extent": [
+        -27.9283,
+        41.8167,
+        -3.185,
+        76.0183
+      ],
+      "crs": "EPSG:4326",
+      "attributeStats": {
+        "name": {
+          "present": 33,
+          "missing": 0
+        },
+        "altitude": {
+          "present": 33,
+          "missing": 0,
+          "min": 8,
+          "max": 26
+        },
+        "width": {
+          "present": 33,
+          "missing": 0,
+          "min": 280,
+          "max": 319
+        },
+        "duration": {
+          "present": 33,
+          "missing": 0,
+          "min": 104.6,
+          "max": 138.2
+        },
+        "code": {
+          "present": 33,
+          "missing": 0
+        }
+      }
+    }
+  },
+  "calculations": {
+    "long": {
+      "specSha256": "sha256:ea40742daadae22912139cae4d3e2be335dd0c62c03308955d0ab56cf5066dba",
+      "op": "value",
+      "value": 138.2,
+      "unit": "s",
+      "formula": "Observed duration",
+      "inputs": [
+        {
+          "sourceId": "clock",
+          "featureId": "ut1746",
+          "attribute": "duration",
+          "label": "Fred Espenak · NASA GSFC path table",
+          "value": 138.2,
+          "unit": "s",
+          "date": "2026-08-12",
+          "sha256": "sha256:82dbabde9d7f1b184ad2dfe75e88f45ee533cef0e604bcaaeb6aa2dab5b52e21",
+          "url": "https://eclipse.gsfc.nasa.gov/SEpath/SEpath2001/SE2026Aug12Tpath.html",
+          "qualification": "Predicted centerline circumstances for 2026-08-12 in Universal Time. Two-minute samples from 17:26 to 18:30. Interpolated limits are approximate and ignore local terrain and weather."
+        }
+      ],
+      "qualifications": [
+        "Predicted centerline circumstances for 2026-08-12 in Universal Time. Two-minute samples from 17:26 to 18:30. Interpolated limits are approximate and ignore local terrain and weather."
+      ]
+    },
+    "span": {
+      "specSha256": "sha256:70003411e6e0c95c3cb8a6cf92ed93d7bb5a769cef20d33d23165df88074bed1",
+      "op": "value",
+      "value": 294,
+      "unit": "km",
+      "formula": "Observed width",
+      "inputs": [
+        {
+          "sourceId": "clock",
+          "featureId": "ut1746",
+          "attribute": "width",
+          "label": "Fred Espenak · NASA GSFC path table",
+          "value": 294,
+          "unit": "km",
+          "date": "2026-08-12",
+          "sha256": "sha256:82dbabde9d7f1b184ad2dfe75e88f45ee533cef0e604bcaaeb6aa2dab5b52e21",
+          "url": "https://eclipse.gsfc.nasa.gov/SEpath/SEpath2001/SE2026Aug12Tpath.html",
+          "qualification": "Predicted centerline circumstances for 2026-08-12 in Universal Time. Two-minute samples from 17:26 to 18:30. Interpolated limits are approximate and ignore local terrain and weather."
+        }
+      ],
+      "qualifications": [
+        "Predicted centerline circumstances for 2026-08-12 in Universal Time. Two-minute samples from 17:26 to 18:30. Interpolated limits are approximate and ignore local terrain and weather."
+      ]
+    },
+    "sea": {
+      "specSha256": "sha256:0407ff23acedd3e92aeb04ce882163e5538a4f346e797b4d31cd198e03814ed2",
+      "op": "value",
+      "value": 319,
+      "unit": "km",
+      "formula": "Observed width",
+      "inputs": [
+        {
+          "sourceId": "clock",
+          "featureId": "ut1816",
+          "attribute": "width",
+          "label": "Fred Espenak · NASA GSFC path table",
+          "value": 319,
+          "unit": "km",
+          "date": "2026-08-12",
+          "sha256": "sha256:82dbabde9d7f1b184ad2dfe75e88f45ee533cef0e604bcaaeb6aa2dab5b52e21",
+          "url": "https://eclipse.gsfc.nasa.gov/SEpath/SEpath2001/SE2026Aug12Tpath.html",
+          "qualification": "Predicted centerline circumstances for 2026-08-12 in Universal Time. Two-minute samples from 17:26 to 18:30. Interpolated limits are approximate and ignore local terrain and weather."
+        }
+      ],
+      "qualifications": [
+        "Predicted centerline circumstances for 2026-08-12 in Universal Time. Two-minute samples from 17:26 to 18:30. Interpolated limits are approximate and ignore local terrain and weather."
+      ]
+    },
+    "late": {
+      "specSha256": "sha256:f22a2edddb6ed2b667bc9205738214bf5ed64d0e4117435085cf8fe97a73627e",
+      "op": "value",
+      "value": 104.6,
+      "unit": "s",
+      "formula": "Observed duration",
+      "inputs": [
+        {
+          "sourceId": "clock",
+          "featureId": "ut1830",
+          "attribute": "duration",
+          "label": "Fred Espenak · NASA GSFC path table",
+          "value": 104.6,
+          "unit": "s",
+          "date": "2026-08-12",
+          "sha256": "sha256:82dbabde9d7f1b184ad2dfe75e88f45ee533cef0e604bcaaeb6aa2dab5b52e21",
+          "url": "https://eclipse.gsfc.nasa.gov/SEpath/SEpath2001/SE2026Aug12Tpath.html",
+          "qualification": "Predicted centerline circumstances for 2026-08-12 in Universal Time. Two-minute samples from 17:26 to 18:30. Interpolated limits are approximate and ignore local terrain and weather."
+        }
+      ],
+      "qualifications": [
+        "Predicted centerline circumstances for 2026-08-12 in Universal Time. Two-minute samples from 17:26 to 18:30. Interpolated limits are approximate and ignore local terrain and weather."
+      ]
+    },
+    "high": {
+      "specSha256": "sha256:748f04150a2af82963e85d1022483ad21497528d51c6996b057b3b3a326bedba",
+      "op": "value",
+      "value": 26,
+      "unit": "degrees",
+      "formula": "Observed altitude",
+      "inputs": [
+        {
+          "sourceId": "clock",
+          "featureId": "ut1746",
+          "attribute": "altitude",
+          "label": "Fred Espenak · NASA GSFC path table",
+          "value": 26,
+          "unit": "degrees",
+          "date": "2026-08-12",
+          "sha256": "sha256:82dbabde9d7f1b184ad2dfe75e88f45ee533cef0e604bcaaeb6aa2dab5b52e21",
+          "url": "https://eclipse.gsfc.nasa.gov/SEpath/SEpath2001/SE2026Aug12Tpath.html",
+          "qualification": "Predicted centerline circumstances for 2026-08-12 in Universal Time. Two-minute samples from 17:26 to 18:30. Interpolated limits are approximate and ignore local terrain and weather."
+        }
+      ],
+      "qualifications": [
+        "Predicted centerline circumstances for 2026-08-12 in Universal Time. Two-minute samples from 17:26 to 18:30. Interpolated limits are approximate and ignore local terrain and weather."
+      ]
+    },
+    "sun": {
+      "specSha256": "sha256:396f2ec3b23d82138244a275cf1005d111140857068e84d5e518650f31f40e75",
+      "op": "value",
+      "value": 8,
+      "unit": "degrees",
+      "formula": "Observed altitude",
+      "inputs": [
+        {
+          "sourceId": "clock",
+          "featureId": "ut1830",
+          "attribute": "altitude",
+          "label": "Fred Espenak · NASA GSFC path table",
+          "value": 8,
+          "unit": "degrees",
+          "date": "2026-08-12",
+          "sha256": "sha256:82dbabde9d7f1b184ad2dfe75e88f45ee533cef0e604bcaaeb6aa2dab5b52e21",
+          "url": "https://eclipse.gsfc.nasa.gov/SEpath/SEpath2001/SE2026Aug12Tpath.html",
+          "qualification": "Predicted centerline circumstances for 2026-08-12 in Universal Time. Two-minute samples from 17:26 to 18:30. Interpolated limits are approximate and ignore local terrain and weather."
+        }
+      ],
+      "qualifications": [
+        "Predicted centerline circumstances for 2026-08-12 in Universal Time. Two-minute samples from 17:26 to 18:30. Interpolated limits are approximate and ignore local terrain and weather."
+      ]
+    }
+  }
+}

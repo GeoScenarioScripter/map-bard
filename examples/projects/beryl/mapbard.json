@@ -1,0 +1,182 @@
+{
+  "formatVersion": "0.3.0",
+  "id": "beryl",
+  "title": "The storm that gathered twice",
+  "intent": "Hurricane Beryl reached its highest winds in the Caribbean. How much strength did it regain before landfall in Texas?",
+  "theme": {
+    "preset": "night",
+    "colors": {
+      "page": "#0c1b31",
+      "land": "#081930",
+      "water": "#081930",
+      "accent": "#ffbd65",
+      "card": "#0c1b31",
+      "ink": "#fcf9ed",
+      "muted": "#bacadc",
+      "rule": "#5489b6",
+      "labelHalo": "#081930"
+    }
+  },
+  "layout": "overlay-cards",
+  "basemap": { "provider": "none" },
+  "resources": {
+    "data": [
+      {
+        "id": "shelf",
+        "name": "Marine contours at 200 and 1,000 m",
+        "kind": "geojson",
+        "path": "data/shelf.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "Natural Earth · regional context",
+          "url": "https://www.naturalearthdata.com/",
+          "qualification": "Generalized 1:50m outlines and hydrography where shown. Offshore contours and reef traces use 1:10m data. Locations are for orientation only.",
+          "license": "Public domain"
+        }
+      },
+      {
+        "id": "land",
+        "name": "Coasts and borders",
+        "kind": "geojson",
+        "path": "data/land.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "Natural Earth · regional context",
+          "url": "https://www.naturalearthdata.com/",
+          "qualification": "Generalized 1:50m outlines and hydrography where shown. Offshore contours and reef traces use 1:10m data. Locations are for orientation only.",
+          "license": "Public domain"
+        }
+      },
+      {
+        "id": "grid",
+        "name": "Geographic graticule",
+        "kind": "geojson",
+        "path": "data/grid.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "MapBard · geographic grid",
+          "url": "https://epsg.org/crs_4326/WGS-84.html",
+          "qualification": "Meridians and parallels at 10° intervals."
+        }
+      },
+      {
+        "id": "fixes",
+        "name": "Storm center fixes",
+        "kind": "geojson",
+        "path": "data/fixes.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "code",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "identifier",
+            "unit": null
+          },
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          },
+          {
+            "name": "status",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          },
+          {
+            "name": "wind",
+            "label": "Maximum sustained wind",
+            "unit": "kt",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "role": "quantity"
+          },
+          {
+            "name": "pressure",
+            "label": "Central pressure",
+            "unit": "hPa",
+            "level": "ratio",
+            "inferredLevel": "ratio",
+            "observedType": "number",
+            "role": "quantity"
+          }
+        ],
+        "attribution": {
+          "label": "NOAA NHC · AL02 best track",
+          "url": "https://ftp.nhc.noaa.gov/atcf/archive/2024/bal022024.dat.gz",
+          "qualification": "June–July 2024 UTC. Maximum sustained surface wind and central pressure are retrospective estimates. Straight segments interpolate between fixes.",
+          "license": "U.S. public domain"
+        },
+        "observationLabel": "2024"
+      },
+      {
+        "id": "track",
+        "name": "Beryl’s path",
+        "kind": "geojson",
+        "path": "data/track.geojson",
+        "crs": "EPSG:4326",
+        "featureId": { "method": "geojson-id", "scope": "source" },
+        "attributes": [
+          {
+            "name": "name",
+            "observedType": "string",
+            "inferredLevel": "nominal",
+            "level": "nominal",
+            "role": "category",
+            "unit": null
+          }
+        ],
+        "attribution": {
+          "label": "NOAA NHC · AL02 best track",
+          "url": "https://ftp.nhc.noaa.gov/atcf/archive/2024/bal022024.dat.gz",
+          "qualification": "June–July 2024 UTC. Maximum sustained surface wind and central pressure are retrospective estimates. Straight segments interpolate between fixes.",
+          "license": "U.S. public domain"
+        },
+        "observationLabel": "2024"
+      }
+    ],
+    "media": []
+  }
+}

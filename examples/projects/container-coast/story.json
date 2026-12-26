@@ -35,11 +35,11 @@
           "id": "marks",
           "sourceId": "ports-2009",
           "technique": "column",
-          "column": { "radiusMeters": 30000 },
+          "column": { "radiusMeters": 34000 },
           "encode": { "attribute": "teu", "visualVariable": "height" }
         }
       ],
-      "camera": { "center": [120.8, 29.9], "zoom": 4.55, "pitch": 51, "bearing": -15 },
+      "camera": { "center": [120, 28.6], "zoom": 4.47, "pitch": 39, "bearing": 24 },
       "transitionIn": "cut",
       "annotations": [
         {
@@ -102,12 +102,12 @@
           "id": "marks",
           "sourceId": "ports-2023",
           "technique": "column",
-          "column": { "radiusMeters": 30000 },
+          "column": { "radiusMeters": 34000 },
           "encode": { "attribute": "teu", "visualVariable": "height" },
           "transition": { "from": { "sceneId": "ports" } }
         }
       ],
-      "camera": { "center": [120.8, 29.9], "zoom": 4.55, "pitch": 51, "bearing": -15 },
+      "camera": { "center": [120, 28.6], "zoom": 4.47, "pitch": 39, "bearing": 24 },
       "transitionIn": "ease",
       "annotations": [
         {

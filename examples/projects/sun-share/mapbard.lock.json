@@ -1,18 +1,18 @@
 {
   "lockVersion": "0.3.0",
   "projectId": "sun-share",
-  "revision": 4,
+  "revision": 6,
   "inputs": {
-    "manifestSha256": "sha256:2996fa603cca1e0b42e6a0d374dba1ca5394f27cb3cac1efe00ec03bbfb22afc",
-    "storySha256": "sha256:6d71ea330beebd8398614caac20e270731229799a3788835fe51c2735f67422d",
+    "manifestSha256": "sha256:f40a1b81ee1c28ac2cfa055b4d14f44d69dfdda58a50ba3cf8674791c95468fa",
+    "storySha256": "sha256:1b72aeb61942c7880925f62caccea6baa207d0912237f89f2247c866924dbf08",
     "resources": [
       {
         "id": "grid",
-        "sha256": "sha256:25694605b9affa94a27bf1002d128996c59a40524b8712a33216a0aac58d1860"
+        "sha256": "sha256:4ed50da249640d8499875ada1ad3f7ad3871c3f7ff7ae3c0177479ee78a80d84"
       },
       {
         "id": "land",
-        "sha256": "sha256:c9b040eda6e69c7c44151767539962f0e42635792a47f16599356721eb0cba3b"
+        "sha256": "sha256:d43d2174d57377a85a2592bc6bbf6a238c20486f5db17e4c3190e94c9bf80e6e"
       },
       {
         "id": "power-2020",
@@ -40,7 +40,7 @@
       ],
       "extent": [
         -54,
-        -3,
+        -49,
         80,
         78
       ],
@@ -67,7 +67,7 @@
       ],
       "extent": [
         -54,
-        -3,
+        -49,
         80,
         78
       ],

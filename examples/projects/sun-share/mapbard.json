@@ -16,17 +16,7 @@
       "rule": "#6b90b8",
       "labelHalo": "#091934"
     },
-    "palette": [
-      "#7269ae",
-      "#5c83c3",
-      "#56a9d1",
-      "#51c3ba",
-      "#9cdab2",
-      "#eef3a4",
-      "#ffcf72",
-      "#ff915a",
-      "#ff5874"
-    ]
+    "palette": ["#736bbc", "#598aca", "#4ab4d2", "#6ccfbd", "#b4e39e", "#ffc267", "#ff5977"]
   },
   "layout": "overlay-cards",
   "basemap": { "provider": "none" },

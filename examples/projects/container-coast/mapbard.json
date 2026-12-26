@@ -15,7 +15,8 @@
       "muted": "#b5c5da",
       "rule": "#778fa5",
       "labelHalo": "#101c38"
-    }
+    },
+    "light": { "intensity": 0.23, "azimuth": 290, "altitude": 55, "color": "#ffffff" }
   },
   "layout": "sidecar",
   "basemap": { "provider": "none" },

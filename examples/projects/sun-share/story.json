@@ -25,13 +25,13 @@
           "sourceId": "power-2020",
           "classification": {
             "method": "manual",
-            "classes": 9,
-            "breaks": [1, 2.4, 5, 7.5, 12, 20, 22, 25]
+            "classes": 7,
+            "breaks": [1, 2.4, 5, 7.5, 12, 22]
           },
           "encode": { "attribute": "share", "visualVariable": "color" }
         }
       ],
-      "camera": { "center": [11.5, 50], "zoom": 3.5, "pitch": 0, "bearing": 0 },
+      "camera": { "center": [11.5, 50], "zoom": 3.78, "pitch": 0, "bearing": 0 },
       "transitionIn": "cut",
       "annotations": [
         {
@@ -79,13 +79,13 @@
           "sourceId": "power-2025",
           "classification": {
             "method": "manual",
-            "classes": 9,
-            "breaks": [1, 2.4, 5, 7.5, 12, 20, 22, 25]
+            "classes": 7,
+            "breaks": [1, 2.4, 5, 7.5, 12, 22]
           },
           "encode": { "attribute": "share", "visualVariable": "color" }
         }
       ],
-      "camera": { "center": [11.5, 50], "zoom": 3.5, "pitch": 0, "bearing": 0 },
+      "camera": { "center": [11.5, 50], "zoom": 3.78, "pitch": 0, "bearing": 0 },
       "transitionIn": "ease",
       "annotations": [
         {
@@ -133,8 +133,8 @@
           "sourceId": "power-2025",
           "classification": {
             "method": "manual",
-            "classes": 9,
-            "breaks": [1, 2.4, 5, 7.5, 12, 20, 22, 25]
+            "classes": 7,
+            "breaks": [1, 2.4, 5, 7.5, 12, 22]
           },
           "encode": { "attribute": "share", "visualVariable": "color" }
         }
@@ -160,7 +160,7 @@
         "camera": {
           "easing": "ease-in-out",
           "keyframes": [
-            { "at": 0, "center": [11.5, 50], "zoom": 3.5, "pitch": 0, "bearing": 0 },
+            { "at": 0, "center": [11.5, 50], "zoom": 3.78, "pitch": 0, "bearing": 0 },
             { "at": 1, "center": [14, 46], "zoom": 4.05, "pitch": 33, "bearing": -12 }
           ]
         }
@@ -191,8 +191,8 @@
           "sourceId": "power-2025",
           "classification": {
             "method": "manual",
-            "classes": 9,
-            "breaks": [1, 2.4, 5, 7.5, 12, 20, 22, 25]
+            "classes": 7,
+            "breaks": [1, 2.4, 5, 7.5, 12, 22]
           },
           "encode": { "attribute": "share", "visualVariable": "color" }
         }
@@ -331,19 +331,9 @@
         }
       ],
       "method": "manual",
-      "classes": 9,
-      "breaks": [1, 2.4, 5, 7.5, 12, 20, 22, 25],
-      "palette": [
-        "#7269ae",
-        "#5c83c3",
-        "#56a9d1",
-        "#51c3ba",
-        "#9cdab2",
-        "#eef3a4",
-        "#ffcf72",
-        "#ff915a",
-        "#ff5874"
-      ],
+      "classes": 7,
+      "breaks": [1, 2.4, 5, 7.5, 12, 22],
+      "palette": ["#736bbc", "#598aca", "#4ab4d2", "#6ccfbd", "#b4e39e", "#ffc267", "#ff5977"],
       "domain": [0, 35]
     }
   ]

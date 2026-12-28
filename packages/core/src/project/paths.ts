@@ -32,6 +32,8 @@ export function projectRelativePath(value: string): string {
   const parts = value.split('/');
   if (parts.some((part) => part === '' || part === '.' || part === '..'))
     throw new ProjectPathError('Project paths cannot contain empty, dot or parent segments.');
+  if (parts.some((part) => /[. ]$/.test(part)))
+    throw new ProjectPathError('Project path segments cannot end with a dot or space.');
   if (parts.some((part) => /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part)))
     throw new ProjectPathError('Project path contains a reserved device name.');
   return parts.join('/');

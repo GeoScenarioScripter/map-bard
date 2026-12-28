@@ -4,7 +4,7 @@ import { sourceFeatures } from './data.js';
 
 /** Run the static critic on resolved reader strings and source measurements. */
 export function critiqueProject(project: ValidatedProject, compiled: Compiled): Diagnostic[] {
-  const features: Record<string, CriticFeature[]> = {};
+  const features = Object.create(null) as Record<string, CriticFeature[]>;
   for (const resource of project.project.resources.data) {
     if (resource.kind !== 'geojson') continue;
     // Data problems were already reported by the compiler.

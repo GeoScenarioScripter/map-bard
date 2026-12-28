@@ -158,7 +158,12 @@ export function mountChart(context: FeatureContext): MountedFeature {
   document.addEventListener(
     'keydown',
     (event) => {
-      if (event.key === 'Escape' && active) select(null);
+      if (
+        event.key === 'Escape' &&
+        active &&
+        !document.querySelector('dialog.mb-evidence-popover[open]')
+      )
+        select(null);
     },
     { signal },
   );

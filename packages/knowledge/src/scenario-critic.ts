@@ -15,6 +15,7 @@ type Attribute = Resource['attributes'][number];
 export function passesLayerFilter(layer: Layer, feature: CriticFeature): boolean {
   const filter = layer.filter;
   if (!filter) return true;
+  if (!Object.hasOwn(feature.properties, filter.attribute)) return false;
   const value = feature.properties[filter.attribute];
   if (typeof value !== typeof filter.value) return false;
   switch (filter.op) {
@@ -331,7 +332,7 @@ function checkRatio(input: CriticInput, source: Resource, attribute: Attribute, 
 
   for (const feature of input.features[source.id] ?? []) {
     const value = feature.properties[name];
-    if (value == null || !passesLayerFilter(layer, feature)) continue;
+    if (value == null || value === '' || !passesLayerFilter(layer, feature)) continue;
     const a = top.read(feature);
     const b = bottom.read(feature);
     const featureId = feature.id;
@@ -441,6 +442,7 @@ function restFrame(compiled: Compiled, scene: Scene) {
     const x = east * Math.cos(bearing) - north * Math.sin(bearing);
     const y = north * Math.cos(bearing) + east * Math.sin(bearing);
     const depth = 1 + (y * Math.sin(pitch)) / (1.5 * 900);
+    if (depth <= 0) return 4;
     const vertical = y * Math.cos(pitch);
     return (
       (x < -720 * depth ? 1 : 0) |

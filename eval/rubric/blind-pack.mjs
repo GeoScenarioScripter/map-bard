@@ -366,11 +366,33 @@ export function reviewedRows(key, answers) {
 }
 
 function review({ entries, scale }, save) {
-  const { document, FormData, crypto } = globalThis;
+  const { document, FormData, crypto, localStorage } = globalThis;
   const main = document.querySelector('main');
   main.className = 'wide';
-  const rater = crypto.randomUUID();
-  const responses = [];
+  const storageKey = 'blind-review-state:' + (entries[0]?.id ?? 'empty') + ':' + entries.length;
+  let rater = crypto.randomUUID();
+  let responses = [];
+  let startIndex = 0;
+  try {
+    const saved = localStorage?.getItem(storageKey);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (typeof parsed.rater === 'string' && Array.isArray(parsed.responses)) {
+        rater = parsed.rater;
+        responses = parsed.responses;
+        startIndex = Number.isInteger(parsed.index) ? parsed.index : responses.length;
+      }
+    }
+  } catch {
+    /* Restricted or unavailable storage falls back to in-memory state. */
+  }
+  function persist(index) {
+    try {
+      localStorage?.setItem(storageKey, JSON.stringify({ rater, responses, index }));
+    } catch {
+      /* Ignore storage quota or security errors. */
+    }
+  }
   // Keep production categories out of the scoring task until all scores are locked.
   const probes = entries.filter((item) => item.guess);
   function show(index) {
@@ -378,7 +400,14 @@ function review({ entries, scale }, save) {
     const item = guessing ? probes[index - entries.length] : entries[index];
     if (!item) {
       main.innerHTML = '<h1>Review complete</h1><button class="action">Save ratings</button>';
-      main.querySelector('button').onclick = () => save({ rater, responses });
+      main.querySelector('button').onclick = () => {
+        save({ rater, responses });
+        try {
+          localStorage?.removeItem(storageKey);
+        } catch {
+          /* Ignore storage errors. */
+        }
+      };
       return;
     }
     main.innerHTML =
@@ -402,6 +431,7 @@ function review({ entries, scale }, save) {
       form.onsubmit = (event) => {
         event.preventDefault();
         responses.find((r) => r.id === item.id).guess = form.elements.guess.value;
+        persist(index + 1);
         show(index + 1);
         globalThis.scrollTo(0, 0);
       };
@@ -426,11 +456,12 @@ function review({ entries, scale }, save) {
       e.preventDefault();
       const scores = Object.fromEntries(new FormData(form));
       responses.push({ id: item.id, scores, guess: null });
+      persist(index + 1);
       show(index + 1);
       globalThis.scrollTo(0, 0);
     };
   }
-  show(0);
+  show(startIndex);
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const [file, dir, phase, inspection, answers] = process.argv.slice(2);

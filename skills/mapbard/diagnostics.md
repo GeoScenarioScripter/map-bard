@@ -13,6 +13,7 @@
 | `MEASUREMENT_REQUIRED`, `MEASUREMENT_INCOMPATIBLE` | Source documentation for role, unit, level, and denominator; never guess these to satisfy the compiler          |
 | `CAPABILITY_UNSUPPORTED`                           | `mapbard capabilities` and the requested technique, classification, encoding, motion, filter or control         |
 | `FIELD_UNKNOWN`, `VERSION_UNSUPPORTED`             | The field name or `formatVersion` against `mapbard schema`; unknown fields and versions always fail             |
+| `EXTENSION_REQUIRED`                               | Optional extension requires a supported extension declaration or removal from the authored manifest             |
 | `RESOURCE_MISSING`, `ASSET_PATH_INVALID`           | Whether the referenced local file exists inside the project at its declared path                                |
 | `RESOURCE_HASH_MISMATCH`, `ASSET_COLLISION`        | A source file changed after it was registered, or an output path already holds other files                      |
 | `VALUE_INVALID`                                    | The reported field and its schema or source values; a missing attribution placeholder also blocks build         |

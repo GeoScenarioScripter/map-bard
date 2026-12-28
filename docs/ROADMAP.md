@@ -96,24 +96,25 @@ that subagents run in parallel in separate worktrees. There are no gates
 beyond each stage's done-when list and the named owner checkpoints. See
 [m2-v3.md](m2-v3.md#how-this-plan-is-organised-stages-waves-sessions).
 
-| #      | Milestone                               | Outcome                                                                                                                                                                                | Status       |
-| ------ | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| **M1** | CLI and foundation                      | `mapbard` CLI and agent skill pack, format 0.2 with a CLI-managed lockfile, live preview, free online basemaps, legacy code retired, published to npm as `mapbard`. [Plan](m1-cli.md)  | **Complete** |
-| **M2** | Visual engine                           | Multi-tier renderer (MapLibre + deck.gl + three.js), cinematic camera/scroll motion, technique catalog v1, layouts/themes, visual QA. [Design](visual-engine.md), [plan](m2-visual.md) | **Complete** |
-| **M3** | Evidence-bound narration                | Computed results, `{{bindings}}` in narration/annotations/legends, number linter, evidence popovers, staleness on data change. [M3 & validation plan](experiment-readiness.md)         | Open         |
-| **M4** | Showcase and recipes                    | 3–5 flagship stories, reusable recipes, local example builds and guidance for package users.                                                                                           | Planned      |
-| **M5** | Local workbench                         | Browser workbench over the same project: scene outline, live preview, camera capture, style tweaks, evidence inspector                                                                 | Outline      |
-| **M6** | Built-in agent                          | One LLM + system prompt + dynamically loaded skills + purpose-built harness, reusing the CLI operations and the M1 skill pack                                                          | Outline      |
-| **M7** | Community center (historical reference) | [Independent platform plan](community-hub.md). No hosted application or delivery dependency in this repository.                                                                        | Separate     |
+| #      | Milestone                               | Outcome                                                                                                                                                                                                                                                                         | Status              |
+| ------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| **M1** | CLI and foundation                      | `mapbard` CLI and agent skill pack, format 0.2 with a CLI-managed lockfile, live preview, free online basemaps, legacy code retired, published to npm as `mapbard`. [Plan](m1-cli.md)                                                                                           | **Complete**        |
+| **M2** | Visual engine                           | Multi-tier renderer (MapLibre + deck.gl + three.js), cinematic camera/scroll motion, technique catalog v1, layouts/themes, visual QA. [Design](visual-engine.md), [plan](m2-visual.md)                                                                                          | **Complete**        |
+| **M3** | Evidence-bound narration                | Computed results, `{{bindings}}` in narration/annotations/legends, number linter, evidence popovers, staleness on data change. Product closes with `0.6.2` npm release + 144 Hz check; paper evaluation tracks separately in [experiment-readiness.md](experiment-readiness.md) | Hardening (`0.6.2`) |
+| **M4** | Showcase, CSV & mobile readiness        | First-class CSV layer compilation, World Atlas owner rubric (`≥ 85/100`) & reusable skill recipes, compact phone chart+notes pattern, CC0 `builtin:` asset pack, physical-phone GPU check                                                                                       | Planned             |
+| **M5** | Local workbench                         | Browser workbench over `mapbard preview` with optimistic revision/hash locking, localhost CSRF/Origin guards, padded camera-to-keyframe capture, and live evidence inspector (`explain`/`audit`)                                                                                | Planned             |
+| **M6** | Built-in agent                          | One LLM + system prompt + dynamically loaded skills + CLI `--json` harness with multimodal visual-QA feedback (`contact-sheet.png` + `report.json`), Chromium preflight, and resilient transport/cancellation handling                                                          | Outline             |
+| **M7** | Community center (historical reference) | [Independent platform plan](community-hub.md). No hosted application or delivery dependency in this repository.                                                                                                                                                                 | Separate            |
 
 Use the [M3 handoff](m2-v4/4.4A.md#m3-handoff) when planning changes to
 shared schemas, compiled versions and player entry points.
 
 ### M3 — Evidence-bound narration (summary)
 
-See the [execution plan](experiment-readiness.md), [working example](../examples/projects/potomac-evidence)
+See the [execution plan](experiment-readiness.md), [Wave 3.11 hardening plan](m3-eval/wave-3.11.md), [working example](../examples/projects/potomac-evidence)
 and [hand-checked oracle](../fixtures/potomac-change/method-case.json).
 
+- **Product closeout (`0.6.2`, decoupled from paper evaluation):** Complete the deferred 144 Hz RTX 4070 timing verification on the hardened `0.6.2` build (fixing `three.js` terrain refinement stalls, `Escape` popover/chart collisions, `lintNumbers()` rounding & evasion boundaries, prototype-safe loaders, and `callout-placement` allocation overhead), verify three-OS + Linux visual CI, and publish all five `0.6.2` packages to npm. Paper evaluation continues independently under [Wave 3.11](m3-eval/wave-3.11.md).
 - A small typed operation set: value lookup, signed change, percent change,
   ratio, rank, aggregate (count/sum/mean/min/max) by group and trend. Results are
   stored in the lockfile with input hashes.
@@ -130,7 +131,7 @@ and [hand-checked oracle](../fixtures/potomac-change/method-case.json).
 - An insufficient-evidence diagnostic (two snapshots requested as a "trend")
   reports what is supported instead of inventing a conclusion.
 
-### M4 — Showcase and recipes (summary)
+### M4 — Showcase, CSV & mobile readiness (summary)
 
 Stories are the product's marketing and its hardest test. Each flagship story
 must score **≥ 85/100** on the [visual rubric](visual-engine.md#quality-bar),
@@ -141,15 +142,19 @@ Keep standalone publication and the offline example gallery available
 without an account. The separate hub can feature cleared works. Its web
 design, launch schedule and acceptance review belong to the platform.
 
-### M5–M6 (outlines)
+M4 product hardening items carried from the 2026-12-27 audit:
+
+- **First-class CSV layer compilation:** Compile geocoded CSV resources directly to derived GeoJSON with input hashes (and allow non-rendered evidence-only CSV tables without failing `compileProject`), eliminating the current CSV authoring trap.
+- **Bindable expressiveness & evidence polish:** Support binding `ambiguousRankRange` bounds (`rankMin`/`rankMax`), grouped aggregate entries, and story/chapter titles; add declared rounding tolerance or lock-time ratio derivation for `DENOMINATOR_ARITHMETIC_MISMATCH`; minify core/feature player bundles to reclaim ~12–15 KiB gzip headroom; strip internal evaluation markers during `mapbard skill install`.
+- **Phone sheet & visual catalog closure:** Add a compact/collapsible chart+notes pattern so flagship comparison stories pass with zero `TEXT_OVERFLOW_LIKELY` warnings at 390 × 844; add Linux goldens for `categorical`, `choropleth`, `overlay-cards`, and multi-surface evidence popovers; ship a starter CC0 `builtin:` asset pack; verify real-device GPU/touch frame rates on iOS and Android for at least two flagship stories.
+
+### M5–M6 (plans)
 
 - **M5 workbench:** a local browser app talking to `mapbard preview`'s server.
-  It edits the same files with revision checks, and its camera capture writes
-  keyframes into `story.json`. No editor-private document model.
+  It edits the same files with **optimistic revision/hash locking** against `mapbard.lock.json` so humans and coding agents never clobber edits, enforces **localhost `Host`/`Origin`/CSRF protection** on write endpoints, bridges MapLibre's live camera (`center`/`zoom`/`pitch`/`bearing`) into `story.json` keyframes while respecting layout padding, and provides a live evidence inspector over `explain` and `audit` JSON envelopes. No editor-private document model.
 - **M6 built-in agent:** settled architecture of one LLM, a stable system
   prompt, dynamically loaded skills and a purpose-built harness. No LangGraph-style
-  framework or specialized-agent team. The retired DashScope planner is not
-  reused. The provider choice is made when M6 starts.
+  framework or specialized-agent team. Must include: (a) a structured CLI `--json` tool contract with explicit pagination/unbounded `--limit` handling for `inspect`/`explain`, (b) a multimodal visual QA repair loop inspecting `.mapbard-visual/captures/contact-sheet.png` + `report.json` under bounded turn budgets, (c) Chromium preflight and graceful degradation when `VISUAL_BROWSER_MISSING`, and (d) transport retry, process-tree cancellation cleanup, and usage/latency telemetry hardened from Wave 3.10. The retired DashScope planner is not reused. The provider choice is made when M6 starts.
 
 ### M7 — Independent platform
 

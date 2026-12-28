@@ -4,14 +4,19 @@ import { pathToFileURL } from 'node:url';
 import { scale } from '../rubric/blind-pack.mjs';
 
 function number(value, max) {
+  if (typeof value !== 'string') throw Error('Invalid response');
+  const trimmed = value.trim();
+  if (!/^\+?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(trimmed))
+    throw Error('Invalid response');
+  const parsed = Number(trimmed);
   if (
-    typeof value !== 'string' ||
-    !/^\d+(\.\d+)?$/.test(value) ||
-    Number(value) > max ||
-    (max <= 100 && !Number.isInteger(Number(value)))
+    !Number.isFinite(parsed) ||
+    parsed < 0 ||
+    parsed > max ||
+    (max <= 100 && !Number.isInteger(parsed))
   )
     throw Error('Invalid response');
-  return Number(value);
+  return parsed;
 }
 export function score(key, forms, kind) {
   if (Object.values(key).some((item) => item.phase === 'rehearsal' || item.metadataOnly))

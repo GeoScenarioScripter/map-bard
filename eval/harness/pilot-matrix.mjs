@@ -53,7 +53,9 @@ async function cell(spec, root, qualification, launch) {
       r.turns.some((t) => t.model !== undefined && t.model !== model.id)
     )
       return row;
-    row.status = [...terminal, 'harness-fault', 'running'].includes(r.status) ? r.status : null;
+    row.status = [...terminal, 'transport-fault', 'harness-fault', 'running'].includes(r.status)
+      ? r.status
+      : null;
     row.turns = r.turns.length;
     row.build = typeof r.build === 'boolean' ? r.build : null;
     row.metered = r.metered === true;
@@ -74,7 +76,14 @@ function matchesPolicy(record, arm, model) {
   );
 }
 
-export async function runMatrix(slot, destination, qualificationSha256, launch = spawn) {
+export async function runMatrix(
+  slot,
+  destination,
+  qualificationSha256,
+  launch = spawn,
+  { concurrency = 5 } = {},
+) {
+  assert(Number.isInteger(concurrency) && concurrency >= 1 && concurrency <= 5);
   assert.match(slot, /^P[2-7]$/);
   assert.match(qualificationSha256, /^[a-f0-9]{64}$/);
   assert(process.env.MAPBARD_QUALIFICATION, 'missing MAPBARD_QUALIFICATION');
@@ -111,22 +120,28 @@ export async function runMatrix(slot, destination, qualificationSha256, launch =
     // rotation or the canonical task order of the archived period.
     const order =
       slot === 'P6' || slot === 'P7' ? ['T4', ...tasks.filter((task) => task !== 'T4')] : tasks;
-    const cells = await Promise.all(
-      order.map((task) =>
-        cell(
-          {
-            task,
-            arm: arms[(tasks.indexOf(task) + period) % arms.length],
-            slot,
-            model,
-            qualificationSha256,
-          },
-          root,
-          qualification,
-          launch,
-        ),
-      ),
-    );
+    const cells = [];
+    for (let i = 0; i < order.length; i += concurrency) {
+      const batch = order.slice(i, i + concurrency);
+      cells.push(
+        ...(await Promise.all(
+          batch.map((task) =>
+            cell(
+              {
+                task,
+                arm: arms[(tasks.indexOf(task) + period) % arms.length],
+                slot,
+                model,
+                qualificationSha256,
+              },
+              root,
+              qualification,
+              launch,
+            ),
+          ),
+        )),
+      );
+    }
     cells.sort((a, b) => tasks.indexOf(a.task) - tasks.indexOf(b.task));
     report.periods.push({ period, cells });
     let unchanged = false;
@@ -155,8 +170,14 @@ export async function runMatrix(slot, destination, qualificationSha256, launch =
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [slot, root, sha] = process.argv.slice(2);
-  const report = await runMatrix(slot, root, sha);
+  const args = process.argv.slice(2);
+  let concurrency = 5;
+  const flagIndex = args.indexOf('--concurrency');
+  if (flagIndex !== -1) {
+    concurrency = Number(args.splice(flagIndex, 2)[1]);
+  }
+  const [slot, root, sha] = args;
+  const report = await runMatrix(slot, root, sha, spawn, { concurrency });
   process.stdout.write(JSON.stringify(report) + '\n');
   if (report.status !== 'complete') process.exitCode = 1;
 }

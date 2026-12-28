@@ -178,17 +178,15 @@ export function compiledPage(compiled: Compiled) {
         .filter(Boolean)
         .map((s) => escapeHtml(s!))
         .join(' — ');
-      return (
-        '<li>' +
-        escapeHtml(id) +
-        ': <a href="' +
-        escapeHtml(url) +
-        '">' +
-        escapeHtml(label) +
-        '</a> — ' +
-        details +
-        '</li>'
-      );
+      const safeUrl = /^https?:\/\//i.test(url) ? url : '';
+      const linked = safeUrl
+        ? '<a href="' +
+          escapeHtml(safeUrl) +
+          '" target="_blank" rel="noopener noreferrer">' +
+          escapeHtml(label) +
+          '</a>'
+        : escapeHtml(label);
+      return '<li>' + escapeHtml(id) + ': ' + linked + ' — ' + details + '</li>';
     })
     .join('');
   const modelScript = compiled.models ? '<script src="compiled-models.js"></script>' : '';

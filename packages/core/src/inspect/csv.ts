@@ -16,6 +16,7 @@ const LAT_NAMES = new Set(['lat', 'latitude', 'y']);
 
 /** Minimal RFC-4180-ish CSV parser: quotes, escaped quotes, CRLF/LF. */
 export function parseCsv(text: string): string[][] {
+  const input = text.startsWith('\uFEFF') ? text.slice(1) : text;
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
@@ -32,11 +33,11 @@ export function parseCsv(text: string): string[][] {
     row = [];
   };
 
-  while (i < text.length) {
-    const ch = text[i];
+  while (i < input.length) {
+    const ch = input[i];
     if (inQuotes) {
       if (ch === '"') {
-        if (text[i + 1] === '"') {
+        if (input[i + 1] === '"') {
           field += '"';
           i += 2;
           continue;
@@ -74,7 +75,10 @@ export function parseCsv(text: string): string[][] {
 export function coerceCell(raw: string): Cell {
   const v = raw.trim();
   if (v === '') return null;
-  if (NUMERIC.test(v)) return Number(v);
+  if (NUMERIC.test(v)) {
+    const num = Number(v);
+    if (Number.isFinite(num)) return num;
+  }
   const lower = v.toLowerCase();
   if (lower === 'true') return true;
   if (lower === 'false') return false;
@@ -105,7 +109,7 @@ export function ingestCsvText(text: string, meta: SourceMeta = {}): IngestedSour
     const lon = Number(cells[lonIdx]);
     const lat = Number(cells[latIdx]);
     if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue; // skip un-geocodable rows
-    const properties: Record<string, Cell> = {};
+    const properties = Object.create(null) as Record<string, Cell>;
     for (let c = 0; c < headers.length; c++) {
       if (c === lonIdx || c === latIdx) continue;
       properties[headers[c]!] = coerceCell(cells[c] ?? '');

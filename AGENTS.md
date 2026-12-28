@@ -20,13 +20,13 @@ assuming that a planned capability exists.
 
 ## Repository map
 
-| Package              | Today                                                                       | Heading to                                                         |
-| -------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `@mapbard/schema`    | Zod contracts: project/narrative/design 0.1, compiled spec, diagnostics     | Format 0.2 (`mapbard.json`, `story.json`, lockfile), JSON Schema   |
-| `@mapbard/core`      | Project load/validate, compiler, ingest/profiling                           | Lockfile, migrate, M3 analysis and bindings                        |
-| `@mapbard/knowledge` | Capability IDs and encoding prerequisites                                   | Technique catalog, critic rules, basemap provider registry         |
-| `@mapbard/renderer`  | Compiled publication + TypeScript player (MapLibre)                         | Multi-tier player (MapLibre + deck.gl + three.js), layouts, themes |
-| `mapbard`            | Published 0.1.0 CLI with project, build, preview, schema and skill commands | Agent authoring trial (deferred by owner)                          |
+| Package              | Today                                                                                                            | Heading to                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `@mapbard/schema`    | Zod contracts: formats 0.1–0.3 (`mapbard.json`, `story.json`, lock), compiled 0.7.0, 44 diagnostics, JSON Schema | Format 0.3.x refinements (bindable rank bounds, CSV layers)           |
+| `@mapbard/core`      | Project load/validate, compiler, ingest/profiling, lockfile, migrate, M3 evidence & bindings                     | First-class CSV layer compilation, weighted aggregates, M4–M5 helpers |
+| `@mapbard/knowledge` | Capability IDs, encoding prerequisites, 6E/static critic rules, themes, layouts, basemap providers               | M4 recipes, compact phone chart patterns, extended critic rules       |
+| `@mapbard/renderer`  | Multi-tier IIFE player (MapLibre + deck.gl + three.js + compare + charts + offline evidence popovers)            | M4 mobile GPU verification, M5 live camera/inspector bridge           |
+| `mapbard`            | Local 0.6.1 CLI (`0.5.0` on npm) with project, check/visual, audit, explain, build, preview, skill               | M3 `0.6.2` npm release, M4 showcase/recipes, M5 workbench, M6 agent   |
 
 Fixtures live in `fixtures/`; examples in `examples/projects/`.
 

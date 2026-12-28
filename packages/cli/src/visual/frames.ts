@@ -100,7 +100,11 @@ export async function probeFrames(
     const page = await context.newPage();
     await routeNetwork(page, options.network, story);
     await page.goto(pathToFileURL(join(options.publication, 'index.html')).href);
-    await page.waitForSelector('html[data-mb-state="ready"]', { timeout: 30000 });
+    await page.waitForSelector('html[data-mb-state="ready"], html[data-mb-state="error"]', {
+      timeout: 30000,
+    });
+    const state = await page.evaluate(() => document.documentElement.dataset.mbState);
+    if (state === 'error') throw Error('Publication entered error state before frame probe.');
     await page.evaluate(() => {
       const target = window as unknown as { __mbFrames: Frame[]; MapBardStory?: Probe };
       target.__mbFrames = [];

@@ -15,21 +15,28 @@ import { sha256 } from './pages.mjs';
 import { audit } from '../rubric/neutrality.mjs';
 import { assignments, build } from './build.mjs';
 
-test('Both task and presentation are balanced in every period and pair', () => {
+test('Both task and presentation are balanced in every period, pair and triple', () => {
   const seq = assignments();
+  assert.equal(seq.length, 18);
   assert.equal(new Set(seq.map((rows) => rows.map((r) => r.condition).join())).size, 6);
   for (let i = 0; i < 3; i++) {
     for (const field of ['task', 'condition']) {
       assert.equal(new Set(seq[i].map((r) => r[field])).size, 3);
       for (const value of new Set(seq.flat().map((r) => r[field])))
-        assert.equal(seq.filter((s) => s[i][field] === value).length, 2);
+        assert.equal(seq.filter((s) => s[i][field] === value).length, 6);
     }
+    for (const task of [1, 2, 8])
+      for (const condition of [1, 2, 3])
+        assert.equal(
+          seq.filter((s) => s[i].task === task && s[i].condition === condition).length,
+          2,
+        );
   }
   for (const task of [1, 2, 8])
     for (const condition of [1, 2, 3])
       assert.equal(
         seq.flat().filter((r) => r.task === task && r.condition === condition).length,
-        2,
+        6,
       );
 });
 
@@ -377,7 +384,7 @@ test('Offline Playwright flows use frozen evidence and synthetic responses', asy
   for (const folder of readdirSync(root).filter((s) => s !== 'private.json')) {
     const items = Object.values(key).filter((k) => k.folder === folder);
     await page.setViewportSize(
-      items[0].sequence <= 3 ? { width: 1440, height: 900 } : { width: 390, height: 844 },
+      items[0].sequence <= 9 ? { width: 1440, height: 900 } : { width: 390, height: 844 },
     );
     await page.goto(pathToFileURL(join(root, folder, 'index.html')).href);
     for (const row of items) {
@@ -400,14 +407,17 @@ test('Offline Playwright flows use frozen evidence and synthetic responses', asy
       await page.fill('[name=claim1]', '70');
       await submit();
       const options = await page.locator('option').allTextContents();
-      assert.equal(Math.sign(parseFloat(options[1 + row.planted]) - row.expected), row.direction);
+      assert.equal(
+        Math.sign(parseFloat(options[1 + row.planted].replaceAll(',', '')) - row.expected),
+        row.direction,
+      );
       await page.selectOption('select', String(row.planted));
       await submit();
     }
     forms.push(await download());
   }
   const scored = score(key, forms, 'reader');
-  assert.equal(scored.length, 36);
+  assert.equal(scored.length, 108);
   assert.ok(scored.every((s) => s.verification && s.detection && Math.abs(s.eci) === 20));
   assert.throws(() => score(key, [...forms, forms[0]], 'reader'));
   const path = join(dir, 'image.png');

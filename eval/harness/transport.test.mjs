@@ -2,6 +2,7 @@ import process from 'node:process';
 import childProcess from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { PassThrough } from 'node:stream';
 import { delegated, delegatedReply } from './delegated.mjs';
 import { test } from 'node:test';
@@ -190,4 +191,49 @@ test('CLI pilot accepts one final text reply, rejects unexpected tools and prese
     /unexpected delegated/,
   );
   assert.throws(() => delegatedReply(model, '{"type":"turn.failed"}'), /incomplete/);
+});
+
+test('degraded transport timeout with universal httpsFallback classifies as transport-fault', async () => {
+  const { author } = await import('./author.mjs');
+  const report = {
+    slot: 'P7',
+    model: resolveModel('P7'),
+    turns: [],
+    transforms: [],
+    inputTokens: 0,
+    outputTokens: 0,
+    usd: null,
+    status: 'running',
+  };
+  let calls = 0;
+  await author({
+    report,
+    work: tmpdir(),
+    arm: 'C1',
+    docs: { 'guide.md': 'ok' },
+    messages: [],
+    root: tmpdir(),
+    record: () => {},
+    budgetMs: 60,
+    infer: async ({ signal }) => {
+      calls++;
+      if (calls === 1) {
+        await new Promise((r) => globalThis.setTimeout(r, 35));
+        return {
+          model: report.model.id,
+          action: { tool: 'read', path: 'guide.md' },
+          inputTokens: 10,
+          outputTokens: 5,
+          cachedTokens: 0,
+          usd: null,
+          httpsFallback: true,
+        };
+      }
+      await new Promise((_, reject) =>
+        signal.addEventListener('abort', () => reject(signal.reason), { once: true }),
+      );
+    },
+  });
+  assert.equal(report.status, 'transport-fault');
+  assert.equal(report.transportFallbackTurns, 1);
 });

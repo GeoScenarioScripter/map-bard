@@ -621,3 +621,99 @@ it('refuses impossible dates, malformed readings, unstable IDs, location changes
     remedy: expect.stringContaining('period'),
   });
 });
+
+it('hardens rounding boundaries, magnitude/unit evasion, negative zero and zero-MOE ties', async () => {
+  const f = await fixture();
+  f.before.features = [
+    {
+      type: 'Feature',
+      id: '1',
+      geometry: { type: 'Point', coordinates: [-77, 39] },
+      properties: { station_id: '1', [attribute]: 1.15, moe: 0 },
+    },
+    {
+      type: 'Feature',
+      id: '2',
+      geometry: { type: 'Point', coordinates: [-77.1, 39.1] },
+      properties: { station_id: '2', [attribute]: 1.15, moe: 0 },
+    },
+    {
+      type: 'Feature',
+      id: '3',
+      geometry: { type: 'Point', coordinates: [-77.2, 39.2] },
+      properties: { station_id: '3', [attribute]: 1.1501, moe: 0 },
+    },
+  ];
+  f.after.features = [
+    {
+      type: 'Feature',
+      id: '3',
+      geometry: { type: 'Point', coordinates: [-77.2, 39.2] },
+      properties: { station_id: '3', [attribute]: 1.15 },
+    },
+  ];
+  f.first.attributes.push({
+    name: 'moe',
+    level: 'ratio',
+    inferredLevel: 'ratio',
+    role: 'quantity',
+    observedType: 'number',
+    unit: 'ft^3/s',
+  });
+  f.scene.narration =
+    'Tiny {{bind:v3|precision=2|unit=false}} and rounded 1.2 ft³/s, spoof 1 million, power 10^6, hyphen record-99%, edge –{{bind:v1}} and {{bind:v1}} million.';
+  const locked = unwrap(
+    await f.lock([
+      { op: 'value', id: 'v1', sourceId, featureId: '1', attribute },
+      {
+        op: 'change',
+        id: 'v3',
+        beforeSourceId: sourceId,
+        afterSourceId: other,
+        featureId: '3',
+        attribute,
+      },
+      {
+        op: 'rank',
+        id: 'r1',
+        sourceId,
+        featureId: '1',
+        attribute,
+        order: 'desc',
+        moeAttribute: 'moe',
+      },
+    ]),
+  );
+  // Zero-MOE exact ties must not claim MOE overlap (min === max === 2).
+  expect(locked.calculations.r1?.ambiguousRankRange).toEqual([2, 2]);
+  const loaded = unwrap(await loadProjectV3(f.root));
+  const compiled = compileProject(loaded, STAGE1_CAPABILITIES);
+  expect(compiled.diagnostics.map((d) => [d.code, d.severity, d.message])).toContainEqual([
+    'CLAIM_NUMBER_UNBOUND',
+    'warning',
+    expect.stringContaining('1.2'),
+  ]);
+  const errors = compiled.diagnostics.filter(
+    (d) => d.code === 'CLAIM_NUMBER_CONTRADICTED' && d.severity === 'error',
+  );
+  expect(errors.some((d) => d.message.includes('1'))).toBe(true);
+  expect(errors.some((d) => d.message.includes('10'))).toBe(true);
+  expect(errors.some((d) => d.message.includes('99'))).toBe(true);
+  expect(errors.filter((d) => d.message.includes('Text next to the binding')).length).toBe(2);
+  // Verify clean compilation renders "0.00" without minus sign when narration has no errors.
+  f.scene.narration = 'Tiny {{bind:v3|precision=2|unit=false}}.';
+  unwrap(
+    await f.lock([
+      {
+        op: 'change',
+        id: 'v3',
+        beforeSourceId: sourceId,
+        afterSourceId: other,
+        featureId: '3',
+        attribute,
+      },
+    ]),
+  );
+  const clean = unwrap(compileProject(unwrap(await loadProjectV3(f.root)), STAGE1_CAPABILITIES));
+  expect(clean.scenes[0]!.narration).toBe('Tiny 0.00.');
+});

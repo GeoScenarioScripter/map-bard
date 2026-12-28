@@ -577,8 +577,12 @@ export function areaDistortedRule(compiled: Compiled): Diagnostic[] {
       const lats: number[] = [];
       for (const feature of source?.data.features ?? []) latitudes(feature.geometry, lats);
       if (!lats.length) continue;
-      const south = Math.min(...lats);
-      const north = Math.max(...lats);
+      let south = Infinity;
+      let north = -Infinity;
+      for (const lat of lats) {
+        if (lat < south) south = lat;
+        if (lat > north) north = lat;
+      }
       const nearest = south <= 0 && north >= 0 ? 0 : Math.min(Math.abs(south), Math.abs(north));
       const farthest = Math.max(Math.abs(south), Math.abs(north));
       const area = (lat: number) => Math.cos((lat * Math.PI) / 180) ** 2;

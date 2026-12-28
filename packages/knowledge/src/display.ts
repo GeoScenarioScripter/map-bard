@@ -41,9 +41,13 @@ const SMALL = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 3 });
 /** Legend numbers: thousands separators and no float noise (8253.333 → "8,253"). */
 export function formatNumber(value: number): string {
   const magnitude = Math.abs(value);
-  if (Number.isInteger(value) || magnitude >= 1000) return INTEGER.format(value);
-  if (magnitude >= 1) return HUNDREDTHS.format(value);
-  return SMALL.format(value);
+  const formatted =
+    Number.isInteger(value) || magnitude >= 1000
+      ? INTEGER.format(value)
+      : magnitude >= 1
+        ? HUNDREDTHS.format(value)
+        : SMALL.format(value);
+  return formatted.replace(/^-0(?:\.0+)?$/, (zero) => zero.slice(1));
 }
 
 /** Keep legend grouping where it preserves the measurement. Never round a chart reading. */

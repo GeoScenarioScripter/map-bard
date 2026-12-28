@@ -64,7 +64,7 @@ explains how to adapt each example.
 
 ## Try the comparison galleries
 
-Use the workspace CLI after the build above, or replace `node packages/cli/dist/bin.js` with `npx mapbard@0.5.0`.
+Use the workspace CLI after the build above, or replace `node packages/cli/dist/bin.js` with `npx mapbard@0.6.1`.
 
 ```sh
 node packages/cli/dist/bin.js --project fixtures/visual/gallery-comparison build --offline
@@ -137,7 +137,7 @@ MapBard 0.5.0 introduced [swipe, synchronized maps and small multiples](#try-the
 
 ## Trace a number to its source
 
-Use the 0.6.0 workspace build for [Atlas](examples/projects/potomac-evidence), [Night](examples/projects/potomac-night-evidence) or the [evidence gallery](fixtures/visual/gallery-evidence). Projects with calculations use format and lock 0.3.0. The compiler emits 0.7.0 for both 0.2.0 and 0.3.0 projects.
+Use the 0.6.1 workspace build for [Atlas](examples/projects/potomac-evidence), [Night](examples/projects/potomac-night-evidence) or the [evidence gallery](fixtures/visual/gallery-evidence). Projects with calculations use format and lock 0.3.0. The compiler emits 0.7.0 for both 0.2.0 and 0.3.0 projects.
 
 ```sh
 node packages/cli/dist/bin.js --project examples/projects/potomac-evidence explain point-of-rocks-change

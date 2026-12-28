@@ -128,16 +128,18 @@ function aggregate(rows: Feature[], calc: Aggregate, attr?: Declaration) {
       counts.valid++;
       continue;
     }
-    const v = row.properties[attr.name];
+    const v = Object.hasOwn(row.properties, attr.name) ? row.properties[attr.name] : undefined;
     if (v == null || v === '') counts.missing++;
-    else if (numeric(v) && attr.observedType === 'number') {
-      values.push(v);
-      counts.valid++;
-    } else if (
-      calc.agg === 'count' &&
-      (typeof v === attr.observedType || (attr.observedType === 'date' && typeof v === 'string'))
-    )
-      counts.valid++;
+    else if (attr.observedType === 'number') {
+      if (numeric(v)) {
+        values.push(v);
+        counts.valid++;
+      } else counts.invalid++;
+    } else if (calc.agg === 'count' && attr.observedType === 'date') {
+      if (typeof v === 'string' && trendDate.safeParse(v).success && Number.isFinite(Date.parse(v)))
+        counts.valid++;
+      else counts.invalid++;
+    } else if (calc.agg === 'count' && typeof v === attr.observedType) counts.valid++;
     else counts.invalid++;
   }
   let value: number | null = null;
@@ -156,9 +158,12 @@ function aggregate(rows: Feature[], calc: Aggregate, attr?: Declaration) {
       case 'sum':
         value = values.reduce((a, b) => a + b);
         break;
-      case 'mean':
-        value = values.reduce((a, b) => a + b) / values.length;
+      case 'mean': {
+        let mean = 0;
+        for (let i = 0; i < values.length; i++) mean += (values[i]! - mean) / (i + 1);
+        value = mean;
         break;
+      }
     }
   }
   return { value, counts };
@@ -171,9 +176,11 @@ function population(
   const { filter } = calc;
   if (filter) {
     const field = column(source, filter.attribute);
+    const compatible =
+      field.observedType === typeof filter.value ||
+      (field.observedType === 'date' && typeof filter.value === 'string');
     valid(
-      field.observedType === typeof filter.value &&
-        (typeof filter.value === 'number' || ['==', '!='].includes(filter.op)),
+      compatible && (typeof filter.value === 'number' || ['==', '!='].includes(filter.op)),
       'Filter operator or value is incompatible with its attribute.',
     );
   }
@@ -207,7 +214,12 @@ function population(
         bucket.push(row);
         buckets.set(key, bucket);
       }
-      for (const [group, bucket] of buckets)
+      const sorted = [...buckets.entries()].sort(([a], [b]) => {
+        const ka = String(a);
+        const kb = String(b);
+        return ka < kb ? -1 : ka > kb ? 1 : 0;
+      });
+      for (const [group, bucket] of sorted)
         groups.push({ group, ...aggregate(bucket, calc, attr) });
     }
     return {
@@ -250,7 +262,8 @@ function population(
     if (row === selected) continue;
     if (score(x) > score(estimate)) rank++;
     if (score(x) - m > score(estimate) + moe) min++;
-    if (score(x) + m >= score(estimate) - moe) max++;
+    if (m > 0 || moe > 0 ? score(x) + m >= score(estimate) - moe : score(x) > score(estimate))
+      max++;
   }
   return {
     op: calc.op,
@@ -381,6 +394,12 @@ function trend(
       );
       inputs.push(trendInput(current, row, attr, stamp.data));
     }
+    if (!inputs.length)
+      throw new CalculationError(
+        'REFERENCE_MISSING',
+        'Missing feature ' + featureId + ' in ' + current.resource.id + '.',
+        'Use a declared feature ID in the selected data.',
+      );
     inputs.sort((a, b) => Date.parse(a.date!) - Date.parse(b.date!));
   }
   const dates = inputs.map((i) => Date.parse(i.date!));
@@ -499,7 +518,7 @@ export function compute(
       before,
       after,
       change,
-      ...(a.level === 'ratio' && { percent }),
+      ...(a.level === 'ratio' && (percent === null || Number.isFinite(percent)) && { percent }),
       formula: relative ? '(after − before) / |before| × 100' : 'after − before',
       inputs: [observation(first, left, a), observation(last, right, b)],
     };

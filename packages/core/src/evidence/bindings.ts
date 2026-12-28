@@ -42,7 +42,9 @@ function display(
           minimumFractionDigits: precision,
           maximumFractionDigits: precision,
         }).format(value)
-  ).replace(/^-/, '−');
+  )
+    .replace(/^-0(?:\.0+)?$/, (zero) => zero.slice(1))
+    .replace(/^-/, '−');
   const unit = showUnit && fieldUnit(result, field);
   return number + (unit ? (unit === '%' ? '' : ' ') + formatUnit(unit) : '');
 }

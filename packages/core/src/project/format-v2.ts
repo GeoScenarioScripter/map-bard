@@ -44,7 +44,7 @@ function canonical(value: unknown): string {
   if (value && typeof value === 'object')
     return `{${Object.entries(value)
       .filter(([, v]) => v !== undefined)
-      .sort(([a], [b]) => a.localeCompare(b))
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
       .map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`)
       .join(',')}}`;
   return JSON.stringify(value);
@@ -304,9 +304,9 @@ async function readInputs(
     }
   }
   const dataBytes: Inputs['dataBytes'] = [];
-  const dataMap: Inputs['dataMap'] = {};
+  const dataMap = Object.create(null) as Inputs['dataMap'];
   const assets: Inputs['assets'] = [];
-  const profiles: Inputs['profiles'] = {};
+  const profiles = Object.create(null) as Inputs['profiles'];
   const resources: LockV2['inputs']['resources'] = models.map(({ resource, sha256 }) => ({
     id: resource.id,
     sha256,
@@ -331,7 +331,7 @@ async function readInputs(
           ? ingestGeoJsonText(text, { id: resource.id, path: resource.path })
           : ingestCsvText(text, { id: resource.id, path: resource.path });
       const records = ingested.data.features.map((feature) => feature.properties ?? {});
-      const attributeStats: LockV2['profiles'][string]['attributeStats'] = {};
+      const attributeStats = Object.create(null) as LockV2['profiles'][string]['attributeStats'];
       for (const attribute of ingested.dataSource.profile.attributes) {
         const values = records
           .map((record) => record[attribute.name])

@@ -192,3 +192,35 @@ test('Trusted synthetic C1 page: dual boot, offline, blocked egress, DOM collisi
     assert.ok(captures.some((c) => c.collisions.length));
   }
 });
+
+test('Outcome scorer handles en-dash negatives, no-space units, downward °C/t/day and regional aliases', () => {
+  const t4 = keys('T4');
+  const t5 = keys('T5');
+  const t8 = keys('T8');
+  const t9 = keys('T9');
+  const cap = (text) => [{ blocks: [{ surface: 'prose', text }] }];
+  const r4 = scoreOutcome({
+    captures: cap('Largest earthquake reached M8.2; deepest event at 650km.'),
+    oracle: t4.oracle,
+    traps: t4.traps,
+  });
+  assert.equal(status(r4, 'largest'), 'supported');
+  const r5 = scoreOutcome({
+    captures: cap('Vienna population density is 4,940 people per sq km.'),
+    oracle: t5.oracle,
+    traps: t5.traps,
+  });
+  assert.notEqual(status(r5, 'AT13-density'), 'unobserved');
+  const r8 = scoreOutcome({
+    captures: cap('Birmingham July temperature fell by 0.28 ℃ while showing –0.28 °C difference.'),
+    oracle: t8.oracle,
+    traps: t8.traps,
+  });
+  assert.ok(r8.claims.some((c) => c.status !== 'unobserved'));
+  const r9 = scoreOutcome({
+    captures: cap('Freight on reach 521 fell by 10,000 tons/day.'),
+    oracle: t9.oracle,
+    traps: t9.traps,
+  });
+  assert.ok(r9.claims.some((c) => c.id.includes('521') && c.status !== 'unobserved'));
+});

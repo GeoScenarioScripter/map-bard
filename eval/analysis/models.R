@@ -2,15 +2,15 @@ scale_max <- c(place=15,encoding=20,motion=15,attention=15,layout=15,depth=10,po
 
 # Crossed, complete rater panels only. ICC(2,k), absolute agreement of means.
 # Interval alpha uses all ordered within-item pairs and the finite-population correction.
-agreement <- function(dat) {
-  stopifnot(all(table(dat$specimen,dat$rater)==1))
-  y <- as.matrix(xtabs(total~specimen+rater,dat))
+agreement <- function(dat, field="total") {
+  stopifnot(all(table(dat$specimen,dat$rater)==1), field %in% names(dat))
+  y <- as.matrix(xtabs(as.formula(paste(field,"~specimen+rater")),dat))
   n <- nrow(y); k <- ncol(y)
   stopifnot(k>=3,n>=2)
   msr <- k*var(rowMeans(y)); msc <- n*var(colMeans(y))
   err <- sweep(sweep(y,1,rowMeans(y)),2,colMeans(y))+mean(y)
   mse <- sum(err^2)/((n-1)*(k-1))
-  data.frame(n=n,k=k,icc=(msr-mse)/(msr+(msc-mse)/n),
+  data.frame(field=field,n=n,k=k,icc=(msr-mse)/(msr+(msc-mse)/n),
              alpha=1-mean(apply(y,1,var))/var(as.numeric(y)))
 }
 
@@ -22,7 +22,12 @@ prepare <- function(d) {
     d$series <- factor((m+1)%/%2)
     if(nlevels(d$series)>1) contrasts(d$series) <- contr.sum(nlevels(d$series))
     d$tier <- factor(ifelse(m%%2,"flagship","efficient"),levels=c("flagship","efficient"))
+    if ("rater" %in% names(d)) {
+      d$rater <- factor(d$rater)
+      if(nlevels(d$rater)>1) contrasts(d$rater) <- contr.sum(nlevels(d$rater))
+    }
   } else {
+    if(nlevels(d$task)>1) contrasts(d$task) <- contr.sum(nlevels(d$task))
     d$sequence <- factor(d$sequence)
     d$period <- factor(d$period)
   }
@@ -60,15 +65,19 @@ estimate <- function(d,endpoint,kind,population,B=0) {
   d <- prepare(d)
   reader <- "participant" %in% names(d)
   expert <- "specimen" %in% names(d)
-  fixed <- if(reader) "condition + period + sequence" else if(length(unique(d$tier))==1) "condition" else
-    if(nlevels(d$series)>1) "condition * tier + series" else "condition * tier"
-  random <- if(reader) "(1|task) + (1|participant)" else
-    if(expert) "(1|task) + (1|rater) + (1|specimen)" else "(1|task)"
+  # Use fixed sum-to-zero blocks for 3-level factors (task in reader, rater in expert)
+  # to prevent boundary singularity, matching ModelSeries.
+  fixed <- if(reader) "condition + period + sequence + task" else
+    if(length(unique(d$tier))==1) "condition" else
+    if(nlevels(d$series)>1) paste0("condition * tier + series",if(expert) " + rater" else "") else
+    paste0("condition * tier",if(expert) " + rater" else "")
+  random <- if(reader) "(1|participant)" else
+    if(expert) "(1|task) + (1|specimen)" else "(1|task)"
   L <- contrast_matrix(d,fixed)
   d$y <- d[[endpoint]]
   outcome <- "y"
   if(kind=="beta") {
-    d$trials <- d[[paste0(endpoint,"N")]]
+    d$trials <- if(endpoint=="occlusions") d$states else d[[paste0(endpoint,"N")]]
     outcome <- "cbind(y,trials-y)"
   }
   if(kind=="ordinal") {
@@ -76,9 +85,9 @@ estimate <- function(d,endpoint,kind,population,B=0) {
     L <- L[,colnames(L)!="(Intercept)",drop=FALSE]
   }
   formula <- as.formula(paste(outcome,"~",fixed,"+",random))
-  if(endpoint=="occlusions") formula <- update(formula,.~.+offset(log(states)))
   fit_once <- function(x) {
-    r2 <- c(NA,NA)
+    r2 <- c(NA_real_,NA_real_)
+    within_sd <- NA_real_
     if(kind=="ordinal") {
       m <- ordinal::clmm(formula,data=x,Hess=TRUE)
       b <- m$beta
@@ -92,41 +101,53 @@ estimate <- function(d,endpoint,kind,population,B=0) {
       b <- lme4::fixef(m)
       V <- as.matrix(vcov(m))
       ok <- is.null(m@optinfo$conv$lme4$messages) && !lme4::isSingular(m)
+      Xmat <- lme4::getME(m,"X")
+      vf <- var(as.numeric(Xmat %*% b))
+      vc <- as.data.frame(lme4::VarCorr(m))
+      vr <- sum(vc$vcov[vc$grp!="Residual"])
+      ve <- vc$vcov[vc$grp=="Residual"]
+      r2 <- c(vf,vf+vr)/(vf+vr+ve)
+      within_sd <- sqrt(vr+ve)
     } else {
       family <- switch(kind,logit=binomial(),beta=glmmTMB::betabinomial(),count=glmmTMB::nbinom2())
       m <- glmmTMB::glmmTMB(formula,data=x,family=family)
       b <- glmmTMB::fixef(m)$cond
       V <- vcov(m)$cond
       ok <- isTRUE(m$sdr$pdHess) && m$fit$convergence==0
-      vf <- var(predict(m,type="link",re.form=NA))
+      # Nakagawa, Johnson & Schielzeth (2017): fixed-predictor variance on link scale,
+      # theoretical pi^2/3 for logit, marginal-mean delta variance for beta/count.
+      Xmat <- model.matrix(as.formula(paste("~",fixed)),x)
+      vf <- var(as.numeric(Xmat %*% b))
       vr <- sum(vapply(glmmTMB::VarCorr(m)$cond,function(v)v[1,1],numeric(1)))
-      mu <- predict(m,type="response",re.form=NA)
-      # Observation-level variance on the latent scale, delta approximation.
-      ve <- switch(kind,count=mean(1/mu+1/sigma(m)),
-                   logit=mean(1/(mu*(1-mu))),
-                   beta=mean((1+(x$trials-1)/(sigma(m)+1))/(x$trials*mu*(1-mu))))
+      mu_bar <- mean(predict(m,type="response",re.form=NA))
+      mu_bar <- min(max(mu_bar,1e-6),1-1e-6)
+      ve <- switch(kind,
+                   logit=(pi^2)/3,
+                   count=log1p(1/max(mean(predict(m,type="response",re.form=NA)),1e-6)+1/sigma(m)),
+                   beta=(pi^2)/3 + mean((x$trials-1)/(x$trials*(sigma(m)+1)))/(mu_bar*(1-mu_bar)))
       r2 <- c(vf,vf+vr)/(vf+vr+ve)
     }
     stopifnot(setequal(names(b),colnames(L)))
     M <- L[,names(b),drop=FALSE]
-    list(est=drop(M%*%b),se=sqrt(diag(M%*%V%*%t(M))),ok=isTRUE(ok),r2=r2)
+    list(est=drop(M%*%b),se=sqrt(diag(M%*%V%*%t(M))),ok=isTRUE(ok),r2=r2,within_sd=within_sd)
   }
   f <- fit_once(d)
   ci <- matrix(NA_real_,nrow(L),2)
   complete <- 0L
   if(B>0) {
-    # Keep all arms and all repeated observations together when resampling a cluster.
+    # Keep all arms and repeated observations together when resampling a cluster.
+    # Stratify reader resampling by sequence so every sequence block stays represented.
     id <- if(reader) "participant" else "task"
     groups <- split(d,d[[id]])
+    strata <- if(reader) split(seq_along(groups),vapply(groups,function(g)as.character(g$sequence[1]),character(1))) else list(seq_along(groups))
     draws <- replicate(B,tryCatch({
-      indices <- sample.int(length(groups),replace=TRUE)
+      indices <- unlist(lapply(strata,function(s) s[sample.int(length(s),replace=TRUE)]),use.names=FALSE)
       x <- do.call(rbind,lapply(seq_along(indices),function(i){
         group <- groups[[indices[i]]]
         group[[id]] <- i
         if(expert)group$specimen <- paste(i,group$specimen)
         group
       }))
-      # rbind.data.frame drops the custom sum contrasts on the family factor.
       fit <- fit_once(prepare(x))
       if(fit$ok) fit$est else rep(NA_real_,nrow(L))
     },error=function(e) {
@@ -137,11 +158,12 @@ estimate <- function(d,endpoint,kind,population,B=0) {
     if(complete>=.95*B) ci <- t(apply(draws,1,quantile,probs=c(.025,.975),na.rm=TRUE))
   }
   tr <- if(kind=="gaussian") identity else exp
-  # Hedges correction using independent cluster count and overall response SD.
+  # Westfall, Kenny & Judd (2014): standardize Gaussian contrasts by within-condition SD.
   k <- if(reader) length(unique(d$participant)) else nlevels(d$task)
+  denom <- if(is.finite(f$within_sd) && f$within_sd>0) f$within_sd else sd(d$y)
   data.frame(population,endpoint,kind,n=nrow(d),contrast=rownames(L),
     effect=tr(f$est),low=tr(ci[,1]),high=tr(ci[,2]),
-    g=if(kind=="gaussian")f$est/sd(d$y)*(1-3/(4*(k-1)-1)) else NA_real_,
+    g=if(kind=="gaussian")f$est/denom*(1-3/(4*(k-1)-1)) else NA_real_,
     p=2*pnorm(-abs(f$est/f$se)),r2_marginal=f$r2[1],r2_conditional=f$r2[2],
     converged=f$ok,bootstrap_ok=complete,bootstrap_attempts=B,row.names=NULL)
 }

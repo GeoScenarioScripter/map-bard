@@ -216,9 +216,13 @@ export const compileHexbin: TechniqueCompiler = (input) => {
     }));
   });
   if (!points.length) return { diagnostics };
-  const latitudes = points.map((point) => point.at[1]);
-  const south = Math.min(...latitudes);
-  const north = Math.max(...latitudes);
+  let south = Infinity;
+  let north = -Infinity;
+  for (const point of points) {
+    const lat = point.at[1];
+    if (lat < south) south = lat;
+    if (lat > north) north = lat;
+  }
   const centre = (south + north) / 2;
   const size = hexSize(aggregate.cellKm, centre);
   const valueName = aggregate.op;

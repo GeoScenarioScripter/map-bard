@@ -139,7 +139,14 @@ export function createEvidence(
         const spans = groups.get(key('annotation', scene.id, label.dataset.calloutId));
         if (!spans) return;
         hydrate(label, label.textContent!, spans);
-        for (const event of ['click', 'mousedown', 'dblclick', 'touchstart', 'keydown'])
+        for (const event of [
+          'click',
+          'pointerdown',
+          'mousedown',
+          'dblclick',
+          'touchstart',
+          'keydown',
+        ])
           label.addEventListener(event, activate);
       });
       return handle;

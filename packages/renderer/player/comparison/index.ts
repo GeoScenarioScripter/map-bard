@@ -305,7 +305,8 @@ export function mountComparison(ctx: FeatureContext): MountedComparison {
     document.addEventListener(
       'keydown',
       (e) => {
-        if (e.key === 'Escape') select(null);
+        if (e.key === 'Escape' && !document.querySelector('dialog.mb-evidence-popover[open]'))
+          select(null);
       },
       { signal },
     );

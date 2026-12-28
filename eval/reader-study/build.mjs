@@ -114,11 +114,21 @@ function stimulus(task, manifest) {
   };
 }
 export function assignments() {
-  return [1, -1].flatMap((direction) =>
-    [0, 1, 2].map((offset) =>
+  const order = [1, 2, 8];
+  const conditions = [1, 2, 3];
+  const perms = [
+    [0, 1, 2],
+    [1, 2, 0],
+    [2, 0, 1],
+    [0, 2, 1],
+    [1, 0, 2],
+    [2, 1, 0],
+  ];
+  return [0, 1, 2].flatMap((shift) =>
+    perms.map((perm) =>
       [0, 1, 2].map((period) => ({
-        task: [1, 2, 8][(offset + 2 * direction * period + 6) % 3],
-        condition: 1 + ((offset + direction * period + 3) % 3),
+        task: order[(shift + period) % 3],
+        condition: conditions[perm[period]],
       })),
     ),
   );
@@ -166,7 +176,7 @@ export function build(dir, release, phase = 'synthetic') {
         const direction = (variant + index) % 2 ? -1 : 1;
         const off = expected + direction * [1000, 1000, 0.1][index];
         const answers = [expected, Number(off.toFixed(2))];
-        const reverse = Number(s >= 3 !== (index === 1));
+        const reverse = Number(s % 6 >= 3 !== (index === 1));
         const flip = (s + index) % 2;
         const id = randomUUID();
         key[id] = {
@@ -222,7 +232,13 @@ function reader(rows, save) {
     main.querySelector('.scene-narration p').textContent = row.narration;
     main.querySelector('#note').textContent = row.note;
     main.querySelector('pre').textContent = row.credit;
+    const startedAt = Date.now();
+    let popoverOpens = 0;
     const instance = row.trace && MapBardCompiledPlayer.createEvidence(row.trace, [main], {}, {});
+    const onChipClick = (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest('.mb-evidence-chip')) popoverOpens++;
+    };
+    main.addEventListener('click', onChipClick);
     const form = main.querySelector('form');
     function ask(label, name, min, max) {
       const wrapper = document.createElement('label');
@@ -260,11 +276,20 @@ function reader(rows, save) {
       form.innerHTML =
         '<label>Which draft figure differs from the report?<select required name="proof"><option value="">Choose a figure</option></select></label><button type="submit">Continue</button>';
       row.proof.forEach((value, i) =>
-        form.querySelector('select').add(new globalThis.Option(value + ' ' + row.unit, i)),
+        form
+          .querySelector('select')
+          .add(new globalThis.Option(value.toLocaleString('en-US') + ' ' + row.unit, i)),
       );
       form.onsubmit = (event) => {
         event.preventDefault();
-        responses.push({ id: row.id, ...answer, proof: form.elements.proof.value });
+        main.removeEventListener('click', onChipClick);
+        responses.push({
+          id: row.id,
+          ...answer,
+          proof: form.elements.proof.value,
+          elapsedMs: Date.now() - startedAt,
+          popoverOpens,
+        });
         instance?.dispose();
         show(index + 1);
         globalThis.scrollTo(0, 0);

@@ -298,7 +298,7 @@ function candidateEdges(
   const sorted = [...numbers].sort((a, b) => a - b);
   // Data-driven edges sit midway between the classes they separate, so an outlier at the
   // maximum can keep a class of its own and every edge stays strictly inside the domain.
-  const between = (index: number) => (sorted[index - 1]! + sorted[index]!) / 2;
+  const between = (index: number) => sorted[index - 1]! / 2 + sorted[index]! / 2;
   if (method === 'quantile')
     return Array.from({ length: k - 1 }, (_, index) => {
       let start = Math.floor(((index + 1) * sorted.length) / k);
@@ -330,13 +330,15 @@ function naturalBreakStarts(sorted: number[], classes: number): number[] {
   });
   const m = values.length;
   const k = Math.min(classes, m);
+  const shift = values[0] ?? 0;
   const w = [0];
   const s1 = [0];
   const s2 = [0];
   for (let i = 0; i < m; i++) {
+    const centered = values[i]! - shift;
     w.push(w[i]! + weights[i]!);
-    s1.push(s1[i]! + weights[i]! * values[i]!);
-    s2.push(s2[i]! + weights[i]! * values[i]! * values[i]!);
+    s1.push(s1[i]! + weights[i]! * centered);
+    s2.push(s2[i]! + weights[i]! * centered * centered);
   }
   const cost = (a: number, b: number) => {
     const total = s1[b + 1]! - s1[a]!;

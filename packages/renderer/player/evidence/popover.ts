@@ -105,26 +105,45 @@ export function createPopover(story: CompiledStory, adapter: MapAdapter) {
     if (maxHeight !== undefined) dialog.style.maxHeight = maxHeight + 'px';
   }
   dismiss.addEventListener('click', close);
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') event.stopPropagation();
+  });
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
     close();
   });
-  dialog.addEventListener('click', (event) => {
-    if (event.target !== dialog) return;
+  const isOutside = (event: MouseEvent) => {
     const { left, right, top, bottom } = dialog.getBoundingClientRect();
-    if (
+    return (
       event.clientX < left ||
       event.clientX >= right ||
       event.clientY < top ||
       event.clientY >= bottom
-    )
-      close();
+    );
+  };
+  let backdropDown = false;
+  dialog.addEventListener('pointerdown', (event) => {
+    backdropDown = event.target === dialog && isOutside(event);
+  });
+  dialog.addEventListener('click', (event) => {
+    const startedOutside = backdropDown;
+    backdropDown = false;
+    if (event.target !== dialog || !startedOutside) return;
+    if (isOutside(event)) close();
   });
   return {
     close,
     open(button: HTMLButtonElement, span: EvidenceSpan) {
       close();
-      renderTrace(story, span, body);
+      try {
+        renderTrace(story, span, body);
+      } catch (error) {
+        body.replaceChildren();
+        const notice = document.createElement('p');
+        notice.textContent =
+          error instanceof Error ? error.message : 'Missing evidence. Rebuild this story.';
+        body.append(notice);
+      }
       trigger = button;
       button.setAttribute('aria-expanded', 'true');
       dialog.showModal();

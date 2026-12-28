@@ -15,7 +15,10 @@ export function resolveModel(slot) {
 
 export { windowMessages };
 
-const local = 'http://127.0.0.1:18931';
+const localUrl = () => process.env.MAPBARD_LOCAL_URL || 'http://127.0.0.1:18931';
+const MAX_OUTPUT_TOKENS = 16384;
+const MAX_INPUT_TOKENS = 150000;
+const RETRYABLE_HTTP = new Set([429, 502, 503, 529]);
 const schema = {
   type: 'object',
   properties: {
@@ -30,7 +33,7 @@ const schema = {
 
 async function verifyPilot(pin, signal) {
   const props = await (
-    await globalThis.fetch(local + '/props', { signal, redirect: 'error' })
+    await globalThis.fetch(localUrl() + '/props', { signal, redirect: 'error' })
   ).json();
   assert.equal(props.model_path, process.env.MAPBARD_PILOT_FILE, 'unexpected served model');
   assert.match(props.build_info, /^b13681\b/);
@@ -61,7 +64,7 @@ export function decode(slot, response) {
   const outputTokens = count(claude ? usage.output_tokens : usage.completion_tokens);
   const [regular, cached, out] = pin.usdPerMillion ?? [0, 0, 0];
   // Standard public API list price. Local billing excludes hardware and energy.
-  assert(inputTokens <= 100000);
+  assert(inputTokens <= MAX_INPUT_TOKENS, 'input token count exceeds safety cap');
   const usd = ['bailian', 'codex'].includes(pin.provider)
     ? null
     : ((inputTokens - cachedTokens) * regular + cachedTokens * cached + outputTokens * out) / 1e6;
@@ -115,8 +118,9 @@ export async function generate({ slot, messages, signal }) {
   const { kept, truncatedPairs } = windowMessages(messages, pin.transcriptBytes);
   const model = pin.revision ? pin.id + '@' + pin.revision : pin.id;
   const headers = { 'content-type': 'application/json' };
+  const local = localUrl();
   let endpoint = local + '/v1/chat/completions';
-  let body = { model, messages: kept, max_tokens: 4096 };
+  let body = { model, messages: kept, max_tokens: MAX_OUTPUT_TOKENS };
   if (pin.provider === 'codex') {
     assert.equal(process.env.MAPBARD_DELEGATED_SLOT, slot, 'delegated pilot disabled');
     return { ...decode(slot, await delegated(pin, kept, signal)), truncatedPairs };
@@ -145,12 +149,22 @@ export async function generate({ slot, messages, signal }) {
         headers['x-api-key'] = process.env.ANTHROPIC_API_KEY;
         headers['anthropic-version'] = '2023-06-01';
         endpoint = 'https://api.anthropic.com/v1/messages';
-        body = { model, system: kept[0].content, messages: kept.slice(1), max_tokens: 4096 };
+        body = {
+          model,
+          system: kept[0].content,
+          messages: kept.slice(1),
+          max_tokens: MAX_OUTPUT_TOKENS,
+        };
       } else {
         assert(process.env.OPENAI_API_KEY);
         headers.authorization = 'Bearer ' + process.env.OPENAI_API_KEY;
         endpoint = 'https://api.openai.com/v1/chat/completions';
-        body = { model, messages: kept, max_completion_tokens: 4096, store: false };
+        body = {
+          model,
+          messages: kept,
+          max_completion_tokens: MAX_OUTPUT_TOKENS,
+          store: false,
+        };
       }
     } else assert.equal(pin.provider, 'local');
   }
@@ -158,13 +172,19 @@ export async function generate({ slot, messages, signal }) {
     const result = await localRequest(endpoint, headers, body, signal);
     return { ...decode(slot, result), truncatedPairs };
   }
-  const response = await globalThis.fetch(endpoint, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body),
-    signal,
-    redirect: 'error',
-  });
+  let response;
+  for (let attempt = 0; ; attempt++) {
+    response = await globalThis.fetch(endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      signal,
+      redirect: 'error',
+    });
+    if (response.ok || attempt >= 2 || !RETRYABLE_HTTP.has(response.status) || signal?.aborted)
+      break;
+    await new Promise((resolve) => globalThis.setTimeout(resolve, 1000 * 2 ** attempt));
+  }
   if (!response.ok && pin.provider === 'bailian') {
     const data = await response.json().catch(() => null);
     const code = data?.error?.code ?? data?.code;

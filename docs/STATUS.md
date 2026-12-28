@@ -1,6 +1,6 @@
 # MapBard — Status
 
-**Updated 2026-12-26. [M2 — Visual Engine](visual-engine.md) is complete.
+**Updated 2026-12-27. [M2 — Visual Engine](visual-engine.md) is complete.
 The [community platform](community-hub.md) lives in its own `mapbard-hub` repository. The package retains its own release cycle. Paper evaluation is deferred.
 [M3 — Evidence-bound narration](experiment-readiness.md) passed [Stage 1](m3-eval/1.4A.md#handoff) on `codex/m3-product` with the owner's hardware exception. The 0.6.0 tarballs are frozen locally. [Stage 2](m3-eval/2.2A.md) passed locally on `codex/m3-benchmarks`. [Wave 3.1](m3-eval/decisions.md#wave-31) passed locally. [Wave 3.2](m3-eval/3.2A.md) completed the pilot with 0/25 usable publications. [P5](m3-eval/3.4A.md) completed 25 cells with six offline browser passes. [P6](m3-eval/3.5A.md) passed all 25 offline browser checks. The [workspace replay](m3-eval/3.6A.md) cleared the 41 draft alerts. [Wave 3.7](m3-eval/3.7A.md) and [Wave 3.8](m3-eval/3.8A.md) closed after three fresh inspections and 260 Ubuntu visual comparisons passed. [Wave 3.9](m3-eval/3.9A.md) froze 0.6.1 locally and prepared P7 without spending pilot quota. [Wave 3.10](m3-eval/3.10A.md) halted P7 after five worker faults in the first period. Stage 3 remains open.
 [V4](m2-v4.md) Stages 1 and [2](m2-v4/2.3A.md)
@@ -332,6 +332,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   beyond M1 on 2026-10-21. The direct CLI trial passed.
 
 ## Log
+
+- 2026-12-27 Completed full product, scientific, statistical, and harness review; hardened evidence core/linter, renderer/popover/three.js terrain/callouts, CLI, eval harness/scoring, reader-study 18-sequence 3-way balance, blind-pack autosave, and R GLMM/$R^2$ scripts; planned [Wave 3.11](m3-eval/wave-3.11.md) and refined [ROADMAP.md](ROADMAP.md) & [experiment-readiness.md](experiment-readiness.md). Five-package build, ESLint, 665 sandbox Vitest cases (excluding 2 Windows-junction symlink tests), 84 eval/probe tests, 8 browser smoke tests (0 pixel drift), and 4 evidence themes passed; R synthetic container and 144 Hz RTX 4070 timing remain to run. Next, execute [Wave 3.11](m3-eval/wave-3.11.md) (`0.6.2` freeze/release and pre-`P8` protocol v2).
 
 - 2026-12-26 [Wave 3.10](m3-eval/3.10A.md) held Stage 3 after five P7 worker faults. Sealed 196 files, integrated three audits and fixed cancellation cleanup and replay. Build, lint, workspace, benchmark, evaluation and archive checks passed. Next, resolve transport latency before a separately qualified cohort.
 

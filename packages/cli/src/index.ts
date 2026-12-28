@@ -122,6 +122,8 @@ const contentTypes: Record<string, string> = {
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
   '.mov': 'video/quicktime',
+  '.woff2': 'font/woff2',
+  '.glb': 'model/gltf-binary',
 };
 /** Watch events from generated output or VCS metadata do not trigger rebuilds. */
 const ignoredChange = (file: string, output: string): boolean => {

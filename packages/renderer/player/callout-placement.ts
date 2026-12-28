@@ -145,12 +145,33 @@ function circleIndex(circles: readonly Circle[]): (box: Box) => readonly Circle[
         else cells.set(key, [index]);
       }
   });
+  const seen = new Int32Array(circles.length);
+  let stamp = 0;
+  const indices: number[] = [];
+  const result: Circle[] = [];
   return (box) => {
-    const hits = new Set<number>();
+    stamp++;
+    if (stamp === 0x7fffffff) {
+      seen.fill(0);
+      stamp = 1;
+    }
+    indices.length = 0;
     for (let column = Math.floor(box.left / CELL); column <= Math.floor(box.right / CELL); column++)
-      for (let row = Math.floor(box.top / CELL); row <= Math.floor(box.bottom / CELL); row++)
-        for (const index of cells.get(cellKey(column, row)) ?? []) hits.add(index);
-    return [...hits].sort((a, b) => a - b).map((index) => circles[index]!);
+      for (let row = Math.floor(box.top / CELL); row <= Math.floor(box.bottom / CELL); row++) {
+        const bucket = cells.get(cellKey(column, row));
+        if (!bucket) continue;
+        for (let i = 0; i < bucket.length; i++) {
+          const index = bucket[i]!;
+          if (seen[index] !== stamp) {
+            seen[index] = stamp;
+            indices.push(index);
+          }
+        }
+      }
+    indices.sort((a, b) => a - b);
+    result.length = indices.length;
+    for (let i = 0; i < indices.length; i++) result[i] = circles[indices[i]!]!;
+    return result;
   };
 }
 

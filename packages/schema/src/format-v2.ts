@@ -65,7 +65,15 @@ export const MediaResourceV2Schema = z
     kind: z.enum(['image', 'video']),
     location: z.discriminatedUnion('type', [
       z.object({ type: z.literal('local'), path: RelativePathSchema }).strict(),
-      z.object({ type: z.literal('url'), url: z.string().url() }).strict(),
+      z
+        .object({
+          type: z.literal('url'),
+          url: z
+            .string()
+            .url()
+            .regex(/^https?:\/\//i, 'Media URL must use http or https.'),
+        })
+        .strict(),
     ]),
     posterId: IdSchema.optional(),
     attribution: AttributionSchema,

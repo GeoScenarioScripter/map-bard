@@ -143,6 +143,14 @@ export function elevationQueue(
       if (now() - start >= 5) break;
     }
     if (index === batch.length && !missing) {
+      if (
+        final &&
+        typeof map.loaded === 'function' &&
+        map.loaded() &&
+        typeof map.isMoving === 'function' &&
+        !map.isMoving()
+      )
+        final = false;
       for (const { samples, receive } of subscribers) {
         if (samples.every((s) => s.value !== undefined)) receive(samples.map((s) => s.value!));
       }

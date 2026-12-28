@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { extname } from 'node:path';
 import { parseProject, parseProjectArtifacts } from '@mapbard/schema';
 import { inputSnapshot, sha256 } from './fingerprint.js';
-import { loadProjectV2 } from './format-v2.js';
+import { loadLocked } from './format-v2.js';
 import {
   assertUniquePaths,
   existingProjectFile,
@@ -25,8 +25,14 @@ function decode(bytes: Uint8Array): unknown {
 
 export async function loadProject(root: string): Promise<Result<LoadedProject>> {
   try {
-    await readFile(await existingProjectFile(await realpath(root), 'mapbard.json'));
-    return loadProjectV2(root);
+    const raw = decode(
+      await readFile(await existingProjectFile(await realpath(root), 'mapbard.json')),
+    );
+    const version =
+      raw && typeof raw === 'object' && !Array.isArray(raw)
+        ? (raw as Record<string, unknown>).formatVersion
+        : undefined;
+    return loadLocked(root, version === '0.3.0' ? '0.3.0' : '0.2.0');
   } catch {
     /* Legacy 0.1 projects remain readable for migration. */
   }
@@ -168,7 +174,7 @@ export async function loadProject(root: string): Promise<Result<LoadedProject>> 
   if (!artifacts.ok) return artifacts;
   const { narrative, design } = artifacts.value;
 
-  const dataMap: Record<string, JsonValue> = {};
+  const dataMap = Object.create(null) as Record<string, JsonValue>;
   const dataBytes: LoadedProject['dataBytes'] = [];
   const resolvedAssets: LoadedProject['resolvedAssets'] = [];
   for (const [index, resource] of project.resources.data.entries()) {

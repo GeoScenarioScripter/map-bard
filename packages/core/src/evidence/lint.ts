@@ -11,9 +11,19 @@ import { fieldUnit } from './bindings.js';
 import { metadataMask } from './metadata.js';
 
 const numbers =
-  /(?<![\w.])[+−-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?(?!\d)/gu;
+  /(?<![\w.])[+−–-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+−–-]?\d+)?(?!\d)/gu;
 const dates = /\b\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)?)?\b/g;
 const stationIds = /\b(?!under-)[A-Za-z]\w*-(?:\w+-)*\d\w*\b/gi;
+const magnitudeWords: Record<string, number> = {
+  hundred: 1e2,
+  thousand: 1e3,
+  million: 1e6,
+  billion: 1e9,
+  trillion: 1e12,
+};
+const magnitudeAfter = /^(hundred|thousand|million|billion|trillion)\b/i;
+const formatUnitsInText = (text: string) =>
+  text.replace(/[A-Za-z°%]\^[+-]?\d+/g, (segment) => formatUnit(segment));
 // A masked span must not join independent fragments into a metadata phrase.
 const blank = (s: string) => '\uFFFC'.repeat(s.length);
 const units = [
@@ -63,6 +73,12 @@ export function lintNumbers(project: LoadedProject, compiled: Compiled): Diagnos
       if (value != null) facts.push({ value, unit: unit && formatUnit(unit) });
       if (unit) known.add(formatUnit(unit));
     }
+    if (result.ambiguousRankRange) {
+      facts.push(
+        { value: result.ambiguousRankRange[0], unit: null },
+        { value: result.ambiguousRankRange[1], unit: null },
+      );
+    }
     for (const input of result.inputs) {
       allowYear(input.date);
       if (input.value != null)
@@ -87,10 +103,12 @@ export function lintNumbers(project: LoadedProject, compiled: Compiled): Diagnos
       const suffix = text.slice(end);
       const span = text.slice(start, end);
       const expected = fieldUnit(compiled.evidenceCatalog![calculationId]!, field);
-      const unit = unitAfter(formatUnit(suffix.trimStart()));
+      const unit = unitAfter(formatUnitsInText(suffix.trimStart()));
       if (
-        /[+−-]\s*$|\d[.,]?$/.test(prefix) ||
-        /^(?:[.,]?\d|[eE][+-]?\d)/.test(suffix) ||
+        /[+−–-]\s*$|\d[.,]?$/.test(prefix) ||
+        /^(?:[.,]?\d|[eE][+−–-]?\d|\^[+−–-]?\d|\s+(?:hundred|thousand|million|billion|trillion)\b|[²³⁴⁵⁶⁷⁸⁹]|\/[A-Za-z]+)/i.test(
+          suffix,
+        ) ||
         (unit && /\d$/.test(span) && unit !== expected)
       ) {
         diagnostics.push(
@@ -106,17 +124,38 @@ export function lintNumbers(project: LoadedProject, compiled: Compiled): Diagnos
       }
       literal = literal.slice(0, start) + blank(span) + literal.slice(end);
     }
-    literal = formatUnit(literal.replace(dates, blank));
+    literal = formatUnitsInText(literal.replace(dates, blank));
     const excluded = metadata(literal, ids.sceneId, unitAfter);
-    literal = literal.replace(stationIds, blank);
+    literal = literal.replace(stationIds, (token, offset: number) => {
+      const after = literal.slice(offset + token.length).trimStart();
+      return unitAfter(after) ? token : blank(token);
+    });
     for (const match of literal.matchAll(numbers)) {
-      const token = match[0].replace('−', '-').replaceAll(',', '');
-      const value = Number(token);
-      const rest = literal.slice(match.index! + match[0].length).trimStart();
+      const token = match[0].replace(/[−–]/g, '-').replaceAll(',', '');
+      let value = Number(token);
+      let tail = literal.slice(match.index! + match[0].length);
+      const caretExp = tail.match(/^\^([+−–-]?\d+)/);
+      if (caretExp) {
+        value = value ** Number(caretExp[1]!.replace(/[−–]/g, '-'));
+        tail = tail.slice(caretExp[0].length);
+      }
+      let rest = tail.trimStart();
+      const mag = rest.match(magnitudeAfter);
+      let scaleFactor = 1;
+      if (mag) {
+        scaleFactor = magnitudeWords[mag[1]!.toLowerCase()]!;
+        value *= scaleFactor;
+        rest = rest.slice(mag[0].length).trimStart();
+      }
       const unit = unitAfter(rest);
-      if (excluded.has(match.index!) || (!unit && years.has(match[0]))) continue;
+      if (excluded.has(match.index!) || (!unit && !caretExp && !mag && years.has(match[0])))
+        continue;
       const [mantissa, exponent = '0'] = token.toLowerCase().split('e');
-      const tolerance = 0.5 * 10 ** (Number(exponent) - (mantissa!.split('.')[1]?.length ?? 0));
+      const tolerance =
+        0.5 *
+        10 ** (Number(exponent) - (mantissa!.split('.')[1]?.length ?? 0)) *
+        scaleFactor *
+        (1 + 1e-12);
       const matched =
         Number.isFinite(value) &&
         facts.some((f) => (!unit || unit === f.unit) && Math.abs(value - f.value) <= tolerance);

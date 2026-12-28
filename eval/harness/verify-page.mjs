@@ -20,12 +20,22 @@ if (existsSync('index.html')) {
       });
       const errors = [],
         logs = [];
-      page.on(
-        'console',
-        (m) => logs.length < 50 && logs.push(m.type() + ' ' + m.text().slice(0, 1000)),
-      );
+      page.on('console', (m) => {
+        const entry = m.type() + ' ' + m.text().slice(0, 1000);
+        if (logs.length < 50) logs.push(entry);
+        if (m.type() === 'error' && errors.length < 50) errors.push(entry);
+      });
       page.on('pageerror', (e) => errors.length < 50 && errors.push(e.message.slice(0, 1000)));
-      await page.route(/^https?:/, (route) => {
+      page.on('requestfailed', (req) => {
+        if (errors.length < 50 && !/^https?:/.test(req.url()))
+          errors.push(
+            'request failed ' +
+              req.url().slice(0, 500) +
+              ' ' +
+              (req.failure()?.errorText ?? 'failed'),
+          );
+      });
+      await page.route(/^(?:https?|wss?):/i, (route) => {
         if (errors.length < 50)
           errors.push('offline request ' + route.request().url().slice(0, 500));
         return route.abort();
@@ -33,14 +43,14 @@ if (existsSync('index.html')) {
       let dom = null,
         screen = null;
       try {
-        await page.goto(pathToFileURL(resolve('index.html')).href, { timeout: 10000 });
+        await page.goto(pathToFileURL(resolve('index.html')).href, { timeout: 15000 });
         await page.waitForTimeout(2500);
         dom = await page.evaluate(() => ({
           text: globalThis.document.body.innerText.slice(0, 1024),
           innerWidth: globalThis.innerWidth,
           canvases: globalThis.document.querySelectorAll('canvas').length,
         }));
-        screen = (await page.screenshot({ timeout: 5000 })).toString('base64');
+        screen = (await page.screenshot({ timeout: 8000 })).toString('base64');
       } catch (e) {
         errors.push(e.message);
       }

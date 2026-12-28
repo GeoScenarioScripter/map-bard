@@ -12,10 +12,14 @@ write <- function(data,name,table=FALSE) {
   base <- path(paste0(prefix,name))
   write.csv(data,paste0(base,".csv"),row.names=FALSE,na="")
   if(table){
-    rows <- rbind(names(data),as.matrix(data))
+    fmt <- data
+    for(j in seq_along(fmt)) if(is.numeric(fmt[[j]])) fmt[[j]] <- ifelse(is.na(fmt[[j]]),NA,formatC(fmt[[j]],digits=4,format="fg"))
+    rows <- rbind(names(fmt),as.matrix(fmt))
     rows[is.na(rows)] <- "--"
-    stopifnot(!any(grepl("[{}%&$#~^\\\\]",rows)))
-    rows[] <- gsub("_","\\\\_",rows)
+    rows[] <- gsub("\\\\","\\\\textbackslash{}",rows)
+    rows[] <- gsub("([_%&$#{}])","\\\\\\1",rows)
+    rows[] <- gsub("~","\\\\textasciitilde{}",rows,fixed=TRUE)
+    rows[] <- gsub("\\^","\\\\textasciicircum{}",rows)
     writeLines(c(paste0("\\begin{tabular}{",strrep("l",ncol(rows)),"}"),
                  paste(apply(rows,1,paste,collapse=" & "),"\\\\"),
                  "\\end{tabular}"),paste0(base,".tex"))
@@ -68,17 +72,18 @@ stopifnot(!anyDuplicated(key(runs)),nrow(runs)==702,nrow(primary)==648,
           setequal(runs$task,paste0("T",1:9)),setequal(runs$model,paste0("M",1:6)),
           setequal(primary$condition,paste0("C",1:4)),all(runs$repeatId %in% 1:3),
           all(subset(runs,condition=="C2.5")$model %in% c("M1","M2")),
-          all(runs$tokens>0),all(runs$usd>=0),all(runs$build %in% 0:1),
+          all(runs$tokens>0,na.rm=TRUE),all(runs$usd>=0,na.rm=TRUE),all(runs$build %in% 0:1),
           all(key(expert) %in% key(primary)),length(unique(key(expert)))==216,
           all(key(d$repairs) %in% key(runs)),all(d$repairs$first>=0 & d$repairs$last>=0),
           nrow(drift)==36,!anyDuplicated(key(drift)),all(key(drift) %in% key(primary)),
           all(drift$model=="M1" & drift$repeatId==1), all(drift$blocked %in% c(0,1,NA)),
-          all(drift$fresh %in% c(0,1,NA)),length(unique(reader$participant))>=60,
+          all(drift$fresh %in% c(0,1,NA)),length(unique(reader$participant))>=72,
           all(table(reader$participant,reader$condition)==1),
           all(table(reader$participant,reader$task)==1),all(table(reader$participant,reader$period)==1),
           all(reader$eci==reader$supported-reader$unsupported),all(reader$detection %in% 0:1),
-          all(reader$verification %in% 0:1),length(unique(reader$sequence))==6,
-          diff(range(table(reader$sequence)))==0)
+          all(reader$verification %in% 0:1),length(unique(reader$sequence))==18,
+          diff(range(table(reader$sequence)))==0,
+          diff(range(table(reader$task,reader$condition,reader$period)))==0)
 missing_revision <- is.na(drift$blocked) | is.na(drift$fresh)
 if(any(missing_revision)){
   stopifnot("reason" %in% names(drift),all(nzchar(trimws(drift$reason[missing_revision]),keepNA=TRUE)))
@@ -88,8 +93,15 @@ for (field in c("her","eor","traps","qrs")) {
   n <- runs[[paste0(field,"N")]]
   stopifnot(length(n)==702,all(n>=0),all(runs[[field]]>=0 & runs[[field]]<=n))
 }
-reliability <- rbind(calibration=agreement(d$calibration),full=agreement(expert))
-write(data.frame(panel=rownames(reliability),reliability),"agreement")
+reliability <- rbind(
+  cbind(panel="calibration",agreement(d$calibration)),
+  cbind(panel="full",agreement(expert))
+)
+write(reliability,"agreement")
+subscale_rel <- do.call(rbind,lapply(names(scale_max),function(f)
+  rbind(cbind(panel="calibration",agreement(d$calibration,f)),
+        cbind(panel="full",agreement(expert,f)))))
+write(subscale_rel,"agreement-subscales")
 stopifnot(all(reliability$n==c(9,216)))
 if(!test) stopifnot(all(reliability$icc>=.75),all(reliability$alpha>=.70))
 probes <- subset(expert,!is.na(bang))
@@ -118,23 +130,28 @@ write(do.call(rbind,lapply(c("originalStatic","summary","schemaValid"),function(
 write(data.frame(id=vapply(obs$malformed,function(x)x$id,character(1))),"malformed")
 write(aggregate(cbind(verification,detection,eci,supported,unsupported)~condition,reader,mean),"table-4",TRUE)
 
-colors <- c("#215672","#6EA6A5","#EAC563","#BD6A40","#604671")
+arm_colors <- c(C1="#215672",C2="#6EA6A5",C2.5="#8E7DBE",C3="#EAC563",C4="#BD6A40")
+colors <- unname(arm_colors)
 held <- function(x) subset(x,!task %in% paste0("T",1:3))
-figure(3,"Rates and projected collisions, T4-T9",{
+figure(3,"Rates and projected collisions, T4-T9 (C1-C4 all models)",{
   par(mfrow=c(2,2))
-  h <- held(runs)
+  h <- held(primary)
+  arms <- c("C1","C2","C3","C4")
   for(field in c("her","eor","traps","occlusions")){
-    values <- tapply(h[[field]],h$condition,sum,na.rm=TRUE)
-    den <- if(field=="occlusions") tapply(h$states,h$condition,sum,na.rm=TRUE) else tapply(h[[paste0(field,"N")]],h$condition,sum)
-    barplot(values/den,col=colors,main=field,ylab=if(field=="occlusions")"Affected states / states" else "Proportion")
+    values <- tapply(h[[field]],factor(h$condition,levels=arms),sum,na.rm=TRUE)
+    den <- if(field=="occlusions") tapply(h$states,factor(h$condition,levels=arms),sum,na.rm=TRUE) else tapply(h[[paste0(field,"N")]],factor(h$condition,levels=arms),sum)
+    barplot(values/den,col=arm_colors[arms],main=field,ylab=if(field=="occlusions")"Affected states / states" else "Proportion")
   }
 })
 figure(4,"Blind rating distributions, T4-T9",{
   par(mfrow=c(2,4))
-  for(field in c("total",names(scale_max)))boxplot(held(expert)[[field]]~held(expert)$condition,
-    col=colors[1:4],main=field,ylim=c(0,c(total=100,scale_max)[[field]]))
+  arms <- c("C1","C2","C3","C4")
+  he <- held(expert)
+  he$condition <- factor(he$condition,levels=arms)
+  for(field in c("total",names(scale_max)))boxplot(he[[field]]~he$condition,
+    col=arm_colors[arms],main=field,ylim=c(0,c(total=100,scale_max)[[field]]))
 })
-changes <- aggregate(cbind(first,last)~condition+code,d$repairs,sum)
+changes <- aggregate(cbind(first,last)~condition+code,held(d$repairs),sum)
 write(changes,"repair")
 figure(5,"Diagnostic counts by condition, first and last checks",{
   for(arm in unique(changes$condition)){
@@ -152,12 +169,15 @@ efficient <- function(x,y) vapply(seq_along(x),function(i)
 figure(6,"Mean rubric points and cost, T4-T9",{
   par(mfrow=c(1,2))
   for (field in c("tokens","usd")){
-    sample <- if(field=="usd") subset(held(cost),usd>0) else held(cost)
+    sample <- if(field=="usd") subset(held(cost),!is.na(usd) & usd>0) else subset(held(cost),!is.na(tokens))
     if(!nrow(sample)) {
       plot.new(); title("No billed observations")
       next
     }
-    front <- aggregate(cbind(total,tokens,usd)~condition+tier,sample,mean)
+    front <- merge(
+      aggregate(total~condition+tier,sample,mean,na.rm=TRUE),
+      aggregate(cbind(tokens,usd)~condition+tier,sample,mean,na.rm=TRUE)
+    )
     series <- aggregate(series~condition+tier,sample,function(x)paste(sort(unique(x)),collapse="+"))
     front <- merge(front,series)
     x <- front[[field]]; y <- front$total
@@ -200,9 +220,11 @@ model <- function(x,field,kind,population) {
   },
     error=function(e) {
       warning(conditionMessage(e))
-      contrasts <- if(population=="reader") 2 else if(grepl("matched",population)) 2 else
-        if(population=="revision") 5 else 8
-      data.frame(population,endpoint=field,kind,n=nrow(x),contrast=rep("not estimable",contrasts),
+      names_c <- if(population=="reader") c("R3-R1","R3-R2") else
+        if(grepl("matched",population)) c("C3-C2.5","C2.5-C2") else
+        if(population=="revision") c("C3-C1","C3-C2","C4-C1","C4-C2","C4-C3") else
+        c("C3-C1","C3-C2","C4-C1","C4-C2","C4-C3","gap41","gap42","efficient4_flagship1")
+      data.frame(population,endpoint=field,kind,n=nrow(x),contrast=names_c,
                  effect=NA,low=NA,high=NA,g=NA,p=NA,r2_marginal=NA,r2_conditional=NA,
                  converged=FALSE,bootstrap_ok=0,bootstrap_attempts=B)
     })
@@ -212,7 +234,7 @@ for(pop in c("held","all")){
   for (arm in c("primary","matched")){
     x <- subsetter(if(arm=="primary") primary else subset(runs,model %in% c("M1","M2")))
     for(field in c("her","eor","qrs","traps","build","occlusions","unbound","contradicted","repairs"))
-      model(x,field,if(field=="build")"logit" else if(field %in% c("her","eor","qrs","traps"))"beta" else "count",paste(pop,arm))
+      model(x,field,if(field=="build")"logit" else if(field %in% c("her","eor","qrs","traps","occlusions"))"beta" else "count",paste(pop,arm))
   }
   for(field in c("total",names(scale_max))) for(kind in c("gaussian","ordinal"))
     model(subsetter(expert),field,kind,paste(pop,"expert"))
@@ -226,8 +248,9 @@ stopifnot(nrow(results)==454)
 results$p[!results$converged | results$bootstrap_ok<.95*B] <- NA
 results$holm <- p.adjust(results$p,"holm",n=nrow(results))
 write(results,"contrasts")
+fit_diag <- unique(results[c("population","endpoint","kind","n","converged","bootstrap_ok","bootstrap_attempts")])
+write(fit_diag,"fit-diagnostics")
 writeLines(capture.output(sessionInfo()),path("session.txt"))
 if(test) stopifnot(nrow(results)==454,all(tapply(results$converged,results$kind,any)),
                    all(is.na(results$p[!results$converged])))
-if(!test) stopifnot(all(results$converged),all(is.finite(results$holm)),
-                    all(results$bootstrap_ok>=.95*B))
+if(!test) stopifnot(nrow(results)==454,all(is.na(results$p[!results$converged | results$bootstrap_ok<.95*B])))

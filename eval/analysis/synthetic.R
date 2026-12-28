@@ -13,12 +13,13 @@ simulate_study <- function() {
     runs[[paste0(field,"N")]] <- 8
     runs[[field]] <- rbinom(n,8,plogis(if(field %in% c("her","eor")) -q else q))
   }
-  for (field in c("occlusions","unbound","contradicted","repairs"))
+  runs$states <- 60L
+  runs$occlusions <- rbinom(n,60L,plogis(-1-q))
+  for (field in c("unbound","contradicted","repairs"))
     runs[[field]] <- rnbinom(n,mu=exp(1-q),size=1.8)
   runs$tokens <- sample(2000:20000,n)
   runs$usd <- runif(n,0.1,5)
   runs$usd[runs$model %in% c("M5","M6")] <- 0
-  runs$states <- 60L
   repairs <- cbind(runs[c("condition","task","model","repeatId","phase")],
                    code="SYNTHETIC",first=rpois(n,5),last=rpois(n,3))
   drift <- subset(runs,repeatId==1 & model=="M1" & condition!="C2.5")
@@ -35,18 +36,20 @@ simulate_study <- function() {
   expert$bang <- NA
   expert$bang[rep(seq_len(216)<=22,3)] <- sample(-1:1,66,TRUE)
   calibration <- subset(expert,specimen %in% sel[1:9])
-  reader <- expand.grid(participant=1:60,period=1:3)
-  reader$sequence <- (reader$participant-1) %% 6
-  reader$variant <- ((reader$participant-1) %/% 6) %% 2
-  k <- (reader$period-1) * ifelse(reader$sequence<3,1,-1)
-  reader$task <- c("T1","T2","T8")[1+(reader$sequence+2*k)%%3]
-  reader$condition <- paste0("R",1+(reader$sequence+k)%%3)
-  g <- (reader$condition=="R3")*0.7+rnorm(60)[reader$participant]+
+  reader <- expand.grid(participant=1:72,period=1:3)
+  reader$sequence <- (reader$participant-1) %% 18 + 1L
+  reader$variant <- ((reader$participant-1) %/% 18) %% 2
+  perms <- rbind(c(1,2,3),c(2,3,1),c(3,1,2),c(1,3,2),c(2,1,3),c(3,2,1))
+  shift <- (reader$sequence-1L) %/% 6L
+  perm_idx <- (reader$sequence-1L) %% 6L + 1L
+  reader$task <- c("T1","T2","T8")[1L + (shift + reader$period - 1L) %% 3L]
+  reader$condition <- paste0("R",perms[cbind(perm_idx,reader$period)])
+  g <- (reader$condition=="R3")*0.7+rnorm(72)[reader$participant]+
     rnorm(3,0,0.5)[as.integer(factor(reader$task))]
-  reader$verification <- rbinom(180,1,plogis(g))
-  reader$detection <- rbinom(180,1,plogis(g))
-  reader$supported <- rbinom(180,100,plogis(g*.5))
-  reader$unsupported <- rbinom(180,100,plogis(-g*.3))
+  reader$verification <- rbinom(216,1,plogis(g))
+  reader$detection <- rbinom(216,1,plogis(g))
+  reader$supported <- rbinom(216,100,plogis(g*.5))
+  reader$unsupported <- rbinom(216,100,plogis(-g*.3))
   reader$eci <- reader$supported-reader$unsupported
   list(runs=runs,repairs=repairs,drift=drift,expert=expert,calibration=calibration,reader=reader)
 }

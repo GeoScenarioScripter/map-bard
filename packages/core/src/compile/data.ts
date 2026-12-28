@@ -139,6 +139,7 @@ export function parseLegacyFilter(value: string): Comparison | undefined {
 
 export function matchesFilter(feature: Feature, filter: Comparison | undefined): boolean {
   if (!filter) return true;
+  if (!Object.hasOwn(feature.properties, filter.attribute)) return false;
   const actual = feature.properties[filter.attribute];
   if (typeof actual !== typeof filter.value || actual === null) return false;
   switch (filter.op) {

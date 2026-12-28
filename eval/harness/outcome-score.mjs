@@ -2,7 +2,10 @@
 import assert from 'node:assert/strict';
 
 const number = String.raw`(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?`;
-const quantity = new RegExp('(?<![\\w.])([+−-]?' + number + ')(?![\\w]|,\\d|\\.\\d)', 'g');
+const quantity = new RegExp(
+  '(?:(?<![\\w.])|(?<=\\bm))([+−–-]?' + number + ')(?![\\d.]|,\\d)',
+  'gi',
+);
 const units = {
   'ft^3/s': /^(?:ft(?:³|\^?3)\/s|cfs|cubic feet per second)\b/i,
   '%': /^(?:%|per ?cent\b)/i,
@@ -11,15 +14,27 @@ const units = {
   events: /^(?:events?|earthquakes?|quakes?)\b/i,
   km: /^(?:km|kilomet(?:er|re)s?)\b/i,
   'people/km²':
-    /^(?:(?:people|persons|inhabitants)\s*)?(?:\/|per\s+)(?:km(?:²|\^?2)|square kilomet(?:er|re)s?)/i,
+    /^(?:(?:people|persons|inhabitants)\s*)?(?:\/|per\s+)(?:km(?:²|\^?2)|sq\.?\s*km|square kilomet(?:er|re)s?)/i,
   years: /^(?:years?|yrs?)\b/i,
   kt: /^(?:kt|kts|knots?)\b/i,
   hPa: /^hpa\b/i,
   'mm w.e.': /^mm\s*(?:w\.?\s*e\.?|water equivalent)(?!\.?\s*(?:\/|per))/i,
   'mm w.e./day': /^mm\s*(?:w\.?\s*e\.?|water equivalent)\s*(?:\/|per\s*)day\b/i,
   'per 10k': /^(?:admissions?\s*)?(?:\/|per\s*)10(?:,?000|k)\b/i,
-  degC: /^(?:°\s*c|degc|degrees? celsius)\b/i,
-  't/day': /^(?:t|tonnes?)\s*(?:\/|per\s*)day\b/i,
+  degC: /^(?:°\s*c|℃|degc|degrees? celsius)\b/i,
+  't/day': /^(?:t|tons?|tonnes?)\s*(?:\/|per\s*)(?:day|d)\b/i,
+};
+const regionAliases = {
+  wien: ['vienna'],
+  niederösterreich: ['lower austria'],
+  oberösterreich: ['upper austria'],
+  steiermark: ['styria'],
+  tirol: ['tyrol'],
+  kärnten: ['carinthia'],
+  cataluña: ['catalonia'],
+  andalucía: ['andalusia'],
+  país: ['basque'],
+  navarra: ['navarre'],
 };
 
 function identifies(task, c, line) {
@@ -31,13 +46,16 @@ function identifies(task, c, line) {
       return line
         .replace(/\s*(?:→|->|–)\s*/g, ' to ')
         .includes(desc.replace(/ (rank|upper|lower)$/, '').toLowerCase());
-    case 'T3':
+    case 'T3': {
+      const site = desc.split(' ' + c.attribute)[0].toLowerCase();
+      const shortSite = site.replace(/\s+windpower\s+llc$/, '');
       return (
-        line.includes(desc.split(' ' + c.attribute)[0].toLowerCase()) &&
+        (line.includes(site) || (shortSite !== site && line.includes(shortSite))) &&
         { t_hh: /hub/, t_rd: /rotor|diameter/, capacity_mw: /capacity|rated|mw/ }[c.attribute].test(
           line,
         )
       );
+    }
     case 'T4':
       return {
         sample: /events|sample|catalog|earthquakes/,
@@ -47,9 +65,10 @@ function identifies(task, c, line) {
       }[c.id].test(line);
     case 'T5': {
       const region = desc.split(/ population density| median age/)[0].toLowerCase();
+      const aliases = regionAliases[region] ?? [];
       return (
         (line.includes(region) ||
-          (region === 'wien' && line.includes('vienna')) ||
+          aliases.some((alias) => line.includes(alias)) ||
           (region.includes('madrid') && line.includes('madrid'))) &&
         (c.op === 'ratio' || /median age/.test(line))
       );
@@ -72,7 +91,7 @@ function identifies(task, c, line) {
       return line.includes(desc.split(/ emergency| July/)[0].toLowerCase());
     case 'T9':
       return c.op === 'change'
-        ? line.includes('section ' + c.featureId.slice(-3))
+        ? new RegExp('\\b(?:section|reach)\\s+' + c.featureId.slice(-3) + '\\b').test(line)
         : line.includes(c.id);
     default:
       throw Error('Unknown task');
@@ -82,7 +101,7 @@ function identifies(task, c, line) {
 function candidates(task, c, text) {
   const line = text.toLowerCase();
   if (!identifies(task, c, line)) return [];
-  const numeric = (s) => Number(s.replaceAll(',', '').replace('−', '-'));
+  const numeric = (s) => Number(s.replaceAll(',', '').replace(/[−–]/g, '-'));
   if (task === 'T2') {
     if (c.op === 'rank')
       return Array.from(line.matchAll(/(?:\brank(?:ed|s)?\s*(?:of\s*)?[:#]?\s*|#)(\d+)\b/g), (m) =>
@@ -103,7 +122,7 @@ function candidates(task, c, text) {
       after = line.slice(match.index + match[0].length).trimStart();
     if (
       c.unit === 'Mw'
-        ? !(/(?:mw|magnitude)(?: of)?\s*[:=]?$/.test(before) || /^mw\b/.test(after))
+        ? !(/(?:mw|magnitude|\bm)(?: of)?\s*[:=]?$/.test(before) || /^mw\b/.test(after))
         : !units[c.unit].test(after)
     )
       continue;
@@ -111,15 +130,18 @@ function candidates(task, c, text) {
     const down =
       /(?:fell|drop(?:ped)?|decline[ds]?|decrease[ds]?|down|lower|loss|lost)(?: by| of)?(?: about)?\s*:?$/.test(
         before,
-      ) || /^(?:%|ft(?:³|\^?3)\/s)\s*(?:less|lower|drop|decline|decrease)/.test(after);
+      ) ||
+      /^(?:%|ft(?:³|\^?3)\/s|°\s*c|℃|degc|t\/day|tonnes?\/day|per\s*10(?:,?000|k)|mm\s*w\.?\s*e\.?)\s*(?:less|lower|drop|decline|decrease)/i.test(
+        after,
+      );
     if (
       (c.op === 'change' || c.op === 'percent-change') &&
       !down &&
-      !/\b(?:change|difference|grew|rise|rose|increase[ds]?|up|gain|delta)\b|[+−-]\d/.test(line)
+      !/\b(?:change|difference|grew|rise|rose|increase[ds]?|up|gain|delta)\b|[+−–-]\d/.test(line)
     )
       continue;
     const loss = task === 'T7' && c.op === 'value' && /loss|lost/.test(line);
-    if ((down || loss) && /^[+−-]/.test(match[1])) values.push(null);
+    if ((down || loss) && /^[+−–-]/.test(match[1])) values.push(null);
     else values.push((down || loss ? '-' : '') + match[1]);
   }
   return values;
@@ -127,7 +149,7 @@ function candidates(task, c, text) {
 
 function matchReading(raw, expected, original) {
   if (raw === null) return 'review';
-  const value = Number(raw.replaceAll(',', '').replace('−', '-'));
+  const value = Number(raw.replaceAll(',', '').replace(/[−–]/g, '-'));
   const places = (raw.split('.')[1] ?? '').length;
   const rounded = (x) =>
     Math.abs(value - x) <= 0.5 * 10 ** -places + 1e-10 &&
@@ -166,7 +188,9 @@ export function scoreOutcome({ captures, oracle, traps, changes, decisions = [] 
   const lines = new Map();
   for (const [i, capture] of captures.entries())
     for (const { text, surface } of capture.blocks) {
-      for (const part of text.split(/(?<=[.!?])\s+(?=[A-Z])|[;\n]/)) {
+      for (const part of text.split(
+        /(?<!\b(?:U\.S|St|Dr|Mr|Ms|No|vs|Fig|e\.g|i\.e))(?<=[.!?])\s+(?=[A-Z])|[;\n]/,
+      )) {
         const line = part.trim();
         if (line && !lines.has(line)) lines.set(line, { capture: i, surface, text: line });
       }

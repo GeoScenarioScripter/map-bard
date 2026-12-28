@@ -1,10 +1,29 @@
 import assert from 'node:assert/strict';
-import childProcess, { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmdirSync } from 'node:fs';
+import childProcess, { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import process from 'node:process';
 import { external } from './inputs.mjs';
+
+const verifiedCli = new Set();
+
+function terminateTree(pid) {
+  if (!pid) return;
+  try {
+    if (process.platform === 'win32') {
+      spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], {
+        windowsHide: true,
+        stdio: 'ignore',
+        timeout: 5000,
+      });
+    } else {
+      process.kill(pid, 'SIGKILL');
+    }
+  } catch {
+    /* Process may already have exited. */
+  }
+}
 
 export function delegatedReply(model, output) {
   const events = output
@@ -64,8 +83,13 @@ export async function delegated(pin, messages, signal) {
     if (/(?:API_KEY|TOKEN|SECRET|PASSWORD|MAPBARD_|^CODEX_)/i.test(k)) delete env[k];
   const options = { cwd, env, windowsHide: true, encoding: 'utf8' };
   let closed;
+  let childPid;
   try {
-    assert.equal(execFileSync(exe, ['--version'], { ...options, timeout: 5000 }).trim(), pin.cli);
+    const cliKey = exe + '\0' + pin.cli;
+    if (!verifiedCli.has(cliKey)) {
+      assert.equal(execFileSync(exe, ['--version'], { ...options, timeout: 5000 }).trim(), pin.cli);
+      verifiedCli.add(cliKey);
+    }
     const args = [
       'exec',
       '--ignore-user-config',
@@ -111,8 +135,16 @@ export async function delegated(pin, messages, signal) {
           resolve(stdout);
         },
       );
+      childPid = proc.pid;
+      const onAbort = () => terminateTree(childPid);
+      signal.addEventListener('abort', onAbort, { once: true });
       // Abort can invoke the callback before Windows releases the child's cwd.
-      closed = new Promise((done) => proc.once('close', done));
+      closed = new Promise((done) =>
+        proc.once('close', () => {
+          signal.removeEventListener('abort', onAbort);
+          done();
+        }),
+      );
       proc.stdin.on('error', () => {});
       proc.stdin.end(
         'You are the isolated author. No external tools. Reply only with the next single JSON action, without markdown. Here is the ordered broker transcript.\n' +
@@ -122,6 +154,10 @@ export async function delegated(pin, messages, signal) {
     return delegatedReply(pin.id, output);
   } finally {
     await closed;
-    rmdirSync(cwd);
+    try {
+      rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    } catch {
+      /* Never let transient directory cleanup mask the primary timeout or worker outcome. */
+    }
   }
 }

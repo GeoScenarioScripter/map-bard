@@ -805,12 +805,25 @@ export async function build(
       }
       if (failure) throw Error('Project changed during staging');
     }
+    const renameWithRetry = async (from: string, to: string): Promise<void> => {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          await rename(from, to);
+          return;
+        } catch (error) {
+          const code = (error as NodeJS.ErrnoException).code;
+          if (attempt >= 4 || (code !== 'EPERM' && code !== 'EBUSY')) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
+        }
+      }
+    };
+
     if (existingOutput) {
       await stat(join(out, 'verification.json'));
-      await rename(out, backup);
+      await renameWithRetry(out, backup);
       backedUp = true;
     }
-    await rename(staging, out);
+    await renameWithRetry(staging, out);
     installed = true;
     if (record) {
       const recordCompilation =

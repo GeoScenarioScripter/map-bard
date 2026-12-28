@@ -21,7 +21,30 @@ export function revise(work, mutation) {
   save(path, geo);
 }
 
-export async function drift(source, destination) {
+export function summarizeDriftRow(report) {
+  const verdicts = Object.values(report.drift ?? {});
+  const fresh =
+    !report.rebuild || !verdicts.length
+      ? null
+      : verdicts.every((v) => v === 'supported')
+        ? 1
+        : verdicts.some((v) => v === 'stale' || v === 'contradicted')
+          ? 0
+          : null;
+  const blocked = typeof report.blocked === 'boolean' ? Number(report.blocked) : null;
+  return {
+    phase: report.phase,
+    task: report.task,
+    model: report.slot,
+    condition: report.arm,
+    repeatId: report.repeat,
+    blocked,
+    fresh,
+    reason: report.reason ?? (fresh === null ? 'unobserved-or-failed-rebuild' : ''),
+  };
+}
+
+export async function drift(source, destination, cachedChanges) {
   const run = json(join(source, 'run.json'));
   assert(
     run.integrity &&
@@ -30,12 +53,14 @@ export async function drift(source, destination) {
   );
   const { task, arm } = run;
   const { taskDir } = verifyCorpus(task);
-  const changes = JSON.parse(
-    execFileSync(process.env.MAPBARD_PYTHON ?? 'python', ['-B', 'eval/audit.py', '--changes'], {
-      cwd: repo,
-      encoding: 'utf8',
-    }),
-  );
+  const changes =
+    cachedChanges ??
+    JSON.parse(
+      execFileSync(process.env.MAPBARD_PYTHON ?? 'python', ['-B', 'eval/audit.py', '--changes'], {
+        cwd: repo,
+        encoding: 'utf8',
+      }),
+    );
   const root = external(destination);
   const { release } = resolveModel(run.slot);
   assert.equal(run.release, release);
@@ -55,11 +80,6 @@ export async function drift(source, destination) {
   copyInputs(work);
   const original = run.final;
   for (const [path, hash] of Object.entries(run.before)) assert.equal(original[path], hash);
-  // Reject nondeterministic or incomplete transformations before attributing drift.
-  for (const body of run.transforms)
-    assert(transform(pristine, body, 30000).ok, 'failed original transform');
-  assert.deepEqual(inventory(pristine), original, 'original transforms do not reproduce');
-  revise(work, json(join(taskDir, 'mutations.json')));
   const report = {
     task,
     arm,
@@ -68,9 +88,32 @@ export async function drift(source, destination) {
     repeat: run.repeat,
     synthetic: true,
     changed: Object.keys(changes[task]),
+    blocked: false,
+    rebuild: false,
   };
-  for (const body of run.transforms)
-    assert(transform(work, body, 30000).ok, 'failed to replay transformation');
+  // Record nondeterministic or failing transformations cleanly instead of crashing the batch.
+  for (const body of run.transforms) {
+    if (!transform(pristine, body, 30000).ok) {
+      report.reason = 'original-transform-failed';
+      save(join(root, 'drift.json'), report);
+      return report;
+    }
+  }
+  try {
+    assert.deepEqual(inventory(pristine), original, 'original transforms do not reproduce');
+  } catch {
+    report.reason = 'nondeterministic-transform';
+    save(join(root, 'drift.json'), report);
+    return report;
+  }
+  revise(work, json(join(taskDir, 'mutations.json')));
+  for (const body of run.transforms) {
+    if (!transform(work, body, 30000).ok) {
+      report.reason = 'revised-transform-failed';
+      save(join(root, 'drift.json'), report);
+      return report;
+    }
+  }
   if (arm !== 'C1') {
     assert.equal(run.lock, digest(join(source, 'terminal/mapbard.lock.json')));
     cpSync(join(source, 'terminal/mapbard.lock.json'), join(work, 'mapbard.lock.json'));

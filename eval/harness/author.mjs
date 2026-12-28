@@ -96,10 +96,26 @@ export async function author({
   } finally {
     report.authorMs = Date.now() - start;
     report.overrunMs = Math.max(0, report.authorMs - budgetMs);
+    report.inferenceMs = report.turns.reduce(
+      (sum, turn) => sum + (Number.isInteger(turn.latencyMs) ? turn.latencyMs : 0),
+      0,
+    );
+    report.transportFallbackTurns = report.turns.filter((turn) => turn.httpsFallback).length;
     report.metered = report.turns.every(
       (turn) => Number.isInteger(turn.inputTokens) && Number.isInteger(turn.outputTokens),
     );
     if (!report.metered) report.usd = null;
   }
-  if (report.status === 'running') report.status = remaining() <= 0 ? 'time-limit' : 'turn-limit';
+  if (report.status === 'running') {
+    const completedTurns = report.turns.filter((turn) => !turn.deadline);
+    const degradedTransport =
+      remaining() <= 0 &&
+      completedTurns.length > 0 &&
+      completedTurns.every((turn) => turn.httpsFallback);
+    report.status = degradedTransport
+      ? 'transport-fault'
+      : remaining() <= 0
+        ? 'time-limit'
+        : 'turn-limit';
+  }
 }

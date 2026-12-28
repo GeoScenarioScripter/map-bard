@@ -256,7 +256,7 @@ function checkedFilter(
     );
   else if (
     context.features.length &&
-    context.features.every((feature) => !(filter.attribute in feature.properties))
+    context.features.every((feature) => !Object.hasOwn(feature.properties, filter.attribute))
   )
     diagnostics.push(
       issue(
@@ -269,7 +269,8 @@ function checkedFilter(
       ),
     );
   else if (
-    declaration.observedType !== typeof filter.value ||
+    (declaration.observedType !== typeof filter.value &&
+      !(declaration.observedType === 'date' && typeof filter.value === 'string')) ||
     (filter.op !== '==' && filter.op !== '!=' && typeof filter.value !== 'number')
   )
     diagnostics.push(
@@ -345,7 +346,7 @@ function valuesFor(context: LayerContext, diagnostics: Diagnostic[], numeric: bo
   const attribute = context.layer.encode?.attribute;
   if (!attribute) return [];
   const selected = context.features.filter((feature) => matchesFilter(feature, context.filter));
-  const missingColumn = selected.filter((feature) => !(attribute in feature.properties));
+  const missingColumn = selected.filter((feature) => !Object.hasOwn(feature.properties, attribute));
   if (missingColumn.length === selected.length && selected.length)
     diagnostics.push(
       issue(

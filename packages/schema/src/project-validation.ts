@@ -202,7 +202,7 @@ function unknownFields(raw: unknown, parsed: unknown, path: Path, output: Diagno
     const source = raw as Record<string, unknown>;
     const accepted = parsed as Record<string, unknown>;
     for (const [key, value] of Object.entries(source)) {
-      if (!(key in accepted)) {
+      if (!Object.hasOwn(accepted, key)) {
         output.push(
           issue(
             'FIELD_UNKNOWN',

@@ -36,7 +36,8 @@ export async function author({
         assert.equal(answer.model, model.id);
         Object.assign(entry, answer, { latencyMs: Date.now() - at });
         for (const key of ['inputTokens', 'outputTokens']) report[key] += answer[key];
-        if (report.usd !== null) report.usd += answer.usd;
+        if (answer.usd === null) report.usd = null;
+        else if (report.usd !== null) report.usd += answer.usd;
         if (remaining() <= 0) {
           entry.deadline = true;
           break;

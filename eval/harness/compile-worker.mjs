@@ -33,12 +33,16 @@ async function build() {
     ...(mode === 'schema-only' && { mode }),
   });
   if (!compiled.ok) return compiled;
-  const publication = renderCompiled(compiled.value, {
-    currentInput: loaded.value.input,
-    dataBytes: loaded.value.dataBytes,
-    assets: loaded.value.resolvedAssets,
-    modelBytes: (loaded.value.models ?? []).map((m) => ({ id: m.resource.id, bytes: m.bytes })),
-  });
+  const publication = renderCompiled(
+    compiled.value,
+    {
+      currentInput: loaded.value.input,
+      dataBytes: loaded.value.dataBytes,
+      assets: loaded.value.resolvedAssets,
+      modelBytes: (loaded.value.models ?? []).map((m) => ({ id: m.resource.id, bytes: m.bytes })),
+    },
+    calls.at(-1).cliVersion === '0.6.2' ? { blindEvaluation: true } : {},
+  );
   if (!publication.ok) return publication;
   const out = '/tmp/publication';
   const written = await writeCompiledBundle(publication.value, out);

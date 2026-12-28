@@ -40,10 +40,24 @@ export function summarizeDriftRow(report) {
     repeatId: report.repeat,
     blocked,
     fresh,
-    reason: report.reason ?? (fresh === null ? 'unobserved-or-failed-rebuild' : ''),
+    reason:
+      report.reason ??
+      (fresh === null
+        ? 'unobserved-or-failed-rebuild'
+        : blocked === null
+          ? 'stale-check-inconclusive'
+          : ''),
   };
 }
 
+export function auditChanges() {
+  return JSON.parse(
+    execFileSync(process.env.MAPBARD_PYTHON ?? 'python', ['-B', 'eval/audit.py', '--changes'], {
+      cwd: repo,
+      encoding: 'utf8',
+    }),
+  );
+}
 export async function drift(source, destination, cachedChanges) {
   const run = json(join(source, 'run.json'));
   assert(
@@ -53,14 +67,7 @@ export async function drift(source, destination, cachedChanges) {
   );
   const { task, arm } = run;
   const { taskDir } = verifyCorpus(task);
-  const changes =
-    cachedChanges ??
-    JSON.parse(
-      execFileSync(process.env.MAPBARD_PYTHON ?? 'python', ['-B', 'eval/audit.py', '--changes'], {
-        cwd: repo,
-        encoding: 'utf8',
-      }),
-    );
+  const changes = cachedChanges ?? auditChanges();
   const root = external(destination);
   const { release } = resolveModel(run.slot);
   assert.equal(run.release, release);
@@ -88,7 +95,7 @@ export async function drift(source, destination, cachedChanges) {
     repeat: run.repeat,
     synthetic: true,
     changed: Object.keys(changes[task]),
-    blocked: false,
+    blocked: arm === 'C1' ? false : null,
     rebuild: false,
   };
   // Record nondeterministic or failing transformations cleanly instead of crashing the batch.
@@ -119,8 +126,8 @@ export async function drift(source, destination, cachedChanges) {
     cpSync(join(source, 'terminal/mapbard.lock.json'), join(work, 'mapbard.lock.json'));
     const stale = probe({ work, arm, target: join(root, 'stale'), operation: 'stale' });
     const codes = stale.calls.flatMap((c) => c.diagnostics.map((d) => d.code));
-    report.blocked = !stale.ok;
     report.staleCodes = codes.filter((code) => ['INPUT_STALE', 'COMPUTATION_STALE'].includes(code));
+    report.blocked = stale.ok ? false : report.staleCodes.length ? true : null;
   }
   const target = join(root, 'terminal');
   report.rebuild = probe({ work, arm, target, operation: 'build' }).ok;

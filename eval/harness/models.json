@@ -55,14 +55,15 @@
     "referenceVersion": "v2"
   },
   "M1": {
+    "blocked": "Owner requires a verified supported replacement",
     "id": "claude-opus-5-5",
     "provider": "anthropic",
     "series": "A",
     "tier": "Flagship",
     "usdPerMillion": [4, 0.2, 20],
     "transcriptBytes": 98304,
-    "release": "0.6.1",
-    "referenceVersion": "v2"
+    "release": "0.6.2",
+    "referenceVersion": "v2.1"
   },
   "M2": {
     "id": "claude-haiku-5-5",
@@ -71,8 +72,8 @@
     "tier": "Efficient",
     "usdPerMillion": [0.1, 0.01, 0.5],
     "transcriptBytes": 98304,
-    "release": "0.6.1",
-    "referenceVersion": "v2"
+    "release": "0.6.2",
+    "referenceVersion": "v2.1"
   },
   "M3": {
     "id": "gpt-5.4-2026-03-05",
@@ -81,8 +82,8 @@
     "tier": "Flagship",
     "usdPerMillion": [2.5, 0.25, 15],
     "transcriptBytes": 98304,
-    "release": "0.6.1",
-    "referenceVersion": "v2"
+    "release": "0.6.2",
+    "referenceVersion": "v2.1"
   },
   "M4": {
     "id": "gpt-5.4-mini-2026-03-17",
@@ -91,8 +92,8 @@
     "tier": "Efficient",
     "usdPerMillion": [0.75, 0.075, 4.5],
     "transcriptBytes": 98304,
-    "release": "0.6.1",
-    "referenceVersion": "v2"
+    "release": "0.6.2",
+    "referenceVersion": "v2.1"
   },
   "M5": {
     "id": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
@@ -101,8 +102,8 @@
     "series": "C",
     "tier": "Flagship",
     "transcriptBytes": 98304,
-    "release": "0.6.1",
-    "referenceVersion": "v2"
+    "release": "0.6.2",
+    "referenceVersion": "v2.1"
   },
   "M6": {
     "id": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
@@ -111,7 +112,7 @@
     "series": "C",
     "tier": "Efficient",
     "transcriptBytes": 98304,
-    "release": "0.6.1",
-    "referenceVersion": "v2"
+    "release": "0.6.2",
+    "referenceVersion": "v2.1"
   }
 }

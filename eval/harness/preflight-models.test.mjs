@@ -53,7 +53,8 @@ test('cloud probes send only authenticated, non-redirecting metadata GETs', asyn
       throw Error('secret-o');
     },
   });
-  assert.equal(calls.length, 6);
+  assert.equal(calls.length, 5);
+  assert(reports[0].warnings.includes('owner-blocked'));
   for (const { url, method, headers, redirect, body } of calls) {
     assert.equal(method, 'GET');
     assert.equal(redirect, 'error');
@@ -71,7 +72,7 @@ test('cloud probes send only authenticated, non-redirecting metadata GETs', asyn
     }
   }
   assert(
-    reports.slice(0, 4).every((r) => r.reachable && r.matched && r.servedId === r.requestedId),
+    reports.slice(1, 4).every((r) => r.reachable && r.matched && r.servedId === r.requestedId),
   );
   assert(reports[1].warnings.includes('legacy'));
   assert(reports[2].warnings.includes('deprecated'));
@@ -103,7 +104,7 @@ test('local metadata requires the full id@revision and hashes only a configured 
   writeFileSync(file, 'fixture');
   const {
     reports: [pin],
-  } = await preflight({ slot: 'M5', dryRun: true, env: {} });
+  } = await preflight({ slot: 'M6', dryRun: true, env: {} });
   const id = pin.requestedId + '@' + pin.requestedRevision;
   const requests = [];
   const fetch = async (url, options) => {
@@ -118,21 +119,21 @@ test('local metadata requires the full id@revision and hashes only a configured 
         : { data: [{ id }] },
     );
   };
-  const settings = { ...env, MAPBARD_M5_GGUF_FILE: file, MAPBARD_M5_GGUF_SHA256: hash('fixture') };
+  const settings = { ...env, MAPBARD_M6_GGUF_FILE: file, MAPBARD_M6_GGUF_SHA256: hash('fixture') };
   const {
     reports: [other],
-  } = await preflight({ slot: 'M6', env: settings, fetch });
+  } = await preflight({ slot: 'M5', env: settings, fetch });
   assert.equal(other.matched, false);
   assert.equal(other.servedRevision, pin.requestedRevision);
   assert.equal(requests.length, 1);
   const {
     reports: [unverified],
-  } = await preflight({ slot: 'M5', env, fetch });
+  } = await preflight({ slot: 'M6', env, fetch });
   assert.equal(unverified.local.ggufSha256, null);
   assert(unverified.warnings.includes('gguf-path-unverified'));
   const {
     reports: [r],
-  } = await preflight({ slot: 'M5', env: settings, fetch });
+  } = await preflight({ slot: 'M6', env: settings, fetch });
   assert.equal(r.matched, true);
   assert.equal(r.local.digestMatches, true);
   assert.equal(r.local.contextTokens, 32768);
@@ -141,7 +142,7 @@ test('local metadata requires the full id@revision and hashes only a configured 
   writeFileSync(file, 'changed');
   const {
     reports: [changed],
-  } = await preflight({ slot: 'M5', env: settings, fetch });
+  } = await preflight({ slot: 'M6', env: settings, fetch });
   assert.equal(changed.local.digestMatches, false);
   assert(changed.warnings.includes('gguf-digest-unverified'));
   for (const [url, method, headers] of requests) {

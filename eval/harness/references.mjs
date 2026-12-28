@@ -19,20 +19,28 @@ const candidate = {
   ...guides,
   browser: guides.browser + '\n\n' + guide('v2/browser'),
   manifest: guides.manifest + '\n\n' + guide('v2/manifest'),
-  layoutBrief: guide('v2/layout-brief'),
+  layoutBrief: guide('v2/layout-brief-p7'),
 };
+const revised = { ...candidate, layoutBrief: guide('v2/layout-brief') };
+export const revisedReferencesDigest = hash(JSON.stringify(revised));
 export const candidateReferencesDigest = hash(JSON.stringify(candidate));
 
 export function referenceText(arm, version = 'v1') {
   assert(typeof arm === 'string' && Object.hasOwn(modes, arm), 'Unknown arm');
-  assert(version === 'v1' || version === 'v2', 'Unknown reference version');
+  assert(['v1', 'v2', 'v2.1'].includes(version), 'Unknown reference version');
   if (version === 'v2')
     assert.equal(
       candidateReferencesDigest,
       'd646c2dc3e995f83fd727305b64c878d55cb8c1c6a11f428811551f48298f7b4',
       'Candidate reference bundle differs from the development rehearsal',
     );
-  const bundle = version === 'v2' ? candidate : guides;
+  if (version === 'v2.1')
+    assert.equal(
+      revisedReferencesDigest,
+      '9ef2202121846e1a1ce2d2cda481281f14531dc2ed022dc80e021c5d9ebab2ce',
+      'Revised reference bundle differs from the freeze',
+    );
+  const bundle = version === 'v2.1' ? revised : version === 'v2' ? candidate : guides;
   return arm === 'C1'
     ? bundle.browser
     : [bundle.manifest, bundle.story, ...(arm === 'C2' ? [] : [bundle.evidence])].join('\n\n');
@@ -40,13 +48,14 @@ export function referenceText(arm, version = 'v1') {
 
 export function withReference(docs, arm, version = 'v1') {
   const reference = referenceText(arm, version);
+  const brief = version === 'v2.1' ? revised.layoutBrief : candidate.layoutBrief;
   return {
     ...docs,
-    ...(version === 'v2' ? { 'layout-brief.md': candidate.layoutBrief } : {}),
+    ...(version !== 'v1' ? { 'layout-brief.md': brief } : {}),
     'syntax.md': reference,
     'guide.md':
       docs['guide.md'] +
-      (version === 'v2' ? '\n\n' + candidate.layoutBrief + '\n' : '') +
+      (version !== 'v1' ? '\n\n' + brief + '\n' : '') +
       '\nThe following offline syntax reference is also available as syntax.md. Only the listed broker tools are available. External commands mentioned in documentation cannot be run.\n' +
       reference,
   };
@@ -59,14 +68,14 @@ export function referencePolicy(slot, arm, model) {
   if (!v2 && slot !== 'P6') return {};
   assert.equal(model.transcriptBytes, 98304);
   if (v2) {
-    assert.equal(model.release, '0.6.1');
-    assert.equal(model.referenceVersion, 'v2');
+    assert.equal(model.release, slot === 'P7' ? '0.6.1' : '0.6.2');
+    assert.equal(model.referenceVersion, slot === 'P7' ? 'v2' : 'v2.1');
     return {
       ...(slot === 'P7' && { cohort: 'pilot-v7' }),
       release: model.release,
       referenceVersion: model.referenceVersion,
       contextBytes: model.transcriptBytes,
-      referencesDigest: candidateReferencesDigest,
+      referencesDigest: slot === 'P7' ? candidateReferencesDigest : revisedReferencesDigest,
       referenceSha256: hash(referenceText(arm, model.referenceVersion)),
     };
   }
@@ -87,6 +96,6 @@ export function referencePolicy(slot, arm, model) {
 }
 
 export function authorDocs(slot, arm, docs) {
-  if (usesLayoutBrief(slot)) return withReference(docs, arm, 'v2');
+  if (usesLayoutBrief(slot)) return withReference(docs, arm, slot === 'P7' ? 'v2' : 'v2.1');
   return slot === 'P6' ? withReference(docs, arm) : docs;
 }

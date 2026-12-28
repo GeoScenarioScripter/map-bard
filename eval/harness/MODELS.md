@@ -11,8 +11,7 @@ Use [Qwen2.5 Coder 7B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-Coder
 786bab26212902096b83a302f2cc6b80e45ebde00129965084f0624902338d33).
 The pilot uses a smaller, disjoint model that fits the available memory.
 It tests the measurement pipeline. It cannot support effects or power estimates.
-T4, T5, T7 and T8 are designated evaluation domains with planned pilot exposure.
-Keep T6 and T9 distinct in reporting. Keep all pilot trajectories outside v1.
+T4, T5, T7 and T8 are pilot-calibrated. Keep T6, T9 and T10–T13 out of pilots. Keep all pilot trajectories outside v1.
 
 Set MAPBARD_PILOT_FILE to the absolute GGUF path. Verify the digest in
 [models.json](models.json) before launch. Use a loopback-only server without tools.
@@ -47,7 +46,7 @@ for P7.
 
 P1–P6 use release 0.6.0. Keep P6 on its original v1 syntax bundle. For
 `pilot-v7` use a fresh 0.6.1 runtime and a new neutral qualification.
-P7 and M1–M6 share the v2 layout brief and arm-specific syntax supplements
+P7 retains the v2 layout brief and arm-specific syntax supplements
 with a 98,304-byte transcript window. The bundle SHA-256 is
 `d646c2dc3e995f83fd727305b64c878d55cb8c1c6a11f428811551f48298f7b4`.
 P6 and P7 dispatch T4 first in each of five periods, retaining the
@@ -55,7 +54,7 @@ original task order in each archived period. Each cell has 25 turns and 900 seco
 
 For P2–P4 supply DASHSCOPE_API_KEY through the host environment and set
 MAPBARD_PAID_SLOT to the exact slot. Use the [Beijing DashScope endpoint](https://help.aliyun.com/zh/model-studio/regions)
-with non-thinking JSON output, temperature zero and up to 4,096 output tokens.
+with non-thinking JSON output, temperature zero and up to 16,384 output tokens.
 Confirm [pricing and allowance](https://help.aliyun.com/zh/model-studio/model-pricing)
 for the account first. Bailian can automatically charge after free usage.
 An HTTP quota error stops a cohort. Launch a new one only after independently
@@ -144,3 +143,16 @@ review and remains flagged for the owner. All pins are unchanged.
 The metadata-only preflight exited 1 with no live slot verified. Both API
 credentials were absent and no server listened on loopback port 18931.
 Account entitlements and serving conditions remain open.
+
+## Wave 3.11 access decision
+
+The owner blocked M1 on 2026-12-27 pending a verified supported replacement. Keep its ID for provenance. The metadata checker skips that slot and transport refuses it. Do not substitute another model or reclassify a dry run as an access check. The other five slots still require access, pricing and serving review. P8 has no dispatch authorization or slot.
+
+M1–M6 plans now use 0.6.2 and the v2.1 reference bundle, SHA-256
+`9ef2202121846e1a1ce2d2cda481281f14531dc2ed022dc80e021c5d9ebab2ce`. Both scales are required at both widths. See the [runtime and gate record](../../docs/m3-eval/3.11D.md).
+
+### Serving and cost evidence
+
+Serve M5 at loopback port 18931 with the pinned ID and revision. Set `MAPBARD_M5_DIRECTORY` to the absolute local model directory, `MAPBARD_M5_MANIFEST` to an independently reviewed JSON file and `MAPBARD_M5_MANIFEST_SHA256` to its approved digest. The file must record model, revision, vllm version, precision, contextTokens, tensorParallel, a gpus array, indexSha256 and a shards object keyed by safetensors filename with SHA-256 values. The checker compares the server's reported root, alias, context and version, validates the index, then hashes all indexed shards. Verify actual GPU use, precision, allocation and launch configuration independently. The operator declaration alone cannot attest hardware. M6 still requires a configured GGUF and digest.
+
+For a local cost estimate supply `MAPBARD_M5_COST` or `MAPBARD_M6_COST` as JSON. Use basis `gpu-hour` with gpus, usdPerGpuHour excluding energy, systemWatts and usdPerKwh, or basis `serverless` with usdPerSecond inclusive of energy. Document the rates, measured power, currency date and dedicated allocation before freeze. Each turn uses elapsed inference time. Missing rates leave USD unknown. Keep allocated estimates distinct from invoiced cloud charges and reconcile both separately.

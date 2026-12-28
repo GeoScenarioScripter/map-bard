@@ -28,16 +28,18 @@ export function runtime(version = '0.6.0') {
   verifyInstalled(dir, version);
   // Pin the inventories independently of the consumer they describe. A rebuilt
   // inventory must not silently admit a different dependency tree or C1 kit.
-  if (version === '0.6.1') {
+  if (version !== '0.6.0') {
     assert.equal(
       digest(join(dir, 'installed.json')),
-      'c36fe92c00da16f10f27c9ffad107e3ef683f1b0ed4e105bad53ad974e6d4595',
-      '0.6.1 installation differs from the local freeze',
+      version === '0.6.2'
+        ? 'c26ede9c0a34a8a1f3810d4a7383573c05c3b24692b096bbeb5c3a652090ffb6'
+        : 'c36fe92c00da16f10f27c9ffad107e3ef683f1b0ed4e105bad53ad974e6d4595',
+      version + ' installation differs from the local freeze',
     );
     assert.equal(
       digest(join(dir, 'vendor.json')),
       '9543f76ea4ab17c22d2e86865c04384301d01213d855ab45d927a57bc4068b51',
-      '0.6.1 browser kit differs from the local freeze',
+      version + ' browser kit differs from the local freeze',
     );
   }
   for (const [folder, key] of [

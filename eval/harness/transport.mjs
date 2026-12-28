@@ -2,6 +2,7 @@ import { readFileSync, createReadStream } from 'node:fs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import process from 'node:process';
+import { valuation } from './local-serving.mjs';
 import { windowMessages } from './window.mjs';
 import { request } from 'node:http';
 import { URL } from 'node:url';
@@ -65,7 +66,7 @@ export function decode(slot, response) {
   const [regular, cached, out] = pin.usdPerMillion ?? [0, 0, 0];
   // Standard public API list price. Local billing excludes hardware and energy.
   assert(inputTokens <= MAX_INPUT_TOKENS, 'input token count exceeds safety cap');
-  const usd = ['bailian', 'codex'].includes(pin.provider)
+  const usd = ['bailian', 'codex', 'local'].includes(pin.provider)
     ? null
     : ((inputTokens - cachedTokens) * regular + cachedTokens * cached + outputTokens * out) / 1e6;
   const content = claude
@@ -113,8 +114,29 @@ async function localRequest(endpoint, headers, body, signal) {
 }
 
 let verified;
-export async function generate({ slot, messages, signal }) {
+export function generate(request) {
+  return send(request, false);
+}
+
+// Fixed, task-free one-turn request. It cannot accept author messages or tools.
+export function smoke(slot, signal) {
+  assert(/^M[1-6]$/.test(slot) && process.env.MAPBARD_SMOKE_SLOT === slot, 'Smoke disabled');
+  return send(
+    {
+      slot,
+      signal,
+      messages: [
+        { role: 'system', content: 'Return only one JSON object, no Markdown.' },
+        { role: 'user', content: 'Reply exactly {"tool":"finish"}.' },
+      ],
+    },
+    true,
+  );
+}
+
+async function send({ slot, messages, signal }, smoking) {
   const pin = resolveModel(slot);
+  assert(!pin.blocked, 'Blocked model pin');
   const { kept, truncatedPairs } = windowMessages(messages, pin.transcriptBytes);
   const model = pin.revision ? pin.id + '@' + pin.revision : pin.id;
   const headers = { 'content-type': 'application/json' };
@@ -141,7 +163,12 @@ export async function generate({ slot, messages, signal }) {
       json_schema: { name: 'action', strict: true, schema },
     };
   } else {
-    assert.equal(process.env.MAPBARD_PROTOCOL, 'eval-protocol-v1', 'confirmatory transport locked');
+    if (!smoking)
+      assert.equal(
+        process.env.MAPBARD_PROTOCOL,
+        'eval-protocol-v1',
+        'confirmatory transport locked',
+      );
     if (pin.provider === 'anthropic' || pin.provider === 'openai') {
       assert.equal(process.env.MAPBARD_PAID_SLOT, slot, 'paid calls disabled');
       if (pin.provider === 'anthropic') {
@@ -169,8 +196,18 @@ export async function generate({ slot, messages, signal }) {
     } else assert.equal(pin.provider, 'local');
   }
   if (endpoint.startsWith(local + '/')) {
+    if (pin.provider === 'local') assert.equal(local, 'http://127.0.0.1:18931');
+    const price = pin.provider === 'local' && process.env['MAPBARD_' + slot + '_COST'];
+    const tariff = price ? JSON.parse(price) : null;
+    if (tariff) valuation(0, tariff);
+    const start = Date.now();
     const result = await localRequest(endpoint, headers, body, signal);
-    return { ...decode(slot, result), truncatedPairs };
+    const compute = tariff ? valuation(Date.now() - start, tariff) : null;
+    return {
+      ...decode(slot, result),
+      truncatedPairs,
+      ...(compute && { compute, usd: compute.usd }),
+    };
   }
   let response;
   for (let attempt = 0; ; attempt++) {
@@ -181,7 +218,13 @@ export async function generate({ slot, messages, signal }) {
       signal,
       redirect: 'error',
     });
-    if (response.ok || attempt >= 2 || !RETRYABLE_HTTP.has(response.status) || signal?.aborted)
+    if (
+      response.ok ||
+      smoking ||
+      attempt >= 2 ||
+      !RETRYABLE_HTTP.has(response.status) ||
+      signal?.aborted
+    )
       break;
     await new Promise((resolve) => globalThis.setTimeout(resolve, 1000 * 2 ** attempt));
   }

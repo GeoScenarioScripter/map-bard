@@ -1,4 +1,5 @@
 // Metadata only. Never import the author transport, stage a task or issue a generation request.
+import { verifyShards } from './local-serving.mjs';
 import { createHash } from 'node:crypto';
 import { createReadStream, readFileSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
@@ -88,9 +89,10 @@ async function inspect(slot, dryRun, env, fetch) {
     }),
   };
   // The dated registry review in MODELS.md flagged this exact pin. Never substitute it.
+  if (pin.blocked) report.warnings.push('owner-blocked');
   if (pin.id === 'claude-opus-5-5') report.warnings.push('legacy-pin-review-required');
   if (report.credentialPresent === false) report.warnings.push('missing-credential');
-  if (dryRun || report.credentialPresent === false) return report;
+  if (dryRun || pin.blocked || report.credentialPresent === false) return report;
   const headers = {};
   if (pin.provider === 'anthropic') {
     headers['x-api-key'] = env[variable];
@@ -119,7 +121,20 @@ async function inspect(slot, dryRun, env, fetch) {
     report.servedRevision = served?.revision ?? null;
     if (!report.matched) report.warnings.push('model-not-confirmed');
     if (loopback && report.matched) {
-      await attest(report, env, fetch);
+      if (slot === 'M5') {
+        const version = await metadata(fetch, local + '/version', {});
+        if (!env.MAPBARD_M5_MANIFEST) report.warnings.push('sharded-serving-unverified');
+        else
+          Object.assign(
+            report.local,
+            await verifyShards(
+              env,
+              pin,
+              data.data.find((m) => m.id === alias(pin)),
+              version.data?.version,
+            ),
+          );
+      } else await attest(report, env, fetch);
       if (!report.local.buildInfoSha256) report.warnings.push('missing-build-info');
     }
   } catch {

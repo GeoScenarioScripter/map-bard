@@ -11,10 +11,10 @@ import { authorDocs } from './references.mjs';
 
 const version = process.argv[2] ?? '0.6.0';
 const dir = runtime(version);
-const prospective = version === '0.6.1';
+const prospective = version !== '0.6.0';
 const browserKit = (site) => {
   const docs = kit('C1', dir, site);
-  return prospective ? authorDocs('P7', 'C1', docs) : docs;
+  return prospective ? authorDocs(version === '0.6.2' ? 'M1' : 'P7', 'C1', docs) : docs;
 };
 const root = mkdtempSync(join(tmpdir(), 'ablation-test-'));
 process.stdout.write(root + '\n');

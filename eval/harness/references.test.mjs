@@ -32,7 +32,7 @@ test('default references reproduce the frozen P6 bundle and prompt text', () => 
   );
 });
 
-for (const version of ['v1', 'v2']) {
+for (const version of ['v1', 'v2', 'v2.1']) {
   test(`${version} references are task independent and respect arm boundaries`, () => {
     const docs = { 'guide.md': 'Base' };
     const browserLength = referenceText('C1', version).length;
@@ -116,7 +116,7 @@ test('P6 preserves the capacity trial reference and P1–P5 retain original prom
   assert.throws(() => plan('confirmatory', 'P6', 'T4', 'C1', '1'));
 });
 
-test('P7 and all eligible confirmatory arms pin the v2 bundle and 0.6.1 runtime', () => {
+test('P7 stays frozen and confirmatory prompts require dual scales on 0.6.2', () => {
   const docs = { 'guide.md': 'Base' };
   for (const slot of ['P7', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6']) {
     const pilot = slot === 'P7';
@@ -124,15 +124,25 @@ test('P7 and all eligible confirmatory arms pin the v2 bundle and 0.6.1 runtime'
       if (arm === 'C2.5' && /^M[3-6]$/.test(slot)) continue;
       const spec = plan(pilot ? 'pilot' : 'confirmatory', slot, 'T1', arm, '1');
       assert.equal(spec.cohort, pilot ? 'pilot-v7' : undefined);
-      assert.equal(spec.release, '0.6.1');
-      assert.equal(spec.referenceVersion, 'v2');
+      assert.equal(spec.release, pilot ? '0.6.1' : '0.6.2');
+      assert.equal(spec.referenceVersion, pilot ? 'v2' : 'v2.1');
       assert.equal(spec.contextBytes, 98304);
       assert.equal(
         spec.referencesDigest,
-        'd646c2dc3e995f83fd727305b64c878d55cb8c1c6a11f428811551f48298f7b4',
+        pilot
+          ? 'd646c2dc3e995f83fd727305b64c878d55cb8c1c6a11f428811551f48298f7b4'
+          : '9ef2202121846e1a1ce2d2cda481281f14531dc2ed022dc80e021c5d9ebab2ce',
       );
-      assert.equal(spec.referenceSha256, hash(referenceText(arm, 'v2')));
-      assert.deepEqual(authorDocs(slot, arm, docs), withReference(docs, arm, 'v2'));
+      assert.equal(spec.referenceSha256, hash(referenceText(arm, spec.referenceVersion)));
+      assert.deepEqual(
+        authorDocs(slot, arm, docs),
+        withReference(docs, arm, spec.referenceVersion),
+      );
+      if (!pilot)
+        assert.match(
+          authorDocs(slot, arm, docs)['layout-brief.md'],
+          /Show a distance scale with both metric and imperial units at both widths/,
+        );
     }
   }
   for (const change of [

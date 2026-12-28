@@ -114,7 +114,7 @@ shared schemas, compiled versions and player entry points.
 See the [execution plan](experiment-readiness.md), [Wave 3.11 hardening plan](m3-eval/wave-3.11.md), [working example](../examples/projects/potomac-evidence)
 and [hand-checked oracle](../fixtures/potomac-change/method-case.json).
 
-- **Product closeout (`0.6.2`, decoupled from paper evaluation):** Complete the deferred 144 Hz RTX 4070 timing verification on the hardened `0.6.2` build (fixing `three.js` terrain refinement stalls, `Escape` popover/chart collisions, `lintNumbers()` rounding & evasion boundaries, prototype-safe loaders, and `callout-placement` allocation overhead), verify three-OS + Linux visual CI, and publish all five `0.6.2` packages to npm. Paper evaluation continues independently under [Wave 3.11](m3-eval/wave-3.11.md).
+- **Product closeout (`0.6.2`, decoupled from paper evaluation):** The [five archives](m3-eval/release-0.6.2.sha256) are frozen locally. The owner deferred 144 Hz closure until the RTX 4070 machine is available. Verify timing on that machine and three-OS plus Linux visual CI before npm release. Paper evaluation continues independently under [Wave 3.11](m3-eval/wave-3.11.md).
 - A small typed operation set: value lookup, signed change, percent change,
   ratio, rank, aggregate (count/sum/mean/min/max) by group and trend. Results are
   stored in the lockfile with input hashes.

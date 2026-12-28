@@ -1,5 +1,11 @@
 # Experiment execution decisions
 
+## Wave 3.11
+
+- On 2026-12-27 the owner asked for delegated work and deferred 144 Hz closure until the reference machine is available. Keep the RTX 4070, blank control and 16.7 ms p99 threshold. No timing claim or release sign-off follows from the local 0.6.2 freeze.
+- The owner approved a separate baseline commit for the December 27 hardening. It is recorded in `6c0a0d5`. The new package work follows it.
+- The owner requires M1 to stay blocked pending a verified supported replacement. [Live access](3.11D.md) and P8 remain open. The proposed statistical margins, revised layout brief, transport thresholds and protocol still need review.
+
 ## Wave 3.10
 
 - On 2026-12-26 the owner authorized the subscription-backed neutral qualification and P7 matrix. The first neutral attempt rejected a CLI transport notice. A fresh attempt passed after the harness recorded that notice explicitly.

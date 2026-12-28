@@ -2,6 +2,19 @@
 
 Planned 2026-12-27 after the full product, scientific, statistical, and harness audit following [Wave 3.10](3.10A.md).
 
+## Local checkpoint · 2026-12-27
+
+The owner [deferred 144 Hz closure](decisions.md#wave-311) until the RTX 4070 machine is available. Keep the timing gate open for the frozen 0.6.2 candidate. No push, remote CI, npm release or protocol tag was performed.
+
+- **3.11A** · The [five archives](release-0.6.2.sha256) passed offline installation and the five-arm Docker rehearsal. The [isolated validator](3.11A-validator.md) detected all 175 primary cases with no clean flags or malformed payloads. The five historical coupled mutants still emit five additional codes. Two isolated runs produced the same report.
+- **3.11B** · The [new split](3.11B.md) has three development tasks, four pilot-calibrated tasks and six tasks unseen by pilots. A separate [review](3.11B-review.md) reproduced 45 new records, 34 claims and four revisions.
+- **3.11C** · The [synthetic analysis](3.11C-analysis.md) exercised four primary families. Fifteen of 17 primary tests were estimable. Both unseen EOR comparisons remain inconclusive. The [reader study](3.11C-reader.md) uses the frozen player and common map rasters. The [expert instrument](../../eval/rubric/blind-pack.mjs) supports 18 development calibration items, 312 median specimens and 31 guesses per rater. It persists each rater's random order and permits stepping through or replaying ordered scroll captures. Built calibration and confirmatory views require five distinct reviewed frames each. Replay intervals are illustrative. No inference about animation speed is warranted.
+- **3.11D** · The [runner and gates](3.11D.md) plan 1,014 runs and 338 first-repeat revisions. Model preflight verified 0/6. Keep M1 blocked pending a supported replacement, obtain genuine serving and price evidence, and pass task-free latency and cancellation checks before a separately approved P8. The revised v2.1 brief requires both distance scales. The archived P7 v2 prompt is unchanged.
+
+**Integration checks.** Recursive build, lint, 672 Vitest cases, four probe tests, eight Chromium smoke tests, four offline evidence themes and 113 evaluation tests passed on Windows. The combined suite exposed an intermittent image-width assertion before decode. Waiting for the actual map to decode kept the 920-pixel requirement and the full rerun passed. The [synthetic R run](3.11C-analysis.md#rehearsal) omitted the full 999 percentile refits. Hosted Linux golden comparisons and three-OS CI are pending.
+
+The original planning assumptions below describe the audit baseline. Use the linked as-built records and [current design](../experiment-readiness.md) for execution. Human review, ethics approval, live validation and final protocol approval are outstanding.
+
 ## Why Wave 3.11 is required before `P8` and `eval-protocol-v1`
 
 Waves 3.2–3.10 and the 2026-12-27 full-stack audit identified five structural gaps that must be closed before spending another pilot cohort (`P8`) or locking `eval-protocol-v1`:

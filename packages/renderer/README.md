@@ -27,7 +27,7 @@ if (result.ok) {
 
 `compiled` and `publication` must satisfy the contracts in
 [`@mapbard/schema`](https://www.npmjs.com/package/@mapbard/schema) (compiled
-spec 0.7.0 for package version 0.6.1). Rebuild older compiled stories
+spec 0.7.0 for package version 0.6.2). Rebuild older compiled stories
 from their authored files with `mapbard build`. The player draws the resolved theme and layout (with a phone
 bottom sheet), theme-tinted basemaps with terrain, hillshade and sky, legends,
 scale bars, and callouts placed clear of panels and controls every frame.
@@ -89,3 +89,5 @@ The publication bundles the following assets as needed.
 
 Fonts come from the `@fontsource-variable` packages. A build copies only the
 families its theme uses.
+
+For blinded study builds, pass `{ blindEvaluation: true }` as the third argument to `renderCompiled`. This removes only the footer byline. Source credits, qualifications and map attribution remain visible.

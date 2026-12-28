@@ -1,5 +1,11 @@
 # @mapbard/renderer
 
+## 0.6.2
+
+### Patch Changes
+
+- Refine terrain and callout updates, coordinate Escape handling and support blinded evaluation with source credits intact.
+
 ## 0.6.1
 
 ### Patch Changes

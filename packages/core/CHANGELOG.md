@@ -1,5 +1,11 @@
 # @mapbard/core
 
+## 0.6.2
+
+### Patch Changes
+
+- Tighten number linting and evidence arithmetic, and validate resource paths and field lookups.
+
 ## 0.6.1
 
 ### Patch Changes

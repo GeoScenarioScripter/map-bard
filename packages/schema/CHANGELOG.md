@@ -1,5 +1,11 @@
 # @mapbard/schema
 
+## 0.6.2
+
+### Patch Changes
+
+- Validate the optional blinded publication setting and tighten project validation.
+
 ## 0.6.1
 
 ### Patch Changes

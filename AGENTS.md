@@ -26,7 +26,7 @@ assuming that a planned capability exists.
 | `@mapbard/core`      | Project load/validate, compiler, ingest/profiling, lockfile, migrate, M3 evidence & bindings                     | First-class CSV layer compilation, weighted aggregates, M4–M5 helpers |
 | `@mapbard/knowledge` | Capability IDs, encoding prerequisites, 6E/static critic rules, themes, layouts, basemap providers               | M4 recipes, compact phone chart patterns, extended critic rules       |
 | `@mapbard/renderer`  | Multi-tier IIFE player (MapLibre + deck.gl + three.js + compare + charts + offline evidence popovers)            | M4 mobile GPU verification, M5 live camera/inspector bridge           |
-| `mapbard`            | Local 0.6.1 CLI (`0.5.0` on npm) with project, check/visual, audit, explain, build, preview, skill               | M3 `0.6.2` npm release, M4 showcase/recipes, M5 workbench, M6 agent   |
+| `mapbard`            | Local 0.6.2 CLI (`0.5.0` on npm) with project, check/visual, audit, explain, build, preview, skill               | M3 `0.6.2` npm release, M4 showcase/recipes, M5 workbench, M6 agent   |
 
 Fixtures live in `fixtures/`; examples in `examples/projects/`.
 

@@ -142,7 +142,7 @@ export function themeCss(compiled: Compiled): string {
 }
 
 /** Generate the page and its optional asset manifest together, in registration order. */
-export function compiledPage(compiled: Compiled) {
+export function compiledPage(compiled: Compiled, options: RenderCompiledOptions = {}) {
   const tiers = compiledTiers(compiled);
   const features: NonNullable<CompiledBundle['features']> = [];
   if (compiled.scenes.some((scene) => scene.comparison)) features.push('compare');
@@ -199,7 +199,7 @@ export function compiledPage(compiled: Compiled) {
 <title>${escapeHtml(compiled.title)}</title><link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css">${styles}</head>
 <body><div id="map" aria-label="Story map"></div>${compareHost}<div id="mb-rail" class="mb-rail"><aside id="legends" class="mb-legend-host" hidden></aside><aside id="controls" class="mb-controls" hidden></aside><aside id="media" class="mb-compiled-media"></aside></div><button id="mb-motion-toggle" class="mb-motion-toggle" type="button" aria-pressed="false" hidden>Pause animation</button>
 <main id="story"><header class="mb-intro"><div class="mb-intro-panel"><h1>${escapeHtml(compiled.title)}</h1><p>${escapeHtml(compiled.intent)}</p><p class="mb-scroll-hint">Scroll to explore the story</p></div></header>
-${scenes}<footer class="mb-outro"><div class="mb-intro-panel"><p>Made with MapBard.</p>${credits || modelCredits ? `<h2>Sources and qualifications</h2><ul>${credits}${modelCredits}</ul>` : ''}</div></footer></main>
+${scenes}<footer class="mb-outro"><div class="mb-intro-panel">${options.blindEvaluation === true ? '' : '<p>Made with MapBard.</p>'}${credits || modelCredits ? `<h2>Sources and qualifications</h2><ul>${credits}${modelCredits}</ul>` : ''}</div></footer></main>
 <script src="vendor/maplibre-gl.js"></script><script src="vendor/maplibre-gl-worker.js"></script><script src="compiled-data.js"></script>${modelScript}<script src="player.js"></script>${tierScripts}<script src="compiled-app.js"></script></body></html>\n`;
   return { html, tiers, ...(features.length ? { features } : {}) };
 }
@@ -814,7 +814,7 @@ export function renderCompiled(
     sha256,
     base64: Buffer.from(buffers.get(id)!).toString('base64'),
   }));
-  const { html, ...scripts } = compiledPage(compiled);
+  const { html, ...scripts } = compiledPage(compiled, options);
   const files = {
     ...(models
       ? { 'compiled-models.js': 'window.MAPBARD_MODELS = ' + safeJson(models) + ';\n' }

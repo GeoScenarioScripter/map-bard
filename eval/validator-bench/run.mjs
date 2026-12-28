@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { pathToFileURL, URL } from 'node:url';
 import process from 'node:process';
 import console from 'node:console';
 import { repo, project, exercise, check } from './projects.mjs';
-import { seeds } from './specimens.mjs';
+import { seeds, coupled } from './specimens.mjs';
+import { boundaries } from './metadata.mjs';
 import { score, table } from './score.mjs';
 import { visual } from './visual.mjs';
 
@@ -15,6 +16,9 @@ import { visual } from './visual.mjs';
 const cli = createRequire(import.meta.resolve('mapbard'));
 const { DiagnosticSchema } = await import(pathToFileURL(cli.resolve('@mapbard/schema')));
 const codes = DiagnosticSchema.shape.code.options;
+const { version } = JSON.parse(
+  readFileSync(new URL('../package.json', import.meta.resolve('mapbard'))),
+);
 
 function digest(p) {
   const hash = createHash('sha256');
@@ -29,22 +33,35 @@ function digest(p) {
 }
 const fingerprints = new Set();
 const pairs = [];
-for (const { kind, code, id, original, mutate } of seeds) {
+const interactions = [];
+for (const { kind, code, id, original, prepare, mutate } of [...seeds, ...boundaries]) {
   const p = project(kind);
+  if (coupled.has(id) && kind === 'views')
+    p.manifest.formatVersion = p.story.formatVersion = '0.2.0';
+  prepare?.(p);
+  const formatVersion = p.manifest.formatVersion ?? p.manifest.projectVersion;
   const control = digest(p);
   const clean = await exercise(p);
   mutate(p);
-  if (!p.afterLock) {
+  if (!p.afterLock && !p.beforeWrite) {
     const changed = digest(p);
     assert.notEqual(control, changed, id);
     assert(!fingerprints.has(changed), 'Duplicate specimen ' + id);
     fingerprints.add(changed);
   }
   const mutant = await exercise(p);
-  pairs.push({ id, kind, code, original, clean, mutant });
+  (coupled.has(id) ? interactions : pairs).push({
+    id,
+    kind,
+    formatVersion,
+    code,
+    original,
+    clean,
+    mutant,
+  });
 }
 
-const { pairs: captures, browser, captures: frames } = await visual();
+const { pairs: captures, browser, captures: frames } = await visual(version);
 for (const p of captures)
   pairs.push({
     ...p,
@@ -64,17 +81,29 @@ for (const path of [
 
 const result = score(pairs, codes);
 const malformed = [];
-const strict = score(
-  pairs.map((p) => {
-    const valid = (d) => {
-      const parsed = DiagnosticSchema.safeParse(d);
-      if (!parsed.success) malformed.push({ id: p.id, code: d.code, issues: parsed.error.issues });
-      return parsed.success;
-    };
-    return { ...p, clean: p.clean.filter(valid), mutant: p.mutant.filter(valid) };
-  }),
+function valid(id) {
+  return (d) => {
+    const parsed = DiagnosticSchema.safeParse(d);
+    if (!parsed.success) malformed.push({ id, code: d.code, issues: parsed.error.issues });
+    return parsed.success;
+  };
+}
+const conforming = (rows) =>
+  rows.map((p) => ({
+    ...p,
+    clean: p.clean.filter(valid(p.id)),
+    mutant: p.mutant.filter(valid(p.id)),
+  }));
+const strictPairs = conforming(pairs);
+const strict = score(strictPairs, codes);
+const current = score(
+  strictPairs.filter((p) => p.formatVersion === '0.3.0'),
   codes,
 );
+const extra = score(conforming(interactions), codes);
+const all = [...pairs, ...interactions];
+const pooled = score(all, codes);
+for (const [path, findings] of Object.entries(ci)) findings.forEach(valid(path));
 const initial = score(
   pairs.filter((p) => p.kind !== 'golden' && p.kind !== 'visual'),
   codes,
@@ -101,22 +130,34 @@ console.log(
 );
 console.log(table(result));
 console.log('Schema-valid detections', summary(strict));
+console.log('Schema-valid 0.3.0 controls', summary(current));
+console.log('Historical interactions', summary(extra));
+console.log('All scored pairs including historical interactions', summary(pooled));
 if (malformed.length) console.error('Diagnostic contract violations', JSON.stringify(malformed));
 for (const p of pairs)
-  if (p.clean.length || (p.code && !p.mutant.some((d) => d.code === p.code)))
+  if (p.clean.length || (p.code && !p.mutant.length) || p.mutant.some((d) => d.code !== p.code))
     console.error(p.id, p.clean, p.mutant);
 if (process.argv.includes('--record')) {
   const out = join(repo, 'eval/validator-bench/out');
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, 'table-3.md'), table(result) + '\n');
   writeFileSync(join(out, 'schema-valid.md'), table(strict) + '\n');
+  writeFileSync(join(out, 'combined.md'), table(pooled) + '\n');
   // Compact audit trail without temporary paths or machine-specific exception text.
   const evidence = (rows) =>
-    rows.map(({ code, severity, path, ids }) => ({ code, severity, path, ids }));
+    rows.map(({ code, severity, artifact, path, ids }) => ({
+      code,
+      severity,
+      artifact,
+      path,
+      ids,
+    }));
+  const record = (p) => ({ ...p, clean: evidence(p.clean), mutant: evidence(p.mutant) });
   writeFileSync(
     join(out, 'observations.json'),
     JSON.stringify(
       {
+        mapbard: version,
         node: process.version,
         browser,
         frames,
@@ -124,9 +165,12 @@ if (process.argv.includes('--record')) {
         originalStatic: summary(initial),
         summary: summary(result),
         schemaValid: summary(strict),
+        schemaValidV3: summary(current),
+        interactions: { schemaValid: summary(extra), cases: interactions.map(record) },
+        combined: summary(pooled),
         malformed,
         ci: Object.fromEntries(Object.entries(ci).map(([k, v]) => [k, evidence(v)])),
-        cases: pairs.map((p) => ({ ...p, clean: evidence(p.clean), mutant: evidence(p.mutant) })),
+        cases: pairs.map(record),
       },
       null,
       2,
@@ -134,7 +178,7 @@ if (process.argv.includes('--record')) {
   );
 }
 
-assert.equal(new Set(pairs.map((p) => p.id)).size, pairs.length);
+assert.equal(new Set(all.map((p) => p.id)).size, all.length);
 assert.equal(codes.length, 44);
 assert.deepEqual(new Set(pairs.map((p) => p.code).filter(Boolean)), new Set(codes));
 assert(pairs.every((p) => [...p.clean, ...p.mutant].every((d) => codes.includes(d.code))));
@@ -148,9 +192,27 @@ assert(
         d.message.includes('scene-card'),
     ),
 );
-assert(result.pairs >= 100);
+assert(result.pairs >= 120);
 assert.equal(result.cleanFpr, 0);
 assert.equal(result.recall, 1);
+assert.equal(result.fp, 0);
+assert.equal(interactions.length, 5);
+for (const p of interactions) {
+  assert.deepEqual(p.clean, []);
+  assert.deepEqual(
+    new Set(p.mutant.map((d) => d.code)),
+    new Set([p.code, coupled.get(p.id)]),
+    p.id,
+  );
+}
+for (const { id } of boundaries) {
+  const p = pairs.find((p) => p.id === id);
+  assert(p.mutant.length > 0, id);
+  for (const d of p.mutant) {
+    assert.deepEqual(d.path, ['scenes', 0, 'title'], id);
+    assert.equal(d.severity, p.code === 'CLAIM_NUMBER_UNBOUND' ? 'warning' : 'error', id);
+  }
+}
 assert(pairs.filter((p) => !p.code).every((p) => !p.clean.length && !p.mutant.length));
 assert(
   Object.values(ci)
@@ -174,4 +236,14 @@ assert(
     .mutant.some((d) => d.message.includes('No visible evidence chip')),
 );
 
-if (process.argv.includes('--strict-diagnostics')) assert.deepEqual(malformed, []);
+assert(
+  pairs
+    .find((p) => p.id === 'blocked-escape')
+    .mutant.some((d) => d.message.includes('Escape did not dismiss')),
+);
+if (process.argv.includes('--strict-diagnostics')) {
+  assert.deepEqual(malformed, []);
+  assert(current.tp >= 120);
+  for (const row of current.rows) assert(row.tp >= 2, row.code);
+  assert.equal(strict.tp, result.pairs);
+}

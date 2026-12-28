@@ -1,6 +1,6 @@
 {
   "name": "@mapbard/knowledge",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Map technique capability rules and keyless basemap and terrain catalogs for MapBard",
   "keywords": [
     "mapbard",

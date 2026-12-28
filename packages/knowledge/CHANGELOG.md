@@ -1,5 +1,11 @@
 # @mapbard/knowledge
 
+## 0.6.2
+
+### Patch Changes
+
+- Harden capability and scenario checks for unexpected property names.
+
 ## 0.6.1
 
 ### Patch Changes

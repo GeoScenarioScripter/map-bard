@@ -29,6 +29,18 @@ const digest = (bytes: Uint8Array) => `sha256:${createHash('sha256').update(byte
 const codes = (result: { diagnostics: { code: string }[] }) =>
   result.diagnostics.map((item) => item.code);
 
+it('omits only the byline for blinded evaluation and validates the option', () => {
+  const regular = renderCompiled(fixture, publication());
+  const blind = renderCompiled(fixture, publication(), { blindEvaluation: true });
+  if (!regular.ok || !blind.ok) throw Error('render failed');
+  const html = regular.value.files['index.html'] as string;
+  expect(html).toContain('Made with MapBard.');
+  expect(blind.value.files['index.html']).toBe(html.replace('<p>Made with MapBard.</p>', ''));
+  expect(
+    codes(renderCompiled(fixture, publication(), { blindEvaluation: 'yes' as unknown as boolean })),
+  ).toContain('VALUE_INVALID');
+});
+
 describe('generated theme stylesheet', () => {
   it('writes every token as a CSS variable and only bundled families as font faces', () => {
     const css = themeCss(fixture);

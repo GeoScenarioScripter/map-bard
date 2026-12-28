@@ -64,7 +64,9 @@ export const PublicationInputsSchema = z
     modelBytes: DataBytesSchema.optional(),
   })
   .strict();
-export const RenderCompiledOptionsSchema = z.object({}).strict();
+export const RenderCompiledOptionsSchema = z
+  .object({ blindEvaluation: z.boolean().optional() })
+  .strict();
 /** Optional scene scripts register independently of layer backends, in this order. */
 export const SceneFeatureSchema = z.enum(['compare', 'charts', 'evidence']);
 export type SceneFeature = z.infer<typeof SceneFeatureSchema>;

@@ -38,7 +38,7 @@ to `sidecar`, `overlay-cards` and `full-bleed`.
 
 ## Techniques and compatibility
 
-The 0.6.1 CLI and bundled authoring pack support 0.2.0 and 0.3.0 projects and emit compiled spec 0.7.0. Check `mapbard --json capabilities` on your installation. The `result.techniqueBackends` map identifies the renderer for each technique.
+The 0.6.2 CLI and bundled authoring pack support 0.2.0 and 0.3.0 projects and emit compiled spec 0.7.0. Check `mapbard --json capabilities` on your installation. The `result.techniqueBackends` map identifies the renderer for each technique.
 
 | Backend    | Techniques and constraints                                           |
 | ---------- | -------------------------------------------------------------------- |

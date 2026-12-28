@@ -1,0 +1,4694 @@
+{
+  "mapbard": "0.6.2",
+  "node": "v24.12.0",
+  "browser": "156.0.8078.4",
+  "frames": 8,
+  "platform": "win32",
+  "originalStatic": {
+    "cleanFpr": 0,
+    "tp": 161,
+    "fp": 3,
+    "fn": 5,
+    "precision": 0.9817073170731707,
+    "recall": 0.9698795180722891,
+    "f1": 0.9757575757575757
+  },
+  "summary": {
+    "cleanFpr": 0,
+    "tp": 175,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1
+  },
+  "schemaValid": {
+    "cleanFpr": 0,
+    "tp": 175,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1
+  },
+  "schemaValidV3": {
+    "cleanFpr": 0,
+    "tp": 135,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1
+  },
+  "interactions": {
+    "schemaValid": {
+      "cleanFpr": 0,
+      "tp": 5,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1,
+      "f1": 0.6666666666666666
+    },
+    "cases": [
+      {
+        "id": "legacy-story.scenes.1.id-id_duplicate",
+        "kind": "legacy",
+        "formatVersion": "0.1.0",
+        "code": "ID_DUPLICATE",
+        "original": "ID_DUPLICATE",
+        "clean": [],
+        "mutant": [
+          {
+            "code": "ID_DUPLICATE",
+            "severity": "error",
+            "artifact": "narrative",
+            "path": [
+              "scenes",
+              1,
+              "id"
+            ],
+            "ids": {
+              "sceneId": "a"
+            }
+          },
+          {
+            "code": "REFERENCE_MISSING",
+            "severity": "error",
+            "artifact": "design",
+            "path": [
+              "scenes",
+              1,
+              "sceneId"
+            ],
+            "ids": {
+              "sceneId": "b"
+            }
+          },
+          {
+            "code": "REFERENCE_MISSING",
+            "severity": "error",
+            "artifact": "design",
+            "path": [
+              "scenes",
+              1,
+              "layers",
+              0,
+              "layerId"
+            ],
+            "ids": {
+              "sceneId": "b",
+              "layerId": "sites"
+            }
+          },
+          {
+            "code": "REFERENCE_MISSING",
+            "severity": "error",
+            "artifact": "design",
+            "path": [
+              "sharedScales",
+              0,
+              "members",
+              1,
+              "sourceId"
+            ],
+            "ids": {
+              "sceneId": "b",
+              "layerId": "sites",
+              "sourceId": "period-b",
+              "scaleId": "period-color"
+            }
+          }
+        ]
+      },
+      {
+        "id": "legacy-manifest.resources.data.1.id-id_duplicate",
+        "kind": "legacy",
+        "formatVersion": "0.1.0",
+        "code": "ID_DUPLICATE",
+        "original": "ID_DUPLICATE",
+        "clean": [],
+        "mutant": [
+          {
+            "code": "ID_DUPLICATE",
+            "severity": "error",
+            "artifact": "project",
+            "path": [
+              "resources",
+              "data",
+              1,
+              "id"
+            ],
+            "ids": {
+              "sourceId": "period-a"
+            }
+          },
+          {
+            "code": "REFERENCE_MISSING",
+            "severity": "error",
+            "artifact": "narrative",
+            "path": [
+              "scenes",
+              1,
+              "layers",
+              0,
+              "dataSourceId"
+            ],
+            "ids": {
+              "layerId": "sites",
+              "sceneId": "b",
+              "sourceId": "period-b"
+            }
+          },
+          {
+            "code": "REFERENCE_MISSING",
+            "severity": "error",
+            "artifact": "narrative",
+            "path": [
+              "dataSources",
+              1,
+              "id"
+            ],
+            "ids": {
+              "sourceId": "period-b"
+            }
+          },
+          {
+            "code": "REFERENCE_MISSING",
+            "severity": "error",
+            "artifact": "design",
+            "path": [
+              "sharedScales",
+              0,
+              "members",
+              1,
+              "sourceId"
+            ],
+            "ids": {
+              "sceneId": "b",
+              "layerId": "sites",
+              "sourceId": "period-b",
+              "scaleId": "period-color"
+            }
+          }
+        ]
+      },
+      {
+        "id": "legacy-design.sharedScales-scale_inconsistent",
+        "kind": "legacy",
+        "formatVersion": "0.1.0",
+        "code": "SCALE_INCONSISTENT",
+        "original": "SCALE_INCONSISTENT",
+        "clean": [],
+        "mutant": [
+          {
+            "code": "SCALE_INCONSISTENT",
+            "severity": "warning",
+            "artifact": "design",
+            "path": [
+              "sharedScales"
+            ],
+            "ids": {
+              "sceneId": "a",
+              "layerId": "sites"
+            }
+          },
+          {
+            "code": "PALETTE_CONTRAST_LOW",
+            "severity": "warning",
+            "artifact": "design",
+            "path": [
+              "scenes",
+              0,
+              "layers",
+              "sites"
+            ],
+            "ids": {
+              "sceneId": "a",
+              "layerId": "sites",
+              "scaleId": "mb-scale:1:a:5:sites"
+            }
+          },
+          {
+            "code": "PALETTE_CONTRAST_LOW",
+            "severity": "warning",
+            "artifact": "design",
+            "path": [
+              "scenes",
+              1,
+              "layers",
+              "sites"
+            ],
+            "ids": {
+              "sceneId": "b",
+              "layerId": "sites",
+              "scaleId": "mb-scale:1:b:5:sites"
+            }
+          }
+        ]
+      },
+      {
+        "id": "views-story.scenes.0.comparison.panels.0.layerId-reference_missing",
+        "kind": "views",
+        "formatVersion": "0.2.0",
+        "code": "REFERENCE_MISSING",
+        "original": "REFERENCE_MISSING",
+        "clean": [],
+        "mutant": [
+          {
+            "code": "REFERENCE_MISSING",
+            "severity": "error",
+            "artifact": "narrative",
+            "path": [
+              "scenes",
+              0,
+              "comparison",
+              "panels",
+              0,
+              "layerId"
+            ],
+            "ids": {
+              "sceneId": "swipe",
+              "layerId": "missing"
+            }
+          },
+          {
+            "code": "REFERENCE_AMBIGUOUS",
+            "severity": "error",
+            "artifact": "narrative",
+            "path": [
+              "scenes",
+              0,
+              "chart",
+              "layerIds"
+            ],
+            "ids": {
+              "sceneId": "swipe"
+            }
+          }
+        ]
+      },
+      {
+        "id": "views-story.scenes.3.comparison.panels.0.layerId-reference_missing",
+        "kind": "views",
+        "formatVersion": "0.2.0",
+        "code": "REFERENCE_MISSING",
+        "original": "REFERENCE_MISSING",
+        "clean": [],
+        "mutant": [
+          {
+            "code": "REFERENCE_MISSING",
+            "severity": "error",
+            "artifact": "narrative",
+            "path": [
+              "scenes",
+              3,
+              "comparison",
+              "panels",
+              0,
+              "layerId"
+            ],
+            "ids": {
+              "sceneId": "trials",
+              "layerId": "missing"
+            }
+          },
+          {
+            "code": "REFERENCE_AMBIGUOUS",
+            "severity": "error",
+            "artifact": "narrative",
+            "path": [
+              "scenes",
+              3,
+              "chart",
+              "layerIds"
+            ],
+            "ids": {
+              "sceneId": "trials"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "combined": {
+    "cleanFpr": 0,
+    "tp": 180,
+    "fp": 5,
+    "fn": 0,
+    "precision": 0.972972972972973,
+    "recall": 1,
+    "f1": 0.9863013698630136
+  },
+  "malformed": [],
+  "ci": {
+    "examples/projects/potomac": [
+      {
+        "code": "TEXT_OVERFLOW_LIKELY",
+        "severity": "warning",
+        "artifact": "narrative",
+        "path": [
+          "scenes",
+          2,
+          "chart"
+        ],
+        "ids": {
+          "sceneId": "inspect-gauges"
+        }
+      }
+    ],
+    "examples/projects/potomac-night": [
+      {
+        "code": "TEXT_OVERFLOW_LIKELY",
+        "severity": "warning",
+        "artifact": "narrative",
+        "path": [
+          "scenes",
+          2,
+          "chart"
+        ],
+        "ids": {
+          "sceneId": "inspect-gauges"
+        }
+      }
+    ],
+    "examples/projects/migration-flows": [],
+    "examples/projects/allegheny-front": [],
+    "fixtures/visual/gallery-maplibre": [],
+    "fixtures/visual/gallery-deck": [],
+    "fixtures/visual/gallery-three": [],
+    "fixtures/visual/gallery-comparison": [
+      {
+        "code": "TEXT_OVERFLOW_LIKELY",
+        "severity": "warning",
+        "artifact": "narrative",
+        "path": [
+          "scenes",
+          0,
+          "chart"
+        ],
+        "ids": {
+          "sceneId": "swipe"
+        }
+      },
+      {
+        "code": "TEXT_OVERFLOW_LIKELY",
+        "severity": "warning",
+        "artifact": "narrative",
+        "path": [
+          "scenes",
+          1,
+          "chart"
+        ],
+        "ids": {
+          "sceneId": "synced"
+        }
+      }
+    ],
+    "fixtures/visual/gallery-chapter": [
+      {
+        "code": "TEXT_OVERFLOW_LIKELY",
+        "severity": "warning",
+        "artifact": "narrative",
+        "path": [
+          "scenes",
+          0,
+          "chart"
+        ],
+        "ids": {
+          "sceneId": "chart"
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "legacy-manifest.projectVersion-version_unsupported",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "VERSION_UNSUPPORTED",
+      "original": "VERSION_UNSUPPORTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VERSION_UNSUPPORTED",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "projectVersion"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-manifest.unexpected-field_unknown",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "FIELD_UNKNOWN",
+      "original": "FIELD_UNKNOWN",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "FIELD_UNKNOWN",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "unexpected"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-manifest.extensions-extension_required",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "EXTENSION_REQUIRED",
+      "original": "EXTENSION_REQUIRED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "EXTENSION_REQUIRED",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "extensions",
+            "org.example.map"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.schemaVersion-version_unsupported",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "VERSION_UNSUPPORTED",
+      "original": "VERSION_UNSUPPORTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VERSION_UNSUPPORTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "schemaVersion"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.unexpected-field_unknown",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "FIELD_UNKNOWN",
+      "original": "FIELD_UNKNOWN",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "FIELD_UNKNOWN",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "unexpected"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.extensions-field_unknown",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "FIELD_UNKNOWN",
+      "original": "EXTENSION_REQUIRED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "FIELD_UNKNOWN",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "extensions"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-design.designVersion-version_unsupported",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "VERSION_UNSUPPORTED",
+      "original": "VERSION_UNSUPPORTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VERSION_UNSUPPORTED",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "designVersion"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-design.unexpected-field_unknown",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "FIELD_UNKNOWN",
+      "original": "FIELD_UNKNOWN",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "FIELD_UNKNOWN",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "unexpected"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-design.extensions-extension_required",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "EXTENSION_REQUIRED",
+      "original": "EXTENSION_REQUIRED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "EXTENSION_REQUIRED",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "extensions",
+            "org.example.map"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-manifest.resources.data.0.sha256-resource_hash_mismatch",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "RESOURCE_HASH_MISMATCH",
+      "original": "RESOURCE_HASH_MISMATCH",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "RESOURCE_HASH_MISMATCH",
+          "severity": "error",
+          "artifact": "data",
+          "path": [
+            "resources",
+            "data",
+            0,
+            "path"
+          ],
+          "ids": {
+            "sourceId": "period-a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-missing-source-0",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "RESOURCE_MISSING",
+      "original": "RESOURCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "RESOURCE_MISSING",
+          "severity": "error",
+          "artifact": "data",
+          "path": [
+            "resources",
+            "data",
+            0,
+            "path"
+          ],
+          "ids": {
+            "sourceId": "period-a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.scenes.0.layers.0.dataSourceId-value_invalid",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "VALUE_INVALID",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VALUE_INVALID",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "layers",
+            0,
+            "dataSourceId"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.scenes.0.layers.0.encode.attribute-reference_missing",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "REFERENCE_MISSING",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_MISSING",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "sharedScales",
+            0,
+            "members",
+            0,
+            "sourceId"
+          ],
+          "ids": {
+            "sceneId": "a",
+            "layerId": "sites",
+            "sourceId": "period-a",
+            "scaleId": "period-color"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-design.sharedScales.0.members.0.layerId-reference_missing",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "REFERENCE_MISSING",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_MISSING",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "sharedScales",
+            0,
+            "members",
+            0,
+            "sourceId"
+          ],
+          "ids": {
+            "sceneId": "a",
+            "layerId": "absent",
+            "sourceId": "period-a",
+            "scaleId": "period-color"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.scenes.0.camera.zoom-boundary",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": null,
+      "original": "VALUE_INVALID",
+      "clean": [],
+      "mutant": []
+    },
+    {
+      "id": "legacy-story.scenes.0.camera.zoom-value_invalid",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "VALUE_INVALID",
+      "original": null,
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VALUE_INVALID",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "camera",
+            "zoom"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.scenes.0.camera.center-value_invalid",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "VALUE_INVALID",
+      "original": "VALUE_INVALID",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VALUE_INVALID",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "camera",
+            "center"
+          ],
+          "ids": {
+            "sceneId": "a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.scenes.0.title-text_raw_identifier",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "TEXT_RAW_IDENTIFIER",
+      "original": "TEXT_RAW_IDENTIFIER",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "TEXT_RAW_IDENTIFIER",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-design.scenes.0.annotations.0.text-text_raw_identifier",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "TEXT_RAW_IDENTIFIER",
+      "original": "TEXT_RAW_IDENTIFIER",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "TEXT_RAW_IDENTIFIER",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "annotations",
+            0,
+            "text"
+          ],
+          "ids": {
+            "sceneId": "a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.scenes.0.narration-text_unit_unformatted",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "TEXT_UNIT_UNFORMATTED",
+      "original": "TEXT_UNIT_UNFORMATTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "TEXT_UNIT_UNFORMATTED",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "narration"
+          ],
+          "ids": {
+            "sceneId": "a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-design.scenes.0.annotations.0.text-text_unit_unformatted",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "TEXT_UNIT_UNFORMATTED",
+      "original": "TEXT_UNIT_UNFORMATTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "TEXT_UNIT_UNFORMATTED",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "annotations",
+            0,
+            "text"
+          ],
+          "ids": {
+            "sceneId": "a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.scenes.0.narration-text_overflow_likely",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "TEXT_OVERFLOW_LIKELY",
+      "original": "TEXT_OVERFLOW_LIKELY",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "TEXT_OVERFLOW_LIKELY",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "narration"
+          ],
+          "ids": {
+            "sceneId": "a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-manifest.resources.data.1.sha256-resource_hash_mismatch",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "RESOURCE_HASH_MISMATCH",
+      "original": "RESOURCE_HASH_MISMATCH",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "RESOURCE_HASH_MISMATCH",
+          "severity": "error",
+          "artifact": "data",
+          "path": [
+            "resources",
+            "data",
+            1,
+            "path"
+          ],
+          "ids": {
+            "sourceId": "period-b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-missing-source-1",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "RESOURCE_MISSING",
+      "original": "RESOURCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "RESOURCE_MISSING",
+          "severity": "error",
+          "artifact": "data",
+          "path": [
+            "resources",
+            "data",
+            1,
+            "path"
+          ],
+          "ids": {
+            "sourceId": "period-b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.scenes.1.layers.0.dataSourceId-value_invalid",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "VALUE_INVALID",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VALUE_INVALID",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            1,
+            "layers",
+            0,
+            "dataSourceId"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.scenes.1.layers.0.encode.attribute-reference_missing",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "REFERENCE_MISSING",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_MISSING",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "sharedScales",
+            0,
+            "members",
+            1,
+            "sourceId"
+          ],
+          "ids": {
+            "sceneId": "b",
+            "layerId": "sites",
+            "sourceId": "period-b",
+            "scaleId": "period-color"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-design.sharedScales.0.members.1.layerId-reference_missing",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "REFERENCE_MISSING",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_MISSING",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "sharedScales",
+            0,
+            "members",
+            1,
+            "sourceId"
+          ],
+          "ids": {
+            "sceneId": "b",
+            "layerId": "absent",
+            "sourceId": "period-b",
+            "scaleId": "period-color"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.scenes.1.camera.zoom-boundary",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": null,
+      "original": "VALUE_INVALID",
+      "clean": [],
+      "mutant": []
+    },
+    {
+      "id": "legacy-story.scenes.1.camera.zoom-value_invalid",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "VALUE_INVALID",
+      "original": null,
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VALUE_INVALID",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            1,
+            "camera",
+            "zoom"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.scenes.1.camera.center-value_invalid",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "VALUE_INVALID",
+      "original": "VALUE_INVALID",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VALUE_INVALID",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            1,
+            "camera",
+            "center"
+          ],
+          "ids": {
+            "sceneId": "b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.scenes.1.title-text_raw_identifier",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "TEXT_RAW_IDENTIFIER",
+      "original": "TEXT_RAW_IDENTIFIER",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "TEXT_RAW_IDENTIFIER",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            1,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-design.scenes.1.annotations.0.text-text_raw_identifier",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "TEXT_RAW_IDENTIFIER",
+      "original": "TEXT_RAW_IDENTIFIER",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "TEXT_RAW_IDENTIFIER",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            1,
+            "annotations",
+            0,
+            "text"
+          ],
+          "ids": {
+            "sceneId": "b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.scenes.1.narration-text_unit_unformatted",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "TEXT_UNIT_UNFORMATTED",
+      "original": "TEXT_UNIT_UNFORMATTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "TEXT_UNIT_UNFORMATTED",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            1,
+            "narration"
+          ],
+          "ids": {
+            "sceneId": "b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-design.scenes.1.annotations.0.text-text_unit_unformatted",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "TEXT_UNIT_UNFORMATTED",
+      "original": "TEXT_UNIT_UNFORMATTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "TEXT_UNIT_UNFORMATTED",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            1,
+            "annotations",
+            0,
+            "text"
+          ],
+          "ids": {
+            "sceneId": "b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-story.scenes.1.narration-text_overflow_likely",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "TEXT_OVERFLOW_LIKELY",
+      "original": "TEXT_OVERFLOW_LIKELY",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "TEXT_OVERFLOW_LIKELY",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            1,
+            "narration"
+          ],
+          "ids": {
+            "sceneId": "b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-manifest.artifacts.design-asset_path_invalid",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "ASSET_PATH_INVALID",
+      "original": "ASSET_PATH_INVALID",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ASSET_PATH_INVALID",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "resources"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-manifest.artifacts.narrative-asset_path_invalid",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "ASSET_PATH_INVALID",
+      "original": "ASSET_PATH_INVALID",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ASSET_PATH_INVALID",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "resources"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-manifest.artifacts.design-asset_collision",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "ASSET_COLLISION",
+      "original": "ASSET_COLLISION",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ASSET_COLLISION",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "resources"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-manifest.resources.data.1.path-asset_collision",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "ASSET_COLLISION",
+      "original": "ASSET_COLLISION",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ASSET_COLLISION",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "resources"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "legacy-design.scenes.0.annotations.0.target.featureIds-reference_missing",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "REFERENCE_MISSING",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_MISSING",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            0,
+            "annotations",
+            0,
+            "target",
+            "featureIds",
+            0
+          ],
+          "ids": {
+            "sceneId": "a",
+            "sourceId": "period-a",
+            "featureId": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-design.sharedScales.0.palette.1-palette_contrast_low",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "PALETTE_CONTRAST_LOW",
+      "original": "PALETTE_CONTRAST_LOW",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "PALETTE_CONTRAST_LOW",
+          "severity": "warning",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            0,
+            "layers",
+            "sites"
+          ],
+          "ids": {
+            "sceneId": "a",
+            "layerId": "sites",
+            "scaleId": "period-color"
+          }
+        },
+        {
+          "code": "PALETTE_CONTRAST_LOW",
+          "severity": "warning",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            1,
+            "layers",
+            "sites"
+          ],
+          "ids": {
+            "sceneId": "b",
+            "layerId": "sites",
+            "scaleId": "period-color"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legacy-one-outlier",
+      "kind": "legacy",
+      "formatVersion": "0.1.0",
+      "code": "ENCODING_CONTRAST_HIDDEN",
+      "original": "ENCODING_CONTRAST_HIDDEN",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ENCODING_CONTRAST_HIDDEN",
+          "severity": "warning",
+          "artifact": "design",
+          "path": [
+            "sharedScales",
+            "period-color"
+          ],
+          "ids": {
+            "scaleId": "period-color",
+            "featureId": "p1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain-absent",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "INPUT_STALE",
+      "original": "INPUT_STALE",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "INPUT_STALE",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "mapbard.lock.json"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "plain-story-edit",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "INPUT_STALE",
+      "original": "INPUT_STALE",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "INPUT_STALE",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "mapbard.lock.json"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "plain-data-edit",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "INPUT_STALE",
+      "original": "INPUT_STALE",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "INPUT_STALE",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "mapbard.lock.json"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "plain-story.formatVersion-version_unsupported",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "VERSION_UNSUPPORTED",
+      "original": "VERSION_UNSUPPORTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VERSION_UNSUPPORTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "formatVersion"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "plain-lock-version",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "VERSION_UNSUPPORTED",
+      "original": "VERSION_UNSUPPORTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VERSION_UNSUPPORTED",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "mapbard.lock.json",
+            "lockVersion"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "plain-manifest.unexpected-field_unknown",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "FIELD_UNKNOWN",
+      "original": "FIELD_UNKNOWN",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "FIELD_UNKNOWN",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "unexpected"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "plain-story.scenes.0.unexpected-field_unknown",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "FIELD_UNKNOWN",
+      "original": "FIELD_UNKNOWN",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "FIELD_UNKNOWN",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "unexpected"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "plain-manifest.extensions-extension_required",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "EXTENSION_REQUIRED",
+      "original": "EXTENSION_REQUIRED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "EXTENSION_REQUIRED",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "extensions",
+            "org.example.map"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "plain-mixed-extensions",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "EXTENSION_REQUIRED",
+      "original": "EXTENSION_REQUIRED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "EXTENSION_REQUIRED",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "extensions",
+            "org.example.alt"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "plain-missing-path",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "RESOURCE_MISSING",
+      "original": "RESOURCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "RESOURCE_MISSING",
+          "severity": "error",
+          "artifact": "data",
+          "path": [
+            "resources",
+            "data",
+            "path",
+            "path"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "publication-missing-media",
+      "kind": "publication",
+      "formatVersion": "0.3.0",
+      "code": "RESOURCE_MISSING",
+      "original": "RESOURCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "RESOURCE_MISSING",
+          "severity": "error",
+          "artifact": "media",
+          "path": [
+            "resources",
+            "media",
+            "ferry",
+            "location"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "plain-manifest.resources.data.0.path-asset_path_invalid",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "ASSET_PATH_INVALID",
+      "original": "ASSET_PATH_INVALID",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ASSET_PATH_INVALID",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "resources"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "plain-story.scenes.0.title-text_raw_identifier",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "TEXT_RAW_IDENTIFIER",
+      "original": "TEXT_RAW_IDENTIFIER",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "TEXT_RAW_IDENTIFIER",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain-story.scenes.1.narration-text_raw_identifier",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "TEXT_RAW_IDENTIFIER",
+      "original": "TEXT_RAW_IDENTIFIER",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "TEXT_RAW_IDENTIFIER",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            1,
+            "narration"
+          ],
+          "ids": {
+            "sceneId": "second"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain-story.scenes.0.narration-text_unit_unformatted",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "TEXT_UNIT_UNFORMATTED",
+      "original": "TEXT_UNIT_UNFORMATTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "TEXT_UNIT_UNFORMATTED",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "narration"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain-story.scenes.1.title-text_unit_unformatted",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "TEXT_UNIT_UNFORMATTED",
+      "original": "TEXT_UNIT_UNFORMATTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "TEXT_UNIT_UNFORMATTED",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            1,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "second"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain-story.scenes.1.narration-text_overflow_likely",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "TEXT_OVERFLOW_LIKELY",
+      "original": "TEXT_OVERFLOW_LIKELY",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "TEXT_OVERFLOW_LIKELY",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            1,
+            "narration"
+          ],
+          "ids": {
+            "sceneId": "second"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain-story.scenes.1.id-id_duplicate",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "ID_DUPLICATE",
+      "original": "ID_DUPLICATE",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ID_DUPLICATE",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            1,
+            "id"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        },
+        {
+          "code": "ID_DUPLICATE",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            1,
+            "id"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain-manifest.resources.data.1.id-id_duplicate",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "ID_DUPLICATE",
+      "original": "ID_DUPLICATE",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ID_DUPLICATE",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "resources"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "contrast-story.sharedScales.0.palette.1-palette_contrast_low",
+      "kind": "contrast",
+      "formatVersion": "0.3.0",
+      "code": "PALETTE_CONTRAST_LOW",
+      "original": "PALETTE_CONTRAST_LOW",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "PALETTE_CONTRAST_LOW",
+          "severity": "warning",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            0,
+            "layers",
+            "sites"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "sites",
+            "scaleId": "readings"
+          }
+        },
+        {
+          "code": "PALETTE_CONTRAST_LOW",
+          "severity": "warning",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            1,
+            "layers",
+            "sites"
+          ],
+          "ids": {
+            "sceneId": "second",
+            "layerId": "sites",
+            "scaleId": "readings"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain-story.scenes.0.layers.0.constant-palette_contrast_low",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "PALETTE_CONTRAST_LOW",
+      "original": "PALETTE_CONTRAST_LOW",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "PALETTE_CONTRAST_LOW",
+          "severity": "warning",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            0,
+            "layers",
+            "line"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "line"
+          }
+        }
+      ]
+    },
+    {
+      "id": "contrast-same-class",
+      "kind": "contrast",
+      "formatVersion": "0.3.0",
+      "code": "ENCODING_CONTRAST_HIDDEN",
+      "original": "ENCODING_CONTRAST_HIDDEN",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ENCODING_CONTRAST_HIDDEN",
+          "severity": "warning",
+          "artifact": "design",
+          "path": [
+            "sharedScales",
+            "readings"
+          ],
+          "ids": {
+            "scaleId": "readings",
+            "featureId": "west"
+          }
+        }
+      ]
+    },
+    {
+      "id": "contrast-outlier",
+      "kind": "contrast",
+      "formatVersion": "0.3.0",
+      "code": "ENCODING_CONTRAST_HIDDEN",
+      "original": "ENCODING_CONTRAST_HIDDEN",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ENCODING_CONTRAST_HIDDEN",
+          "severity": "warning",
+          "artifact": "design",
+          "path": [
+            "sharedScales",
+            "readings"
+          ],
+          "ids": {
+            "scaleId": "readings",
+            "featureId": "east"
+          }
+        }
+      ]
+    },
+    {
+      "id": "publication-changed-image",
+      "kind": "publication",
+      "formatVersion": "0.3.0",
+      "code": "RESOURCE_HASH_MISMATCH",
+      "original": "RESOURCE_HASH_MISMATCH",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "RESOURCE_HASH_MISMATCH",
+          "severity": "error",
+          "artifact": "export",
+          "path": [],
+          "ids": {
+            "assetId": "ferry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "publication-page-name",
+      "kind": "publication",
+      "formatVersion": "0.3.0",
+      "code": "ASSET_COLLISION",
+      "original": "ASSET_COLLISION",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ASSET_COLLISION",
+          "severity": "error",
+          "artifact": "export",
+          "path": [],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "publication-wrong-copy-digest",
+      "kind": "publication",
+      "formatVersion": "0.3.0",
+      "code": "RESOURCE_HASH_MISMATCH",
+      "original": "RESOURCE_HASH_MISMATCH",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "RESOURCE_HASH_MISMATCH",
+          "severity": "error",
+          "artifact": "export",
+          "path": [],
+          "ids": {
+            "assetId": "ferry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "publication-directory-name",
+      "kind": "publication",
+      "formatVersion": "0.3.0",
+      "code": "ASSET_COLLISION",
+      "original": "ASSET_COLLISION",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ASSET_COLLISION",
+          "severity": "error",
+          "artifact": "export",
+          "path": [],
+          "ids": {}
+        },
+        {
+          "code": "ASSET_COLLISION",
+          "severity": "error",
+          "artifact": "export",
+          "path": [],
+          "ids": {}
+        },
+        {
+          "code": "ASSET_COLLISION",
+          "severity": "error",
+          "artifact": "export",
+          "path": [],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "plain-story.scenes.0.camera.center-spatial_extent_disconnected",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "SPATIAL_EXTENT_DISCONNECTED",
+      "original": "SPATIAL_EXTENT_DISCONNECTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "SPATIAL_EXTENT_DISCONNECTED",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "camera"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain-story.scenes.1.camera.center-spatial_extent_disconnected",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "SPATIAL_EXTENT_DISCONNECTED",
+      "original": "SPATIAL_EXTENT_DISCONNECTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "SPATIAL_EXTENT_DISCONNECTED",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            1,
+            "camera"
+          ],
+          "ids": {
+            "sceneId": "second"
+          }
+        }
+      ]
+    },
+    {
+      "id": "particles-story.scenes.0.layers.0.particles.spacingAtMaxPx-particle_saturation",
+      "kind": "particles",
+      "formatVersion": "0.3.0",
+      "code": "PARTICLE_SATURATION",
+      "original": "PARTICLE_SATURATION",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "PARTICLE_SATURATION",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "layers",
+            0,
+            "particles",
+            "spacingAtMaxPx"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "flow"
+          }
+        }
+      ]
+    },
+    {
+      "id": "particles-story.scenes.0.camera.zoom-particle_path_detail",
+      "kind": "particles",
+      "formatVersion": "0.3.0",
+      "code": "PARTICLE_PATH_DETAIL",
+      "original": "PARTICLE_PATH_DETAIL",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "PARTICLE_PATH_DETAIL",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "camera"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "flow"
+          }
+        }
+      ]
+    },
+    {
+      "id": "particles-tight-spacing",
+      "kind": "particles",
+      "formatVersion": "0.3.0",
+      "code": "PARTICLE_SATURATION",
+      "original": "PARTICLE_SATURATION",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "PARTICLE_SATURATION",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "layers",
+            0,
+            "particles",
+            "spacingAtMaxPx"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "flow"
+          }
+        }
+      ]
+    },
+    {
+      "id": "particles-deep-zoom",
+      "kind": "particles",
+      "formatVersion": "0.3.0",
+      "code": "PARTICLE_PATH_DETAIL",
+      "original": "PARTICLE_PATH_DETAIL",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "PARTICLE_PATH_DETAIL",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "camera"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "flow"
+          }
+        }
+      ]
+    },
+    {
+      "id": "particles-slot-limit",
+      "kind": "particles",
+      "formatVersion": "0.3.0",
+      "code": "BUDGET_EXCEEDED",
+      "original": "BUDGET_EXCEEDED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "BUDGET_EXCEEDED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "layers",
+            0,
+            "particles",
+            "spacingAtMaxPx"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "flow",
+            "sourceId": "path"
+          }
+        }
+      ]
+    },
+    {
+      "id": "particles-story.scenes.0.layers.0.particles.density.sourceId-reference_missing",
+      "kind": "particles",
+      "formatVersion": "0.3.0",
+      "code": "REFERENCE_MISSING",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_MISSING",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "layers",
+            0,
+            "particles",
+            "density"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "flow",
+            "sourceId": "path"
+          }
+        }
+      ]
+    },
+    {
+      "id": "particles-story.scenes.0.layers.0.particles.path-reference_missing",
+      "kind": "particles",
+      "formatVersion": "0.3.0",
+      "code": "REFERENCE_MISSING",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_MISSING",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "layers",
+            0,
+            "particles",
+            "path",
+            0
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "flow",
+            "sourceId": "path"
+          }
+        }
+      ]
+    },
+    {
+      "id": "particles-story.scenes.0.layers.0.particles.density.attribute-reference_missing",
+      "kind": "particles",
+      "formatVersion": "0.3.0",
+      "code": "REFERENCE_MISSING",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_MISSING",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "layers",
+            0,
+            "particles",
+            "density"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "flow",
+            "sourceId": "path"
+          }
+        }
+      ]
+    },
+    {
+      "id": "particles-story.scenes.0.layers.0.particles.density.reaches-reference_missing",
+      "kind": "particles",
+      "formatVersion": "0.3.0",
+      "code": "REFERENCE_MISSING",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_MISSING",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "layers",
+            0,
+            "particles",
+            "density",
+            "reaches"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "flow",
+            "sourceId": "path"
+          }
+        }
+      ]
+    },
+    {
+      "id": "models-story.scenes.0.camera.pitch-depth_unseen",
+      "kind": "models",
+      "formatVersion": "0.3.0",
+      "code": "DEPTH_UNSEEN",
+      "original": "DEPTH_UNSEEN",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "DEPTH_UNSEEN",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "camera"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "panel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "models-story.scenes.0.layers.0.model.assetId-reference_missing",
+      "kind": "models",
+      "formatVersion": "0.3.0",
+      "code": "REFERENCE_MISSING",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_MISSING",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "layers",
+            0,
+            "model",
+            "assetId"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "panel",
+            "sourceId": "points",
+            "assetId": "absent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "models-story.scenes.0.layers.0.model.parts.panel.heightAttribute-reference_missing",
+      "kind": "models",
+      "formatVersion": "0.3.0",
+      "code": "REFERENCE_MISSING",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_MISSING",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "layers",
+            0,
+            "model",
+            "parts",
+            "panel"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "panel",
+            "sourceId": "points",
+            "assetId": "panel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "models-manifest.resources.models.0.attribution.license-asset_license_missing",
+      "kind": "models",
+      "formatVersion": "0.3.0",
+      "code": "ASSET_LICENSE_MISSING",
+      "original": "ASSET_LICENSE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ASSET_LICENSE_MISSING",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "resources",
+            "models",
+            0,
+            "attribution",
+            "license"
+          ],
+          "ids": {
+            "assetId": "panel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "models-manifest.resources.models.0.path-asset_path_invalid",
+      "kind": "models",
+      "formatVersion": "0.3.0",
+      "code": "ASSET_PATH_INVALID",
+      "original": "ASSET_PATH_INVALID",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ASSET_PATH_INVALID",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "resources",
+            "models",
+            0,
+            "path"
+          ],
+          "ids": {
+            "assetId": "panel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "models-blank-license",
+      "kind": "models",
+      "formatVersion": "0.3.0",
+      "code": "ASSET_LICENSE_MISSING",
+      "original": "ASSET_LICENSE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ASSET_LICENSE_MISSING",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "resources",
+            "models",
+            0,
+            "attribution",
+            "license"
+          ],
+          "ids": {
+            "assetId": "panel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "models-missing-height",
+      "kind": "models",
+      "formatVersion": "0.3.0",
+      "code": "MEASUREMENT_REQUIRED",
+      "original": "MEASUREMENT_REQUIRED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "MEASUREMENT_REQUIRED",
+          "severity": "warning",
+          "artifact": "data",
+          "path": [
+            "features",
+            0,
+            "properties",
+            "height"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "panel",
+            "sourceId": "points",
+            "assetId": "panel",
+            "featureId": "west"
+          }
+        }
+      ]
+    },
+    {
+      "id": "models-manifest.resources.models.0.attribution.license-capability_unsupported",
+      "kind": "models",
+      "formatVersion": "0.3.0",
+      "code": "CAPABILITY_UNSUPPORTED",
+      "original": "CAPABILITY_UNSUPPORTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CAPABILITY_UNSUPPORTED",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "resources",
+            "models",
+            0,
+            "attribution",
+            "license"
+          ],
+          "ids": {
+            "assetId": "panel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "models-manifest.resources.data.1.attributes.0.unit-measurement_incompatible",
+      "kind": "models",
+      "formatVersion": "0.3.0",
+      "code": "MEASUREMENT_INCOMPATIBLE",
+      "original": "MEASUREMENT_INCOMPATIBLE",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "MEASUREMENT_INCOMPATIBLE",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "layers",
+            0,
+            "model",
+            "parts",
+            "panel"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "panel",
+            "sourceId": "points",
+            "assetId": "panel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "models-file-limit",
+      "kind": "models",
+      "formatVersion": "0.3.0",
+      "code": "ASSET_BUDGET_EXCEEDED",
+      "original": "ASSET_BUDGET_EXCEEDED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ASSET_BUDGET_EXCEEDED",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "resources",
+            "models",
+            0
+          ],
+          "ids": {
+            "assetId": "panel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "models-file-warning",
+      "kind": "models",
+      "formatVersion": "0.3.0",
+      "code": "ASSET_BUDGET_EXCEEDED",
+      "original": "ASSET_BUDGET_EXCEEDED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ASSET_BUDGET_EXCEEDED",
+          "severity": "warning",
+          "artifact": "project",
+          "path": [
+            "resources",
+            "models",
+            0
+          ],
+          "ids": {
+            "assetId": "panel"
+          }
+        },
+        {
+          "code": "ASSET_BUDGET_EXCEEDED",
+          "severity": "warning",
+          "artifact": "project",
+          "path": [
+            "resources",
+            "models",
+            0
+          ],
+          "ids": {
+            "assetId": "panel"
+          }
+        },
+        {
+          "code": "ASSET_BUDGET_EXCEEDED",
+          "severity": "warning",
+          "artifact": "project",
+          "path": [
+            "resources",
+            "models",
+            0
+          ],
+          "ids": {
+            "assetId": "panel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "views-story.scenes.0.camera.pitch-capability_unsupported",
+      "kind": "views",
+      "formatVersion": "0.3.0",
+      "code": "CAPABILITY_UNSUPPORTED",
+      "original": "CAPABILITY_UNSUPPORTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CAPABILITY_UNSUPPORTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "camera"
+          ],
+          "ids": {
+            "sceneId": "swipe"
+          }
+        }
+      ]
+    },
+    {
+      "id": "views-story.scenes.0.chart.featureIds-reference_missing",
+      "kind": "views",
+      "formatVersion": "0.3.0",
+      "code": "REFERENCE_MISSING",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_MISSING",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "chart",
+            "featureIds",
+            0
+          ],
+          "ids": {
+            "sceneId": "swipe",
+            "layerId": "marks-0",
+            "sourceId": "trial-0",
+            "featureId": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "id": "views-swipe-reversed",
+      "kind": "views",
+      "formatVersion": "0.3.0",
+      "code": "REFERENCE_AMBIGUOUS",
+      "original": "REFERENCE_AMBIGUOUS",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_AMBIGUOUS",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "chart",
+            "layerIds"
+          ],
+          "ids": {
+            "sceneId": "swipe"
+          }
+        }
+      ]
+    },
+    {
+      "id": "views-story.scenes.1.camera.pitch-capability_unsupported",
+      "kind": "views",
+      "formatVersion": "0.3.0",
+      "code": "CAPABILITY_UNSUPPORTED",
+      "original": "CAPABILITY_UNSUPPORTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CAPABILITY_UNSUPPORTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            1,
+            "camera"
+          ],
+          "ids": {
+            "sceneId": "synced"
+          }
+        }
+      ]
+    },
+    {
+      "id": "views-story.scenes.1.comparison.panels.0.layerId-reference_missing",
+      "kind": "views",
+      "formatVersion": "0.3.0",
+      "code": "REFERENCE_MISSING",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_MISSING",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            1,
+            "comparison",
+            "panels",
+            0,
+            "layerId"
+          ],
+          "ids": {
+            "sceneId": "synced",
+            "layerId": "missing"
+          }
+        }
+      ]
+    },
+    {
+      "id": "views-story.scenes.2.camera.pitch-capability_unsupported",
+      "kind": "views",
+      "formatVersion": "0.3.0",
+      "code": "CAPABILITY_UNSUPPORTED",
+      "original": "CAPABILITY_UNSUPPORTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CAPABILITY_UNSUPPORTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            2,
+            "camera"
+          ],
+          "ids": {
+            "sceneId": "slope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "views-story.scenes.2.chart.featureIds-reference_missing",
+      "kind": "views",
+      "formatVersion": "0.3.0",
+      "code": "REFERENCE_MISSING",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_MISSING",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            2,
+            "chart",
+            "featureIds",
+            0
+          ],
+          "ids": {
+            "sceneId": "slope",
+            "layerId": "marks-0",
+            "sourceId": "trial-0",
+            "featureId": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "id": "views-story.scenes.3.camera.pitch-capability_unsupported",
+      "kind": "views",
+      "formatVersion": "0.3.0",
+      "code": "CAPABILITY_UNSUPPORTED",
+      "original": "CAPABILITY_UNSUPPORTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CAPABILITY_UNSUPPORTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            3,
+            "camera"
+          ],
+          "ids": {
+            "sceneId": "trials"
+          }
+        }
+      ]
+    },
+    {
+      "id": "views-story.scenes.3.chart.featureIds-reference_missing",
+      "kind": "views",
+      "formatVersion": "0.3.0",
+      "code": "REFERENCE_MISSING",
+      "original": "REFERENCE_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_MISSING",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            3,
+            "chart",
+            "featureIds",
+            0
+          ],
+          "ids": {
+            "sceneId": "trials",
+            "layerId": "marks-2",
+            "sourceId": "trial-2",
+            "featureId": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "id": "views-multiples-reversed",
+      "kind": "views",
+      "formatVersion": "0.3.0",
+      "code": "REFERENCE_AMBIGUOUS",
+      "original": "REFERENCE_AMBIGUOUS",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "REFERENCE_AMBIGUOUS",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            3,
+            "chart",
+            "layerIds"
+          ],
+          "ids": {
+            "sceneId": "trials"
+          }
+        }
+      ]
+    },
+    {
+      "id": "views-story.sharedScales-scale_inconsistent",
+      "kind": "views",
+      "formatVersion": "0.3.0",
+      "code": "SCALE_INCONSISTENT",
+      "original": "SCALE_INCONSISTENT",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "SCALE_INCONSISTENT",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "comparison",
+            "panels",
+            1,
+            "layerId"
+          ],
+          "ids": {
+            "sceneId": "swipe",
+            "layerId": "marks-1",
+            "sourceId": "trial-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "views-partial-membership",
+      "kind": "views",
+      "formatVersion": "0.3.0",
+      "code": "SCALE_INCONSISTENT",
+      "original": "SCALE_INCONSISTENT",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "SCALE_INCONSISTENT",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            2,
+            "chart",
+            "layerIds",
+            1
+          ],
+          "ids": {
+            "sceneId": "slope",
+            "layerId": "marks-1",
+            "sourceId": "trial-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "views-story.scenes.0.chapter.title-text_overflow_likely",
+      "kind": "views",
+      "formatVersion": "0.3.0",
+      "code": "TEXT_OVERFLOW_LIKELY",
+      "original": "TEXT_OVERFLOW_LIKELY",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "TEXT_OVERFLOW_LIKELY",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "chapter",
+            "title"
+          ],
+          "ids": {
+            "sceneId": "swipe"
+          }
+        }
+      ]
+    },
+    {
+      "id": "views-story.scenes.0.comparison.initialFraction-value_invalid",
+      "kind": "views",
+      "formatVersion": "0.3.0",
+      "code": "VALUE_INVALID",
+      "original": "VALUE_INVALID",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VALUE_INVALID",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "comparison",
+            "initialFraction"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "views-story.scenes.3.chart.orderLabel-value_invalid",
+      "kind": "views",
+      "formatVersion": "0.3.0",
+      "code": "VALUE_INVALID",
+      "original": "VALUE_INVALID",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VALUE_INVALID",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            3,
+            "chart"
+          ],
+          "ids": {}
+        }
+      ]
+    },
+    {
+      "id": "density-story.scenes.0.camera.pitch-depth_unseen",
+      "kind": "density",
+      "formatVersion": "0.3.0",
+      "code": "DEPTH_UNSEEN",
+      "original": "DEPTH_UNSEEN",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "DEPTH_UNSEEN",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "camera"
+          ],
+          "ids": {
+            "sceneId": "extrusion",
+            "layerId": "density"
+          }
+        }
+      ]
+    },
+    {
+      "id": "density-story.scenes.0.layers.0.encode.attribute-measurement_required",
+      "kind": "density",
+      "formatVersion": "0.3.0",
+      "code": "MEASUREMENT_REQUIRED",
+      "original": "MEASUREMENT_REQUIRED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "MEASUREMENT_REQUIRED",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "resources",
+            "data",
+            "census-states",
+            "attributes"
+          ],
+          "ids": {
+            "sceneId": "extrusion",
+            "layerId": "density",
+            "sourceId": "census-states"
+          }
+        }
+      ]
+    },
+    {
+      "id": "density-invalid-numerator",
+      "kind": "density",
+      "formatVersion": "0.3.0",
+      "code": "DENOMINATOR_ARITHMETIC_MISMATCH",
+      "original": "DENOMINATOR_ARITHMETIC_MISMATCH",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "DENOMINATOR_ARITHMETIC_MISMATCH",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "resources",
+            "data",
+            0,
+            "attributes",
+            3,
+            "denominator"
+          ],
+          "ids": {
+            "sceneId": "extrusion",
+            "layerId": "density",
+            "sourceId": "census-states"
+          }
+        }
+      ]
+    },
+    {
+      "id": "density-invalid-multiplier",
+      "kind": "density",
+      "formatVersion": "0.3.0",
+      "code": "DENOMINATOR_ARITHMETIC_MISMATCH",
+      "original": "DENOMINATOR_ARITHMETIC_MISMATCH",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "DENOMINATOR_ARITHMETIC_MISMATCH",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "resources",
+            "data",
+            0,
+            "attributes",
+            3,
+            "denominator"
+          ],
+          "ids": {
+            "sceneId": "extrusion",
+            "layerId": "density",
+            "sourceId": "census-states",
+            "featureId": "AL"
+          }
+        }
+      ]
+    },
+    {
+      "id": "density-raw-count",
+      "kind": "density",
+      "formatVersion": "0.3.0",
+      "code": "DENOMINATOR_ARITHMETIC_MISMATCH",
+      "original": "DENOMINATOR_ARITHMETIC_MISMATCH",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "DENOMINATOR_ARITHMETIC_MISMATCH",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "resources",
+            "data",
+            0,
+            "attributes",
+            3,
+            "denominator"
+          ],
+          "ids": {
+            "sceneId": "extrusion",
+            "layerId": "density",
+            "sourceId": "census-states",
+            "featureId": "AL"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hexbin-latitudinal-span",
+      "kind": "hexbin",
+      "formatVersion": "0.3.0",
+      "code": "ENCODING_AREA_DISTORTED",
+      "original": "ENCODING_AREA_DISTORTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ENCODING_AREA_DISTORTED",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "layers",
+            "bins",
+            "aggregate"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "bins"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hexbin-southern-span",
+      "kind": "hexbin",
+      "formatVersion": "0.3.0",
+      "code": "ENCODING_AREA_DISTORTED",
+      "original": "ENCODING_AREA_DISTORTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "ENCODING_AREA_DISTORTED",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "layers",
+            "bins",
+            "aggregate"
+          ],
+          "ids": {
+            "sceneId": "first",
+            "layerId": "bins"
+          }
+        }
+      ]
+    },
+    {
+      "id": "interval-story.calculations.0.op-measurement_incompatible",
+      "kind": "interval",
+      "formatVersion": "0.3.0",
+      "code": "MEASUREMENT_INCOMPATIBLE",
+      "original": "MEASUREMENT_INCOMPATIBLE",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "MEASUREMENT_INCOMPATIBLE",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "calculations",
+            0
+          ],
+          "ids": {
+            "calculationId": "delta",
+            "featureId": "west"
+          }
+        }
+      ]
+    },
+    {
+      "id": "annual-length-2",
+      "kind": "annual",
+      "formatVersion": "0.3.0",
+      "code": "PROCESS_EVIDENCE_INSUFFICIENT",
+      "original": "PROCESS_EVIDENCE_INSUFFICIENT",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "PROCESS_EVIDENCE_INSUFFICIENT",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "calculations",
+            0
+          ],
+          "ids": {
+            "calculationId": "slope",
+            "featureId": "west"
+          }
+        }
+      ]
+    },
+    {
+      "id": "annual-length-7",
+      "kind": "annual",
+      "formatVersion": "0.3.0",
+      "code": "PROCESS_EVIDENCE_INSUFFICIENT",
+      "original": "PROCESS_EVIDENCE_INSUFFICIENT",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "PROCESS_EVIDENCE_INSUFFICIENT",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "calculations",
+            0
+          ],
+          "ids": {
+            "calculationId": "slope",
+            "featureId": "west"
+          }
+        }
+      ]
+    },
+    {
+      "id": "annual-length-2051",
+      "kind": "annual",
+      "formatVersion": "0.3.0",
+      "code": "BUDGET_EXCEEDED",
+      "original": "BUDGET_EXCEEDED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "BUDGET_EXCEEDED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "calculations",
+            0
+          ],
+          "ids": {
+            "calculationId": "slope",
+            "featureId": "west"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-title-binding_unresolved",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "BINDING_UNRESOLVED",
+      "original": "BINDING_UNRESOLVED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "BINDING_UNRESOLVED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "destinations",
+            "calculationId": "not-present"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-title-claim_number_unbound",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_UNBOUND",
+      "original": "CLAIM_NUMBER_UNBOUND",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_UNBOUND",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-title-claim_number_contradicted",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-title-rank_uncertainty_overlap",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "RANK_UNCERTAINTY_OVERLAP",
+      "original": "RANK_UNCERTAINTY_OVERLAP",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "RANK_UNCERTAINTY_OVERLAP",
+          "severity": "warning",
+          "artifact": "compiled",
+          "path": [
+            "evidenceCatalog",
+            "nevada-rank",
+            "rank"
+          ],
+          "ids": {
+            "calculationId": "nevada-rank",
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-narration-binding_unresolved",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "BINDING_UNRESOLVED",
+      "original": "BINDING_UNRESOLVED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "BINDING_UNRESOLVED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "narration"
+          ],
+          "ids": {
+            "sceneId": "destinations",
+            "calculationId": "not-present"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-narration-claim_number_unbound",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_UNBOUND",
+      "original": "CLAIM_NUMBER_UNBOUND",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_UNBOUND",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "narration"
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-narration-claim_number_contradicted",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "narration"
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-narration-rank_uncertainty_overlap",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "RANK_UNCERTAINTY_OVERLAP",
+      "original": "RANK_UNCERTAINTY_OVERLAP",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "RANK_UNCERTAINTY_OVERLAP",
+          "severity": "warning",
+          "artifact": "compiled",
+          "path": [
+            "evidenceCatalog",
+            "nevada-rank",
+            "rank"
+          ],
+          "ids": {
+            "calculationId": "nevada-rank",
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-annotations.0.text-binding_unresolved",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "BINDING_UNRESOLVED",
+      "original": "BINDING_UNRESOLVED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "BINDING_UNRESOLVED",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            0,
+            "annotations",
+            0,
+            "text"
+          ],
+          "ids": {
+            "sceneId": "destinations",
+            "annotationId": "california-texas",
+            "calculationId": "not-present"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-annotations.0.text-claim_number_unbound",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_UNBOUND",
+      "original": "CLAIM_NUMBER_UNBOUND",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_UNBOUND",
+          "severity": "warning",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            0,
+            "annotations",
+            0,
+            "text"
+          ],
+          "ids": {
+            "sceneId": "destinations",
+            "annotationId": "california-texas"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-annotations.0.text-claim_number_contradicted",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            0,
+            "annotations",
+            0,
+            "text"
+          ],
+          "ids": {
+            "sceneId": "destinations",
+            "annotationId": "california-texas"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-annotations.0.text-rank_uncertainty_overlap",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "RANK_UNCERTAINTY_OVERLAP",
+      "original": "RANK_UNCERTAINTY_OVERLAP",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "RANK_UNCERTAINTY_OVERLAP",
+          "severity": "warning",
+          "artifact": "compiled",
+          "path": [
+            "evidenceCatalog",
+            "nevada-rank",
+            "rank"
+          ],
+          "ids": {
+            "calculationId": "nevada-rank",
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-result",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "COMPUTATION_STALE",
+      "original": "COMPUTATION_STALE",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "COMPUTATION_STALE",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "mapbard.lock.json",
+            "calculations",
+            "texas-estimate"
+          ],
+          "ids": {
+            "calculationId": "texas-estimate"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-lineage",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "COMPUTATION_STALE",
+      "original": "COMPUTATION_STALE",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "COMPUTATION_STALE",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "mapbard.lock.json",
+            "calculations",
+            "texas-estimate"
+          ],
+          "ids": {
+            "calculationId": "texas-estimate"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-formula",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "COMPUTATION_STALE",
+      "original": "COMPUTATION_STALE",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "COMPUTATION_STALE",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "mapbard.lock.json",
+            "calculations",
+            "texas-estimate"
+          ],
+          "ids": {
+            "calculationId": "texas-estimate"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-source",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "COMPUTATION_STALE",
+      "original": "COMPUTATION_STALE",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "COMPUTATION_STALE",
+          "severity": "error",
+          "artifact": "project",
+          "path": [
+            "mapbard.lock.json",
+            "calculations",
+            "texas-estimate"
+          ],
+          "ids": {
+            "calculationId": "texas-estimate"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-story.scenes.0.discourse.narrativeRole-narrative_comparison_unencoded",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "NARRATIVE_COMPARISON_UNENCODED",
+      "original": "NARRATIVE_COMPARISON_UNENCODED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "NARRATIVE_COMPARISON_UNENCODED",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "discourse",
+            "narrativeRole"
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-story.scenes.0.discourse.readerAgency-agency_controls_missing",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "AGENCY_CONTROLS_MISSING",
+      "original": "AGENCY_CONTROLS_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "AGENCY_CONTROLS_MISSING",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "discourse",
+            "readerAgency"
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-story.scenes.0.scenario.mechanism-qualification_omitted",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "QUALIFICATION_OMITTED",
+      "original": "QUALIFICATION_OMITTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "QUALIFICATION_OMITTED",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "scenario",
+            "mechanism"
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "interval-story.scenes.0.scenario-qualification_omitted",
+      "kind": "interval",
+      "formatVersion": "0.3.0",
+      "code": "QUALIFICATION_OMITTED",
+      "original": "QUALIFICATION_OMITTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "QUALIFICATION_OMITTED",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "scenario",
+            "mechanism"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain-story.scenes.0.discourse-agency_controls_missing",
+      "kind": "plain",
+      "formatVersion": "0.3.0",
+      "code": "AGENCY_CONTROLS_MISSING",
+      "original": "AGENCY_CONTROLS_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "AGENCY_CONTROLS_MISSING",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "discourse",
+            "readerAgency"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-missing-comparison",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "NARRATIVE_COMPARISON_UNENCODED",
+      "original": "NARRATIVE_COMPARISON_UNENCODED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "NARRATIVE_COMPARISON_UNENCODED",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "scenario",
+            "relationship"
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-missing-rank",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "RELATIONSHIP_UNENCODED",
+      "original": "RELATIONSHIP_UNENCODED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "RELATIONSHIP_UNENCODED",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "scenario",
+            "relationship"
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-missing-ratio",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "RELATIONSHIP_UNENCODED",
+      "original": "RELATIONSHIP_UNENCODED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "RELATIONSHIP_UNENCODED",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "scenario",
+            "relationship"
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-missing-trend",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "PROCESS_EVIDENCE_INSUFFICIENT",
+      "original": "PROCESS_EVIDENCE_INSUFFICIENT",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "PROCESS_EVIDENCE_INSUFFICIENT",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "scenario",
+            "process"
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evidence-missing-change",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "PROCESS_EVIDENCE_INSUFFICIENT",
+      "original": "PROCESS_EVIDENCE_INSUFFICIENT",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "PROCESS_EVIDENCE_INSUFFICIENT",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "scenario",
+            "process"
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-hemisphere",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-precision",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-identifier",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-identifier-unit",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-identifier-decimal",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-url",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-citation",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-license",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-range",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        },
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-short-range",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        },
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-day",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-confidence",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-percentage",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-threshold",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-threshold-exp",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-measurement",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-age",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-age-limit",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-base",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-count",
+      "kind": "metadata",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-grid",
+      "kind": "hexbin",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-trail",
+      "kind": "trip",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "trips"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-filter",
+      "kind": "models",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-confidence-level",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_CONTRADICTED",
+      "original": "CLAIM_NUMBER_CONTRADICTED",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_CONTRADICTED",
+          "severity": "error",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metadata-unbound",
+      "kind": "evidence",
+      "formatVersion": "0.3.0",
+      "code": "CLAIM_NUMBER_UNBOUND",
+      "original": "CLAIM_NUMBER_UNBOUND",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "CLAIM_NUMBER_UNBOUND",
+          "severity": "warning",
+          "artifact": "narrative",
+          "path": [
+            "scenes",
+            0,
+            "title"
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing-dialog-image",
+      "code": "VISUAL_GOLDEN_MISMATCH",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VISUAL_GOLDEN_MISMATCH",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            0
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ],
+      "formatVersion": "0.3.0",
+      "kind": "golden",
+      "original": "VISUAL_GOLDEN_MISMATCH"
+    },
+    {
+      "id": "missing-reference",
+      "code": "VISUAL_GOLDEN_MISMATCH",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VISUAL_GOLDEN_MISMATCH",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            0
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ],
+      "formatVersion": "0.3.0",
+      "kind": "golden",
+      "original": "VISUAL_GOLDEN_MISMATCH"
+    },
+    {
+      "id": "phone-dialog",
+      "code": "VISUAL_OCCLUSION",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VISUAL_OCCLUSION",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            0
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ],
+      "formatVersion": "0.3.0",
+      "kind": "visual",
+      "original": "VISUAL_OCCLUSION"
+    },
+    {
+      "id": "desktop-dialog",
+      "code": "VISUAL_OCCLUSION",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VISUAL_OCCLUSION",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            0
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ],
+      "formatVersion": "0.3.0",
+      "kind": "visual",
+      "original": "VISUAL_OCCLUSION"
+    },
+    {
+      "id": "phone-card",
+      "code": "VISUAL_OCCLUSION",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VISUAL_OCCLUSION",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            0
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        },
+        {
+          "code": "VISUAL_OCCLUSION",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            0
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        },
+        {
+          "code": "VISUAL_OCCLUSION",
+          "severity": "error",
+          "artifact": "design",
+          "path": [
+            "scenes",
+            0
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ],
+      "formatVersion": "0.3.0",
+      "kind": "visual",
+      "original": "VISUAL_OCCLUSION"
+    },
+    {
+      "id": "hidden-chips",
+      "code": "VISUAL_RUNTIME",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VISUAL_RUNTIME",
+          "severity": "error",
+          "artifact": "export",
+          "path": [
+            "scenes",
+            0
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        },
+        {
+          "code": "VISUAL_RUNTIME",
+          "severity": "error",
+          "artifact": "export",
+          "path": [
+            "scenes",
+            0
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ],
+      "formatVersion": "0.3.0",
+      "kind": "visual",
+      "original": "VISUAL_RUNTIME"
+    },
+    {
+      "id": "blocked-escape",
+      "code": "VISUAL_RUNTIME",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VISUAL_RUNTIME",
+          "severity": "error",
+          "artifact": "export",
+          "path": [
+            "scenes",
+            0
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        },
+        {
+          "code": "VISUAL_RUNTIME",
+          "severity": "error",
+          "artifact": "export",
+          "path": [
+            "scenes",
+            0
+          ],
+          "ids": {
+            "sceneId": "destinations"
+          }
+        }
+      ],
+      "formatVersion": "0.3.0",
+      "kind": "visual",
+      "original": "VISUAL_RUNTIME"
+    },
+    {
+      "id": "browser-path",
+      "code": "VISUAL_BROWSER_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VISUAL_BROWSER_MISSING",
+          "severity": "error",
+          "artifact": "export",
+          "path": [],
+          "ids": {}
+        }
+      ],
+      "formatVersion": "0.3.0",
+      "kind": "visual",
+      "original": "VISUAL_BROWSER_MISSING"
+    },
+    {
+      "id": "browser-directory",
+      "code": "VISUAL_BROWSER_MISSING",
+      "clean": [],
+      "mutant": [
+        {
+          "code": "VISUAL_BROWSER_MISSING",
+          "severity": "error",
+          "artifact": "export",
+          "path": [],
+          "ids": {}
+        }
+      ],
+      "formatVersion": "0.3.0",
+      "kind": "visual",
+      "original": "VISUAL_BROWSER_MISSING"
+    }
+  ]
+}

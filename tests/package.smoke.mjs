@@ -365,7 +365,7 @@ test(
       assert.match(credits, /U\.S\. Wind Turbine Database v9\.1/);
       assert.match(
         credits,
-        /<a href="https:\/\/github\.com\/GeoScenarioScripter\/map-bard">Wind turbine by MapBard<\/a>[^<]*CC0-1\.0/,
+        /<a href="https:\/\/github\.com\/GeoScenarioScripter\/map-bard" target="_blank" rel="noopener noreferrer">Wind turbine by MapBard<\/a>[^<]*CC0-1\.0/,
       );
       // Preserve the exact consumer-tested bytes only after every assertion passes.
       if (freeze) {

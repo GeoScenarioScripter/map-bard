@@ -1,5 +1,11 @@
 # mapbard
 
+## 0.6.2
+
+### Patch Changes
+
+- Retry transient Windows publication renames and keep the bundled skill in sync.
+
 ## 0.6.1
 
 ### Patch Changes

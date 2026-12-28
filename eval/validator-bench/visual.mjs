@@ -29,10 +29,12 @@ const defects = [
     '@media (max-width: 500px){.scene.is-active .scene-card{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-height:none!important;transform:none!important}}',
   ],
   ['hidden-chips', 'VISUAL_RUNTIME', '.mb-evidence-chip{display:none!important}'],
+  ['blocked-escape', 'VISUAL_RUNTIME'],
   ['browser-path', 'VISUAL_BROWSER_MISSING'],
+  ['browser-directory', 'VISUAL_BROWSER_MISSING'],
 ];
 
-export async function visual() {
+export async function visual(mapbard) {
   const pairs = [];
   const gallery = () => {
     const input = project('evidence');
@@ -50,7 +52,7 @@ export async function visual() {
       const sample = samples.find((s) => s.state === 'evidence' && s.viewport === 'phone');
       assert(sample?.screenshot);
       const manifest = await writeGoldens(root, options.out, samples, {
-        mapbard: '0.6.0',
+        mapbard,
         chromium: browser,
         platform: process.platform,
         viewports: VIEWPORTS,
@@ -88,12 +90,19 @@ export async function visual() {
   for (const [id, code, css] of defects) {
     const mutant = await exercise(gallery(), async (root) => {
       const result = await checkVisual(root, { network: 'offline' }, async (options) => {
-        if (!css) {
+        if (code === 'VISUAL_BROWSER_MISSING') {
           const unexpected = await launchBrowser({
-            MAPBARD_CHROME_PATH: join(root, 'absent-browser'),
+            MAPBARD_CHROME_PATH: id === 'browser-directory' ? root : join(root, 'absent-browser'),
           });
           await unexpected.close();
           throw Error('Missing browser unexpectedly launched');
+        }
+        if (id === 'blocked-escape') {
+          appendFileSync(
+            join(options.publication, 'compiled-app.js'),
+            '\nwindow.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); } }, true);',
+          );
+          return browserCapture(options);
         }
         const vendor = join(options.publication, 'vendor');
         const stylesheet = readdirSync(vendor).find((file) => file === 'style-evidence.css');
@@ -105,5 +114,6 @@ export async function visual() {
     });
     pairs.push({ id, code, clean, mutant });
   }
-  return { pairs, browser, captures };
+  const { formatVersion } = gallery().manifest;
+  return { pairs: pairs.map((p) => ({ ...p, formatVersion })), browser, captures };
 }

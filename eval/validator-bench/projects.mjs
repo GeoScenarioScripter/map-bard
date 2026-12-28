@@ -10,6 +10,8 @@ import {
   refreshProjectLockV3,
 } from '@mapbard/core';
 import { STAGE1_CAPABILITIES } from '@mapbard/knowledge';
+import { renderCompiled, writeCompiledBundle } from '@mapbard/renderer';
+import { Buffer } from 'node:buffer';
 
 export const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const bytes = (name) => readFileSync(join(repo, 'fixtures', name));
@@ -23,15 +25,9 @@ const legacy = 'two-period';
 
 export function project(kind) {
   const old = kind === 'legacy';
-  const base = old
-    ? legacy
-    : kind === 'evidence'
-      ? flows
-      : kind === 'views'
-        ? views
-        : kind === 'density'
-          ? gallery
-          : plain;
+  const base =
+    { legacy, evidence: flows, views, density: gallery, trip: 'visual/gallery-deck' }[kind] ??
+    plain;
   const manifestPath = old ? 'mapbard.project.json' : 'mapbard.json';
   const storyPath = old ? 'narrative.geonarrative.json' : 'story.json';
   const manifest = json(base + '/' + manifestPath);
@@ -66,16 +62,72 @@ export function project(kind) {
     story = json('v3-foundation/story-' + kind + '.json');
     story.scenes.length = 1;
     const scene = story.scenes[0];
-    if (kind === 'particles') scene.camera.zoom = 10;
-    else {
+    if (kind === 'particles') {
+      scene.camera.zoom = 10;
+      scene.scenario = { process: { kind: 'flow', illustrative: true } };
+    } else {
       const { resource } = json('v3-foundation/panel.json');
       manifest.resources.models = [resource];
       files[resource.path] = bytes('v3-foundation/panel.glb');
       scene.camera.pitch = 35;
     }
   }
-  if (kind === 'density') {
+  if (!old) {
     manifest.formatVersion = story.formatVersion = '0.3.0';
+    if (base === plain)
+      for (const scene of story.scenes)
+        scene.title = 'Synthetic period ' + (scene.id === 'first' ? 'A' : 'B');
+  }
+  if (kind === 'publication') {
+    manifest.resources.media.push({
+      id: 'ferry',
+      kind: 'image',
+      location: { type: 'local', path: 'ferry.png' },
+      attribution: { label: 'Ingest fixture, ferry-building.png' },
+    });
+    files['ferry.png'] = bytes('ingest/media/ferry-building.png');
+  }
+  if (kind === 'trip') {
+    story.scenes = [story.scenes.find((s) => s.id === 'trips')];
+    story.scenes[0].narration = 'NOAA best tracks.';
+    story.scenes[0].scenario = { process: { kind: 'movement', temporalBasis: 'UTC positions' } };
+    manifest.resources.data = manifest.resources.data.filter(({ id }) => id !== 'state-flows');
+  }
+  if (kind === 'metadata') {
+    files['CREDITS.md'] = Buffer.from(
+      'Station 1282. ABC (2026). 2015–2024. 2022/23. 1 January. 65° N. CC BY 4.0. ' +
+        'Query starts at magnitude 4.8. 95% confidence. https://example.org/ABC(1234)',
+    );
+    manifest.resources.data[2].attributes[0].unit = 'visits per 10,000 under-19s';
+  }
+  if (kind === 'contrast') {
+    story.sharedScales = [
+      {
+        id: 'readings',
+        visualVariable: 'color',
+        method: 'equal-interval',
+        classes: 3,
+        palette: ['#0e3042', '#113764', '#693448'],
+        members: story.scenes.map(({ id, title }) => ({
+          sceneId: id,
+          layerId: 'sites',
+          sourceId: id,
+          observationLabel: title,
+        })),
+      },
+    ];
+    for (const scene of story.scenes)
+      scene.layers = [
+        {
+          id: 'sites',
+          technique: 'point',
+          sourceId: scene.id,
+          encode: { attribute: 'reading', visualVariable: 'color' },
+          classification: { method: 'equal-interval', classes: 3 },
+        },
+      ];
+  }
+  if (kind === 'density') {
     story.scenes = [story.scenes.find((s) => s.id === 'extrusion')];
     story.scenes[0].narration = 'Population per square kilometre of land.';
     story.sharedScales = [];
@@ -104,7 +156,6 @@ export function project(kind) {
     files['points.geojson'] = json(base + '/points.geojson');
   }
   if (kind === 'annual' || kind === 'interval') {
-    manifest.formatVersion = story.formatVersion = '0.3.0';
     story.scenes.length = 1;
     story.scenes[0].title = 'Synthetic readings';
     const [first, last] = manifest.resources.data.slice(2);
@@ -201,15 +252,30 @@ export function annual(n) {
   };
 }
 
-export async function check(root) {
+export async function check(root, publish = false, beforeWrite) {
   const loaded = await loadProjectAny(root);
   if (!loaded.ok) return loaded.diagnostics;
   const compiled = compileProject(loaded.value, STAGE1_CAPABILITIES);
-  return [
+  const findings = [
     ...loaded.diagnostics,
     ...compiled.diagnostics,
     ...(compiled.ok ? critiqueProject(loaded.value, compiled.value) : []),
   ];
+  if (publish && compiled.ok) {
+    const { input, dataBytes, resolvedAssets } = loaded.value;
+    const bundle = renderCompiled(compiled.value, {
+      currentInput: input,
+      dataBytes,
+      assets: resolvedAssets,
+    });
+    findings.push(...bundle.diagnostics);
+    if (bundle.ok) {
+      beforeWrite?.(root, bundle.value);
+      const written = await writeCompiledBundle(bundle.value, join(root, 'publication'));
+      findings.push(...written.diagnostics);
+    }
+  }
+  return findings;
 }
 
 export async function exercise(input, run = check) {
@@ -231,7 +297,7 @@ export async function exercise(input, run = check) {
       )(root);
       if (!lock.ok) return lock.diagnostics;
       if (afterLock) afterLock(root, lock.value);
-      const diagnostics = await run(root);
+      const diagnostics = await run(root, manifest.resources.media.length > 0, input.beforeWrite);
       return [...lock.diagnostics, ...diagnostics];
     }
     return await run(root);

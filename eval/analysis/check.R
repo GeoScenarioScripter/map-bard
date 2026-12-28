@@ -1,15 +1,50 @@
 # Lightweight offline checks for the estimator and gates. No study data.
 source("eval/analysis/models.R")
 source("eval/analysis/synthetic.R")
-d <- simulate_study()
-perfect <- expand.grid(specimen=1:9,rater=1:3)
+tasks <- paste0("T",1:13)
+d <- simulate_study(tasks)
+perfect <- expand.grid(specimen=1:18,rater=1:3)
 perfect$total <- perfect$specimen
 stopifnot(agreement(perfect)$icc==1,agreement(perfect)$alpha==1)
 shift <- transform(perfect,total=total+10*rater)
 stopifnot(agreement(shift)$icc<.75,agreement(shift)$alpha<.70)
 stopifnot(inherits(try(agreement(shift[-1,]),silent=TRUE),"try-error"))
-test <- estimate(d$expert,"total","gaussian","synthetic",3)
-stopifnot(all(test$bootstrap_ok==3), all(is.finite(test$low)),all(test$low<=test$high))
-test <- estimate(d$drift,"fresh","logit","synthetic")
-stopifnot(nrow(test)==5)
-print(power_check())
+test <- estimate(d$expert,"total","gaussian","synthetic",3,999)
+stopifnot(all(test$bootstrap_ok==3), all(is.finite(test$low)),all(test$low<=test$high),
+          all(test$p>0 & test$p<=1),all(test$r2_conditional>=test$r2_marginal))
+test <- estimate(subset(d$drift,condition!="C2.5"),"fresh","logit","synthetic")
+stopifnot(nrow(test)==8)
+separated <- try(estimate(subset(d$drift,condition!="C2.5"),"blocked","logit","synthetic"),silent=TRUE)
+stopifnot(inherits(separated,"try-error"),grepl("separated",separated))
+sizes <- setNames(rep(8,length(tasks)),tasks)
+x <- endpoints(d$runs,sizes)
+stopifnot(all(x$coverage[x$build==0]==0),all(x$e2e_pass[x$build==0]==0),
+          nrow(x)==1014,nrow(d$drift)==338)
+bad <- d$runs
+bad$desktopOcclusions[bad$build==1] <- 31L
+stopifnot(inherits(try(endpoints(bad,sizes),silent=TRUE),"try-error"))
+z <- wild_t(-3:2,6^6)
+stopifnot(length(z$t)==46656,wild_p(0,z)==1,wild_p(0,z,5,"lower")<.05,
+          is.na(wild_p(0,wild_t(rep(1,6),99))))
+plan <- families()
+rows <- plan[c("population","endpoint","kind","contrast")]
+rows <- rbind(rows,transform(tail(rows,2),endpoint="unsupported"),
+              transform(rows[1,],population="all primary"))
+rows$p <- .001
+rows$p_above_minus5 <- .004
+rows$p_below_plus5 <- .002
+rows$effect <- .2
+rows$effect[rows$population=="reader"] <- 2
+rows$converged <- TRUE
+rows$bootstrap_attempts <- rows$bootstrap_ok <- 100
+rows$converged[1] <- FALSE
+rows$bootstrap_ok[2] <- 94
+fit <- inference(rows)
+stopifnot(all(table(fit$primary$family)==c(4,4,3,6)),
+          sum(is.na(fit$primary$holm))==2,
+          all(na.omit(fit$primary$holm[fit$primary$family=="H1"])==.004),
+          fit$primary$p[fit$primary$direction=="equivalent"]==.004,
+          all(fit$bound$joint_pass),nrow(fit$concordance)==1)
+rows$p[rows$endpoint=="eci"] <- .1
+stopifnot(!any(inference(rows)$bound$joint_pass))
+print(power_check(k=6))

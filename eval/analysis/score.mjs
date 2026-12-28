@@ -47,6 +47,15 @@ export function score(key, forms, kind) {
         )
           throw Error('Incorrect sequence or order');
         const confidence = [number(r.claim0, 100), number(r.claim1, 100)];
+        if (
+          ![r.elapsedMs, r.visibleMs, r.sourceOpens, r.popoverOpens].every(
+            (n) => Number.isSafeInteger(n) && n >= 0,
+          ) ||
+          r.visibleMs > r.elapsedMs ||
+          typeof r.attention !== 'boolean' ||
+          (condition === 'R3') !== r.popoverOpens > 0
+        )
+          throw Error('Invalid reader telemetry');
         const supported = confidence[item.supported],
           unsupported = confidence[1 - item.supported];
         return {
@@ -62,6 +71,10 @@ export function score(key, forms, kind) {
           supported,
           unsupported,
           eci: supported - unsupported,
+          visibleMs: r.visibleMs,
+          sourceOpens: r.sourceOpens,
+          popoverOpens: r.popoverOpens,
+          attention: Number(r.attention),
         };
       }
       if (!phase || !model || !repeat) throw Error('Wrong scoring key');

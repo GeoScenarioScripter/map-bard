@@ -1,3 +1,4 @@
+source("eval/analysis/design.R")
 scale_max <- c(place=15,encoding=20,motion=15,attention=15,layout=15,depth=10,polish=10)
 
 # Crossed, complete rater panels only. ICC(2,k), absolute agreement of means.
@@ -61,7 +62,7 @@ contrast_matrix <- function(dat,fixed) {
   L
 }
 
-estimate <- function(d,endpoint,kind,population,B=0) {
+estimate <- function(d,endpoint,kind,population,B=0,W=0) {
   d <- prepare(d)
   reader <- "participant" %in% names(d)
   expert <- "specimen" %in% names(d)
@@ -77,7 +78,7 @@ estimate <- function(d,endpoint,kind,population,B=0) {
   d$y <- d[[endpoint]]
   outcome <- "y"
   if(kind=="beta") {
-    d$trials <- if(endpoint=="occlusions") d$states else d[[paste0(endpoint,"N")]]
+    d$trials <- d[[trials(endpoint)]]
     outcome <- "cbind(y,trials-y)"
   }
   if(kind=="ordinal") {
@@ -88,6 +89,15 @@ estimate <- function(d,endpoint,kind,population,B=0) {
   fit_once <- function(x) {
     r2 <- c(NA_real_,NA_real_)
     within_sd <- NA_real_
+    if(kind %in% c("logit","beta","count")){
+      group <- if(reader) x$condition else interaction(x$condition,x$tier,drop=TRUE)
+      fail <- any(tapply(x$y,group,sum)==0)
+      if(kind!="count"){
+        failures <- if(kind=="beta") x$trials-x$y else 1-x$y
+        fail <- fail || any(tapply(failures,group,sum)==0)
+      }
+      if(fail) stop("separated condition or condition-by-tier cell")
+    }
     if(kind=="ordinal") {
       m <- ordinal::clmm(formula,data=x,Hess=TRUE)
       b <- m$beta
@@ -113,31 +123,33 @@ estimate <- function(d,endpoint,kind,population,B=0) {
       m <- glmmTMB::glmmTMB(formula,data=x,family=family)
       b <- glmmTMB::fixef(m)$cond
       V <- vcov(m)$cond
-      ok <- isTRUE(m$sdr$pdHess) && m$fit$convergence==0
+      ok <- isTRUE(m$sdr$pdHess) && m$fit$convergence==0 && all(is.finite(V))
       # Nakagawa, Johnson & Schielzeth (2017): fixed-predictor variance on link scale,
-      # theoretical pi^2/3 for logit, marginal-mean delta variance for beta/count.
+      # theoretical pi^2/3 for logit, lognormal NB2 and delta beta-binomial.
       Xmat <- model.matrix(as.formula(paste("~",fixed)),x)
       vf <- var(as.numeric(Xmat %*% b))
       vr <- sum(vapply(glmmTMB::VarCorr(m)$cond,function(v)v[1,1],numeric(1)))
-      mu_bar <- mean(predict(m,type="response",re.form=NA))
-      mu_bar <- min(max(mu_bar,1e-6),1-1e-6)
+      mu <- predict(m,type="response",re.form=NA)
       ve <- switch(kind,
                    logit=(pi^2)/3,
-                   count=log1p(1/max(mean(predict(m,type="response",re.form=NA)),1e-6)+1/sigma(m)),
-                   beta=(pi^2)/3 + mean((x$trials-1)/(x$trials*(sigma(m)+1)))/(mu_bar*(1-mu_bar)))
+                   count=log1p(1/mean(mu)+1/sigma(m)),
+                   beta=mean((1+(x$trials-1)/(sigma(m)+1))/(x$trials*mu*(1-mu))))
       r2 <- c(vf,vf+vr)/(vf+vr+ve)
+      ok <- ok && all(is.finite(r2)) && is.finite(ve)
     }
     stopifnot(setequal(names(b),colnames(L)))
     M <- L[,names(b),drop=FALSE]
-    list(est=drop(M%*%b),se=sqrt(diag(M%*%V%*%t(M))),ok=isTRUE(ok),r2=r2,within_sd=within_sd)
+    variance <- diag(M%*%V%*%t(M))
+    list(est=drop(M%*%b),ok=isTRUE(ok) && all(is.finite(variance) & variance>0),
+         r2=r2,within_sd=within_sd)
   }
   f <- fit_once(d)
   ci <- matrix(NA_real_,nrow(L),2)
   complete <- 0L
-  if(B>0) {
+  id <- if(reader) "participant" else "task"
+  if(B>0 && f$ok) {
     # Keep all arms and repeated observations together when resampling a cluster.
     # Stratify reader resampling by sequence so every sequence block stays represented.
-    id <- if(reader) "participant" else "task"
     groups <- split(d,d[[id]])
     strata <- if(reader) split(seq_along(groups),vapply(groups,function(g)as.character(g$sequence[1]),character(1))) else list(seq_along(groups))
     draws <- replicate(B,tryCatch({
@@ -157,13 +169,30 @@ estimate <- function(d,endpoint,kind,population,B=0) {
     complete <- sum(colSums(!is.finite(draws))==0)
     if(complete>=.95*B) ci <- t(apply(draws,1,quantile,probs=c(.025,.975),na.rm=TRUE))
   }
+  p <- plus <- minus <- rep(NA_real_,nrow(L))
+  if(W>0 && f$ok && complete>=.95*B) {
+    groups <- unique(d[[id]])
+    leave_one_out <- vapply(groups,function(group) tryCatch({
+      fit <- fit_once(prepare(d[d[[id]]!=group,,drop=FALSE]))
+      if(fit$ok) fit$est else rep(NA_real_,nrow(L))
+    },error=function(e)rep(NA_real_,nrow(L))),numeric(nrow(L)))
+    for(i in seq_len(nrow(L))){
+      influence <- (length(groups)-1)*(f$est[i]-leave_one_out[i,])
+      wild <- wild_t(influence,W)
+      p[i] <- wild_p(f$est[i],wild)
+      if(kind=="gaussian"){
+        minus[i] <- wild_p(f$est[i],wild,-5,"upper")
+        plus[i] <- wild_p(f$est[i],wild,5,"lower")
+      }
+    }
+  }
   tr <- if(kind=="gaussian") identity else exp
   # Westfall, Kenny & Judd (2014): standardize Gaussian contrasts by within-condition SD.
   k <- if(reader) length(unique(d$participant)) else nlevels(d$task)
-  denom <- if(is.finite(f$within_sd) && f$within_sd>0) f$within_sd else sd(d$y)
+  denom <- f$within_sd
   data.frame(population,endpoint,kind,n=nrow(d),contrast=rownames(L),
     effect=tr(f$est),low=tr(ci[,1]),high=tr(ci[,2]),
     g=if(kind=="gaussian")f$est/denom*(1-3/(4*(k-1)-1)) else NA_real_,
-    p=2*pnorm(-abs(f$est/f$se)),r2_marginal=f$r2[1],r2_conditional=f$r2[2],
+    p,p_above_minus5=minus,p_below_plus5=plus,r2_marginal=f$r2[1],r2_conditional=f$r2[2],
     converged=f$ok,bootstrap_ok=complete,bootstrap_attempts=B,row.names=NULL)
 }

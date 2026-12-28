@@ -1,20 +1,24 @@
 # Synthetic test fixtures. The analysis entry point never accepts these for inference.
-simulate_study <- function() {
+simulate_study <- function(tasks=task_split()$all) {
   set.seed(713)
-  sample_cells <- function(arms, models) expand.grid(condition=arms, task=paste0("T",1:9),
+  sample_cells <- function(arms, models) expand.grid(condition=arms, task=tasks,
     model=paste0("M",models), repeatId=1:3, stringsAsFactors=FALSE)
   runs <- rbind(sample_cells(paste0("C",1:4),1:6), sample_cells("C2.5",1:2))
   n <- nrow(runs)
   runs$phase <- "synthetic"
   q <- (as.numeric(substring(runs$condition,2))-2) * 0.3 +
-    rnorm(9,0,0.45)[as.integer(factor(runs$task))] + rnorm(n,0,0.35)
+    rnorm(length(tasks),0,0.45)[as.integer(factor(runs$task))] + rnorm(n,0,0.35)
   runs$build <- rbinom(n,1,plogis(1+q))
   for (field in c("her","eor","traps","qrs")) {
-    runs[[paste0(field,"N")]] <- 8
-    runs[[field]] <- rbinom(n,8,plogis(if(field %in% c("her","eor")) -q else q))
+    runs[[paste0(field,"N")]] <- 8*runs$build
+    runs[[field]] <- rbinom(n,8*runs$build,plogis(if(field %in% c("her","eor")) -q else q))
   }
-  runs$states <- 60L
-  runs$occlusions <- rbinom(n,60L,plogis(-1-q))
+  runs$coverage <- rbinom(n,8*runs$build,plogis(q))/8
+  runs$desktopStates <- runs$phoneStates <- ifelse(runs$build==1,30L,NA)
+  runs$desktopOcclusions <- ifelse(runs$build==1,rbinom(n,30L,plogis(-1-q)),NA)
+  runs$phoneOcclusions <- ifelse(runs$build==1,rbinom(n,30L,plogis(-.7-q)),NA)
+  runs$states <- runs$desktopStates+runs$phoneStates
+  runs$occlusions <- runs$desktopOcclusions+runs$phoneOcclusions
   for (field in c("unbound","contradicted","repairs"))
     runs[[field]] <- rnbinom(n,mu=exp(1-q),size=1.8)
   runs$tokens <- sample(2000:20000,n)
@@ -22,20 +26,21 @@ simulate_study <- function() {
   runs$usd[runs$model %in% c("M5","M6")] <- 0
   repairs <- cbind(runs[c("condition","task","model","repeatId","phase")],
                    code="SYNTHETIC",first=rpois(n,5),last=rpois(n,3))
-  drift <- subset(runs,repeatId==1 & model=="M1" & condition!="C2.5")
-  drift$blocked <- rbinom(36,1,0.5)
-  drift$fresh <- rbinom(36,1,0.6)
+  drift <- subset(runs,repeatId==1)
+  drift$blocked <- 1L # Deliberately separated. Must remain descriptive.
+  drift$fresh <- rbinom(nrow(drift),1,0.6)
   sel <- which(runs$condition!="C2.5" & runs$repeatId==2)
   expert <- runs[rep(sel,3),c("condition","task","model","repeatId","phase")]
   expert$specimen <- rep(sel,3)
-  expert$rater <- rep(1:3,each=216)
-  z <- rep(q[sel],3) + rep(c(-.3,0,.3),each=216)
+  k <- length(sel)
+  expert$rater <- rep(1:3,each=k)
+  z <- rep(q[sel],3) + rep(c(-.3,0,.3),each=k)
   for (field in names(scale_max))
-    expert[[field]] <- rbinom(648,scale_max[[field]],plogis(z))
+    expert[[field]] <- rbinom(3*k,scale_max[[field]],plogis(z))
   expert$total <- rowSums(expert[names(scale_max)])
   expert$bang <- NA
-  expert$bang[rep(seq_len(216)<=22,3)] <- sample(-1:1,66,TRUE)
-  calibration <- subset(expert,specimen %in% sel[1:9])
+  expert$bang[rep(seq_len(k)<=round(.1*k),3)] <- sample(-1:1,3*round(.1*k),TRUE)
+  calibration <- subset(expert,specimen %in% sel[1:18])
   reader <- expand.grid(participant=1:72,period=1:3)
   reader$sequence <- (reader$participant-1) %% 18 + 1L
   reader$variant <- ((reader$participant-1) %/% 18) %% 2
@@ -51,21 +56,25 @@ simulate_study <- function() {
   reader$supported <- rbinom(216,100,plogis(g*.5))
   reader$unsupported <- rbinom(216,100,plogis(-g*.3))
   reader$eci <- reader$supported-reader$unsupported
+  reader$visibleMs <- sample(1000:20000,216)
+  reader$sourceOpens <- rpois(216,1)
+  reader$popoverOpens <- as.integer(reader$condition=="R3")
+  reader$attention <- rbinom(216,1,.9)
   list(runs=runs,repairs=repairs,drift=drift,expert=expert,calibration=calibration,reader=reader)
 }
 
 # Sensitivity screen under paired differences. No observed outcomes or effect sizes.
-power_check <- function(B=5000L) {
+power_check <- function(B=5000L,k=length(task_split()$unseen)) {
   set.seed(5514)
-  grid <- expand.grid(unit=c("task","reader"),standardized_shift=c(0,.25,.5,.8,1.2),family=c(6,454))
-  grid$n <- ifelse(grid$unit=="task",6,60)
+  grid <- expand.grid(unit=c("task","reader"),standardized_shift=c(0,.25,.5,.8,1.2),family=c(3,4,6))
+  grid$n <- ifelse(grid$unit=="task",k,72)
   grid$power <- mapply(function(n,delta,family){
     d <- matrix(rnorm(n*B,delta),n)
     t <- colMeans(d)*sqrt(n)/apply(d,2,sd)
     mean(abs(t)>qt(1-.05/(2*family),n-1))
   },grid$n,grid$standardized_shift,grid$family)
   grid$mcse <- sqrt(grid$power*(1-grid$power)/B)
-  stopifnot(all(grid$power[grid$standardized_shift==0]<.02),
-            grid$power[grid$standardized_shift==.8 & grid$n==60 & grid$family==6]>.95)
+  stopifnot(all(grid$power[grid$standardized_shift==0]<.03),
+            grid$power[grid$standardized_shift==.8 & grid$n==72 & grid$family==6]>.95)
   grid
 }

@@ -90,3 +90,16 @@ main :focus-visible {
   outline: 3px solid #07549b;
   outline-offset: 3px;
 }
+article figure {
+  margin: 0;
+}
+article figcaption {
+  color: var(--mb-muted);
+  font-size: 0.9rem;
+}
+article #note:empty {
+  display: none;
+}
+main form [role='alert'] {
+  color: #9d271c;
+}

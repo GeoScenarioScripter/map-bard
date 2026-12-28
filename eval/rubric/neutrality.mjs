@@ -15,10 +15,7 @@ export function audit(root) {
   if (rehearsal) select(Object.values(key), 'rehearsal', true);
   const dir = join(root, 'review');
   const html = readFileSync(join(dir, 'index.html'), 'utf8');
-  assert.equal(
-    readFileSync(join(dir, 'CREDITS.md'), 'utf8'),
-    credits(rehearsal ? 'rehearsal' : undefined),
-  );
+  assert.equal(readFileSync(join(dir, 'CREDITS.md'), 'utf8'), credits(entries[0]?.[1].phase));
   if (rehearsal) {
     assert.match(html, /Save inspection/);
     assert.doesNotMatch(html, /Save ratings|Record scores|rehearsal|development/i);
@@ -27,7 +24,7 @@ export function audit(root) {
   const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
   assert.doesNotMatch(
     html,
-    /\b(?:M[1-6]|P[1-7]|T[1-9]|C[1-4](?:\.5)?|mapbard|pilot|confirmatory|model|condition|coverage|raw|token|oracle|traps|private)\b/i,
+    /\b(?:M[1-6]|P[1-7]|T(?:[1-9]|1[0-3])|C[1-4](?:\.5)?|mapbard|pilot|confirmatory|model|condition|coverage|raw|token|oracle|traps|private)\b/i,
   );
   const counts = {};
   for (const [id, row] of entries) {

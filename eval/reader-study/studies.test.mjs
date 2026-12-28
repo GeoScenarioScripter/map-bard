@@ -296,18 +296,76 @@ test('offline Playwright round-trip saves v3 scale codes without scores or phone
   assert.deepEqual(checkCues(reviewedRows(key, inspected)).warnings, []);
 });
 
+test('blind raters have independent orders and can resume and scrub both strips', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'replay-'));
+  const path = join(dir, 'image.png');
+  writeFrames(path);
+  const root = join(dir, 'pack');
+  pack(pilot(path), root, 'pilot');
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const orders = [];
+  for (let i = 0; i < 2; i++) {
+    const page = await browser.newPage({ offline: true });
+    await page.goto(pathToFileURL(join(root, 'review', 'index.html')).href);
+    const state = () =>
+      page.evaluate(() =>
+        JSON.parse(globalThis.localStorage.getItem(globalThis.localStorage.key(0))),
+      );
+    const start = await state();
+    orders.push(start.order);
+    assert.equal(new Set(start.order).size, 25);
+    assert.equal(await page.locator('input[type=range]').count(), 2);
+    const first = await page.locator('article img').first().getAttribute('src');
+    await page.getByRole('button', { name: 'Replay' }).first().click();
+    await page.waitForFunction(
+      (file) => globalThis.document.querySelector('article img').getAttribute('src') !== file,
+      first,
+      { timeout: 5000 },
+    );
+    await page.locator('input[type=number]').evaluateAll((fields) =>
+      fields.forEach((field) => {
+        field.value = '5';
+      }),
+    );
+    await page.locator('button[type=submit]').click();
+    await page.reload();
+    const after = await state();
+    assert.equal(after.index, 1);
+    assert.equal(after.responses[0].id, start.order[0]);
+    assert.equal(after.rater, start.rater);
+    assert.deepEqual(after.order, start.order);
+    await page.close();
+  }
+  assert.notDeepEqual(orders[0], orders[1]);
+  assert.deepEqual([...orders[0]].sort(), [...orders[1]].sort());
+});
+
 test('Median repeat, stratification, hidden key and verified raster', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pack-'));
   const path = join(dir, 'private-C1-M1.png');
   writeFrames(path);
   writeFileSync(path, Buffer.concat([FLAT_DEM, Buffer.from('metadata')]));
   const rows = [];
-  for (let t = 1; t <= 9; t++)
+  const sample = trial(path);
+  for (const [view, start] of [
+    ['desktop', 4],
+    ['phone', 7],
+  ])
+    for (let i = start; i < start + 3; i++) {
+      const file = path + view + i + '.png';
+      const data = PNG.sync.write(new PNG({ width: 1, height: i, fill: true }));
+      writeFileSync(file, data);
+      sample[view].push(file);
+      sample.reviewed[view].push(sha256(data));
+      sample.visualReview[sha256(data)] = 'map';
+    }
+  for (let t = 1; t <= 13; t++)
     for (let m = 1; m <= 6; m++)
       for (let c = 1; c <= 4; c++)
         for (let r = 1; r <= 3; r++)
           rows.push({
-            ...trial(path),
+            ...sample,
             phase: 'confirmatory',
             task: 'T' + t,
             condition: 'C' + c,
@@ -315,6 +373,11 @@ test('Median repeat, stratification, hidden key and verified raster', () => {
             repeat: r,
             coverage: [1, 0, 0.4][r - 1],
           });
+  const calibration = rows
+    .filter((r) => /^T[123]$/.test(r.task) && r.condition === 'C1' && r.repeat === 1)
+    .map((r) => ({ ...r, phase: 'calibration' }));
+  assert.equal(select(calibration, 'calibration').length, 18);
+  assert.throws(() => select(calibration.slice(0, 9), 'calibration'));
   assert.ok(select(rows, 'confirmatory').every((r) => r.repeat === 3));
   assert.throws(() => select(rows, 'pilot'));
   assert.throws(() => select(rows.slice(1), 'confirmatory'));
@@ -339,14 +402,14 @@ test('Median repeat, stratification, hidden key and verified raster', () => {
   pack(rows, root, 'confirmatory');
   const key = JSON.parse(readFileSync(join(root, 'private.json')));
   const entries = Object.entries(key);
-  assert.equal(entries.length, 216);
-  assert.equal(entries.filter(([, row]) => row.guess).length, 22);
+  assert.equal(entries.length, 312);
+  assert.equal(entries.filter(([, row]) => row.guess).length, 31);
   assert.doesNotMatch(
     readFileSync(join(root, 'review', 'index.html'), 'utf8'),
     /private-|\bC1\b|\bM1\b|mapbard/i,
   );
   assert.deepEqual(readFileSync(join(root, 'review', entries[0][1].files[0].file)), FLAT_DEM);
-  assert.equal(audit(root).images, 864);
+  assert.equal(audit(root).images, 3120);
   writeFileSync(join(root, 'review', 'private.json'), '{}');
   assert.throws(() => audit(root));
 });
@@ -354,7 +417,7 @@ test('Median repeat, stratification, hidden key and verified raster', () => {
 test('Offline Playwright flows use frozen evidence and synthetic responses', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'reader-'));
   const root = join(dir, 'set');
-  build(root, process.env.MAPBARD_RELEASE ?? 'out/m3/release-0.6.0');
+  await build(root, process.env.MAPBARD_RELEASE ?? 'out/m3/release-0.6.2');
   const key = JSON.parse(readFileSync(join(root, 'private.json')));
   for (const task of ['T1', 'T2', 'T8'])
     for (const condition of ['R1', 'R2', 'R3']) {
@@ -362,6 +425,8 @@ test('Offline Playwright flows use frozen evidence and synthetic responses', asy
         (row) => row.task === task && row.condition === condition,
       );
       assert.equal(new Set(cells.map((row) => [row.direction, row.planted].join())).size, 4);
+      assert.equal(new Set(cells.map((row) => row.imageSha256)).size, 1);
+      assert.equal(cells.filter((r) => r.planted).length, cells.length / 2);
     }
   const browser = await launchBrowser();
   t.after(() => browser.close());
@@ -390,11 +455,35 @@ test('Offline Playwright flows use frozen evidence and synthetic responses', asy
     for (const row of items) {
       const chip = page.locator('.mb-evidence-chip');
       assert.equal(await chip.count(), row.condition === 'R3' ? 1 : 0);
-      assert.equal(Boolean(await page.locator('#note').textContent()), row.condition !== 'R1');
+      assert.equal(Boolean(await page.locator('#note').textContent()), row.condition === 'R2');
+      assert.equal(
+        await page.locator('img').evaluate(async (image) => {
+          await image.decode();
+          return image.naturalWidth;
+        }),
+        920,
+      );
+      assert.equal(Math.sign(row.shown - row.expected), row.planted ? row.direction : 0);
+      assert.ok(
+        (await page.locator('.scene-narration').textContent()).includes(
+          row.shown.toLocaleString('en-US'),
+        ),
+      );
+      await page.fill('[name=amount]', String(row.expected));
+      await page.fill('[name=claim0]', '50');
+      await page.fill('[name=claim1]', '70');
+      await page.selectOption('[name=check]', 'Record');
       if (row.condition === 'R3') {
+        await submit();
+        assert.match(await page.locator('[role=alert]').textContent(), /Open the highlighted/);
         await chip.click();
-        assert.match(await page.locator('dialog').innerText(), /SHA-256/);
+        const text = await page.locator('dialog').innerText();
+        assert.match(text, /SHA-256/);
+        assert.ok(text.includes(row.expected.toLocaleString('en-US')));
         await page.keyboard.press('Escape');
+      } else {
+        await page.locator('summary').click();
+        await page.locator('pre').waitFor();
       }
       assert.equal(
         await page.evaluate(
@@ -402,23 +491,27 @@ test('Offline Playwright flows use frozen evidence and synthetic responses', asy
         ),
         true,
       );
-      await page.fill('[name=amount]', String(row.expected));
-      await page.fill('[name=claim0]', '50');
-      await page.fill('[name=claim1]', '70');
       await submit();
-      const options = await page.locator('option').allTextContents();
-      assert.equal(
-        Math.sign(parseFloat(options[1 + row.planted].replaceAll(',', '')) - row.expected),
-        row.direction,
-      );
       await page.selectOption('select', String(row.planted));
       await submit();
     }
+    assert.equal(await page.locator('section article').count(), 3);
     forms.push(await download());
   }
   const scored = score(key, forms, 'reader');
   assert.equal(scored.length, 108);
   assert.ok(scored.every((s) => s.verification && s.detection && Math.abs(s.eci) === 20));
+  assert.ok(
+    scored.every(
+      (s) =>
+        s.attention &&
+        s.visibleMs > 0 &&
+        (s.condition === 'R3' ? s.popoverOpens === 1 : s.sourceOpens === 1),
+    ),
+  );
+  const invalid = globalThis.structuredClone(forms[0]);
+  invalid.responses[0].visibleMs = -1;
+  assert.throws(() => score(key, [invalid], 'reader'), /telemetry/);
   assert.throws(() => score(key, [...forms, forms[0]], 'reader'));
   const path = join(dir, 'image.png');
   writeFrames(path);
@@ -440,7 +533,7 @@ test('Offline Playwright flows use frozen evidence and synthetic responses', asy
   await page.goto(pathToFileURL(join(dir, 'pack', 'review', 'index.html')).href);
   for (let i = 0; i < 25; i++) {
     assert.equal(await page.locator('select').count(), 0);
-    await page.locator('input').evaluateAll((inputs) =>
+    await page.locator('input[type=number]').evaluateAll((inputs) =>
       inputs.forEach((input) => {
         input.value = '9';
       }),

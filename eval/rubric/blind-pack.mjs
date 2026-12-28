@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 import { URL, pathToFileURL } from 'node:url';
+import { corpusDigest } from '../harness/inputs.mjs';
 import { sha256, shuffle, writePage } from '../reader-study/pages.mjs';
 
 export const scale = {
@@ -21,15 +22,20 @@ export const scale = {
 export function credits(phase) {
   const root = new URL('../benchmarks/', import.meta.url);
   const bytes = readFileSync(new URL('MANIFEST.sha256', root));
-  if (sha256(bytes) !== '4e9197d74b89e04abd3374540a73aed261ea2174b27c777a236bf920c6558080')
-    throw Error('Wrong corpus');
+  if (sha256(bytes) !== corpusDigest) throw Error('Wrong corpus');
   const records = bytes
     .toString()
     .split(/\r?\n/)
     .filter((line) => line.endsWith('/data/CREDITS.md'));
-  if (records.length !== 9) throw Error('Incomplete credit set');
+  if (records.length !== 13) throw Error('Incomplete credit set');
   return records
-    .filter((line) => phase !== 'rehearsal' || / T[123]-/.test(line))
+    .filter((line) =>
+      phase === 'pilot'
+        ? / T[1-9]-/.test(line)
+        : ['rehearsal', 'calibration'].includes(phase)
+          ? / T[123]-/.test(line)
+          : true,
+    )
     .map((line) => {
       const [digest, file] = line.split('  ');
       const notice = readFileSync(new URL(file, root));
@@ -71,7 +77,8 @@ export function select(rows, phase, inspection = false) {
     } else if (!/^M[1-6]$/.test(model)) throw Error('Invalid run or phase');
     if (
       row.phase !== phase ||
-      !/^T[1-9]$/.test(task) ||
+      !/^T(?:[1-9]|1[0-3])$/.test(task) ||
+      (phase === 'calibration' && !/^T[123]$/.test(task)) ||
       typeof row.built !== 'boolean' ||
       (!row.built && coverage !== 0) ||
       !['C1', 'C2', 'C2.5', 'C3', 'C4'].includes(condition) ||
@@ -88,7 +95,7 @@ export function select(rows, phase, inspection = false) {
     runs.push(row);
     groups.set(id, runs);
   }
-  const size = { calibration: 9, confirmatory: 216, pilot: 25 }[phase];
+  const size = { calibration: 18, confirmatory: 312, pilot: 25 }[phase];
   if (size && groups.size !== size) throw Error('Incomplete pack');
   return [...groups.values()].map((runs) => {
     if (runs.length !== (phase === 'confirmatory' ? 3 : 1)) throw Error('Incomplete repeats');
@@ -263,7 +270,8 @@ export function build(input, dir, phase, inspection = false) {
     const files = [];
     for (const view of views) {
       const captures = row[view];
-      if (!Array.isArray(captures) || captures.length < 2)
+      const minimum = row.built && ['calibration', 'confirmatory'].includes(phase) ? 5 : 2;
+      if (!Array.isArray(captures) || captures.length < minimum)
         throw Error('Both viewports and transitions required');
       if (!Array.isArray(row.reviewed?.[view]) || row.reviewed[view].length !== captures.length)
         throw Error('Review raster for each frame first');
@@ -366,18 +374,42 @@ export function reviewedRows(key, answers) {
 }
 
 function review({ entries, scale }, save) {
-  const { document, FormData, crypto, localStorage } = globalThis;
+  const { document, FormData, crypto } = globalThis;
   const main = document.querySelector('main');
   main.className = 'wide';
   const storageKey = 'blind-review-state:' + (entries[0]?.id ?? 'empty') + ':' + entries.length;
   let rater = crypto.randomUUID();
   let responses = [];
   let startIndex = 0;
+  const lookup = new Map(entries.map((item) => [item.id, item]));
+  // Generate a fresh order once per rater. Resume only a complete permutation of this pack.
+  for (let i = entries.length - 1; i > 0; i--) {
+    const bound = 2 ** 32 - (2 ** 32 % (i + 1));
+    let word;
+    do {
+      word = crypto.getRandomValues(new Uint32Array(1))[0];
+    } while (word >= bound);
+    const j = word % (i + 1);
+    [entries[i], entries[j]] = [entries[j], entries[i]];
+  }
   try {
-    const saved = localStorage?.getItem(storageKey);
+    const saved = globalThis.localStorage?.getItem(storageKey);
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (typeof parsed.rater === 'string' && Array.isArray(parsed.responses)) {
+      if (
+        typeof parsed.rater === 'string' &&
+        Array.isArray(parsed.responses) &&
+        Array.isArray(parsed.order) &&
+        parsed.order.length === lookup.size &&
+        new Set(parsed.order).size === lookup.size &&
+        parsed.order.every((id) => lookup.has(id)) &&
+        Number.isInteger(parsed.index) &&
+        parsed.index >= 0 &&
+        parsed.index <= lookup.size + entries.filter((e) => e.guess).length &&
+        parsed.responses.length === Math.min(parsed.index, lookup.size) &&
+        parsed.responses.every((r, i) => r.id === parsed.order[i])
+      ) {
+        entries = parsed.order.map((id) => lookup.get(id));
         rater = parsed.rater;
         responses = parsed.responses;
         startIndex = Number.isInteger(parsed.index) ? parsed.index : responses.length;
@@ -388,7 +420,10 @@ function review({ entries, scale }, save) {
   }
   function persist(index) {
     try {
-      localStorage?.setItem(storageKey, JSON.stringify({ rater, responses, index }));
+      globalThis.localStorage?.setItem(
+        storageKey,
+        JSON.stringify({ rater, responses, index, order: entries.map((item) => item.id) }),
+      );
     } catch {
       /* Ignore storage quota or security errors. */
     }
@@ -403,7 +438,7 @@ function review({ entries, scale }, save) {
       main.querySelector('button').onclick = () => {
         save({ rater, responses });
         try {
-          localStorage?.removeItem(storageKey);
+          globalThis.localStorage?.removeItem(storageKey);
         } catch {
           /* Ignore storage errors. */
         }
@@ -416,11 +451,47 @@ function review({ entries, scale }, save) {
       ' of ' +
       entries.length +
       '</header><h1>Review the sequence</h1><article></article><form autocomplete="off"><p>Score each dimension from zero (absent or misleading) through half credit (usable with a material defect) to full credit (clear and consistent). Use whole points. Judge only what the frames show.</p></form>';
-    for (const { view, file } of item.files) {
-      const img = document.createElement('img');
-      img.src = file;
-      img.alt = view + ' frame';
-      main.querySelector('article').append(img);
+    for (const view of ['desktop', 'phone']) {
+      const frames = item.files.filter((f) => f.view === view);
+      const panel = document.createElement('section');
+      panel.innerHTML =
+        '<h2></h2><p>Scroll samples in capture order. Use the slider to inspect transitions. Playback speed is illustrative.</p><img><input type="range" min="1" value="1"><output></output> <button type="button">Replay</button>';
+      panel.querySelector('h2').textContent = view === 'phone' ? 'Phone' : 'Desktop';
+      const img = panel.querySelector('img');
+      const slider = panel.querySelector('input');
+      const button = panel.querySelector('button');
+      slider.setAttribute('aria-label', view + ' frame');
+      slider.max = frames.length;
+      const showFrame = (i) => {
+        img.src = frames[i].file;
+        img.alt = view + ' frame ' + (i + 1);
+        panel.querySelector('output').textContent = i + 1 + ' / ' + frames.length;
+        slider.value = i + 1;
+      };
+      let timer;
+      function stop() {
+        globalThis.clearInterval(timer);
+        timer = undefined;
+        button.textContent = 'Replay';
+      }
+      slider.oninput = () => {
+        stop();
+        showFrame(Number(slider.value) - 1);
+      };
+      button.onclick = () => {
+        if (timer !== undefined) {
+          stop();
+          return;
+        }
+        showFrame(0);
+        button.textContent = 'Pause';
+        timer = globalThis.setInterval(() => {
+          if (!panel.isConnected || Number(slider.value) >= frames.length) stop();
+          else showFrame(Number(slider.value));
+        }, 400);
+      };
+      showFrame(0);
+      main.querySelector('article').append(panel);
     }
     const form = main.querySelector('form');
     if (guessing) {
@@ -461,6 +532,7 @@ function review({ entries, scale }, save) {
       globalThis.scrollTo(0, 0);
     };
   }
+  persist(startIndex);
   show(startIndex);
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

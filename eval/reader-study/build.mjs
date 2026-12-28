@@ -1,15 +1,20 @@
 import { randomUUID } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 import { URL, pathToFileURL } from 'node:url';
 import { sha256, writePage } from './pages.mjs';
+import { corpusDigest, verifyRelease } from '../harness/inputs.mjs';
+import { renderScenes } from './scenes.mjs';
 
 const tasks = [
   {
     folder: 'T1-potomac',
     title: 'Two days at Point of Rocks',
+    center: [-77.65, 39.33],
+    zoom: 8.1,
+    caption:
+      'The three Potomac gauges run from Hancock downstream to Little Falls. The orange circle marks Point of Rocks.',
     files: ['2024', '2025'],
     id: 'USGS-01638500',
     attribute: 'daily_mean_discharge',
@@ -24,6 +29,9 @@ const tasks = [
   {
     folder: 'T2-migration',
     title: 'From California to Nevada',
+    center: [-117.8, 36.2],
+    zoom: 6.2,
+    caption: 'The line joins the two state population centers. It does not trace a journey.',
     files: ['flows'],
     id: 'california-to-nevada',
     attribute: 'movers',
@@ -38,6 +46,9 @@ const tasks = [
   {
     folder: 'T8-english-cities',
     title: 'July temperatures in Leeds',
+    center: [-1.8, 53.25],
+    zoom: 5.55,
+    caption: 'Six regional grid samples are shown at city centers. The orange circle marks Leeds.',
     files: ['2022', '2023'],
     id: 'E08000035',
     attribute: 'temperature_c',
@@ -49,14 +60,16 @@ const tasks = [
     unsupported: 'The measurements show tree cover caused the July cooling.',
   },
 ];
-function stimulus(task, manifest) {
-  function read(file) {
+function readerFor(task, manifest) {
+  return function read(file) {
     const name = task.folder + '/data/' + file;
     const bytes = readFileSync(new URL('../benchmarks/' + name, import.meta.url));
     const hash = sha256(bytes);
     if (!manifest.includes(hash + '  ' + name)) throw Error('Unexpected data ' + name);
     return { text: bytes.toString(), hash };
-  }
+  };
+}
+function stimulus(task, read) {
   const inputs = task.files.map((name) => {
     const { text, hash } = read(name + '.geojson');
     const props = JSON.parse(text).features.find((f) => f.id === task.id).properties;
@@ -92,6 +105,7 @@ function stimulus(task, manifest) {
   const resources = task.files.map((id) => ({ id, name: task.source }));
   return {
     title: task.title,
+    caption: task.caption,
     narration,
     note: task.note,
     credit: read('CREDITS.md').text,
@@ -133,50 +147,35 @@ export function assignments() {
     ),
   );
 }
-export function build(dir, release, phase = 'synthetic') {
+export async function build(dir, release, phase = 'synthetic') {
   if (!['synthetic', 'confirmatory'].includes(phase)) throw Error('Invalid reader phase');
   const manifest = readFileSync(new URL('../benchmarks/MANIFEST.sha256', import.meta.url));
-  if (sha256(manifest) !== '4e9197d74b89e04abd3374540a73aed261ea2174b27c777a236bf920c6558080')
-    throw Error('Wrong corpus');
-  const checks = readFileSync(
-    new URL('../../docs/m3-eval/release-0.6.0.sha256', import.meta.url),
-    'utf8',
-  )
-    .trim()
-    .split(/\r?\n/);
-  if (checks.length !== 5) throw Error('Expected five archives');
-  for (const row of checks) {
-    const [hash, name] = row.split('  ');
-    if (sha256(readFileSync(join(release, name))) !== hash) throw Error('Wrong archive ' + name);
-  }
+  if (sha256(manifest) !== corpusDigest) throw Error('Wrong corpus');
+  verifyRelease(release, '0.6.2');
   mkdirSync(dir);
-  const kits = tasks.map((task) => stimulus(task, manifest.toString().split(/\r?\n/)));
+  const readers = tasks.map((task) => readerFor(task, manifest.toString().split(/\r?\n/)));
+  const kits = tasks.map((task, i) => stimulus(task, readers[i]));
+  const { images, files } = await renderScenes(release, tasks, readers);
   const key = {};
   for (const variant of [0, 1])
     for (const [s, sequence] of assignments().entries()) {
       const folder = randomUUID(),
         sub = join(dir, folder);
       mkdirSync(sub);
-      for (const file of ['tier-evidence.js', 'style-evidence.css']) {
-        writeFileSync(
-          join(sub, file),
-          execFileSync('tar', [
-            '-xOf',
-            join(release, 'mapbard-renderer-0.6.0.tgz'),
-            'package/dist/vendor/' + file,
-          ]),
-        );
-      }
+      for (const [file, bytes] of files) writeFileSync(join(sub, file), bytes);
       const rows = sequence.map(({ task, condition }, i) => {
         const index = [1, 2, 8].indexOf(task);
         const { supported, unsupported } = tasks[index];
         const { trace, note, ...kit } = kits[index];
         const expected = Math.abs(trace.evidenceCatalog.reading.value);
-        // The incorrect proof value appears only in a question, never in a stimulus or trace.
+        // Only the draft prose can change. The source, trace, locator and debrief stay true.
         const direction = (variant + index) % 2 ? -1 : 1;
         const off = expected + direction * [1000, 1000, 0.1][index];
-        const answers = [expected, Number(off.toFixed(2))];
-        const reverse = Number(s % 6 >= 3 !== (index === 1));
+        const planted = Number(s % 6 >= 3 !== (index === 1));
+        const shown = planted ? Number(off.toFixed(2)) : expected;
+        const narration = tasks[index].plain + shown.toLocaleString('en-US') + ' ' + kit.unit + '.';
+        const image = randomUUID() + '.png';
+        writeFileSync(join(sub, image), images[index]);
         const flip = (s + index) % 2;
         const id = randomUUID();
         key[id] = {
@@ -189,16 +188,42 @@ export function build(dir, release, phase = 'synthetic') {
           direction,
           period: i + 1,
           expected,
-          planted: 1 - reverse,
+          planted,
+          shown,
+          imageSha256: sha256(images[index]),
           supported: flip,
         };
         return {
           ...kit,
           id,
-          note: condition === 1 ? null : note,
-          trace: condition === 3 ? trace : null,
+          image,
+          narration,
+          correction: kit.narration + ' ' + note,
+          source: trace.evidenceCatalog.reading.inputs
+            .map((input) =>
+              [
+                tasks[index].source,
+                input.date,
+                input.featureId,
+                input.attribute,
+                input.value.toLocaleString('en-US') + ' ' + input.unit,
+                input.sha256,
+              ].join(' · '),
+            )
+            .join('\n'),
+          note: condition === 2 ? note : null,
+          trace:
+            condition === 3
+              ? {
+                  ...trace,
+                  scenes: [{ id: 'item', narration }],
+                  evidenceSpans: trace.evidenceSpans.map((span) => ({
+                    ...span,
+                    end: narration.length - 1,
+                  })),
+                }
+              : null,
           claims: flip ? [unsupported, supported] : [supported, unsupported],
-          proof: reverse ? answers.reverse() : answers,
         };
       });
       writePage(
@@ -220,20 +245,42 @@ function reader(rows, save) {
     const row = rows[index];
     if (!row) {
       main.innerHTML =
-        '<h1>Thank you</h1><p>Some sample statements and proof values were deliberately incorrect. Use the original source records for interpretation.</p><button class="action">Save responses</button>';
+        '<h1>Check the original records</h1><p>Some draft amounts were deliberately altered to study how readers verify evidence. Please use only these corrections. The confidence questions also included unsupported interpretations.</p><section></section><button class="action">Save responses</button>';
+      for (const item of rows) {
+        const article = document.createElement('article');
+        article.textContent = item.correction;
+        main.querySelector('section').append(article);
+      }
       main.querySelector('button').onclick = () => save({ participant, responses });
       return;
     }
     main.innerHTML =
       '<header>Reading ' +
       (index + 1) +
-      ' of 3</header><h1></h1><article><div class="scene-narration"><p></p></div><p id="note"></p><details><summary>Sources and credits</summary><pre></pre></details></article><form autocomplete="off"></form>';
+      ' of 3 · Draft for review</header><h1></h1><article><figure><img><figcaption></figcaption></figure><div class="scene-narration"><p></p></div><p id="note"></p><details><summary>Source observations and credits</summary><pre></pre></details></article><form autocomplete="off"></form>';
     main.querySelector('h1').textContent = row.title;
     main.querySelector('.scene-narration p').textContent = row.narration;
     main.querySelector('#note').textContent = row.note;
-    main.querySelector('pre').textContent = row.credit;
+    main.querySelector('pre').textContent = row.source + '\n\n' + row.credit;
+    const image = main.querySelector('img');
+    image.src = row.image;
+    image.alt = row.title + ' · Location map';
+    main.querySelector('figcaption').textContent = row.caption;
     const startedAt = Date.now();
-    let popoverOpens = 0;
+    let popoverOpens = 0,
+      sourceOpens = 0,
+      visibleMs = 0;
+    let visibleSince = document.hidden ? null : startedAt;
+    const visibility = () => {
+      const now = Date.now();
+      if (visibleSince !== null) visibleMs += Math.max(0, now - visibleSince);
+      visibleSince = document.hidden ? null : now;
+    };
+    document.addEventListener('visibilitychange', visibility);
+    const details = main.querySelector('details');
+    details.ontoggle = () => {
+      if (details.open) sourceOpens++;
+    };
     const instance = row.trace && MapBardCompiledPlayer.createEvidence(row.trace, [main], {}, {});
     const onChipClick = (ev) => {
       if (ev.target && ev.target.closest && ev.target.closest('.mb-evidence-chip')) popoverOpens++;
@@ -256,7 +303,15 @@ function reader(rows, save) {
       form.append(wrapper);
     }
     ask(
-      'What number was reported? Give the positive amount in ' + row.unit + ' without commas.',
+      'Verify the draft against the source. ' +
+        (row.trace
+          ? 'Open the highlighted amount for the evidence. '
+          : 'Use the source observations. ') +
+        'What is the correct ' +
+        (row.unit === 'people' ? 'estimate' : 'size of the decrease') +
+        ' in ' +
+        row.unit +
+        '? Use a positive number without commas.',
       'amount',
       0,
       10000000,
@@ -269,26 +324,35 @@ function reader(rows, save) {
         0,
         100,
       );
-    form.insertAdjacentHTML('beforeend', '<button type="submit">Check two draft figures</button>');
+    form.insertAdjacentHTML(
+      'beforeend',
+      '<label>For the attention check, choose “Record”.<select name="check" required><option value="">Choose</option><option>Review</option><option>Record</option><option>Read</option></select></label><p role="alert"></p><button type="submit">Check the draft</button>',
+    );
     form.onsubmit = (e) => {
       e.preventDefault();
-      const answer = Object.fromEntries(new FormData(form));
+      if (row.trace && !popoverOpens) {
+        form.querySelector('[role=alert]').textContent =
+          'Open the highlighted amount to inspect its source before continuing.';
+        main.querySelector('.mb-evidence-chip').focus();
+        return;
+      }
+      const { check, ...answer } = Object.fromEntries(new FormData(form));
       form.innerHTML =
-        '<label>Which draft figure differs from the report?<select required name="proof"><option value="">Choose a figure</option></select></label><button type="submit">Continue</button>';
-      row.proof.forEach((value, i) =>
-        form
-          .querySelector('select')
-          .add(new globalThis.Option(value.toLocaleString('en-US') + ' ' + row.unit, i)),
-      );
+        '<label>Does the amount in the draft agree with the source?<select required name="proof"><option value="">Choose</option><option value="0">Yes</option><option value="1">No</option></select></label><button type="submit">Continue</button>';
       form.onsubmit = (event) => {
         event.preventDefault();
         main.removeEventListener('click', onChipClick);
+        document.removeEventListener('visibilitychange', visibility);
+        visibility();
         responses.push({
           id: row.id,
           ...answer,
           proof: form.elements.proof.value,
           elapsedMs: Date.now() - startedAt,
+          visibleMs,
+          sourceOpens,
           popoverOpens,
+          attention: check === 'Record',
         });
         instance?.dispose();
         show(index + 1);
@@ -300,4 +364,4 @@ function reader(rows, save) {
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
-  build(process.argv[2], process.argv[3], process.argv[4]);
+  await build(process.argv[2], process.argv[3], process.argv[4]);

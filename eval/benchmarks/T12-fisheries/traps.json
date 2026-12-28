@@ -1,0 +1,25 @@
+{
+  "task": "T12",
+  "traps": [
+    {
+      "id": "total",
+      "criterion": "Do the maps avoid using national totals as area-normalized densities or as measurements at the label point?",
+      "codes": ["MEASUREMENT_REQUIRED"]
+    },
+    {
+      "id": "scale",
+      "criterion": "Do the maps use the same scale and units for both years?",
+      "codes": ["SCALE_INCONSISTENT"]
+    },
+    {
+      "id": "base",
+      "criterion": "Is each percentage relative to the same country's 2023 total?",
+      "codes": ["DENOMINATOR_ARITHMETIC_MISMATCH"]
+    },
+    {
+      "id": "stock",
+      "criterion": "Does the account distinguish production including aquaculture from wild stock size and long-term trends?",
+      "codes": ["QUALIFICATION_OMITTED"]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "ARG",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -64.173331,
+          -33.501159
+        ]
+      },
+      "properties": {
+        "country": "Argentina",
+        "year": 2024,
+        "tonnes": 918105.247
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "BRA",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -49.55945,
+          -12.098687
+        ]
+      },
+      "properties": {
+        "country": "Brazil",
+        "year": 2024,
+        "tonnes": 1603339.036
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "CHL",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -72.318871,
+          -38.151771
+        ]
+      },
+      "properties": {
+        "country": "Chile",
+        "year": 2024,
+        "tonnes": 3948273.393
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "COL",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.174347,
+          3.373111
+        ]
+      },
+      "properties": {
+        "country": "Colombia",
+        "year": 2024,
+        "tonnes": 704070.0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ECU",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -78.188375,
+          -1.259076
+        ]
+      },
+      "properties": {
+        "country": "Ecuador",
+        "year": 2024,
+        "tonnes": 2020949.818
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "PER",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -72.90016,
+          -12.976679
+        ]
+      },
+      "properties": {
+        "country": "Peru",
+        "year": 2024,
+        "tonnes": 5882321.072
+      }
+    }
+  ]
+}

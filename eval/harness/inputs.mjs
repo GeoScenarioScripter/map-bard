@@ -68,7 +68,7 @@ const packages = [
 ];
 
 export function verifyRelease(dir, version = '0.6.0') {
-  assert(['0.6.0', '0.6.1'].includes(version), 'unsupported runtime release');
+  assert(['0.6.0', '0.6.1', '0.6.2'].includes(version), 'unsupported runtime release');
   const expected = manifest(join(repo, 'docs/m3-eval/release-' + version + '.sha256'));
   assert.equal(Object.keys(expected).length, packages.length);
   for (const name of packages) {
@@ -84,12 +84,13 @@ export function verifyInstalled(dir, version = '0.6.0') {
     assert.equal(json(join(dir, 'node_modules', name, 'package.json')).version, version, name);
 }
 
+export const corpusDigest = '83c9cb317642a1bbde750ae097331c2fd3e7c08879a1e84f8177348115d716b9';
 export function verifyCorpus(task) {
   const root = join(repo, 'eval/benchmarks');
   const path = join(root, 'MANIFEST.sha256');
-  assert.equal(digest(path), '4e9197d74b89e04abd3374540a73aed261ea2174b27c777a236bf920c6558080');
+  assert.equal(digest(path), corpusDigest);
   const files = manifest(path);
-  assert.match(task, /^T[1-9]$/);
+  assert.match(task, /^T(?:[1-9]|1[0-3])$/);
   const folder = Object.keys(files)
     .find((file) => file.startsWith(task + '-'))
     .split('/')[0];

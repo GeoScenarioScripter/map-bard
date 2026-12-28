@@ -19,6 +19,10 @@ const cartography = {
   T7: ['quantity'],
   T8: ['interval', 'pair'],
   T9: ['coverage', 'density', 'structure'],
+  T10: ['quantity', 'pair'],
+  T11: ['group', 'closure'],
+  T12: ['total', 'scale', 'base'],
+  T13: ['scale', 'zero'],
 };
 
 // Review is private, tied to one capture file, and must be supplied independently.
@@ -231,7 +235,12 @@ export function card(dir, phase) {
   ]) {
     specimen[view] = outcome
       ? outcome.captures
-          .filter((c) => c.protocol === 'file:' && c.viewport.width === width)
+          .filter(
+            (c) =>
+              c.protocol === 'file:' &&
+              c.viewport.width === width &&
+              (phase === 'pilot' || ['rest', 'scroll'].includes(c.state)),
+          )
           .map((c) => {
             assert.match(c.screen, /^\d+\.png$/);
             return join(dir, 'screens', c.screen);
@@ -249,9 +258,10 @@ function csv(path, rows, fields) {
   );
 }
 export function validateMatrix(rows, phase) {
-  assert.equal(rows.length, phase === 'pilot' ? 25 : 702);
+  assert.equal(rows.length, phase === 'pilot' ? 25 : 1014);
   if (phase === 'pilot')
     assert.equal(new Set(rows.map(({ row }) => row.model)).size, 1, 'Mixed pilot slots');
+  for (const { row } of rows) plan(phase, row.model, row.task, row.condition, String(row.repeatId));
   assert.equal(
     new Set(rows.map(({ row: r }) => [r.task, r.model, r.condition, r.repeatId].join('/'))).size,
     rows.length,

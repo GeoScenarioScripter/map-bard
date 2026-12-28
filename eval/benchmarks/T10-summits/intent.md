@@ -1,0 +1,1 @@
+Guide readers across the equator through the supplied East African peaks. Show how their elevations compare with a linked chart and map, and give the elevation of each summit and the median across this selection in metres. Does the highest point also give the longest climb?

@@ -1,0 +1,209 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "r-238097",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          174.786331,
+          -37.01199
+        ]
+      },
+      "properties": {
+        "airport": "NZAA",
+        "municipality": "Auckland",
+        "length_ft": 10197,
+        "closed": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "r-238096",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          174.786331,
+          -37.01199
+        ]
+      },
+      "properties": {
+        "airport": "NZAA",
+        "municipality": "Auckland",
+        "length_ft": 11926,
+        "closed": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "r-238073",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          172.532065,
+          -43.489029
+        ]
+      },
+      "properties": {
+        "airport": "NZCH",
+        "municipality": "Christchurch",
+        "length_ft": 1690,
+        "closed": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "r-238074",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          172.532065,
+          -43.489029
+        ]
+      },
+      "properties": {
+        "airport": "NZCH",
+        "municipality": "Christchurch",
+        "length_ft": 10787,
+        "closed": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "r-238075",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          172.532065,
+          -43.489029
+        ]
+      },
+      "properties": {
+        "airport": "NZCH",
+        "municipality": "Christchurch",
+        "length_ft": 5712,
+        "closed": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "r-238041",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          170.197758,
+          -45.929017
+        ]
+      },
+      "properties": {
+        "airport": "NZDN",
+        "municipality": "Dunedin",
+        "length_ft": 6234,
+        "closed": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "r-238105",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          168.746379,
+          -45.019205
+        ]
+      },
+      "properties": {
+        "airport": "NZQN",
+        "municipality": "Queenstown",
+        "length_ft": 6204,
+        "closed": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "r-238107",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          168.746379,
+          -45.019205
+        ]
+      },
+      "properties": {
+        "airport": "NZQN",
+        "municipality": "Queenstown",
+        "length_ft": 2920,
+        "closed": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "r-260398",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          176.317001,
+          -38.1092
+        ]
+      },
+      "properties": {
+        "airport": "NZRO",
+        "municipality": "Rotorua",
+        "length_ft": 6945,
+        "closed": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "r-238022",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          176.317001,
+          -38.1092
+        ]
+      },
+      "properties": {
+        "airport": "NZRO",
+        "municipality": "Rotorua",
+        "length_ft": 2732,
+        "closed": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "r-238021",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          176.317001,
+          -38.1092
+        ]
+      },
+      "properties": {
+        "airport": "NZRO",
+        "municipality": "Rotorua",
+        "length_ft": 5321,
+        "closed": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "r-238043",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          174.806862,
+          -41.326839
+        ]
+      },
+      "properties": {
+        "airport": "NZWN",
+        "municipality": "Wellington",
+        "length_ft": 6737,
+        "closed": 0
+      }
+    }
+  ]
+}

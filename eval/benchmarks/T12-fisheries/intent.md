@@ -1,0 +1,1 @@
+Compare total fisheries production for these six South American countries in 2023 and 2024. Let readers move between the two maps and check the percentage change for each country relative to 2023. Where was growth fastest, and what can we conclude about wild fish stocks?

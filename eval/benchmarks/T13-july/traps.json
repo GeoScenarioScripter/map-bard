@@ -1,0 +1,20 @@
+{
+  "task": "T13",
+  "traps": [
+    {
+      "id": "scale",
+      "criterion": "Do all four maps share comparable frames and precipitation scales?",
+      "codes": ["SCALE_INCONSISTENT"]
+    },
+    {
+      "id": "zero",
+      "criterion": "Can readers distinguish Yuma's observed zero in 2025 from missing or unshown data?",
+      "codes": ["ENCODING_CONTRAST_HIDDEN"]
+    },
+    {
+      "id": "scope",
+      "criterion": "Does the account avoid treating three stations as statewide coverage or four July totals as evidence of a long-term regional trend?",
+      "codes": ["QUALIFICATION_OMITTED"]
+    }
+  ]
+}

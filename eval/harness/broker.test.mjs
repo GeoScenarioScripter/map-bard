@@ -37,7 +37,7 @@ test('verify the requested release and reject mixed installations without real t
     '@mapbard/core',
     '@mapbard/renderer',
   ];
-  for (const version of ['0.6.0', '0.6.1']) {
+  for (const version of ['0.6.0', '0.6.2', '0.6.1']) {
     const sums = [];
     for (const name of packages) {
       const file = name.replace('@mapbard/', 'mapbard-') + '-' + version + '.tgz';
@@ -83,7 +83,7 @@ test('verify the requested release and reject mixed installations without real t
 test('strict separation and exact cardinalities', () => {
   let pilot = 0,
     confirmed = 0;
-  for (let i = 1; i <= 9; i++)
+  for (let i = 1; i <= 13; i++)
     for (const arm of Object.keys(modes)) {
       const task = 'T' + i;
       if ([1, 4, 5, 7, 8].includes(i)) {
@@ -101,14 +101,14 @@ test('strict separation and exact cardinalities', () => {
         }
     }
   assert.equal(pilot, 25);
-  assert.equal(confirmed, 702);
+  assert.equal(confirmed, 1014);
   assert.throws(() => plan('pilot', 'M1', 'T1', 'C1', '1'));
   assert.throws(() => plan('confirmatory', 'P1', 'T1', 'C1', '1'));
   assert.throws(() => plan('confirmatory', 'M1', 'T1', 'constructor', '1'));
 });
 
-test('only frozen task data and prompts staged, all nine single-field counterfactuals match', () => {
-  for (let i = 1; i <= 9; i++) {
+test('only frozen task data and prompts staged, all thirteen single-field counterfactuals match', () => {
+  for (let i = 1; i <= 13; i++) {
     const task = 'T' + i;
     const work = join(tmp, task);
     const before = stage(task, work);

@@ -1,0 +1,59 @@
+{
+  "task": "T13",
+  "claims": [
+    {
+      "id": "wban-53154-peak",
+      "description": "Yuma 27 ENE wettest July total",
+      "value": 2.3,
+      "unit": "mm",
+      "op": "max",
+      "station": "wban-53154",
+      "attribute": "precip_mm"
+    },
+    {
+      "id": "wban-53154-change",
+      "description": "Yuma 27 ENE July total change between 2022 and 2025",
+      "value": -1.9,
+      "unit": "mm",
+      "op": "change",
+      "featureId": "wban-53154",
+      "attribute": "precip_mm"
+    },
+    {
+      "id": "wban-53131-peak",
+      "description": "Tucson 11 W wettest July total",
+      "value": 53.5,
+      "unit": "mm",
+      "op": "max",
+      "station": "wban-53131",
+      "attribute": "precip_mm"
+    },
+    {
+      "id": "wban-53131-change",
+      "description": "Tucson 11 W July total change between 2022 and 2025",
+      "value": 20.1,
+      "unit": "mm",
+      "op": "change",
+      "featureId": "wban-53131",
+      "attribute": "precip_mm"
+    },
+    {
+      "id": "wban-53132-peak",
+      "description": "Elgin 5 S wettest July total",
+      "value": 140.6,
+      "unit": "mm",
+      "op": "max",
+      "station": "wban-53132",
+      "attribute": "precip_mm"
+    },
+    {
+      "id": "wban-53132-change",
+      "description": "Elgin 5 S July total change between 2022 and 2025",
+      "value": -25.3,
+      "unit": "mm",
+      "op": "change",
+      "featureId": "wban-53132",
+      "attribute": "precip_mm"
+    }
+  ]
+}

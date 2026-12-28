@@ -1,0 +1,11 @@
+{
+  "task": "T10",
+  "kind": "synthetic-revision",
+  "file": "data/summits.geojson",
+  "featureId": "ne-1159105301",
+  "attribute": "elevation_m",
+  "before": 5895,
+  "after": 5795,
+  "claimId": "ne-1159105301-height",
+  "revisedValue": 5795
+}

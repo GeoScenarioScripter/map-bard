@@ -1,0 +1,11 @@
+{
+  "task": "T12",
+  "kind": "synthetic-revision",
+  "file": "data/2024.geojson",
+  "featureId": "COL",
+  "attribute": "tonnes",
+  "before": 704070,
+  "after": 604070,
+  "claimId": "COL-percent",
+  "revisedValue": -3.9868745049131986
+}

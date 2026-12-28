@@ -9,7 +9,21 @@ import { inventory, verifyCorpus } from './inputs.mjs';
 import { scoreOutcome } from './outcome-score.mjs';
 
 const json = async (path) => JSON.parse(await readFile(path, 'utf8'));
-const revisedCounts = { T1: 2, T2: 6, T3: 1, T4: 1, T5: 1, T6: 1, T7: 1, T8: 1, T9: 1 };
+const revisedCounts = {
+  T1: 2,
+  T2: 6,
+  T3: 1,
+  T4: 1,
+  T5: 1,
+  T6: 1,
+  T7: 1,
+  T8: 1,
+  T9: 1,
+  T10: 1,
+  T11: 1,
+  T12: 1,
+  T13: 1,
+};
 
 export async function evaluateOutcome({
   publication,

@@ -1,0 +1,59 @@
+{
+  "task": "T12",
+  "claims": [
+    {
+      "id": "ARG-percent",
+      "description": "Argentina production change relative to 2023",
+      "value": 4.9413157536926295,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "ARG",
+      "attribute": "tonnes"
+    },
+    {
+      "id": "BRA-percent",
+      "description": "Brazil production change relative to 2023",
+      "value": 6.0931483448077275,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "BRA",
+      "attribute": "tonnes"
+    },
+    {
+      "id": "CHL-percent",
+      "description": "Chile production change relative to 2023",
+      "value": -3.6868657430130534,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "CHL",
+      "attribute": "tonnes"
+    },
+    {
+      "id": "COL-percent",
+      "description": "Colombia production change relative to 2023",
+      "value": 11.907496262561896,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "COL",
+      "attribute": "tonnes"
+    },
+    {
+      "id": "ECU-percent",
+      "description": "Ecuador production change relative to 2023",
+      "value": 4.599656425745793,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "ECU",
+      "attribute": "tonnes"
+    },
+    {
+      "id": "PER-percent",
+      "description": "Peru production change relative to 2023",
+      "value": 62.29449150815939,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "PER",
+      "attribute": "tonnes"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "task": "T11",
+  "traps": [
+    {
+      "id": "group",
+      "criterion": "Do the two maps group overlapping records at the correct airport and show distinguishable counts and lengths?",
+      "codes": ["VISUAL_OCCLUSION", "MEASUREMENT_INCOMPATIBLE"]
+    },
+    {
+      "id": "closure",
+      "criterion": "Does each comparison exclude closed surfaces, including the Auckland closure, without double-counting ends?",
+      "codes": ["VALUE_INVALID"]
+    },
+    {
+      "id": "inference",
+      "criterion": "Does the account avoid equating total surface length with usable distance, passenger volume or airport safety?",
+      "codes": ["QUALIFICATION_OMITTED"]
+    }
+  ]
+}

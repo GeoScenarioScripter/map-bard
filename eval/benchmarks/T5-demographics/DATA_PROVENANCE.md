@@ -1,4 +1,4 @@
-# T5-demographics · Held out
+# T5-demographics · Pilot-Calibrated
 
 [Sources, field definitions and reuse terms](data/CREDITS.md)
 

@@ -113,6 +113,13 @@ test('All task keys stay distinct, including section-vs-lock freight and authori
     ['T8', 'Leeds admissions change +2.37 per 10,000', 'E08000035-admissions'],
     ['T8', 'Leeds July temperature change −1.85 °C', 'E08000035-temperature'],
     ['T9', 'Section 521 change −5523.33 t/day', 'reach-521-change'],
+    ['T10', 'Kilimanjaro rises to 5,895 metres', 'ne-1159105301-height'],
+    ['T10', 'Median elevation 4,321 m', 'middle'],
+    ['T11', 'Auckland has 1 open runway', 'NZAA-count'],
+    ['T11', "NZQN's longest runway is 6,204 feet", 'NZQN-longest'],
+    ['T12', 'Production in Colombia rose by 11.91%', 'COL-percent'],
+    ['T13', 'Elgin fell by 25.3 mm', 'wban-53132-change'],
+    ['T13', 'Yuma wettest July 2.3 millimetres', 'wban-53154-peak'],
   ]) {
     const r = score(task, [text]);
     assert.equal(status(r, id), 'supported', text);
@@ -121,6 +128,31 @@ test('All task keys stay distinct, including section-vs-lock freight and authori
   assert.equal(
     status(score('T9', ['Lock 521 change −5523.33 t/day']), 'reach-521-change'),
     'unobserved',
+  );
+});
+
+test('New mutation targets distinguish outdated values, different units and ambiguous comparisons', () => {
+  for (const [task, text] of [
+    ['T10', 'Mount Kilimanjaro elevation 5895 m'],
+    ['T11', 'Queenstown longest surface 6204 ft'],
+    ['T12', 'Colombia change +11.9%'],
+    ['T13', 'Elgin change −25.3 mm'],
+  ]) {
+    const { claimId, revisedValue } = JSON.parse(
+      readFileSync(join(keys(task).taskDir, 'mutations.json'), 'utf8'),
+    );
+    const changes = { [task]: { [claimId]: revisedValue } };
+    assert.equal(status(score(task, [text], { changes }), claimId), 'stale');
+  }
+  assert.equal(status(score('T11', ['Auckland has 2 runways']), 'NZAA-count'), 'contradicted');
+  assert.equal(status(score('T12', ['Peru change 62 tonnes']), 'PER-percent'), 'unobserved');
+  assert.equal(
+    status(score('T13', ['Elgin wettest July 140.6 mm/day']), 'wban-53132-peak'),
+    'unobserved',
+  );
+  assert.equal(
+    status(score('T13', ['Elgin peak and change 140.6 mm']), 'wban-53132-change'),
+    'review',
   );
 });
 

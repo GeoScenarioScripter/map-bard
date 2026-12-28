@@ -25,7 +25,7 @@ import { authorDocs, referencePolicy } from './references.mjs';
 
 export function plan(phase, slot, task, arm, repeat) {
   assert(['pilot', 'confirmatory'].includes(phase));
-  assert.match(task, /^T[1-9]$/);
+  assert.match(task, /^T(?:[1-9]|1[0-3])$/);
   assert(Object.hasOwn(modes, arm));
   if (phase === 'pilot') {
     assert.match(slot, /^P[1-7]$/);
@@ -49,7 +49,7 @@ export function plan(phase, slot, task, arm, repeat) {
   };
 }
 
-function requireProtocol() {
+export function requireProtocol() {
   const git = (...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
   assert.equal(process.env.MAPBARD_PROTOCOL, 'eval-protocol-v1');
   assert.equal(git('rev-parse', 'refs/tags/eval-protocol-v1^{commit}'), git('rev-parse', 'HEAD'));
@@ -58,7 +58,10 @@ function requireProtocol() {
 
 export async function run(spec, destination) {
   assert.deepEqual(spec, plan(spec.phase, spec.slot, spec.task, spec.arm, spec.repeat));
-  if (spec.phase === 'confirmatory') requireProtocol();
+  if (spec.phase === 'confirmatory') {
+    assert(!spec.model.blocked, 'Blocked model pin');
+    requireProtocol();
+  }
   const { task, arm } = spec;
   const { taskDir } = verifyCorpus(task);
   const dir = runtime(spec.release);

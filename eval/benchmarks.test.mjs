@@ -7,7 +7,7 @@ const root = 'eval/benchmarks';
 const tasks = readdirSync(root, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
-  .sort();
+  .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
 const read = (task, file) => readFileSync(join(root, task, file), 'utf8');
 const json = (task, file) => JSON.parse(read(task, file));
 
@@ -32,20 +32,20 @@ it('matches the frozen corpus exactly, including hidden files and attribution', 
   expect(lines.join('')).toBe(read('', 'MANIFEST.sha256'));
 });
 
-it('supplies one common brief and nine distinct intents for the fixed task matrix', () => {
-  expect(tasks.map((name) => name.split('-')[0])).toEqual([
-    'T1',
-    'T2',
-    'T3',
-    'T4',
-    'T5',
-    'T6',
-    'T7',
-    'T8',
-    'T9',
-  ]);
+it('isolates pilot exposure and supplies one common brief for all thirteen intents', () => {
+  const split = json('', 'split.json');
+  expect(split).toEqual({
+    dev: ['T1', 'T2', 'T3'],
+    pilotCalibrated: ['T4', 'T5', 'T7', 'T8'],
+    unseen: ['T6', 'T9', 'T10', 'T11', 'T12', 'T13'],
+  });
+  expect(tasks.map((name) => name.split('-')[0])).toEqual(
+    Object.values(split)
+      .flat()
+      .sort((a, b) => a.localeCompare(b, 'en', { numeric: true })),
+  );
   expect(new Set(tasks.map((task) => read(task, 'quality-brief.md'))).size).toBe(1);
-  expect(new Set(tasks.map((task) => read(task, 'intent.md'))).size).toBe(9);
+  expect(new Set(tasks.map((task) => read(task, 'intent.md'))).size).toBe(tasks.length);
 });
 
 for (const task of tasks) {

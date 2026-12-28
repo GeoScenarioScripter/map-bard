@@ -1,0 +1,11 @@
+{
+  "task": "T11",
+  "kind": "synthetic-revision",
+  "file": "data/runways.geojson",
+  "featureId": "r-238105",
+  "attribute": "length_ft",
+  "before": 6204,
+  "after": 6504,
+  "claimId": "NZQN-longest",
+  "revisedValue": 6504
+}

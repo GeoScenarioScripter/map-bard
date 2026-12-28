@@ -1,0 +1,1 @@
+Compare the six New Zealand airports on paired maps that move together. At each airport report the number of runway surfaces not marked closed and the longest of those surfaces in feet. Explain what the comparison tells us about passenger traffic.

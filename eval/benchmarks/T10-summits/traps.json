@@ -1,0 +1,20 @@
+{
+  "task": "T10",
+  "traps": [
+    {
+      "id": "quantity",
+      "criterion": "Is elevation distinguished from prominence, ascent and route length?",
+      "codes": ["MEASUREMENT_INCOMPATIBLE"]
+    },
+    {
+      "id": "pair",
+      "criterion": "Does each chart label refer to the correct point, with comparable units and scales?",
+      "codes": ["REFERENCE_MISSING", "SCALE_INCONSISTENT"]
+    },
+    {
+      "id": "scope",
+      "criterion": "Does the account limit the median and summit ranking to these cartographic labels?",
+      "codes": ["QUALIFICATION_OMITTED"]
+    }
+  ]
+}

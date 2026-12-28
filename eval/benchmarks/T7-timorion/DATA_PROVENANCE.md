@@ -1,4 +1,4 @@
-# T7-timorion · Held out
+# T7-timorion · Pilot-Calibrated
 
 Retrieved 2026-12-24 UTC. [Sources, field definitions and reuse terms](data/CREDITS.md). Keep raw extracts, scripts, oracles, traps, provenance and synthetic mutations outside author inputs. Only the intent, common quality brief and data directory go to authors.
 

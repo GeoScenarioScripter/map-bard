@@ -1,4 +1,4 @@
-# T4-seismicity · Held out
+# T4-seismicity · Pilot-Calibrated
 
 [Sources, field definitions and reuse terms](data/CREDITS.md)
 

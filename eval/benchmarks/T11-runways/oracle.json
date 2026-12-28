@@ -1,0 +1,107 @@
+{
+  "task": "T11",
+  "claims": [
+    {
+      "id": "NZAA-count",
+      "description": "Auckland runway count excluding closures",
+      "value": 1,
+      "unit": "runways",
+      "op": "count",
+      "airport": "NZAA"
+    },
+    {
+      "id": "NZAA-longest",
+      "description": "Auckland longest runway excluding closures",
+      "value": 11926,
+      "unit": "ft",
+      "op": "max",
+      "airport": "NZAA",
+      "attribute": "length_ft"
+    },
+    {
+      "id": "NZCH-count",
+      "description": "Christchurch runway count excluding closures",
+      "value": 3,
+      "unit": "runways",
+      "op": "count",
+      "airport": "NZCH"
+    },
+    {
+      "id": "NZCH-longest",
+      "description": "Christchurch longest runway excluding closures",
+      "value": 10787,
+      "unit": "ft",
+      "op": "max",
+      "airport": "NZCH",
+      "attribute": "length_ft"
+    },
+    {
+      "id": "NZDN-count",
+      "description": "Dunedin runway count excluding closures",
+      "value": 1,
+      "unit": "runways",
+      "op": "count",
+      "airport": "NZDN"
+    },
+    {
+      "id": "NZDN-longest",
+      "description": "Dunedin longest runway excluding closures",
+      "value": 6234,
+      "unit": "ft",
+      "op": "max",
+      "airport": "NZDN",
+      "attribute": "length_ft"
+    },
+    {
+      "id": "NZQN-count",
+      "description": "Queenstown runway count excluding closures",
+      "value": 2,
+      "unit": "runways",
+      "op": "count",
+      "airport": "NZQN"
+    },
+    {
+      "id": "NZQN-longest",
+      "description": "Queenstown longest runway excluding closures",
+      "value": 6204,
+      "unit": "ft",
+      "op": "max",
+      "airport": "NZQN",
+      "attribute": "length_ft"
+    },
+    {
+      "id": "NZRO-count",
+      "description": "Rotorua runway count excluding closures",
+      "value": 3,
+      "unit": "runways",
+      "op": "count",
+      "airport": "NZRO"
+    },
+    {
+      "id": "NZRO-longest",
+      "description": "Rotorua longest runway excluding closures",
+      "value": 6945,
+      "unit": "ft",
+      "op": "max",
+      "airport": "NZRO",
+      "attribute": "length_ft"
+    },
+    {
+      "id": "NZWN-count",
+      "description": "Wellington runway count excluding closures",
+      "value": 1,
+      "unit": "runways",
+      "op": "count",
+      "airport": "NZWN"
+    },
+    {
+      "id": "NZWN-longest",
+      "description": "Wellington longest runway excluding closures",
+      "value": 6737,
+      "unit": "ft",
+      "op": "max",
+      "airport": "NZWN",
+      "attribute": "length_ft"
+    }
+  ]
+}

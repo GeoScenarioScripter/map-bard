@@ -52,6 +52,20 @@ class CorpusAuditTest(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()), self.assertRaisesRegex(AssertionError, "manifest"):
                 audit.main([])
 
+    def test_rejects_bad_source_join_even_with_updated_checksums(self):
+        folder = self.folder.parent / "T12-fisheries"
+        shutil.copytree(audit.ROOT / folder.name, folder)
+        path = folder / "data" / "2024.geojson"
+        old = audit.digest(path)
+        document = json.loads(audit.read(path))
+        a, b = document["features"][:2]
+        a["geometry"], b["geometry"] = b["geometry"], a["geometry"]
+        path.write_bytes(json.dumps(document).encode())
+        note = folder / "DATA_PROVENANCE.md"
+        note.write_bytes(audit.read(note).replace(old, audit.digest(path)).encode())
+        with self.assertRaises(AssertionError):
+            audit.audit(folder, 6)
+
 
 if __name__ == "__main__":
     unittest.main()

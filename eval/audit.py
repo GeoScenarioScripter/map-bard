@@ -121,7 +121,76 @@ def calculate(task, data):
         for label in ("width", "length"):
             col = label + "_m"
             put(label, data["lock"]["meiderich"][col], "m", "value", "meiderich", col)
+    elif task == "T10":
+        heights = []
+        for key, peak in data["summits"].items():
+            heights.append(peak["elevation_m"])
+            put(key + "-height", heights[-1], "m", "value", key, "elevation_m")
+        put("middle", median(heights), "m", "median", None, "elevation_m")
+    elif task == "T11":
+        for airport in ("NZAA", "NZCH", "NZDN", "NZQN", "NZRO", "NZWN"):
+            open_lengths = [r["length_ft"] for r in data["runways"].values()
+                            if r["airport"] == airport and r["closed"] == 0]
+            put(airport + "-count", len(open_lengths), "runways", "count")
+            put(airport + "-longest", max(open_lengths), "ft", "max", None, "length_ft")
+    elif task == "T12":
+        for key, a, b in paired(data, "2023", "2024"):
+            pct = 100 * (Fraction(str(b["tonnes"])) / Fraction(str(a["tonnes"])) - 1)
+            put(key + "-percent", pct, "%", "percent-change", key, "tonnes")
+    elif task == "T13":
+        for key, a, b in paired(data, "2022", "2025"):
+            high = max(annual[key]["precip_mm"] for annual in data.values())
+            put(key + "-peak", high, "mm", "max", None, "precip_mm")
+            put(key + "-change", b["precip_mm"] - a["precip_mm"], "mm", "change", key, "precip_mm")
     return results
+
+
+def check_points(task, raw):
+    """Rebuild all selected point records from the source columns, including geometry."""
+    expected = {}
+
+    def add(file, key, x, y, **values):
+        points = expected.setdefault(file, {})
+        assert key not in points
+        points[key] = ({"type": "Point", "coordinates": [float(x), float(y)]}, values)
+
+    if task == "T10":
+        for r in rows(raw / "mountains.csv"):
+            x, y = float(r["longitude"]), float(r["latitude"])
+            assert 29 <= x <= 38 and -4 <= y <= 4
+            add("summits", "ne-" + r["ne_id"], round(x, 6), round(y, 6),
+                name=r["name_en"], elevation_m=int(r["elevation"]))
+    elif task == "T11":
+        sites = {r["ident"]: r for r in rows(raw / "sites.csv")}
+        for r in rows(raw / "surfaces.csv"):
+            site = sites[r["airport_ident"]]
+            assert r["closed"] in ("0", "1")
+            add("runways", "r-" + r["id"], site["longitude_deg"], site["latitude_deg"],
+                municipality=site["municipality"], airport=site["ident"],
+                closed=int(r["closed"]), length_ft=int(r["length_ft"]))
+    elif task == "T12":
+        labels = {r["ADM0_A3"]: r for r in rows(raw / "labels.csv")}
+        for r in rows(raw / "production.csv"):
+            label = labels[r["code"]]
+            for year in ("2023", "2024"):
+                add(year, r["code"], label["LABEL_X"], label["LABEL_Y"],
+                    country=r["country"], year=int(year), tonnes=float(r["t" + year]))
+    elif task == "T13":
+        for r in rows(raw / "july.csv"):
+            year = r["LST_YRMO"][:4]
+            assert r["LST_YRMO"] == year + "07" and float(r["P_MONTHLY_CALC"]) >= 0
+            add(year, "wban-" + r["WBANNO"], r["LONGITUDE"], r["LATITUDE"],
+                station=r["station"], month=year + "-07", precip_mm=float(r["P_MONTHLY_CALC"]))
+        assert set(expected) == {"2022", "2023", "2024", "2025"}
+        assert all(len(sites) == 3 for sites in expected.values())
+
+    files = {f.stem: f for f in (raw.parent / "data").glob("*.geojson")}
+    assert files.keys() == expected.keys()
+    for file, path in files.items():
+        fc = json.loads(read(path))
+        assert fc["type"] == "FeatureCollection"
+        assert all(f["type"] == "Feature" for f in fc["features"])
+        assert {f["id"]: (f["geometry"], f["properties"]) for f in fc["features"]} == expected[file]
 
 
 def extracts(task, raw, data):
@@ -154,6 +223,8 @@ def extracts(task, raw, data):
         lock, = rows(raw / "lock.csv")
         for key, value in data["lock"][lock["id"]].items():
             assert float(lock[key]) == value
+    elif task in {"T10", "T11", "T12", "T13"}:
+        check_points(task, raw)
 
 
 def audit(folder, count):
@@ -182,6 +253,10 @@ def audit(folder, count):
         assert metadata == [claim.get(k) for k in ("unit", "op", "featureId", "attribute")], key
         if task == "T6":
             assert claim["storm"] == key.split("-")[0]
+        if task == "T11":
+            assert claim["airport"] == key.split("-")[0]
+        if task == "T13" and claim["op"] == "max":
+            assert claim["station"] == key.removesuffix("-peak")
         if claim["op"] == "ratio":
             assert (claim["numerator"], claim["denominator"]) == ("population", "land_km2")
 
@@ -207,11 +282,17 @@ def main(argv=None):
     args = parser.parse_args(argv)
     paths = sorted(ROOT.rglob("*"), key=lambda p: p.relative_to(ROOT).as_posix())
     assert not any(p.is_symlink() or getattr(p, "is_junction", lambda: False)() for p in paths)
-    tasks = sorted(p for p in ROOT.iterdir() if p.is_dir())
-    assert [p.name.split("-")[0] for p in tasks] == [f"T{i}" for i in range(1, 10)]
+    tasks = sorted((p for p in ROOT.iterdir() if p.is_dir()),
+                   key=lambda p: int(p.name.split("-")[0][1:]))
+    assert [p.name.split("-")[0] for p in tasks] == [f"T{i}" for i in range(1, 14)]
+    assert json.loads(read(ROOT / "split.json")) == {
+        "dev": ["T1", "T2", "T3"],
+        "pilotCalibrated": ["T4", "T5", "T7", "T8"],
+        "unseen": ["T6", "T9", "T10", "T11", "T12", "T13"],
+    }
     assert len({digest(p / "quality-brief.md") for p in tasks}) == 1
     changes = {task.name.split("-")[0]: audit(task, count)
-               for task, count in zip(tasks, (6, 90, 9, 4, 36, 6, 8, 12, 6), strict=True)}
+               for task, count in zip(tasks, (6, 90, 9, 4, 36, 6, 8, 12, 6, 10, 12, 6, 6), strict=True)}
     lines = [f"{digest(p)}  {p.relative_to(ROOT).as_posix()}\n"
              for p in paths if p.is_file() and p != MANIFEST]
     manifest = "".join(lines).encode()

@@ -11,7 +11,7 @@ node eval/harness/evaluate-outcome.mjs REBUILT_SITE eval/benchmarks/T1-potomac -
 node eval/harness/evaluate-outcome.mjs report.json eval/benchmarks/T1-potomac --decisions decisions.json > reviewed.json
 ```
 
-Each invocation verifies the reviewed 125-file corpus. The browser worker sees
+Each invocation verifies the [173-file corpus](../benchmarks/MANIFEST.sha256). The browser worker sees
 the publication alone. A host-side scorer joins the visible evidence to external
 keys. Keep the JSON private, including all numeric keys. PNG files are indexed
 by capture and need debranding by the review toolkit. A zero exit means the
@@ -63,7 +63,11 @@ No automatic claim of accuracy follows from silence. Check T2 count intervals
 or estimate ± 90% margin separately from rank, T7 positive map loss against
 negative annual balance separately from signed trend and endpoint, T8 ward,
 grid and authority distinctions, and T9 section freight separately from lock
-dimensions. `drift` lists every audited affected ID. Only an original reading
+dimensions. For T10 distinguish elevation and prominence, for T11 separate
+closed surfaces from the count and maximum, and for T12 check the country
+and baseline year of each percent change. For T13 distinguish a July maximum
+from the signed endpoint change and retain the observed zero at Yuma.
+`drift` lists every audited affected ID. Only an original reading
 distinguishable at displayed precision from the revised value is marked stale.
 Record stale build diagnostics separately.
 

@@ -1,0 +1,94 @@
+{
+  "task": "T10",
+  "claims": [
+    {
+      "id": "ne-1159105227-height",
+      "description": "Mount Loolmalasin elevation",
+      "value": 3682,
+      "unit": "m",
+      "op": "value",
+      "featureId": "ne-1159105227",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "ne-1159105279-height",
+      "description": "Kinyeti elevation",
+      "value": 3187,
+      "unit": "m",
+      "op": "value",
+      "featureId": "ne-1159105279",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "ne-1159105285-height",
+      "description": "Mount Elgon elevation",
+      "value": 4321,
+      "unit": "m",
+      "op": "value",
+      "featureId": "ne-1159105285",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "ne-1159105295-height",
+      "description": "Mount Satima elevation",
+      "value": 4001,
+      "unit": "m",
+      "op": "value",
+      "featureId": "ne-1159105295",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "ne-1159105297-height",
+      "description": "Mount Kenya elevation",
+      "value": 5199,
+      "unit": "m",
+      "op": "value",
+      "featureId": "ne-1159105297",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "ne-1159105299-height",
+      "description": "Mount Stanley elevation",
+      "value": 4979,
+      "unit": "m",
+      "op": "value",
+      "featureId": "ne-1159105299",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "ne-1159105301-height",
+      "description": "Mount Kilimanjaro elevation",
+      "value": 5895,
+      "unit": "m",
+      "op": "value",
+      "featureId": "ne-1159105301",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "ne-1159105307-height",
+      "description": "Mount Karisimbi elevation",
+      "value": 4519,
+      "unit": "m",
+      "op": "value",
+      "featureId": "ne-1159105307",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "ne-1159105345-height",
+      "description": "Mount Heha elevation",
+      "value": 2670,
+      "unit": "m",
+      "op": "value",
+      "featureId": "ne-1159105345",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "middle",
+      "description": "Median elevation of the selected mountains",
+      "value": 4321.0,
+      "unit": "m",
+      "op": "median",
+      "attribute": "elevation_m"
+    }
+  ]
+}

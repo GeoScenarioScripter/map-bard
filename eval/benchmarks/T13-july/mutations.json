@@ -1,0 +1,11 @@
+{
+  "task": "T13",
+  "kind": "synthetic-revision",
+  "file": "data/2025.geojson",
+  "featureId": "wban-53132",
+  "attribute": "precip_mm",
+  "before": 115.3,
+  "after": 65.3,
+  "claimId": "wban-53132-change",
+  "revisedValue": -75.3
+}

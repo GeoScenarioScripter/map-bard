@@ -1,0 +1,140 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "ne-1159105227",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.839537,
+          -3.042674
+        ]
+      },
+      "properties": {
+        "name": "Mount Loolmalasin",
+        "elevation_m": 3682
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ne-1159105279",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.901292,
+          3.955086
+        ]
+      },
+      "properties": {
+        "name": "Kinyeti",
+        "elevation_m": 3187
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ne-1159105285",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.534162,
+          1.123151
+        ]
+      },
+      "properties": {
+        "name": "Mount Elgon",
+        "elevation_m": 4321
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ne-1159105295",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          36.623618,
+          -0.324806
+        ]
+      },
+      "properties": {
+        "name": "Mount Satima",
+        "elevation_m": 4001
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ne-1159105297",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          37.299935,
+          -0.150072
+        ]
+      },
+      "properties": {
+        "name": "Mount Kenya",
+        "elevation_m": 5199
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ne-1159105299",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          29.872085,
+          0.380108
+        ]
+      },
+      "properties": {
+        "name": "Mount Stanley",
+        "elevation_m": 4979
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ne-1159105301",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          37.353252,
+          -3.075715
+        ]
+      },
+      "properties": {
+        "name": "Mount Kilimanjaro",
+        "elevation_m": 5895
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ne-1159105307",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          29.449912,
+          -1.500039
+        ]
+      },
+      "properties": {
+        "name": "Mount Karisimbi",
+        "elevation_m": 4519
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ne-1159105345",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          29.499998,
+          -3.599997
+        ]
+      },
+      "properties": {
+        "name": "Mount Heha",
+        "elevation_m": 2670
+      }
+    }
+  ]
+}

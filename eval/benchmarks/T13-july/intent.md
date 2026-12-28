@@ -1,0 +1,1 @@
+Tell the story of four Julys at the three Arizona stations. Set out the years as small maps that readers can compare side by side. Report each station's wettest July total and its signed change from July 2022 to July 2025, in millimetres. How far does this evidence support claims about a statewide trend?

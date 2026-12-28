@@ -1,0 +1,53 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "wban-53154",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -114.1884,
+          32.835
+        ]
+      },
+      "properties": {
+        "station": "Yuma 27 ENE",
+        "month": "2025-07",
+        "precip_mm": 0.0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wban-53131",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.1696,
+          32.2395
+        ]
+      },
+      "properties": {
+        "station": "Tucson 11 W",
+        "month": "2025-07",
+        "precip_mm": 53.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wban-53132",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -110.5087,
+          31.5907
+        ]
+      },
+      "properties": {
+        "station": "Elgin 5 S",
+        "month": "2025-07",
+        "precip_mm": 115.3
+      }
+    }
+  ]
+}

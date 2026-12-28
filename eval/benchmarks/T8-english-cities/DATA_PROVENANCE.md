@@ -1,4 +1,4 @@
-# T8-english-cities · Held out
+# T8-english-cities · Pilot-Calibrated
 
 Retrieved 2026-12-24 UTC. [Sources, field definitions and reuse terms](data/CREDITS.md). Keep raw extracts, scripts, oracles, traps, provenance and synthetic mutations outside author inputs. Only the intent, common quality brief and data directory go to authors.
 

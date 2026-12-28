@@ -3,7 +3,7 @@
 Run `node eval/harness/scorecards.mjs pilot manifest.json NEW_DIR` (later
 `confirmatory` on the frozen revision). The manifest is a private JSON array of
 absolute run directories outside Git. One manifest per phase. Supply the full
-25 or 702 distinct cells. Do not silently discard incomplete, failed, expensive
+25 pilot or 1,014 confirmatory cells. Do not silently discard incomplete, failed, expensive
 or inconvenient attempts. Archive superseded attempts separately with reasons.
 A harness fault prevents analysis. Failed builds have zero claim exposure and
 missing layout counts. A time limit during generation may leave usage incomplete.
@@ -39,7 +39,9 @@ Never use the diagnostic under test as its own truth label.
 
 The script exports private specimen paths, runs and repair counts. The blind
 pack still needs an independent visible-leak review and pixel hashes. Inspect
-raw collisions alongside the number of file rest/scroll captures with at least
+the ordered offline rest and scroll frames for each confirmatory specimen.
+Historical pilot exports retain every offline frame. Compare raw collisions
+with the number of file rest/scroll captures with at least
 one collision and their total exposure. More scenes create more opportunities.
 For repair counts compare the first actual check to terminal output, using
 emitted diagnostic instances. Count subsequent checks and a final unchecked
@@ -48,8 +50,8 @@ payloads in the run log and report them separately. C1 smoke exceptions have
 no MapBard diagnostic codes.
 
 The H2 traps and trapsN columns count mapping and measurement criteria only.
-See the prespecified 17 IDs at the top of [scorecards.mjs](scorecards.mjs).
-The allTraps and allTrapsN columns retain all 31 criteria. The model uses the
+See the prespecified 26 IDs at the top of [scorecards.mjs](scorecards.mjs).
+The allTraps and allTrapsN columns retain all 44 criteria. The model uses the
 rest and scroll exposure offset. Desktop and phone counts, comparison events,
 chart events and popover states remain separate for description. In the
 interaction log, ok denotes event delivery. stateChanged records a change in

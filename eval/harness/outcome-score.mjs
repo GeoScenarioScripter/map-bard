@@ -11,6 +11,9 @@ const units = {
   '%': /^(?:%|per ?cent\b)/i,
   MW: /^(?:mw|megawatts?)\b/i,
   m: /^(?:m|met(?:er|re)s?)\b/i,
+  mm: /^(?:mm|millimet(?:er|re)s?)\b(?!\s*\/)/i,
+  ft: /^(?:ft|feet|foot)\b(?!\s*\/)/i,
+  runways: /^(?:(?:open|active|non-closed)\s+)?runways?\b/i,
   events: /^(?:events?|earthquakes?|quakes?)\b/i,
   km: /^(?:km|kilomet(?:er|re)s?)\b/i,
   'people/km²':
@@ -93,6 +96,27 @@ function identifies(task, c, line) {
       return c.op === 'change'
         ? new RegExp('\\b(?:section|reach)\\s+' + c.featureId.slice(-3) + '\\b').test(line)
         : line.includes(c.id);
+    case 'T10':
+      return c.op === 'median'
+        ? /\bmedian\b/.test(line)
+        : line.includes(desc.toLowerCase().replace(/^mount | elevation$/g, ''));
+    case 'T11':
+      return (
+        (line.includes(desc.split(' ')[0].toLowerCase()) ||
+          line.includes(c.airport.toLowerCase())) &&
+        (c.op === 'count' || /longest|maximum|max\b/.test(line))
+      );
+    case 'T12':
+      return new RegExp('\\b' + desc.split(' ')[0].toLowerCase() + '\\b').test(line);
+    case 'T13':
+      return (
+        line.includes(desc.split(' ')[0].toLowerCase()) &&
+        (c.op === 'max'
+          ? /peak|highest|maximum|wettest|max\b/.test(line)
+          : /change|difference|delta|increase|decrease|rose|fell|drop|down|decline|[+−–-]\d/.test(
+              line,
+            ))
+      );
     default:
       throw Error('Unknown task');
   }
@@ -169,6 +193,10 @@ const cues = {
   T7: /201[67]|missing|balance|slope|trend|loss/i,
   T8: /celsius|°c|caus|dr[oi]ve|ward|grid|authority|canopy|confidence|admission|rate/i,
   T9: /section|reach|traffic|scale|lock|gauge|regulat/i,
+  T10: /summit|climb|ascent|height|median|prominence|elevation/i,
+  T11: /runway|surface|clos|airport|traffic|safety/i,
+  T12: /production|aquaculture|farm|wild|stock|scale|2023/i,
+  T13: /station|zero|missing|trend|statewide|scale|July/i,
 };
 
 export function scoreOutcome({ captures, oracle, traps, changes, decisions = [] }) {

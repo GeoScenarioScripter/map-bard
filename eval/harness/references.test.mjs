@@ -118,10 +118,10 @@ test('P6 preserves the capacity trial reference and P1–P5 retain original prom
 
 test('P7 stays frozen and confirmatory prompts require dual scales on 0.6.2', () => {
   const docs = { 'guide.md': 'Base' };
-  for (const slot of ['P7', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6']) {
+  for (const slot of ['P7', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10']) {
     const pilot = slot === 'P7';
     for (const arm of arms) {
-      if (arm === 'C2.5' && /^M[3-6]$/.test(slot)) continue;
+      if (arm === 'C2.5' && /^M(?:[3-9]|10)$/.test(slot)) continue;
       const spec = plan(pilot ? 'pilot' : 'confirmatory', slot, 'T1', arm, '1');
       assert.equal(spec.cohort, pilot ? 'pilot-v7' : undefined);
       assert.equal(spec.release, pilot ? '0.6.1' : '0.6.2');

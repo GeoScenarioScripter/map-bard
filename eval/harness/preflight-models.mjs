@@ -1,4 +1,5 @@
 // Metadata only. Never import the author transport, stage a task or issue a generation request.
+import { completePricing } from './pricing.mjs';
 import { verifyShards } from './local-serving.mjs';
 import { createHash } from 'node:crypto';
 import { createReadStream, readFileSync } from 'node:fs';
@@ -8,14 +9,27 @@ import { fileURLToPath, URL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const registry = JSON.parse(readFileSync(new URL('./models.json', import.meta.url), 'utf8'));
-const slots = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
+const slots = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10'];
 const local = 'http://127.0.0.1:18931';
 const providers = {
-  anthropic: ['https://api.anthropic.com', 'ANTHROPIC_API_KEY'],
-  openai: ['https://api.openai.com', 'OPENAI_API_KEY'],
-  local: [local, null],
+  gemini: [
+    'https://generativelanguage.googleapis.com/v1beta/openai/models',
+    'GEMINI_API_KEY',
+    'item',
+  ],
+  openai: ['https://api.openai.com/v1/models', 'OPENAI_API_KEY', 'item'],
+  zai: ['https://api.z.ai/api/paas/v4/models', 'ZAI_API_KEY', 'list'],
+  dashscope: [
+    'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models',
+    'DASHSCOPE_INTL_API_KEY',
+    'list',
+  ],
+  deepseek: ['https://api.deepseek.com/models', 'DEEPSEEK_API_KEY', 'list'],
+  local: [local + '/v1/models', null, 'list'],
 };
 const alias = (pin) => (pin.revision ? pin.id + '@' + pin.revision : pin.id);
+const normalizeId = (provider, id) =>
+  provider === 'gemini' && typeof id === 'string' ? id.replace(/^models\//, '') : id;
 
 async function metadata(fetch, endpoint, headers) {
   const response = await fetch(endpoint, {
@@ -61,9 +75,9 @@ async function attest(report, env, fetch) {
 
 async function inspect(slot, dryRun, env, fetch) {
   const pin = registry[slot];
-  const [origin, variable] = providers[pin.provider];
-  const loopback = origin === local;
-  const endpoint = origin + '/v1/models' + (loopback ? '' : '/' + encodeURIComponent(pin.id));
+  const [modelsUrl, variable, mode] = providers[pin.provider];
+  const loopback = pin.provider === 'local';
+  const endpoint = mode === 'item' ? modelsUrl + '/' + encodeURIComponent(pin.id) : modelsUrl;
   const report = {
     slot,
     provider: pin.provider,
@@ -88,16 +102,12 @@ async function inspect(slot, dryRun, env, fetch) {
       },
     }),
   };
-  // The dated registry review in MODELS.md flagged this exact pin. Never substitute it.
   if (pin.blocked) report.warnings.push('owner-blocked');
-  if (pin.id === 'claude-opus-5-5') report.warnings.push('legacy-pin-review-required');
+  if (!loopback && !completePricing(pin)) report.warnings.push('unverified-pricing');
   if (report.credentialPresent === false) report.warnings.push('missing-credential');
   if (dryRun || pin.blocked || report.credentialPresent === false) return report;
   const headers = {};
-  if (pin.provider === 'anthropic') {
-    headers['x-api-key'] = env[variable];
-    headers['anthropic-version'] = '2023-06-01';
-  } else if (pin.provider === 'openai') headers.authorization = 'Bearer ' + env[variable];
+  if (variable) headers.authorization = 'Bearer ' + env[variable];
   try {
     const { status, data, deprecated } = await metadata(fetch, endpoint, headers);
     report.reachable = true;
@@ -105,13 +115,22 @@ async function inspect(slot, dryRun, env, fetch) {
     if (deprecated || data?.deprecated || data?.status === 'deprecated')
       report.warnings.push('deprecated');
     if (data?.status === 'legacy') report.warnings.push('legacy');
-    const ids = loopback
-      ? Array.isArray(data?.data)
-        ? data.data.map((row) => row?.id)
-        : []
-      : [data?.id];
+    const rawIds =
+      mode === 'list'
+        ? Array.isArray(data?.data)
+          ? data.data.map((row) => row?.id)
+          : []
+        : [data?.id];
+    const ids = rawIds.map((id) => normalizeId(pin.provider, id));
     // Report recognized IDs only. A server may echo request credentials in untrusted fields.
     report.matched = ids.includes(alias(pin));
+    if (mode === 'list' && report.matched) {
+      const matches = data.data.filter((row) => normalizeId(pin.provider, row?.id) === alias(pin));
+      if (matches.length !== 1) report.warnings.push('ambiguous-model');
+      if (matches.some((row) => row.deprecated || row.status === 'deprecated' || row.sunset))
+        report.warnings.push('deprecated');
+      if (matches.some((row) => row.status === 'legacy')) report.warnings.push('legacy');
+    }
     const served = report.matched
       ? pin
       : slots
@@ -121,19 +140,17 @@ async function inspect(slot, dryRun, env, fetch) {
     report.servedRevision = served?.revision ?? null;
     if (!report.matched) report.warnings.push('model-not-confirmed');
     if (loopback && report.matched) {
-      if (slot === 'M5') {
+      if (env['MAPBARD_' + slot + '_MANIFEST']) {
         const version = await metadata(fetch, local + '/version', {});
-        if (!env.MAPBARD_M5_MANIFEST) report.warnings.push('sharded-serving-unverified');
-        else
-          Object.assign(
-            report.local,
-            await verifyShards(
-              env,
-              pin,
-              data.data.find((m) => m.id === alias(pin)),
-              version.data?.version,
-            ),
-          );
+        Object.assign(
+          report.local,
+          await verifyShards(
+            env,
+            pin,
+            data.data.find((m) => m.id === alias(pin)),
+            version.data?.version,
+          ),
+        );
       } else await attest(report, env, fetch);
       if (!report.local.buildInfoSha256) report.warnings.push('missing-build-info');
     }
@@ -150,7 +167,7 @@ export async function preflight({
   env = process.env,
   fetch = globalThis.fetch,
 } = {}) {
-  if (slot !== undefined && !slots.includes(slot)) throw Error('Expected M1 through M6');
+  if (slot !== undefined && !slots.includes(slot)) throw Error('Expected M1 through M10');
   const reports = [];
   for (const key of slot ? [slot] : slots) reports.push(await inspect(key, dryRun, env, fetch));
   return { dryRun, metadataOnly: true, reports };
@@ -167,7 +184,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       process.exitCode = 1;
   } catch {
     process.stderr.write(
-      'Usage: node eval/harness/preflight-models.mjs [--dry-run] [--slot M1..M6]\n',
+      'Usage: node eval/harness/preflight-models.mjs [--dry-run] [--slot M1..M10]\n',
     );
     process.exitCode = 2;
   }

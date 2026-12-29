@@ -361,7 +361,7 @@ test('Median repeat, stratification, hidden key and verified raster', () => {
       sample.visualReview[sha256(data)] = 'map';
     }
   for (let t = 1; t <= 13; t++)
-    for (let m = 1; m <= 6; m++)
+    for (let m = 1; m <= 10; m++)
       for (let c = 1; c <= 4; c++)
         for (let r = 1; r <= 3; r++)
           rows.push({
@@ -375,6 +375,7 @@ test('Median repeat, stratification, hidden key and verified raster', () => {
           });
   const calibration = rows
     .filter((r) => /^T[123]$/.test(r.task) && r.condition === 'C1' && r.repeat === 1)
+    .slice(0, 18)
     .map((r) => ({ ...r, phase: 'calibration' }));
   assert.equal(select(calibration, 'calibration').length, 18);
   assert.throws(() => select(calibration.slice(0, 9), 'calibration'));
@@ -402,14 +403,14 @@ test('Median repeat, stratification, hidden key and verified raster', () => {
   pack(rows, root, 'confirmatory');
   const key = JSON.parse(readFileSync(join(root, 'private.json')));
   const entries = Object.entries(key);
-  assert.equal(entries.length, 312);
-  assert.equal(entries.filter(([, row]) => row.guess).length, 31);
+  assert.equal(entries.length, 520);
+  assert.equal(entries.filter(([, row]) => row.guess).length, 52);
   assert.doesNotMatch(
     readFileSync(join(root, 'review', 'index.html'), 'utf8'),
-    /private-|\bC1\b|\bM1\b|mapbard/i,
+    /private-|\bC1\b|\bM1\b|\bM10\b|mapbard/i,
   );
   assert.deepEqual(readFileSync(join(root, 'review', entries[0][1].files[0].file)), FLAT_DEM);
-  assert.equal(audit(root).images, 3120);
+  assert.equal(audit(root).images, 5200);
   writeFileSync(join(root, 'review', 'private.json'), '{}');
   assert.throws(() => audit(root));
 });

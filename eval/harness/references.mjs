@@ -61,7 +61,7 @@ export function withReference(docs, arm, version = 'v1') {
   };
 }
 
-const usesLayoutBrief = (slot) => slot === 'P7' || /^M[1-6]$/.test(slot);
+const usesLayoutBrief = (slot) => slot === 'P7' || /^M(?:[1-9]|10)$/.test(slot);
 
 export function referencePolicy(slot, arm, model) {
   const v2 = usesLayoutBrief(slot);

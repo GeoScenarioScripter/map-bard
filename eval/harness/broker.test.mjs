@@ -90,7 +90,7 @@ test('strict separation and exact cardinalities', () => {
         plan('pilot', 'P1', task, arm, '1');
         pilot++;
       } else assert.throws(() => plan('pilot', 'P1', task, arm, '1'));
-      for (let j = 1; j <= 6; j++)
+      for (let j = 1; j <= 10; j++)
         for (let k = 1; k <= 3; k++) {
           const run = () => plan('confirmatory', 'M' + j, task, arm, String(k));
           if (j > 2 && arm === 'C2.5') assert.throws(run);
@@ -101,7 +101,7 @@ test('strict separation and exact cardinalities', () => {
         }
     }
   assert.equal(pilot, 25);
-  assert.equal(confirmed, 1014);
+  assert.equal(confirmed, 1638);
   assert.throws(() => plan('pilot', 'M1', 'T1', 'C1', '1'));
   assert.throws(() => plan('confirmatory', 'P1', 'T1', 'C1', '1'));
   assert.throws(() => plan('confirmatory', 'M1', 'T1', 'constructor', '1'));

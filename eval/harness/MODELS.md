@@ -80,79 +80,59 @@ node eval/harness/pilot-matrix.mjs SLOT MATRIX DIGEST
 ## Proposed confirmatory matrix
 
 Use `node eval/harness/preflight-models.mjs --dry-run` for an offline
-configuration check. Once live preflight is authorized, inspect the two
-loopback deployments separately using `--slot M5` or `--slot M6` with
-the corresponding checkpoint loaded. Preflight does not authorize a study run.
+configuration check. Once live preflight is authorized, run
+`node eval/harness/preflight-models.mjs [--slot M1..M10]` to inspect metadata
+across all five cloud providers. Preflight does not authorize a study run.
 
-For M5 set `MAPBARD_M5_GGUF_FILE` to the absolute path reported by the
-local server and `MAPBARD_M5_GGUF_SHA256` to the independently verified
-lowercase digest. Use `MAPBARD_M6_GGUF_FILE` and `MAPBARD_M6_GGUF_SHA256`
-for M6. The probe hashes only the operator-specified file when the paths
-match. Keep build, precision, hardware and provenance records separately.
-Cloud probes use the slot's model metadata endpoint. A live check exits
-with status 1 for warnings or a missing match, including the M1 legacy
-warning. Review the JSON report before drawing conclusions about access.
+All ten slots use official OpenAI-compatible cloud APIs on release `0.6.2` and
+the `v2.1` reference bundle (SHA-256
+`9ef2202121846e1a1ce2d2cda481281f14531dc2ed022dc80e021c5d9ebab2ce`), with a
+`98,304`-byte transcript window and both distance scales required at both
+widths. Claude models are excluded by owner direction (2026-12-29).
 
-- A uses [Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview)
-  and [Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview).
-  These [versioned IDs](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions)
-  identify releases without a date suffix.
-- B uses dated snapshots of [GPT-5.4](https://developers.openai.com/api/docs/models/gpt-5.4)
-  and [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini).
-- C uses original [480B](https://huggingface.co/Qwen/Qwen3-Coder-480B-A35B-Instruct/tree/9d90cf8fca1bf7b7acca42d3fc9ae694a2194069)
-  and [30B](https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/tree/b2cff646eb4bb1d68355c01b18ae02e7cf42d120)
-  Qwen3 Coder checkpoints. Archive the serving build, precision, launch configuration,
-  hashes and hardware before freeze. Serve each on loopback port 18931 under its
-  exact id@revision. The returned name alone cannot authenticate weights.
+| Slot | Series | Tier      | Provider (`ENV` key)                   | Model ID            | Standard USD / 1M (in, cached, out) | Metadata endpoint                                                     |
+| ---- | ------ | --------- | -------------------------------------- | ------------------- | ----------------------------------- | --------------------------------------------------------------------- |
+| M1   | A      | Flagship  | `gemini` (`GEMINI_API_KEY`)            | `gemini-4-carbon`   | `4.00 / 0.20 / 20.00`               | `https://generativelanguage.googleapis.com/v1beta/openai/models/{id}` |
+| M2   | A      | Efficient | `gemini` (`GEMINI_API_KEY`)            | `gemini-4-hydrogen` | `1.50 / 0.075 / 7.50`               | `https://generativelanguage.googleapis.com/v1beta/openai/models/{id}` |
+| M3   | B      | Flagship  | `openai` (`OPENAI_API_KEY`)            | `gpt-6.3-astra`     | `8.00 / 0.40 / 40.00`               | `https://api.openai.com/v1/models/{id}`                               |
+| M4   | B      | Efficient | `openai` (`OPENAI_API_KEY`)            | `gpt-6.1-terra`     | `1.00 / 0.05 / 5.00`                | `https://api.openai.com/v1/models/{id}`                               |
+| M5   | C      | Flagship  | `zai` (`ZAI_API_KEY`)                  | `glm-5.4`           | `1.40 / 0.26 / 4.40`                | `https://api.z.ai/api/paas/v4/models`                                 |
+| M6   | C      | Efficient | `zai` (`ZAI_API_KEY`)                  | `glm-5.3-flash`     | `0.15 / 0.03 / 0.50`                | `https://api.z.ai/api/paas/v4/models`                                 |
+| M7   | D      | Flagship  | `dashscope` (`DASHSCOPE_INTL_API_KEY`) | `qwen4-max`         | `1.50 / 0.075 / 4.50`               | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models`       |
+| M8   | D      | Efficient | `dashscope` (`DASHSCOPE_INTL_API_KEY`) | `qwen3.8-flash`     | `0.15 / pending / 0.47`             | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models`       |
+| M9   | E      | Flagship  | `deepseek` (`DEEPSEEK_API_KEY`)        | `deepseek-v4-pro`   | `1.32 / 0.044 / 3.96` (peak)        | `https://api.deepseek.com/models`                                     |
+| M10  | E      | Efficient | `deepseek` (`DEEPSEEK_API_KEY`)        | `deepseek-flash`    | `0.30 / 0.006 / 1.20` (peak)        | `https://api.deepseek.com/models`                                     |
 
-Use provider defaults and the same text action protocol across the six slots.
+- **A (Google Gemini):** `gemini-4-carbon` and `gemini-4-hydrogen` via Google AI Studio's OpenAI-compatible endpoint (`https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`), 95% implicit cache read discount.
+- **B (OpenAI):** `gpt-6.3-astra` and `gpt-6.1-terra` via `https://api.openai.com/v1/chat/completions` (`max_completion_tokens: 16384`, `store: false`).
+- **C (Z.ai / Zhipu GLM):** `glm-5.4` and `glm-5.3-flash` via `https://api.z.ai/api/paas/v4/chat/completions`. Note `glm-5.4` keeps deep reasoning enabled by default.
+- **D (Alibaba Qwen):** `qwen4-max` and `qwen3.8-flash` via Alibaba Cloud Model Studio International (`https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions`), using `DASHSCOPE_INTL_API_KEY` to stay distinct from historical China-Beijing Bailian pilot keys (`DASHSCOPE_API_KEY`).
+- **E (DeepSeek):** `deepseek-v4-pro` (`DeepSeek-V4-Pro-0813`) and `deepseek-flash` (`DeepSeek-V4.1-Flash-1214`) via `https://api.deepseek.com/chat/completions`. `usdPerMillion` holds peak rates as a conservative upper bound; `offPeakUsdPerMillion` records the 50%-off off-peak rates (`[0.66, 0.022, 1.98]` and `[0.15, 0.003, 0.60]`). Reconcile billed USD against actual UTC timestamps.
+
+Use provider defaults and the same text action protocol across all ten slots.
 No provider tools or web access. Verify account access, current rates and the
 absence of middleware or hidden prompts before locking. Record each provider's
 token accounting convention. Comparing tokens across tokenizers is descriptive.
-Series and access mode are confounded. Do not infer a separate openness effect.
 
 Rates are standard USD per million uncached input, cached input and output tokens,
-respectively, for short contexts at the linked prices. No batch, cache writes,
-regional uplifts or volume discounts. Reconcile estimates against actual usage
-before reporting cost. Zero local API charge excludes power and hardware.
-Omit those observations from USD efficiency ratios pending a compute cost basis.
-Report censored or missing usage explicitly. Never turn missing data into a zero.
-Paid transport requires an explicit slot opt-in in addition to the protocol guard
+respectively, for short contexts at published list prices. No batch, cache writes,
+regional uplifts or volume discounts. Reconcile estimates against actual invoices
+before reporting cost. Report censored or missing usage explicitly. Never turn
+missing data into a zero. Paid transport requires an explicit slot opt-in
+(`MAPBARD_PAID_SLOT`) in addition to the protocol guard (`MAPBARD_PROTOCOL=eval-protocol-v1`)
 and host credentials. Keep credentials outside working trees and author containers.
 
-### Catalog review on 2026-12-24
+### Pricing review on 2026-12-29
 
-The public [Anthropic rates](https://platform.claude.com/docs/en/about-claude/pricing)
-and the two OpenAI model pages above agree with all four short-context price
-triples. Opus 5.5 is listed as legacy. Both pinned Qwen revision pages resolve.
-The owner approved all three proposed pairs subject to access checks.
-Neither API key was configured in process, user or machine environment
-variables. There was no listener on port 18931 at review time.
-The Codex subscription cannot verify API entitlements. No live M1–M6 requests,
-server attestation, hardware qualification or provider billing review took place.
+The candidate rates use [Google](https://ai.google.dev/gemini-api/docs/pricing), OpenAI [Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) and [Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra), [Z.ai](https://docs.z.ai/guides/overview/pricing), [Alibaba International](https://www.alibabacloud.com/help/en/model-studio/model-pricing) and [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) public prices. Verify the account, region, returned model and rates before freezing.
 
-### Catalog review on 2026-12-26
+Alibaba lists [Qwen4-Max implicit hits](https://www.alibabacloud.com/blog/qwen4-max-one-flagship-for-complex-work-at-a-price-that-scales_603806) at USD 0.075 per million input tokens. For Qwen3.8-Flash, [Alibaba's cache documentation](https://www.alibabacloud.com/help/en/model-studio/context-cache) directs users to the console. Record the International implicit hit rate and dated evidence, replace the null in M8 and update the tests before dispatch. Metadata can still be checked. A missing cache count leaves the cost unknown. A successful smoke request requires a completed answer and valid usage.
 
-The [Wave 3.10C check](../../docs/m3-eval/3.10C-blinding-and-models.md)
-confirmed all four published short-context price triples, both dated OpenAI
-snapshots and both Qwen revision pages. Anthropic's
-[lifecycle table](https://platform.claude.com/docs/en/about-claude/model-deprecations)
-lists Opus 5.5 and Haiku 5.5 as active. The M1 warning reflects the December 24
-review and remains flagged for the owner. All pins are unchanged.
+### Registry update on 2026-12-29
 
-The metadata-only preflight exited 1 with no live slot verified. Both API
-credentials were absent and no server listened on loopback port 18931.
-Account entitlements and serving conditions remain open.
-
-## Wave 3.11 access decision
-
-The owner blocked M1 on 2026-12-27 pending a verified supported replacement. Keep its ID for provenance. The metadata checker skips that slot and transport refuses it. Do not substitute another model or reclassify a dry run as an access check. The other five slots still require access, pricing and serving review. P8 has no dispatch authorization or slot.
-
-M1–M6 plans now use 0.6.2 and the v2.1 reference bundle, SHA-256
-`9ef2202121846e1a1ce2d2cda481281f14531dc2ed022dc80e021c5d9ebab2ce`. Both scales are required at both widths. See the [runtime and gate record](../../docs/m3-eval/3.11D.md).
-
-### Serving and cost evidence
-
-Serve M5 at loopback port 18931 with the pinned ID and revision. Set `MAPBARD_M5_DIRECTORY` to the absolute local model directory, `MAPBARD_M5_MANIFEST` to an independently reviewed JSON file and `MAPBARD_M5_MANIFEST_SHA256` to its approved digest. The file must record model, revision, vllm version, precision, contextTokens, tensorParallel, a gpus array, indexSha256 and a shards object keyed by safetensors filename with SHA-256 values. The checker compares the server's reported root, alias, context and version, validates the index, then hashes all indexed shards. Verify actual GPU use, precision, allocation and launch configuration independently. The operator declaration alone cannot attest hardware. M6 still requires a configured GGUF and digest.
-
-For a local cost estimate supply `MAPBARD_M5_COST` or `MAPBARD_M6_COST` as JSON. Use basis `gpu-hour` with gpus, usdPerGpuHour excluding energy, systemWatts and usdPerKwh, or basis `serverless` with usdPerSecond inclusive of energy. Document the rates, measured power, currency date and dedicated allocation before freeze. Each turn uses elapsed inference time. Missing rates leave USD unknown. Keep allocated estimates distinct from invoiced cloud charges and reconcile both separately.
+By owner direction, replaced the prior six-slot matrix (which included Claude
+and local self-hosted Qwen3-Coder) with the ten-slot, five-series cloud API
+matrix above (Gemini, OpenAI GPT-6, Z.ai GLM-5, Alibaba Qwen4/3.8, and
+DeepSeek-V4). Live credentials, metadata preflight, and one-turn transport
+smoke checks remain open for all ten slots (`0/10` verified). P8 has no
+dispatch authorization or slot yet.

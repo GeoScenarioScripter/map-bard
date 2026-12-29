@@ -19,8 +19,17 @@ export async function gate(slot, { inspect = preflight, infer = smoke } = {}) {
   const elapsedMs = Date.now() - start;
   assert.deepEqual(result.action, { tool: 'finish' });
   assert(result.model === metadata.requestedId && elapsedMs <= 30000 && !result.httpsFallback);
+  assert(result.finishReason === 'stop', 'Incomplete smoke response');
+  assert(
+    Number.isSafeInteger(result.inputTokens) &&
+      result.inputTokens > 0 &&
+      Number.isSafeInteger(result.outputTokens) &&
+      result.outputTokens > 0 &&
+      result.outputTokens <= 16384,
+    'Invalid smoke usage',
+  );
   assert(Number.isFinite(result.usd) && result.usd >= 0, 'Missing valuation');
-  if (slot === 'M5' && result.compute?.basis === 'gpu-hour')
+  if (result.compute?.basis === 'gpu-hour' && metadata.local?.gpuCount !== undefined)
     assert(result.compute.gpus === metadata.local.gpuCount, 'GPU count mismatch');
   const { inputTokens, outputTokens, cachedTokens, usd, compute } = result;
   return { slot, metadata, elapsedMs, inputTokens, outputTokens, cachedTokens, usd, compute };
@@ -58,7 +67,7 @@ export async function pilotGate({ infer = generate, limitMs = 30000, abortMs = 2
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const slot = process.argv[2];
   assert(
-    /^(M[1-6]|P7)$/.test(slot) && process.env.MAPBARD_SMOKE_SLOT === slot,
+    /^(M(?:[1-9]|10)|P7)$/.test(slot) && process.env.MAPBARD_SMOKE_SLOT === slot,
     'Select an authorized smoke slot',
   );
   try {

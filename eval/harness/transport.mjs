@@ -3,8 +3,10 @@ import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import process from 'node:process';
 import { valuation } from './local-serving.mjs';
+import { completePricing } from './pricing.mjs';
 import { windowMessages } from './window.mjs';
 import { request } from 'node:http';
+import { setTimeout as delay } from 'node:timers/promises';
 import { URL } from 'node:url';
 import { delegated } from './delegated.mjs';
 
@@ -48,34 +50,60 @@ function count(n) {
   return n;
 }
 
+const CLOUD_PROVIDERS = {
+  gemini: [
+    'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+    'GEMINI_API_KEY',
+  ],
+  openai: ['https://api.openai.com/v1/chat/completions', 'OPENAI_API_KEY'],
+  zai: ['https://api.z.ai/api/paas/v4/chat/completions', 'ZAI_API_KEY'],
+  dashscope: [
+    'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions',
+    'DASHSCOPE_INTL_API_KEY',
+  ],
+  deepseek: ['https://api.deepseek.com/chat/completions', 'DEEPSEEK_API_KEY'],
+};
+
 export function decode(slot, response) {
   const pin = resolveModel(slot);
   const model = pin.revision ? pin.id + '@' + pin.revision : pin.id;
-  assert.equal(response.model, model, 'incorrect model in provider reply');
+  const returned =
+    pin.provider === 'gemini' && typeof response.model === 'string'
+      ? response.model.replace(/^models\//, '')
+      : response.model;
+  assert(returned === model, 'incorrect model in provider reply');
   const usage = response.usage;
-  const claude = pin.provider === 'anthropic';
-  const cachedTokens = count(
-    (claude ? usage.cache_read_input_tokens : usage.prompt_tokens_details?.cached_tokens) ?? 0,
+  const cloud = Object.hasOwn(CLOUD_PROVIDERS, pin.provider);
+  const details = usage.prompt_tokens_details;
+  const hits = usage.prompt_cache_hit_tokens ?? details?.cached_tokens;
+  const cachedTokens = cloud && hits == null ? null : count(hits ?? 0);
+  const inputTokens = count(usage.prompt_tokens);
+  assert(cachedTokens === null || cachedTokens <= inputTokens);
+  if (usage.prompt_cache_hit_tokens != null && details?.cached_tokens != null)
+    assert(details.cached_tokens === cachedTokens, 'conflicting cache counts');
+  if (usage.prompt_cache_miss_tokens != null && cachedTokens !== null)
+    assert(
+      count(usage.prompt_cache_miss_tokens) + cachedTokens === inputTokens,
+      'invalid cache total',
+    );
+  assert(
+    !usage.cache_creation_input_tokens &&
+      !details?.cache_write_tokens &&
+      !details?.cache_creation_tokens,
+    'cache writes not priced',
   );
-  const inputTokens = claude
-    ? count(usage.input_tokens) + cachedTokens
-    : count(usage.prompt_tokens);
-  assert(cachedTokens <= inputTokens);
-  assert(!usage.cache_creation_input_tokens, 'cache writes not priced');
-  const outputTokens = count(claude ? usage.output_tokens : usage.completion_tokens);
+  const outputTokens = count(usage.completion_tokens);
   const [regular, cached, out] = pin.usdPerMillion ?? [0, 0, 0];
   // Standard public API list price. Local billing excludes hardware and energy.
   assert(inputTokens <= MAX_INPUT_TOKENS, 'input token count exceeds safety cap');
-  const usd = ['bailian', 'codex', 'local'].includes(pin.provider)
-    ? null
-    : ((inputTokens - cachedTokens) * regular + cachedTokens * cached + outputTokens * out) / 1e6;
-  const content = claude
-    ? response.content
-        .filter((x) => x.type === 'text')
-        .map((x) => x.text)
-        .join('')
-    : response.choices[0].message.content;
-  const finishReason = claude ? response.stop_reason : response.choices[0].finish_reason;
+  const usd =
+    ['bailian', 'codex', 'local'].includes(pin.provider) ||
+    cachedTokens === null ||
+    (cloud && !completePricing(pin))
+      ? null
+      : ((inputTokens - cachedTokens) * regular + cachedTokens * cached + outputTokens * out) / 1e6;
+  const content = response.choices[0].message.content;
+  const finishReason = response.choices[0].finish_reason;
   let action;
   try {
     action = JSON.parse(content);
@@ -120,7 +148,7 @@ export function generate(request) {
 
 // Fixed, task-free one-turn request. It cannot accept author messages or tools.
 export function smoke(slot, signal) {
-  assert(/^M[1-6]$/.test(slot) && process.env.MAPBARD_SMOKE_SLOT === slot, 'Smoke disabled');
+  assert(/^M(?:[1-9]|10)$/.test(slot) && process.env.MAPBARD_SMOKE_SLOT === slot, 'Smoke disabled');
   return send(
     {
       slot,
@@ -169,30 +197,26 @@ async function send({ slot, messages, signal }, smoking) {
         'eval-protocol-v1',
         'confirmatory transport locked',
       );
-    if (pin.provider === 'anthropic' || pin.provider === 'openai') {
+    if (Object.hasOwn(CLOUD_PROVIDERS, pin.provider)) {
+      assert(completePricing(pin), 'Unverified pricing');
       assert.equal(process.env.MAPBARD_PAID_SLOT, slot, 'paid calls disabled');
-      if (pin.provider === 'anthropic') {
-        assert(process.env.ANTHROPIC_API_KEY);
-        headers['x-api-key'] = process.env.ANTHROPIC_API_KEY;
-        headers['anthropic-version'] = '2023-06-01';
-        endpoint = 'https://api.anthropic.com/v1/messages';
-        body = {
-          model,
-          system: kept[0].content,
-          messages: kept.slice(1),
-          max_tokens: MAX_OUTPUT_TOKENS,
-        };
-      } else {
-        assert(process.env.OPENAI_API_KEY);
-        headers.authorization = 'Bearer ' + process.env.OPENAI_API_KEY;
-        endpoint = 'https://api.openai.com/v1/chat/completions';
-        body = {
-          model,
-          messages: kept,
-          max_completion_tokens: MAX_OUTPUT_TOKENS,
-          store: false,
-        };
-      }
+      const [url, envVar] = CLOUD_PROVIDERS[pin.provider];
+      assert(process.env[envVar], 'missing credential ' + envVar);
+      headers.authorization = 'Bearer ' + process.env[envVar];
+      endpoint = url;
+      body =
+        pin.provider === 'openai'
+          ? {
+              model,
+              messages: kept,
+              max_completion_tokens: MAX_OUTPUT_TOKENS,
+              store: false,
+            }
+          : {
+              model,
+              messages: kept,
+              max_tokens: MAX_OUTPUT_TOKENS,
+            };
     } else assert.equal(pin.provider, 'local');
   }
   if (endpoint.startsWith(local + '/')) {
@@ -226,7 +250,7 @@ async function send({ slot, messages, signal }, smoking) {
       signal?.aborted
     )
       break;
-    await new Promise((resolve) => globalThis.setTimeout(resolve, 1000 * 2 ** attempt));
+    await delay(1000 * 2 ** attempt, undefined, { signal });
   }
   if (!response.ok && pin.provider === 'bailian') {
     const data = await response.json().catch(() => null);

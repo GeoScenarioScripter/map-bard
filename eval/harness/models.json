@@ -55,9 +55,8 @@
     "referenceVersion": "v2"
   },
   "M1": {
-    "blocked": "Owner requires a verified supported replacement",
-    "id": "claude-opus-5-5",
-    "provider": "anthropic",
+    "id": "gemini-4-carbon",
+    "provider": "gemini",
     "series": "A",
     "tier": "Flagship",
     "usdPerMillion": [4, 0.2, 20],
@@ -66,51 +65,93 @@
     "referenceVersion": "v2.1"
   },
   "M2": {
-    "id": "claude-haiku-5-5",
-    "provider": "anthropic",
+    "id": "gemini-4-hydrogen",
+    "provider": "gemini",
     "series": "A",
     "tier": "Efficient",
-    "usdPerMillion": [0.1, 0.01, 0.5],
+    "usdPerMillion": [1.5, 0.075, 7.5],
     "transcriptBytes": 98304,
     "release": "0.6.2",
     "referenceVersion": "v2.1"
   },
   "M3": {
-    "id": "gpt-5.4-2026-03-05",
+    "id": "gpt-6.3-astra",
     "provider": "openai",
     "series": "B",
     "tier": "Flagship",
-    "usdPerMillion": [2.5, 0.25, 15],
+    "usdPerMillion": [8, 0.4, 40],
     "transcriptBytes": 98304,
     "release": "0.6.2",
     "referenceVersion": "v2.1"
   },
   "M4": {
-    "id": "gpt-5.4-mini-2026-03-17",
+    "id": "gpt-6.1-terra",
     "provider": "openai",
     "series": "B",
     "tier": "Efficient",
-    "usdPerMillion": [0.75, 0.075, 4.5],
+    "usdPerMillion": [1, 0.05, 5],
     "transcriptBytes": 98304,
     "release": "0.6.2",
     "referenceVersion": "v2.1"
   },
   "M5": {
-    "id": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
-    "revision": "9d90cf8fca1bf7b7acca42d3fc9ae694a2194069",
-    "provider": "local",
+    "id": "glm-5.4",
+    "provider": "zai",
     "series": "C",
     "tier": "Flagship",
+    "usdPerMillion": [1.4, 0.26, 4.4],
     "transcriptBytes": 98304,
     "release": "0.6.2",
     "referenceVersion": "v2.1"
   },
   "M6": {
-    "id": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
-    "revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
-    "provider": "local",
+    "id": "glm-5.3-flash",
+    "provider": "zai",
     "series": "C",
     "tier": "Efficient",
+    "usdPerMillion": [0.15, 0.03, 0.5],
+    "transcriptBytes": 98304,
+    "release": "0.6.2",
+    "referenceVersion": "v2.1"
+  },
+  "M7": {
+    "id": "qwen4-max",
+    "provider": "dashscope",
+    "series": "D",
+    "tier": "Flagship",
+    "usdPerMillion": [1.5, 0.075, 4.5],
+    "transcriptBytes": 98304,
+    "release": "0.6.2",
+    "referenceVersion": "v2.1"
+  },
+  "M8": {
+    "id": "qwen3.8-flash",
+    "provider": "dashscope",
+    "series": "D",
+    "tier": "Efficient",
+    "usdPerMillion": [0.15, null, 0.47],
+    "transcriptBytes": 98304,
+    "release": "0.6.2",
+    "referenceVersion": "v2.1"
+  },
+  "M9": {
+    "id": "deepseek-v4-pro",
+    "provider": "deepseek",
+    "series": "E",
+    "tier": "Flagship",
+    "usdPerMillion": [1.32, 0.044, 3.96],
+    "offPeakUsdPerMillion": [0.66, 0.022, 1.98],
+    "transcriptBytes": 98304,
+    "release": "0.6.2",
+    "referenceVersion": "v2.1"
+  },
+  "M10": {
+    "id": "deepseek-flash",
+    "provider": "deepseek",
+    "series": "E",
+    "tier": "Efficient",
+    "usdPerMillion": [0.3, 0.006, 1.2],
+    "offPeakUsdPerMillion": [0.15, 0.003, 0.6],
     "transcriptBytes": 98304,
     "release": "0.6.2",
     "referenceVersion": "v2.1"

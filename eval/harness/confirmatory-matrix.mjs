@@ -11,7 +11,7 @@ import { plan, run, requireProtocol } from './run-ablation.mjs';
 import { drift, summarizeDriftRow, auditChanges } from './run-drift.mjs';
 import { modes } from './broker.mjs';
 
-export const slots = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
+export const slots = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10'];
 export const cellId = ({ slot, task, arm, repeat }) => [slot, task, arm, repeat].join('-');
 
 export function matrix() {

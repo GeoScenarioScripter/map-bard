@@ -161,13 +161,13 @@ test('screen selected visible DOM including short-story fallbacks without resamp
   });
   const frames = [
     frame(0, 'P100'),
-    frame(100, 'M10'),
+    frame(100, 'M11'),
     frame(200, 'C12'),
     frame(300, 'Made with MapBard.'),
   ];
   const select = (captures) => sequence(captures, 390, (c) => c.screen);
   assert.deepEqual(select(frames), frames.slice(1, 3));
-  for (const label of ['mApBaRd', 'C1', 'C2.5', 'C4', 'P1', 'P6', 'p7', 'M1', 'm6']) {
+  for (const label of ['mApBaRd', 'C1', 'C2.5', 'C4', 'P1', 'P6', 'p7', 'M1', 'm6', 'M10']) {
     frames[2].blocks[0].text = 'Figure (' + label + ')';
     assert.throws(() => select(frames), /Visible identifier in 200\.png/);
   }

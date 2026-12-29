@@ -258,7 +258,7 @@ function csv(path, rows, fields) {
   );
 }
 export function validateMatrix(rows, phase) {
-  assert.equal(rows.length, phase === 'pilot' ? 25 : 1014);
+  assert.equal(rows.length, phase === 'pilot' ? 25 : 1638);
   if (phase === 'pilot')
     assert.equal(new Set(rows.map(({ row }) => row.model)).size, 1, 'Mixed pilot slots');
   for (const { row } of rows) plan(phase, row.model, row.task, row.condition, String(row.repeatId));

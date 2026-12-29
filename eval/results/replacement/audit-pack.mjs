@@ -24,7 +24,7 @@ export function assertNeutralFrame(capture) {
   for (const { text } of capture.blocks) {
     assert.equal(typeof text, 'string', 'Invalid visible text block');
     assert(
-      !/mapbard|\b(?:C[1-4]|M[1-6]|P[1-7])\b/i.test(text),
+      !/mapbard|\b(?:C[1-4]|M(?:10|[1-9])|P[1-7])\b/i.test(text),
       'Visible identifier in ' + capture.screen,
     );
   }

@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { test } from 'node:test';
 import { preflight } from './preflight-models.mjs';
 
-const env = { ANTHROPIC_API_KEY: 'secret-a', OPENAI_API_KEY: 'secret-o' };
+const env = {
+  GEMINI_API_KEY: 'secret-g',
+  OPENAI_API_KEY: 'secret-o',
+  ZAI_API_KEY: 'secret-z',
+  DASHSCOPE_INTL_API_KEY: 'secret-q',
+  DEEPSEEK_API_KEY: 'secret-d',
+};
 const json = (body, options) => globalThis.Response.json(body, options);
-const hash = (input) => createHash('sha256').update(input).digest('hex');
 
-test('dry run reports all six slots, avoids all IO to providers and never prints secrets', async () => {
+test('dry run reports all ten slots, avoids all IO to providers and never prints secrets', async () => {
   let calls = 0;
   const fetch = () => {
     calls++;
@@ -19,18 +20,19 @@ test('dry run reports all six slots, avoids all IO to providers and never prints
   assert.equal(report.metadataOnly, true);
   assert.deepEqual(
     report.reports.map((r) => r.slot),
-    ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'],
+    ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10'],
   );
-  assert.deepEqual(
-    report.reports.map((r) => r.credentialPresent),
-    [true, true, true, true, null, null],
-  );
+  assert(report.reports.every((r) => r.credentialPresent === true));
   assert(
     report.reports.every((r) => r.reachable === null && r.matched === null && r.servedId === null),
   );
-  assert(report.reports[0].warnings.includes('legacy-pin-review-required'));
+  assert.deepEqual(
+    report.reports.filter((r) => r.warnings.length).map((r) => r.slot),
+    ['M8'],
+  );
+  assert.deepEqual(report.reports[7].warnings, ['unverified-pricing']);
   assert.doesNotMatch(JSON.stringify(report), /secret-/);
-  for (const slot of ['M1', 'M3']) {
+  for (const slot of ['M1', 'M3', 'M5', 'M7', 'M9']) {
     const {
       reports: [r],
     } = await preflight({ slot, env: {}, fetch });
@@ -38,46 +40,72 @@ test('dry run reports all six slots, avoids all IO to providers and never prints
     assert.equal(r.reachable, null);
   }
   await assert.rejects(preflight({ slot: 'P7', env, fetch }));
+  await assert.rejects(preflight({ slot: 'M11', env, fetch }));
   assert.equal(calls, 0);
 });
 
-test('cloud probes send only authenticated, non-redirecting metadata GETs', async () => {
+test('cloud probes send only authenticated, non-redirecting metadata GETs across all five providers', async () => {
   const calls = [];
   const { reports } = await preflight({
     env,
     fetch: async (url, options) => {
       calls.push({ url, ...options });
-      const id = url.split('/').at(-1);
-      if (url.includes('anthropic.com')) return json({ id, status: 'legacy', note: 'secret-a' });
-      if (url.includes('openai.com')) return json({ id }, { headers: { sunset: 'future' } });
+      const id = decodeURIComponent(url.split('/').at(-1));
+      if (url.startsWith('https://generativelanguage.googleapis.com/v1beta/openai/models/'))
+        return json({ id: 'models/' + id, note: 'secret-g' });
+      if (url.startsWith('https://api.openai.com/v1/models/'))
+        return json({ id }, { headers: { sunset: 'future' } });
+      if (url === 'https://api.z.ai/api/paas/v4/models')
+        return json({ data: [{ id: 'glm-5.4' }, { id: 'glm-5.3-flash' }] });
+      if (url === 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models')
+        return json({ data: [{ id: 'qwen4-max' }, { id: 'qwen3.8-flash' }] });
+      if (url === 'https://api.deepseek.com/models')
+        return json({ data: [{ id: 'deepseek-v4-pro' }, { id: 'deepseek-flash' }] });
       throw Error('secret-o');
     },
   });
-  assert.equal(calls.length, 5);
-  assert(reports[0].warnings.includes('owner-blocked'));
+  assert.equal(calls.length, 10);
   for (const { url, method, headers, redirect, body } of calls) {
     assert.equal(method, 'GET');
     assert.equal(redirect, 'error');
     assert.equal(body, undefined);
-    if (url.startsWith('https://api.anthropic.com/v1/models/'))
-      assert.deepEqual(headers, {
-        'x-api-key': env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01',
-      });
-    else if (url.startsWith('https://api.openai.com/v1/models/'))
+    if (url.includes('googleapis.com'))
+      assert.deepEqual(headers, { authorization: 'Bearer ' + env.GEMINI_API_KEY });
+    else if (url.includes('openai.com'))
       assert.deepEqual(headers, { authorization: 'Bearer ' + env.OPENAI_API_KEY });
-    else {
-      assert.equal(url, 'http://127.0.0.1:18931/v1/models');
-      assert.deepEqual(headers, {});
-    }
+    else if (url.includes('api.z.ai'))
+      assert.deepEqual(headers, { authorization: 'Bearer ' + env.ZAI_API_KEY });
+    else if (url.includes('dashscope-intl.aliyuncs.com'))
+      assert.deepEqual(headers, { authorization: 'Bearer ' + env.DASHSCOPE_INTL_API_KEY });
+    else if (url.includes('api.deepseek.com'))
+      assert.deepEqual(headers, { authorization: 'Bearer ' + env.DEEPSEEK_API_KEY });
+    else assert.fail('Unexpected URL ' + url);
   }
-  assert(
-    reports.slice(1, 4).every((r) => r.reachable && r.matched && r.servedId === r.requestedId),
-  );
-  assert(reports[1].warnings.includes('legacy'));
+  assert(reports.every((r) => r.reachable && r.matched && r.servedId === r.requestedId));
   assert(reports[2].warnings.includes('deprecated'));
-  assert.equal(reports[4].reachable, false);
+  assert(reports[3].warnings.includes('deprecated'));
+  assert.deepEqual(reports[7].warnings, ['unverified-pricing']);
+  for (const index of [0, 1, 4, 5, 6, 8, 9]) assert.deepEqual(reports[index].warnings, []);
   assert.doesNotMatch(JSON.stringify(reports), /secret-/);
+});
+
+test('list metadata screens only matching entries and flags ambiguous or retired pins', async () => {
+  const {
+    reports: [report],
+  } = await preflight({
+    slot: 'M9',
+    env,
+    fetch: async () =>
+      json({
+        data: [
+          { id: 'deepseek-flash', status: 'legacy' },
+          { id: 'deepseek-v4-pro', status: 'deprecated' },
+          { id: 'deepseek-v4-pro' },
+        ],
+      }),
+  });
+  assert.equal(report.matched, true);
+  assert.deepEqual(report.warnings, ['ambiguous-model', 'deprecated']);
 });
 
 test('denials and unrecognized IDs do not confirm a pin or echo response values', async () => {
@@ -87,7 +115,7 @@ test('denials and unrecognized IDs do not confirm a pin or echo response values'
     } = await preflight({
       slot: 'M4',
       env,
-      fetch: async () => json({ id: 'secret-o', error: 'secret-a' }, { status }),
+      fetch: async () => json({ id: 'secret-o', error: 'secret-g' }, { status }),
     });
     assert.equal(report.httpStatus, status);
     assert.equal(report.reachable, true);
@@ -97,57 +125,29 @@ test('denials and unrecognized IDs do not confirm a pin or echo response values'
   }
 });
 
-test('local metadata requires the full id@revision and hashes only a configured matching file', async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'gguf-test-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const file = join(dir, 'secret-weights.gguf');
-  writeFileSync(file, 'fixture');
+test('list endpoints detect when only the sibling tier is served and fail closed on unreachable hosts', async () => {
   const {
-    reports: [pin],
-  } = await preflight({ slot: 'M6', dryRun: true, env: {} });
-  const id = pin.requestedId + '@' + pin.requestedRevision;
-  const requests = [];
-  const fetch = async (url, options) => {
-    requests.push([url, options.method, options.headers]);
-    return json(
-      url.endsWith('/props')
-        ? {
-            model_path: file,
-            build_info: 'secret-build',
-            default_generation_settings: { n_ctx: 32768 },
-          }
-        : { data: [{ id }] },
-    );
-  };
-  const settings = { ...env, MAPBARD_M6_GGUF_FILE: file, MAPBARD_M6_GGUF_SHA256: hash('fixture') };
+    reports: [mismatch],
+  } = await preflight({
+    slot: 'M9',
+    env,
+    fetch: async () => json({ data: [{ id: 'deepseek-flash' }] }),
+  });
+  assert.equal(mismatch.reachable, true);
+  assert.equal(mismatch.matched, false);
+  assert.equal(mismatch.servedId, 'deepseek-flash');
+  assert(mismatch.warnings.includes('model-not-confirmed'));
+
   const {
-    reports: [other],
-  } = await preflight({ slot: 'M5', env: settings, fetch });
-  assert.equal(other.matched, false);
-  assert.equal(other.servedRevision, pin.requestedRevision);
-  assert.equal(requests.length, 1);
-  const {
-    reports: [unverified],
-  } = await preflight({ slot: 'M6', env, fetch });
-  assert.equal(unverified.local.ggufSha256, null);
-  assert(unverified.warnings.includes('gguf-path-unverified'));
-  const {
-    reports: [r],
-  } = await preflight({ slot: 'M6', env: settings, fetch });
-  assert.equal(r.matched, true);
-  assert.equal(r.local.digestMatches, true);
-  assert.equal(r.local.contextTokens, 32768);
-  assert.equal(r.local.buildInfoSha256, hash('secret-build'));
-  assert.doesNotMatch(JSON.stringify(r), /secret-/);
-  writeFileSync(file, 'changed');
-  const {
-    reports: [changed],
-  } = await preflight({ slot: 'M6', env: settings, fetch });
-  assert.equal(changed.local.digestMatches, false);
-  assert(changed.warnings.includes('gguf-digest-unverified'));
-  for (const [url, method, headers] of requests) {
-    assert.match(url, /^http:\/\/127\.0\.0\.1:18931\/(v1\/models|props)$/);
-    assert.equal(method, 'GET');
-    assert.deepEqual(headers, {});
-  }
+    reports: [down],
+  } = await preflight({
+    slot: 'M5',
+    env,
+    fetch: async () => {
+      throw Error('secret-z');
+    },
+  });
+  assert.equal(down.reachable, false);
+  assert(down.warnings.includes('metadata-unreachable'));
+  assert.doesNotMatch(JSON.stringify(down), /secret-/);
 });

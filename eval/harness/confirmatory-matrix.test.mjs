@@ -9,12 +9,21 @@ import { generate } from './transport.mjs';
 
 test('the 13-task design includes the matched comparison and no pilot slots', async () => {
   const rows = matrix();
-  assert.equal(rows.length, 1014);
+  assert.equal(rows.length, 1638);
   assert.equal(new Set(rows.map(cellId)).size, rows.length);
-  assert.equal(rows.filter((r) => r.repeat === '1').length, 338);
+  assert.equal(rows.filter((r) => r.repeat === '1').length, 546);
   assert.equal(rows.filter((r) => r.arm === 'C2.5').length, 78);
   assert(rows.every((r) => r.phase === 'confirmatory' && r.release === '0.6.2'));
-  await assert.rejects(generate({ slot: 'M1', messages: [] }), /Blocked model/);
+  await assert.rejects(
+    generate({
+      slot: 'M1',
+      messages: [
+        { role: 'system', content: 's' },
+        { role: 'user', content: 'u' },
+      ],
+    }),
+    /confirmatory transport locked/,
+  );
 });
 test('resume checks receipts and never retries ambiguous, altered or faulty runs', async () => {
   const root = mkdtempSync(join(tmpdir(), 'matrix-'));

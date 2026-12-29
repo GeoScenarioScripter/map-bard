@@ -16,7 +16,7 @@ const messages = [
 test('pin balanced pairs and distinct local pilot', () => {
   assert.throws(() => resolveModel('constructor'));
   assert.equal(resolveModel('P1').tier, 'pilot');
-  for (const n of [1, 3, 5]) {
+  for (const n of [1, 3, 5, 7, 9]) {
     const { series, tier } = resolveModel('M' + n);
     const other = resolveModel('M' + (n + 1));
     assert.equal(series, other.series);
@@ -46,7 +46,7 @@ test('discard complete old pairs only and preserve UTF-8 instructions', () => {
     release: '0.6.1',
     referenceVersion: 'v2',
   });
-  for (const slot of ['P7', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6']) {
+  for (const slot of ['P7', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10']) {
     const model = resolveModel(slot);
     assert.equal(model.transcriptBytes, 98304);
     assert.deepEqual(windowMessages(long, model.transcriptBytes), {
@@ -65,20 +65,79 @@ test('meter cached GPT usage, fail on wrong snapshot or missing usage', () => {
     },
     choices: [{ message: { content: '{"tool":"check"}' }, finish_reason: 'stop' }],
   };
-  assert.equal(decode('M3', record).usd, 0.00555);
+  assert.equal(decode('M3', record).usd, 0.01608);
   assert.throws(() => decode('M4', record));
   assert.throws(() => decode('M3', { ...record, usage: {} }));
 });
-test('meter Claude cache separately, preserve malformed replies as spent turns', () => {
-  const result = decode('M1', {
-    model: resolveModel('M1').id,
-    usage: { input_tokens: 1000, cache_read_input_tokens: 100, output_tokens: 100 },
-    content: [{ type: 'text', text: 'oops' }],
-    stop_reason: 'end_turn',
+test('meter Gemini, GLM, Qwen and DeepSeek cache usage and preserve malformed replies', () => {
+  const gemini = decode('M1', {
+    model: 'models/' + resolveModel('M1').id,
+    usage: {
+      prompt_tokens: 1100,
+      prompt_tokens_details: { cached_tokens: 100 },
+      completion_tokens: 100,
+    },
+    choices: [{ message: { content: 'oops' }, finish_reason: 'stop' }],
   });
-  assert.equal(result.inputTokens, 1100);
-  assert.equal(result.usd, 0.00602);
-  assert.deepEqual(result.action, { tool: 'invalid', content: 'oops' });
+  assert.equal(gemini.inputTokens, 1100);
+  assert.equal(gemini.cachedTokens, 100);
+  assert.equal(gemini.usd, 0.00602);
+  assert.deepEqual(gemini.action, { tool: 'invalid', content: 'oops' });
+  const deepseek = decode('M9', {
+    model: resolveModel('M9').id,
+    usage: {
+      prompt_tokens: 1500,
+      prompt_cache_hit_tokens: 500,
+      completion_tokens: 200,
+    },
+    choices: [{ message: { content: '{"tool":"finish"}' }, finish_reason: 'stop' }],
+  });
+  assert.equal(deepseek.cachedTokens, 500);
+  assert.equal(Number(deepseek.usd.toFixed(6)), 0.002134);
+  const glm = decode('M5', {
+    model: resolveModel('M5').id,
+    usage: {
+      prompt_tokens: 1200,
+      prompt_tokens_details: { cached_tokens: 200 },
+      completion_tokens: 100,
+    },
+    choices: [{ message: { content: '{"tool":"finish"}' }, finish_reason: 'stop' }],
+  });
+  assert.equal(Number(glm.usd.toFixed(6)), 0.001892);
+  const qwen = decode('M7', {
+    model: resolveModel('M7').id,
+    usage: {
+      prompt_tokens: 1200,
+      prompt_tokens_details: { cached_tokens: 200 },
+      completion_tokens: 100,
+    },
+    choices: [{ message: { content: '{"tool":"finish"}' }, finish_reason: 'stop' }],
+  });
+  assert.equal(Number(qwen.usd.toFixed(6)), 0.001965);
+});
+test('missing cache data and incomplete tariffs never count as free usage', () => {
+  const reply = (slot, usage) =>
+    decode(slot, {
+      model: resolveModel(slot).id,
+      usage: { prompt_tokens: 100, completion_tokens: 10, ...usage },
+      choices: [{ message: { content: '{"tool":"finish"}' }, finish_reason: 'stop' }],
+    });
+  assert.equal(reply('M3', {}).cachedTokens, null);
+  assert.equal(reply('M3', {}).usd, null);
+  assert.equal(reply('M3', { prompt_tokens_details: { cached_tokens: 0 } }).usd, 0.0012);
+  assert.equal(reply('M8', { prompt_cache_hit_tokens: 12 }).usd, null);
+  assert.throws(
+    () => reply('M9', { prompt_cache_hit_tokens: 9, prompt_cache_miss_tokens: 92 }),
+    /cache total/,
+  );
+  assert.throws(
+    () => reply('M9', { prompt_cache_hit_tokens: 9, prompt_tokens_details: { cached_tokens: 1 } }),
+    /conflicting/,
+  );
+  assert.throws(
+    () => reply('M4', { prompt_tokens_details: { cache_write_tokens: 2 } }),
+    /cache writes/,
+  );
 });
 test('pilot model response must carry revision', () => {
   const pin = resolveModel('P1');
@@ -92,6 +151,29 @@ test('pilot model response must carry revision', () => {
 });
 test('no implicit transport to unapproved providers', async () => {
   await assert.rejects(generate({ slot: 'unexpected', messages }), /unknown model/);
+});
+test('cancelling cloud retry backoff never dispatches a second request', async (t) => {
+  const controller = new globalThis.AbortController();
+  for (const [name, value] of Object.entries({
+    MAPBARD_PROTOCOL: 'eval-protocol-v1',
+    MAPBARD_PAID_SLOT: 'M9',
+    DEEPSEEK_API_KEY: 'dummy',
+  })) {
+    const old = process.env[name];
+    t.after(() => {
+      if (old === undefined) delete process.env[name];
+      else process.env[name] = old;
+    });
+    process.env[name] = value;
+  }
+  const fetch = t.mock.method(globalThis, 'fetch', async () => {
+    globalThis.setTimeout(() => controller.abort(), 5);
+    return { ok: false, status: 429 };
+  });
+  await assert.rejects(generate({ slot: 'M9', messages, signal: controller.signal }), {
+    name: 'AbortError',
+  });
+  assert.equal(fetch.mock.callCount(), 1);
 });
 test('Bailian pins use only the Beijing endpoint with explicit slot consent, without silent substitution', async (t) => {
   const previous = { key: process.env.DASHSCOPE_API_KEY, slot: process.env.MAPBARD_PAID_SLOT };

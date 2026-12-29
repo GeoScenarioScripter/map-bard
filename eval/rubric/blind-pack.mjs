@@ -74,7 +74,7 @@ export function select(rows, phase, inspection = false) {
         repeat !== 1
       )
         throw Error('Invalid run or phase');
-    } else if (!/^M[1-6]$/.test(model)) throw Error('Invalid run or phase');
+    } else if (!/^M(?:10|[1-9])$/.test(model)) throw Error('Invalid run or phase');
     if (
       row.phase !== phase ||
       !/^T(?:[1-9]|1[0-3])$/.test(task) ||
@@ -95,7 +95,7 @@ export function select(rows, phase, inspection = false) {
     runs.push(row);
     groups.set(id, runs);
   }
-  const size = { calibration: 18, confirmatory: 312, pilot: 25 }[phase];
+  const size = { calibration: 18, confirmatory: 520, pilot: 25 }[phase];
   if (size && groups.size !== size) throw Error('Incomplete pack');
   return [...groups.values()].map((runs) => {
     if (runs.length !== (phase === 'confirmatory' ? 3 : 1)) throw Error('Incomplete repeats');

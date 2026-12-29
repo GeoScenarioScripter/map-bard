@@ -32,7 +32,7 @@ export function plan(phase, slot, task, arm, repeat) {
     assert(['T1', 'T4', 'T5', 'T7', 'T8'].includes(task));
     assert.equal(repeat, '1');
   } else {
-    assert.match(slot, /^M[1-6]$/);
+    assert.match(slot, /^M(?:[1-9]|10)$/);
     assert.match(repeat, /^[123]$/);
     assert(arm !== 'C2.5' || ['M1', 'M2'].includes(slot));
   }

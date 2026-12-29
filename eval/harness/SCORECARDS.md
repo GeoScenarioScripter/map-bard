@@ -3,7 +3,7 @@
 Run `node eval/harness/scorecards.mjs pilot manifest.json NEW_DIR` (later
 `confirmatory` on the frozen revision). The manifest is a private JSON array of
 absolute run directories outside Git. One manifest per phase. Supply the full
-25 pilot or 1,014 confirmatory cells. Do not silently discard incomplete, failed, expensive
+25 pilot or 1,638 confirmatory cells. Do not silently discard incomplete, failed, expensive
 or inconvenient attempts. Archive superseded attempts separately with reasons.
 A harness fault prevents analysis. Failed builds have zero claim exposure and
 missing layout counts. A time limit during generation may leave usage incomplete.

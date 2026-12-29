@@ -3,7 +3,7 @@ simulate_study <- function(tasks=task_split()$all) {
   set.seed(713)
   sample_cells <- function(arms, models) expand.grid(condition=arms, task=tasks,
     model=paste0("M",models), repeatId=1:3, stringsAsFactors=FALSE)
-  runs <- rbind(sample_cells(paste0("C",1:4),1:6), sample_cells("C2.5",1:2))
+  runs <- rbind(sample_cells(paste0("C",1:4),1:10), sample_cells("C2.5",1:2))
   n <- nrow(runs)
   runs$phase <- "synthetic"
   q <- (as.numeric(substring(runs$condition,2))-2) * 0.3 +
@@ -23,13 +23,12 @@ simulate_study <- function(tasks=task_split()$all) {
     runs[[field]] <- rnbinom(n,mu=exp(1-q),size=1.8)
   runs$tokens <- sample(2000:20000,n)
   runs$usd <- runif(n,0.1,5)
-  runs$usd[runs$model %in% c("M5","M6")] <- 0
   repairs <- cbind(runs[c("condition","task","model","repeatId","phase")],
                    code="SYNTHETIC",first=rpois(n,5),last=rpois(n,3))
   drift <- subset(runs,repeatId==1)
   drift$blocked <- 1L # Deliberately separated. Must remain descriptive.
   drift$fresh <- rbinom(nrow(drift),1,0.6)
-  sel <- which(runs$condition!="C2.5" & runs$repeatId==2)
+  sel <- median_specimens(runs)
   expert <- runs[rep(sel,3),c("condition","task","model","repeatId","phase")]
   expert$specimen <- rep(sel,3)
   k <- length(sel)
@@ -39,8 +38,10 @@ simulate_study <- function(tasks=task_split()$all) {
     expert[[field]] <- rbinom(3*k,scale_max[[field]],plogis(z))
   expert$total <- rowSums(expert[names(scale_max)])
   expert$bang <- NA
-  expert$bang[rep(seq_len(k)<=round(.1*k),3)] <- sample(-1:1,3*round(.1*k),TRUE)
-  calibration <- subset(expert,specimen %in% sel[1:18])
+  probes <- unlist(lapply(split(sel,runs$condition[sel]),function(ids)head(ids,round(.1*length(ids)))))
+  expert$bang[expert$specimen %in% probes] <- sample(-1:1,3*length(probes),TRUE)
+  dev <- sel[runs$task[sel] %in% paste0("T",1:3)]
+  calibration <- subset(expert,specimen %in% dev[1:18])
   reader <- expand.grid(participant=1:72,period=1:3)
   reader$sequence <- (reader$participant-1) %% 18 + 1L
   reader$variant <- ((reader$participant-1) %/% 18) %% 2

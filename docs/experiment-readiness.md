@@ -1,6 +1,6 @@
 # Experiment & Validation Readiness — M3 Product & SCI Q1 Paper Plan
 
-Planned 2026-12-21. Updated 2026-12-28 UTC. Historical targets start from the post-M2 **`0.5.0` baseline** (`c808c07`) and the [M3 handoff](m2-v4/4.4A.md#m3-handoff). **Stage 1 accepted with the hardware exception. [Stage 2 passed locally](m3-eval/2.2A.md). [Wave 3.1 passed locally](m3-eval/decisions.md#wave-31). [Wave 3.2 ran and failed the pilot gate](m3-eval/3.2A.md). [P5 and the separate capacity trial](m3-eval/3.4A.md) completed on 2026-12-24. [P6](m3-eval/3.5A.md) completed 25 offline passes. [P7](m3-eval/3.10A.md) halted after five worker faults in its first period on 2026-12-26. Stage 3 remains open.** See [decisions](m3-eval/decisions.md), [as-built notes](#as-built-notes) and the [roadmap](ROADMAP.md).
+Planned 2026-12-21. Updated 2026-12-29. Historical targets start from the post-M2 **`0.5.0` baseline** (`c808c07`) and the [M3 handoff](m2-v4/4.4A.md#m3-handoff). **Stage 1 accepted with the hardware exception. [Stage 2 passed locally](m3-eval/2.2A.md). [Wave 3.1 passed locally](m3-eval/decisions.md#wave-31). [Wave 3.2 ran and failed the pilot gate](m3-eval/3.2A.md). [P5 and the separate capacity trial](m3-eval/3.4A.md) completed on 2026-12-24. [P6](m3-eval/3.5A.md) completed 25 offline passes. [P7](m3-eval/3.10A.md) halted after five worker faults in its first period on 2026-12-26. Stage 3 remains open.** See [decisions](m3-eval/decisions.md), [as-built notes](#as-built-notes) and the [roadmap](ROADMAP.md).
 
 **[Wave 3.11](m3-eval/wave-3.11.md) is open.** Product closeout uses the locally frozen [0.6.2 packages](m3-eval/release-0.6.2.sha256). Defer reference timing until the 144 Hz RTX 4070 is available. Three-OS and Linux visual CI and npm publication remain separate from the paper. Live model qualification, P8, protocol approval and Stage 4 remain blocked.
 
@@ -25,7 +25,7 @@ Planned 2026-12-21. Updated 2026-12-28 UTC. Historical targets start from the po
    - M3 interactive reader popovers ship as an optional feature bundle (**`vendor/tier-evidence.js` + `vendor/style-evidence.css`**, target `≤ 15 KiB` gzip, mirroring V4’s `tier-compare.js` and `tier-charts.js` in `CompiledBundle['features']`), adding **0 bytes** to stories without bindings.
    - `0.1.0` and `0.2.0` loading remain 100% intact so all 9 existing `0.2.0` CI projects keep matching their 244 Linux goldens, while M3 introduces explicit **`0.3.0` authored & lock contracts** (`COMPILED_VERSION = '0.7.0'`) plus non-destructive `mapbard migrate` (`0.1.0 → 0.2.0` and `0.2.0 → 0.3.0`).
 3. **Reuse V4 observation-pairing & identity semantics ([M3 handoff](m2-v4/4.4A.md#m3-handoff)).** Extract and share the cross-source identity, coordinate, measurement-level, unit, and denominator pairing checks from `packages/core/src/compile/views.ts` and `change.ts` so M3 calculations resolve strictly by `(sourceId, featureId, attribute)` (never GeoJSON row order) whether or not a scene renders a V4 chart.
-4. **Balanced $3 \times 2$ model matrix & strict deconfounding.** Evaluate **6 models in family-matched Flagship vs. Efficient pairs** across closed and open-weights series in hermetic out-of-repo sandboxes under identical prompts, quality briefs, turn budgets, and local open-source WebGL runtime stacks.
+4. **Balanced $5 \times 2$ model matrix & strict deconfounding.** Evaluate **10 frontier cloud models in family-matched Flagship vs. Efficient pairs** across Google Gemini, OpenAI GPT-6, Z.ai GLM-5, Alibaba Qwen, and DeepSeek (no Claude models) in hermetic out-of-repo sandboxes under identical prompts, quality briefs, turn budgets, and local open-source WebGL runtime stacks.
 
 ---
 
@@ -37,7 +37,7 @@ Planned 2026-12-21. Updated 2026-12-28 UTC. Historical targets start from the po
    - _Imperative Web GIS generation (`C1`)_ produces brittle bespoke HTML/JS with frequent mobile/3D viewport collisions, unnormalized area encodings, cross-scene scale drift, and untraceable literal numbers hardcoded into prose.
    - _Schema/template wrappers (`C2`)_ guarantee syntactic playback, yet remain blind to **geographic scenario semantics** (whether visual encodings actually depict the narrated spatial relationship or evolution process), **measurement-scale laws** (Stevens/Bertin), **multi-tier projected occlusion**, and **epistemic overclaiming** (hallucinated arithmetic, strict ranking inside survey margins of error, or inferring temporal trends/causality from two snapshots).
 2. **Core Thesis & Representation (Compiled Geographic Narrative Scenarios — CGNS):** We formalize a geographic story as a verifiable neuro-symbolic representation $\mathcal{S} = \langle \mathcal{G}_{\text{6E}}, \mathcal{D}, \mathcal{E}, \mathcal{C} \rangle$ where **coding agents propose** narrative intent, design, and typed calculations, while a **model-free deterministic compiler, hash-chained evidence engine, and headless WebGL2 visual critic verify, bind, and guide iterative self-repair**—publishing zero-server, offline-capable stories where every figure is traceable from reader popover back to SHA-256 source observations.
-3. **Planned evidence.** A five-arm design schedules 1,014 authoring runs across 13 tasks and six models, plus 338 offline revisions. At least three external experts score a crossed panel. A separate study recruits at least 72 readers.
+3. **Planned evidence.** A five-arm design schedules 1,638 authoring runs across 13 tasks and ten models (5 series × 2 tiers), plus 546 offline revisions. At least three external experts score a crossed panel of 520 specimens. A separate study recruits at least 72 readers.
 
 ### Manuscript evidence-to-deliverable blueprint
 
@@ -143,7 +143,7 @@ The [audited split](m3-eval/3.11B.md) has 13 openly redistributable tasks. T1–
 
 ---
 
-## Deconfounded 5-arm ablation & balanced $3 \times 2$ model matrix
+## Deconfounded 5-arm ablation & balanced $5 \times 2$ model matrix
 
 ### Scope after the Wave 3.1 methods review
 
@@ -167,15 +167,17 @@ Every run executes in a **hermetic temp directory outside the repository** (netw
 
 **Per-turn trajectory telemetry:** Every `check`/`build` invocation ($t = 0 \dots K$) is snapshotted, enabling paired within-run $t = 0$ (pre-critic LLM draft) vs. $t = K$ (post-repair publication) descriptive repair analysis alongside token, latency, and USD cost tracking.
 
-### Balanced $3 \times 2$ model matrix
+### Balanced $5 \times 2$ model matrix
 
-| Slot            | Model Series (Single Training Family per Pair)                         | Tier                 | Access       | Role in Factorial Analysis                                 |
-| --------------- | ---------------------------------------------------------------------- | -------------------- | ------------ | ---------------------------------------------------------- |
-| **M1** / **M2** | Anthropic Claude (M1 blocked pending a verified supported replacement) | Flagship / Efficient | Closed       | Series A within-family tier contrast                       |
-| **M3** / **M4** | OpenAI GPT Series (Flagship vs. Mini-Efficient)                        | Flagship / Efficient | Closed       | Series B within-family tier contrast                       |
-| **M5** / **M6** | Qwen3-Coder (480B-A35B and 30B-A3B)                                    | Flagship / Efficient | Open-weights | Series C open-weights within-family tier contrast (**H3**) |
+| Slot             | Model Series (Single Training Family per Pair)          | Tier                 | Access    | Role in Factorial Analysis                            |
+| ---------------- | ------------------------------------------------------- | -------------------- | --------- | ----------------------------------------------------- |
+| **M1** / **M2**  | Google Gemini (`gemini-4-carbon` / `gemini-4-hydrogen`) | Flagship / Efficient | Cloud API | Series A within-family tier contrast + matched `C2.5` |
+| **M3** / **M4**  | OpenAI GPT-6 (`gpt-6.3-astra` / `gpt-6.1-terra`)        | Flagship / Efficient | Cloud API | Series B within-family tier contrast                  |
+| **M5** / **M6**  | Z.ai GLM-5 (`glm-5.4` / `glm-5.3-flash`)                | Flagship / Efficient | Cloud API | Series C within-family tier contrast                  |
+| **M7** / **M8**  | Alibaba Qwen (`qwen4-max` / `qwen3.8-flash`)            | Flagship / Efficient | Cloud API | Series D within-family tier contrast                  |
+| **M9** / **M10** | DeepSeek-V4 (`deepseek-v4-pro` / `deepseek-flash`)      | Flagship / Efficient | Cloud API | Series E within-family tier contrast (**H3**)         |
 
-The [confirmatory matrix](../eval/harness/confirmatory-matrix.mjs) plans **1,014 runs**. Six models × 13 tasks × four primary arms × three repeats gives 936. M1 and M2 add 78 C2.5 runs. Repeat 1 supplies 338 offline drift cells across all six models and eligible arms. These are planned counts.
+The [confirmatory matrix](../eval/harness/confirmatory-matrix.mjs) plans **1,638 runs**. Ten models × 13 tasks × four primary arms × three repeats gives 1,560. M1 and M2 add 78 C2.5 runs. Repeat 1 supplies 546 offline drift cells across all ten models and eligible arms. These are planned counts.
 
 ---
 
@@ -193,8 +195,8 @@ Follows MapBard’s standard [stages → waves → sessions](m2-v3.md#how-this-p
 | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **[Stage 1 — M3 Product & 6E Critic](#stage-1--complete-m3-product-milestone--6e-scenario-critic-mapbard-060)**                          | `1.1A` → `1.2A ‖ 1.2B ‖ 1.2C` → `1.3A ‖ 1.3B` → `1.4A` | Owner M3 story/popover review (`≥ 88/100`), installed `0.6.0` tarball smoke, 144 Hz timing deferred by owner, all three-OS + Linux visual CI jobs green       |
 | **[Stage 2 — Benchmarks & Validator-Bench](#stage-2--benchmark-corpus-t1t9-staleness-stress-suite--validator-bench)**                    | `2.1A ‖ 2.1B ‖ 2.1C` → `2.2A`                          | Delegated agent review of `T1`–`T9` data terms & neutral prompts; `validator-bench` proves $\text{FPR} = 0.00$ and $\text{Recall} = 1.00$ (**Paper Table 3**) |
-| **[Stage 3 — Harness, Pilot & Freeze](#stage-3--hermetic-5-arm-harness-multi-view-outcome-evaluator-human-study-kits--protocol-freeze)** | Waves 3.1–3.11                                         | Verify all six live slots, transport, pilot, human blinding and owner approval before tagging `eval-protocol-v1`.                                             |
-| **[Stage 4 — Paper Runs, Human Studies & Archive](#stage-4--confirmatory-runs-studies-and-archive)**                                     | `4.1A ‖ 4.1B` → `4.2A` → `4.3A` → `4.4A ‖ 4.4B`        | 1,014 authoring runs, 338 revisions, at least three expert raters and 72 readers, figures and replication archive                                             |
+| **[Stage 3 — Harness, Pilot & Freeze](#stage-3--hermetic-5-arm-harness-multi-view-outcome-evaluator-human-study-kits--protocol-freeze)** | Waves 3.1–3.11                                         | Verify all ten live slots, transport, pilot, human blinding and owner approval before tagging `eval-protocol-v1`.                                             |
+| **[Stage 4 — Paper Runs, Human Studies & Archive](#stage-4--confirmatory-runs-studies-and-archive)**                                     | `4.1A ‖ 4.1B` → `4.2A` → `4.3A` → `4.4A ‖ 4.4B`        | 1,638 authoring runs, 546 revisions, at least three expert raters (520 specimens) and 72 readers, figures and replication archive                             |
 
 ---
 
@@ -275,7 +277,7 @@ This is the historical Stage 2 acceptance plan. The [current corpus](m3-eval/3.1
 1. `eval/harness/run-ablation.mjs` runs `C1`, `C2`, `C2.5`, `C3`, and `C4` in hermetic out-of-repo sandboxes across `models.json`, staging the `0.6.2`-equivalent open-source vendor kit + `verify-page.mjs` for `C1`, condition-sliced CLI/skills for `C2`–`C4`, and logging per-turn ($t = 0 \dots K$) snapshots, tokens, USD cost, and wall-clock time.
 2. `eval/harness/evaluate-outcome.mjs` applies the same Playwright probes to all five arms. Check `file://` and local-HTTP boot, offline compliance, desktop (1440 × 900) and phone (390 × 844) collisions and canvas coverage, visible claims against external keys, and staleness after revision. Hardware timing is deferred separately.
 3. Expert packs use UUIDs, reviewed scroll sequences and individual rater orders. Reader bundles use rendered maps and the 18 balanced sequences. Validate the [analysis scripts](../eval/analysis/) on synthetic data before protocol approval.
-4. Verify model identity, pricing and serving for M1–M6, including sharded M5 evidence. Pass task-free latency and cancellation checks without systematic transport fallback. A separately authorized P8 must complete all 25 cells (T1, T4, T5, T7 and T8 × five arms) without harness faults or false-positive number alerts. Complete C1 fairness and independent human blinding review, then obtain final owner approval before tagging `eval-protocol-v1`.
+4. Verify model identity, pricing and serving for M1–M10 across all five cloud providers. Pass task-free latency and cancellation checks without systematic transport fallback. A separately authorized P8 must complete all 25 cells (T1, T4, T5, T7 and T8 × five arms) without harness faults or false-positive number alerts. Complete C1 fairness and independent human blinding review, then obtain final owner approval before tagging `eval-protocol-v1`.
 
 #### Wave 3.1 — Parallel harness & human/statistical toolkits (`3.1A` ‖ `3.1B`)
 
@@ -296,7 +298,7 @@ This is the historical Stage 2 acceptance plan. The [current corpus](m3-eval/3.1
 
 **Waves 3.7–3.10.** The [development rehearsal](m3-eval/3.8A.md) and [0.6.1 freeze](m3-eval/3.9A.md) prepared P7. [Wave 3.10](m3-eval/3.10A.md) qualified the v2 brief but halted after five worker faults at cutoff. All three sessions audited the sealed partial matrix. No terminal publication, number-lint exposure or blind review pack exists. The six model slots remain unverified. Resolve transport latency and qualify a new cohort separately before reconsidering the freeze.
 
-**[Wave 3.11](m3-eval/wave-3.11.md).** The [0.6.2 validator](m3-eval/3.11A-validator.md), [expanded benchmark](m3-eval/3.11B.md), revised instruments, analysis and matrix are local work. The owner blocked [M1](../eval/harness/models.json) until a supported replacement is verified. Live qualification and P8 are still blocked. No tag or Stage 4 execution. Reference timing remains deferred until the proper machine is available.
+**[Wave 3.11](m3-eval/wave-3.11.md).** The [0.6.2 validator](m3-eval/3.11A-validator.md), [expanded benchmark](m3-eval/3.11B.md), revised instruments, analysis and matrix are local work. The [ten-model rehearsal](m3-eval/3.11C-analysis.md#ten-model-rehearsal) passed on synthetic inputs. Review task-count sensitivity and resolve [M8 pricing](../eval/harness/MODELS.md#pricing-review-on-2026-12-29) before freeze. Live qualification and P8 are still blocked. No tag or Stage 4 execution. Reference timing remains deferred until the proper machine is available.
 
 | Session  | Branch & Handoff                                  | Owns                                                                                                     | Deliverable                                                                                                                                                                                     |
 | -------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -308,23 +310,23 @@ This is the historical Stage 2 acceptance plan. The [current corpus](m3-eval/3.1
 
 #### Stage 4 is done when
 
-1. Account for all **1,014 authoring attempts** and **338 offline revision cells** under `eval-protocol-v1`. Keep failures and missing-observation reasons. Preserve the separate hardware gate for any timing claim.
-2. At least three independent external raters complete 18 development calibration specimens and a crossed panel of **312 specimens** (13 tasks × six models × four primary arms). Require total-score ICC(2,k) ≥ .75 and interval Krippendorff’s α ≥ .70 for each panel. Report subscale agreement and Bang’s Blinding Index.
+1. Account for all **1,638 authoring attempts** and **546 offline revision cells** under `eval-protocol-v1`. Keep failures and missing-observation reasons. Preserve the separate hardware gate for any timing claim.
+2. At least three independent external raters complete 18 development calibration specimens and a crossed panel of **520 specimens** (13 tasks × ten models × four primary arms). Require total-score ICC(2,k) ≥ .75 and interval Krippendorff’s α ≥ .70 for each panel. Report subscale agreement and Bang’s Blinding Index.
 3. At least **72 readers** complete three periods on T1, T2 and T8, balanced over 18 sequences and two discrepancy variants. The task × condition × period counts must match.
 4. Locked `eval/analysis/` scripts execute cleanly without post-hoc modification to emit **Paper Figures 3–8 & Tables 3–4**, and the complete anonymised Zenodo/OSF Replicability Stamp package passes clean-room reproduction.
 
 #### Wave 4.1 — Automated multi-model runs (`4.1A` ‖ `4.1B`)
 
-| Session  | Branch & Handoff                                        | Owns                                                                                | Deliverable                                                                                                         |
-| -------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **4.1A** | `eval/4.1a-closed-series-runs` · `docs/m3-eval/4.1A.md` | `eval/results/v1/series-a-b/**` _(gitignored raw; committed manifest & scorecards)_ | M1–M4 across T1–T13, C1–C4 plus C2.5 on M1–M2, three repeats. Account for 702 authoring attempts and 234 revisions. |
-| **4.1B** | `eval/4.1b-open-series-runs` · `docs/m3-eval/4.1B.md`   | `eval/results/v1/series-c/**` _(gitignored raw; committed manifest & scorecards)_   | M5–M6 across T1–T13, C1–C4, three repeats. Account for 312 authoring attempts and 104 revisions.                    |
+| Session  | Branch & Handoff                                        | Owns                                                                                | Deliverable                                                                                                                           |
+| -------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **4.1A** | `eval/4.1a-closed-series-runs` · `docs/m3-eval/4.1A.md` | `eval/results/v1/series-a-b/**` _(gitignored raw; committed manifest & scorecards)_ | M1–M4 (Gemini & OpenAI) across T1–T13, C1–C4 plus C2.5 on M1–M2, three repeats. Account for 702 authoring attempts and 234 revisions. |
+| **4.1B** | `eval/4.1b-open-series-runs` · `docs/m3-eval/4.1B.md`   | `eval/results/v1/series-c-e/**` _(gitignored raw; committed manifest & scorecards)_ | M5–M10 (GLM, Qwen & DeepSeek) across T1–T13, C1–C4, three repeats. Account for 936 authoring attempts and 312 revisions.              |
 
 #### Wave 4.2 — External multi-expert blind cartographic audit (solo coordination, Lead)
 
 | Session  | Branch & Handoff                                  | Owns                               | Deliverable                                                                                                                                                                                                                                       |
 | -------- | ------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **4.2A** | `eval/4.2a-expert-audit` · `docs/m3-eval/4.2A.md` | `eval/results/v1/expert-rubric/**` | Select the median coverage repeat, breaking ties by repeat number. Inspect both widths for identifying cues. Use at least five ordered frames per successful view in both panels. Collect guesses on 31 of 312 specimens per rater after ratings. |
+| **4.2A** | `eval/4.2a-expert-audit` · `docs/m3-eval/4.2A.md` | `eval/results/v1/expert-rubric/**` | Select the median coverage repeat, breaking ties by repeat number. Inspect both widths for identifying cues. Use at least five ordered frames per successful view in both panels. Collect guesses on 52 of 520 specimens per rater after ratings. |
 
 #### Wave 4.3 — Controlled reader calibrated-trust study (solo coordination, Lead)
 
@@ -359,13 +361,14 @@ This is the historical Stage 2 acceptance plan. The [current corpus](m3-eval/3.1
 | **Internal**               | Bundled mechanism in `C3` ($\mathcal{E}$ and $\mathcal{C}_{\text{static}}$ combined)               | Orthogonal `C2.5` (`--mode evidence-only`) sub-ablation + within-run Turn-0 vs. Turn-$K$ per-diagnostic repair trajectories                                                                                                |
 | **Construct**              | Circularity                                                                                        | Report primary and pooled validator results. Use external oracles, renderer-independent capture and blinded expert review.                                                                                                 |
 | **Construct**              | Recognizable interface styles and misplaced confidence                                             | Require dual-unit scale parity, independent inspection and per-rater order. Scroll strips show continuity across sampled frames only. Check unsupported confidence after all H4 gains.                                     |
-| **External**               | Hardware and model availability                                                                    | Defer reference claims pending the 144 Hz RTX 4070. Verify all six slots across the three planned series.                                                                                                                  |
+| **External**               | Hardware and model availability                                                                    | Defer reference claims pending the 144 Hz RTX 4070. Verify all ten slots across the five planned series.                                                                                                                   |
 | **Statistical conclusion** | Few independent clusters and selective reporting                                                   | Freeze contrasts and four Holm families before execution. Disclose sensitivity disagreement, missing fits and uncertainty.                                                                                                 |
 
 ---
 
 ## As-built notes
 
+- 2026-12-29 · Replaced the confirmatory model registry with a 5-series × 2-tier (10-slot `M1`–`M10`) cloud API matrix: Google Gemini (`gemini-4-carbon` / `gemini-4-hydrogen`), OpenAI GPT-6 (`gpt-6.3-astra` / `gpt-6.1-terra`), Z.ai GLM-5 (`glm-5.4` / `glm-5.3-flash`), Alibaba Qwen (`qwen4-max` / `qwen3.8-flash`), and DeepSeek-V4 (`deepseek-v4-pro` / `deepseek-flash`), dropping Claude and local self-hosting. Updated matrix (1,638 runs / 546 revisions / 520 expert specimens), transports, preflight, blinding regexes, and R scripts. Live preflight (`0/10`), P8, human review, and protocol approval remain open.
 - 2026-12-28 UTC · [Wave 3.11](m3-eval/wave-3.11.md) revised the split, validator, outcome definitions, primary tests and study sizes. Model access, P8, human review and protocol approval remain open.
 - 2026-12-24 · [Wave 3.4](m3-eval/3.4A.md) recorded the disjoint P5 matrix and one Codex capacity measurement. M1–M6 approved subject to access checks. No protocol tag.
 - 2026-12-24 · [Wave 3.2](m3-eval/3.2A.md) recorded all 25 P1 attempts separately. All failed to publish. Keep T4, T5, T7 and T8 flagged as pilot-exposed. No freeze or Stage 4.

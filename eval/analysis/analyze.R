@@ -79,21 +79,18 @@ stopifnot(all(reader$variant %in% 0:1),all(reader$supported>=0 & reader$supporte
           all(reader$unsupported>=0 & reader$unsupported<=100),
           nrow(unique(reader[c("participant","sequence","variant")]))==length(unique(reader$participant)),
           length(unique(reader$variant))==2,diff(range(table(reader$sequence,reader$variant)))==0)
-stopifnot(all(expert$total==rowSums(expert[names(scale_max)])),
-          setequal(reader$condition,c("R1","R2","R3")),
+validate_panel(runs,expert,d$calibration)
+stopifnot(setequal(reader$condition,c("R1","R2","R3")),
           setequal(reader$task,c("T1","T2","T8")),setequal(reader$period,1:3))
 primary <- subset(runs,condition!="C2.5")
 key <- function(x) with(x,paste(task,model,condition,repeatId))
-stopifnot(!anyDuplicated(key(runs)),nrow(runs)==78*K,nrow(primary)==72*K,
-          setequal(runs$task,tasks$all),setequal(runs$model,paste0("M",1:6)),
+stopifnot(!anyDuplicated(key(runs)),nrow(runs)==126*K,nrow(primary)==120*K,
+          setequal(runs$task,tasks$all),setequal(runs$model,paste0("M",1:10)),
           setequal(primary$condition,paste0("C",1:4)),all(runs$repeatId %in% 1:3),
           all(subset(runs,condition=="C2.5")$model %in% c("M1","M2")),
           all(runs$tokens>0,na.rm=TRUE),all(runs$usd>=0,na.rm=TRUE),all(runs$build %in% 0:1),
-          all(key(expert) %in% key(primary)),length(unique(key(expert)))==24*K,
-          nrow(unique(expert[c("specimen",run_fields)]))==24*K,
-          nrow(unique(expert[c("task","model","condition")]))==24*K,
           all(key(d$repairs) %in% key(runs)),all(d$repairs$first>=0 & d$repairs$last>=0),
-          nrow(drift)==26*K,!anyDuplicated(key(drift)),all(key(drift) %in% key(runs)),
+          nrow(drift)==42*K,!anyDuplicated(key(drift)),all(key(drift) %in% key(runs)),
           all(drift$repeatId==1), all(drift$blocked %in% c(0,1,NA)),
           all(drift$fresh %in% c(0,1,NA)),length(unique(reader$participant))>=72,
           all(table(reader$participant,reader$condition)==1),
@@ -116,10 +113,11 @@ subscale_rel <- do.call(rbind,lapply(names(scale_max),function(f)
   rbind(cbind(panel="calibration",agreement(d$calibration,f)),
         cbind(panel="full",agreement(expert,f)))))
 write(subscale_rel,"agreement-subscales")
-stopifnot(all(reliability$n==c(18,24*K)))
+stopifnot(all(reliability$n==c(18,40*K)))
 if(!test) stopifnot(all(reliability$icc>=.75),all(reliability$alpha>=.70))
 probes <- subset(expert,!is.na(bang))
-stopifnot(setequal(probes$rater,expert$rater),all(table(probes$rater)==round(.1*24*K)),
+stopifnot(setequal(probes$rater,expert$rater),setequal(probes$condition,primary$condition),
+          all(table(probes$rater,probes$condition)==K),
           all(probes$bang %in% -1:1))
 probes$arm <- ifelse(probes$condition=="C1","imperative","declarative")
 write(aggregate(bang~arm+rater,probes,mean),"bang")
@@ -253,7 +251,8 @@ model <- function(x,field,kind,population) {
       data.frame(population,endpoint=field,kind,n=nrow(x),contrast=names_c,
                  effect=NA,low=NA,high=NA,g=NA,p=NA,p_above_minus5=NA,p_below_plus5=NA,
                  r2_marginal=NA,r2_conditional=NA,
-                 converged=FALSE,bootstrap_ok=0,bootstrap_attempts=B)
+                 converged=FALSE,bootstrap_ok=0,bootstrap_attempts=B,
+                 dispersion=NA_real_,withheld=conditionMessage(e))
     })
 }
 for(pop in c("unseen","all")){
@@ -280,7 +279,8 @@ write(output$primary,"primary-holm")
 write(output$bound,"automation-bound")
 write(output$concordance,"concordance")
 write(results,"contrasts")
-fit_diag <- unique(results[c("population","endpoint","kind","n","converged","bootstrap_ok","bootstrap_attempts")])
+fit_diag <- unique(results[c("population","endpoint","kind","n","converged","bootstrap_ok","bootstrap_attempts",
+                            "dispersion","withheld")])
 write(fit_diag,"fit-diagnostics")
 writeLines(capture.output(sessionInfo()),path("session.txt"))
 stopifnot(nrow(results)==544,nrow(output$primary)==17,

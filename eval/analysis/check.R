@@ -3,6 +3,15 @@ source("eval/analysis/models.R")
 source("eval/analysis/synthetic.R")
 tasks <- paste0("T",1:13)
 d <- simulate_study(tasks)
+validate_panel(d$runs,d$expert,d$calibration)
+tie <- data.frame(task="T1",model="M10",condition="C1",repeatId=c(3,1,2),coverage=0)
+stopifnot(median_specimens(tie)==3,median_specimens(transform(tie,coverage=c(.5,0,1)))==1)
+wrong <- d$expert
+wrong$repeatId[1] <- wrong$repeatId[1]%%3+1
+stopifnot(inherits(try(validate_panel(d$runs,wrong,d$calibration),silent=TRUE),"try-error"))
+bad <- d$calibration
+bad$task[1] <- "T6"
+stopifnot(inherits(try(validate_panel(d$runs,d$expert,bad),silent=TRUE),"try-error"))
 perfect <- expand.grid(specimen=1:18,rater=1:3)
 perfect$total <- perfect$specimen
 stopifnot(agreement(perfect)$icc==1,agreement(perfect)$alpha==1)
@@ -11,7 +20,8 @@ stopifnot(agreement(shift)$icc<.75,agreement(shift)$alpha<.70)
 stopifnot(inherits(try(agreement(shift[-1,]),silent=TRUE),"try-error"))
 test <- estimate(d$expert,"total","gaussian","synthetic",3,999)
 stopifnot(all(test$bootstrap_ok==3), all(is.finite(test$low)),all(test$low<=test$high),
-          all(test$p>0 & test$p<=1),all(test$r2_conditional>=test$r2_marginal))
+          all(test$p>0 & test$p<=1),all(test$r2_conditional>=test$r2_marginal),
+          all(test$withheld==""))
 test <- estimate(subset(d$drift,condition!="C2.5"),"fresh","logit","synthetic")
 stopifnot(nrow(test)==8)
 separated <- try(estimate(subset(d$drift,condition!="C2.5"),"blocked","logit","synthetic"),silent=TRUE)
@@ -19,7 +29,10 @@ stopifnot(inherits(separated,"try-error"),grepl("separated",separated))
 sizes <- setNames(rep(8,length(tasks)),tasks)
 x <- endpoints(d$runs,sizes)
 stopifnot(all(x$coverage[x$build==0]==0),all(x$e2e_pass[x$build==0]==0),
-          nrow(x)==1014,nrow(d$drift)==338)
+          nrow(x)==1638,nrow(d$drift)==546)
+bad <- d$runs
+bad$states[bad$build==1] <- 61L
+stopifnot(inherits(try(endpoints(bad,sizes),silent=TRUE),"try-error"))
 bad <- d$runs
 bad$desktopOcclusions[bad$build==1] <- 31L
 stopifnot(inherits(try(endpoints(bad,sizes),silent=TRUE),"try-error"))
@@ -48,3 +61,13 @@ stopifnot(all(table(fit$primary$family)==c(4,4,3,6)),
 rows$p[rows$endpoint=="eci"] <- .1
 stopifnot(!any(inference(rows)$bound$joint_pass))
 print(power_check(k=6))
+
+if("--eor-stress" %in% commandArgs(TRUE)) {
+  unseen <- task_split()$unseen
+  sample_runs <- subset(d$runs,task %in% unseen & condition!="C2.5" & eorN>0)
+  set.seed(911)
+  stress <- estimate(sample_runs,"eor","beta","unseen primary",B=50L,W=46656L)
+  print(stress[1,c("n","converged","bootstrap_ok","bootstrap_attempts","dispersion","withheld")])
+  stopifnot(all(stress$converged),all(stress$bootstrap_ok>=.95*stress$bootstrap_attempts),
+            all(is.finite(stress$p)),all(stress$withheld==""))
+}

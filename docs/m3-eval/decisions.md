@@ -1,5 +1,12 @@
 # Experiment execution decisions
 
+## 2026-12-29 · Model matrix revision (5 × 2 cloud API)
+
+- By owner direction, dropped Claude models and local self-hosted Qwen3-Coder in favor of a five-series × two-tier (10-slot `M1`–`M10`) cloud API matrix on release `0.6.2` and `v2.1` references: Series A Google Gemini (`gemini-4-carbon`, `gemini-4-hydrogen`), Series B OpenAI (`gpt-6.3-astra`, `gpt-6.1-terra`), Series C Z.ai GLM (`glm-5.4`, `glm-5.3-flash`), Series D Alibaba Qwen International (`qwen4-max`, `qwen3.8-flash`), and Series E DeepSeek (`deepseek-v4-pro`, `deepseek-flash`).
+- Confirmatory counts scale to 1,638 authoring runs (1,560 primary + 78 `C2.5` on `M1`–`M2`), 546 repeat-1 offline revisions, and 520 crossed expert specimens (52 blinding guesses per rater). All ten slots require live metadata preflight (`0/10` verified), one-turn transport smoke checks, and separate P8 / human blinding / owner approval before `eval-protocol-v1`.
+
+- [Offline review](3.11C-analysis.md#ten-model-rehearsal) found limited sensitivity with six independent tasks. Keep the roster unchanged pending methods review. M7 uses the published implicit cache price. M8 remains unpriced pending International console evidence. No provider calls or human sessions took place.
+
 ## Wave 3.11
 
 - On 2026-12-27 the owner asked for delegated work and deferred 144 Hz closure until the reference machine is available. Keep the RTX 4070, blank control and 16.7 ms p99 threshold. No timing claim or release sign-off follows from the local 0.6.2 freeze.

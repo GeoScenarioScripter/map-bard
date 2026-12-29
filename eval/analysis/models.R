@@ -89,6 +89,8 @@ estimate <- function(d,endpoint,kind,population,B=0,W=0) {
   fit_once <- function(x) {
     r2 <- c(NA_real_,NA_real_)
     within_sd <- NA_real_
+    reason <- character()
+    dispersion <- NA_real_
     if(kind %in% c("logit","beta","count")){
       group <- if(reader) x$condition else interaction(x$condition,x$tier,drop=TRUE)
       fail <- any(tapply(x$y,group,sum)==0)
@@ -105,12 +107,13 @@ estimate <- function(d,endpoint,kind,population,B=0,W=0) {
         warning(conditionMessage(e))
         matrix(NA_real_,length(b),length(b))
       })
-      ok <- m$optRes$convergence==0 && all(is.finite(V))
+      if(!isTRUE(m$optRes$convergence==0)) reason <- "ordinal optimizer"
     } else if(kind=="gaussian") {
       m <- lme4::lmer(formula,x)
       b <- lme4::fixef(m)
       V <- as.matrix(vcov(m))
-      ok <- is.null(m@optinfo$conv$lme4$messages) && !lme4::isSingular(m)
+      reason <- c(reason,m@optinfo$conv$lme4$messages)
+      if(lme4::isSingular(m)) reason <- c(reason,"singular fit")
       Xmat <- lme4::getME(m,"X")
       vf <- var(as.numeric(Xmat %*% b))
       vc <- as.data.frame(lme4::VarCorr(m))
@@ -123,7 +126,9 @@ estimate <- function(d,endpoint,kind,population,B=0,W=0) {
       m <- glmmTMB::glmmTMB(formula,data=x,family=family)
       b <- glmmTMB::fixef(m)$cond
       V <- vcov(m)$cond
-      ok <- isTRUE(m$sdr$pdHess) && m$fit$convergence==0 && all(is.finite(V))
+      if(!isTRUE(m$sdr$pdHess)) reason <- "non-positive-definite Hessian"
+      if(!isTRUE(m$fit$convergence==0)) reason <- c(reason,paste("optimizer",m$fit$message))
+      if(kind %in% c("beta","count")) dispersion <- sigma(m)
       # Nakagawa, Johnson & Schielzeth (2017): fixed-predictor variance on link scale,
       # theoretical pi^2/3 for logit, lognormal NB2 and delta beta-binomial.
       Xmat <- model.matrix(as.formula(paste("~",fixed)),x)
@@ -135,13 +140,16 @@ estimate <- function(d,endpoint,kind,population,B=0,W=0) {
                    count=log1p(1/mean(mu)+1/sigma(m)),
                    beta=mean((1+(x$trials-1)/(sigma(m)+1))/(x$trials*mu*(1-mu))))
       r2 <- c(vf,vf+vr)/(vf+vr+ve)
-      ok <- ok && all(is.finite(r2)) && is.finite(ve)
+      if(!is.finite(ve)) reason <- c(reason,"invalid residual variance")
     }
+    if(kind!="ordinal" && !all(is.finite(r2))) reason <- c(reason,"invalid R2")
+    if(!all(is.finite(V))) reason <- c(reason,"invalid covariance")
     stopifnot(setequal(names(b),colnames(L)))
     M <- L[,names(b),drop=FALSE]
     variance <- diag(M%*%V%*%t(M))
-    list(est=drop(M%*%b),ok=isTRUE(ok) && all(is.finite(variance) & variance>0),
-         r2=r2,within_sd=within_sd)
+    if(!all(is.finite(variance) & variance>0)) reason <- c(reason,"invalid contrast variance")
+    list(est=drop(M%*%b),ok=!length(reason),reason=paste(reason,collapse=" | "),
+         dispersion=dispersion,r2=r2,within_sd=within_sd)
   }
   f <- fit_once(d)
   ci <- matrix(NA_real_,nrow(L),2)
@@ -170,12 +178,16 @@ estimate <- function(d,endpoint,kind,population,B=0,W=0) {
     if(complete>=.95*B) ci <- t(apply(draws,1,quantile,probs=c(.025,.975),na.rm=TRUE))
   }
   p <- plus <- minus <- rep(NA_real_,nrow(L))
+  withheld <- f$reason
+  if(f$ok && complete<.95*B) withheld <- "insufficient successful bootstrap fits"
   if(W>0 && f$ok && complete>=.95*B) {
     groups <- unique(d[[id]])
     leave_one_out <- vapply(groups,function(group) tryCatch({
       fit <- fit_once(prepare(d[d[[id]]!=group,,drop=FALSE]))
       if(fit$ok) fit$est else rep(NA_real_,nrow(L))
     },error=function(e)rep(NA_real_,nrow(L))),numeric(nrow(L)))
+    failures <- sum(colSums(!is.finite(leave_one_out))>0)
+    if(failures>0) withheld <- paste("failed delete-one fits",failures)
     for(i in seq_len(nrow(L))){
       influence <- (length(groups)-1)*(f$est[i]-leave_one_out[i,])
       wild <- wild_t(influence,W)
@@ -194,5 +206,6 @@ estimate <- function(d,endpoint,kind,population,B=0,W=0) {
     effect=tr(f$est),low=tr(ci[,1]),high=tr(ci[,2]),
     g=if(kind=="gaussian")f$est/denom*(1-3/(4*(k-1)-1)) else NA_real_,
     p,p_above_minus5=minus,p_below_plus5=plus,r2_marginal=f$r2[1],r2_conditional=f$r2[2],
-    converged=f$ok,bootstrap_ok=complete,bootstrap_attempts=B,row.names=NULL)
+    converged=f$ok,bootstrap_ok=complete,bootstrap_attempts=B,
+    dispersion=f$dispersion,withheld=withheld,row.names=NULL)
 }

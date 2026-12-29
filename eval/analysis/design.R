@@ -26,6 +26,33 @@ task_split <- function() {
 exposures <- c(occlusions="states",desktopOcclusions="desktopStates",phoneOcclusions="phoneStates")
 trials <- function(field) if(field %in% names(exposures)) exposures[[field]] else paste0(field,"N")
 
+# Replicate blind-pack.mjs selection independently of the private reviewer key.
+# Use coverage, not quality ratings. Repeat number breaks ties, including failed builds.
+median_specimens <- function(runs) {
+  primary <- which(runs$condition!="C2.5")
+  groups <- with(runs[primary,],paste(task,model,condition))
+  stopifnot(all(table(groups)==3))
+  sorted <- primary[order(groups,runs$coverage[primary],runs$repeatId[primary])]
+  sorted[seq.int(2L,length(sorted),by=3L)]
+}
+
+validate_panel <- function(runs,expert,calibration) {
+  fields <- c("task","model","condition","repeatId")
+  key <- function(x) do.call(paste,x[fields])
+  expected <- key(runs[median_specimens(runs),])
+  stopifnot(setequal(key(expert),expected),
+            nrow(unique(expert[c("specimen",fields)]))==length(expected),
+            all(calibration$task %in% paste0("T",1:3)))
+  for(panel in list(expert,calibration)) {
+    for(field in names(scale_max)) {
+      value <- panel[[field]]
+      stopifnot(length(value)==nrow(panel),all(is.finite(value) & value>=0 &
+                value<=scale_max[[field]] & value==floor(value)))
+    }
+    stopifnot(all(panel$total==rowSums(panel[names(scale_max)])))
+  }
+}
+
 endpoints <- function(runs,oracle_sizes) {
   stopifnot(all(runs$build %in% 0:1),all(runs$coverage>=0 & runs$coverage<=1),
             all(runs$coverage[runs$build==0]==0))
@@ -45,6 +72,8 @@ endpoints <- function(runs,oracle_sizes) {
               all(is.finite(n) & n>=0 & n==floor(n)),all(y>=0 & y<=n & y==floor(y)),
               all(n[runs$build==0]==0))
   }
+  stopifnot(all(runs$states==runs$desktopStates+runs$phoneStates,na.rm=TRUE),
+            all(runs$occlusions==runs$desktopOcclusions+runs$phoneOcclusions,na.rm=TRUE))
   # Keep every attempted run, including a 0 numerator on failed publications.
   runs$coverageN <- unname(oracle_sizes[runs$task])
   seen <- runs$coverage*runs$coverageN

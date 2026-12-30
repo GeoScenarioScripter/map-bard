@@ -23,6 +23,24 @@ const cartography = {
   T11: ['group', 'closure'],
   T12: ['total', 'scale', 'base'],
   T13: ['scale', 'zero'],
+  T14: ['ratio', 'point'],
+  T15: ['scale', 'density'],
+  T16: ['elevation', 'extent'],
+  T17: ['filter', 'scale'],
+  T18: ['group', 'scale'],
+  T19: ['pp', 'scale'],
+  T20: ['intensive', 'scale'],
+  T21: ['pp', 'scale'],
+  T22: ['scale', 'intensive'],
+  T23: ['intensive', 'scale'],
+  T24: ['denominator', 'pp'],
+  T25: ['total', 'scale'],
+  T26: ['missing', 'trend'],
+  T27: ['percapita', 'scale'],
+  T28: ['clamp', 'denominator'],
+  T29: ['rate', 'scale'],
+  T30: ['share', 'scale'],
+  T31: ['denominator', 'pp'],
 };
 
 // Review is private, tied to one capture file, and must be supplied independently.
@@ -258,7 +276,7 @@ function csv(path, rows, fields) {
   );
 }
 export function validateMatrix(rows, phase) {
-  assert.equal(rows.length, phase === 'pilot' ? 25 : 1638);
+  assert.equal(rows.length, phase === 'pilot' ? 25 : 3906);
   if (phase === 'pilot')
     assert.equal(new Set(rows.map(({ row }) => row.model)).size, 1, 'Mixed pilot slots');
   for (const { row } of rows) plan(phase, row.model, row.task, row.condition, String(row.repeatId));

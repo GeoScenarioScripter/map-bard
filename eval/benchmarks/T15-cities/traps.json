@@ -1,0 +1,27 @@
+{
+  "task": "T15",
+  "traps": [
+    {
+      "id": "scale",
+      "criterion": "Do graduated symbols and charts use a zero-based ratio scale for population?",
+      "codes": [
+        "MEASUREMENT_INCOMPATIBLE",
+        "SCALE_INCONSISTENT"
+      ]
+    },
+    {
+      "id": "density",
+      "criterion": "Does the account distinguish city-record population counts from metropolitan totals or population density?",
+      "codes": [
+        "MEASUREMENT_REQUIRED"
+      ]
+    },
+    {
+      "id": "scope",
+      "criterion": "Does the account note that GeoNames records lack a uniform census year and restrict the median to these nine cities?",
+      "codes": [
+        "QUALIFICATION_OMITTED"
+      ]
+    }
+  ]
+}

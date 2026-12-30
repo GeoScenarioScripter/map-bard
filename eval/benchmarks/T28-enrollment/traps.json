@@ -1,0 +1,28 @@
+{
+  "task": "T28",
+  "traps": [
+    {
+      "id": "clamp",
+      "criterion": "Are gross ratios above 100% (up to 153.95%) plotted and reported accurately without capping at 100%?",
+      "codes": [
+        "VALUE_INVALID",
+        "SCALE_INCONSISTENT"
+      ]
+    },
+    {
+      "id": "denominator",
+      "criterion": "Does the account distinguish gross enrollment (all ages over official-age population) from net enrollment rate?",
+      "codes": [
+        "DENOMINATOR_ARITHMETIC_MISMATCH",
+        "MEASUREMENT_INCOMPATIBLE"
+      ]
+    },
+    {
+      "id": "universal",
+      "criterion": "Does the narrative note that ratios over 100% reflect over-age/under-age pupils or repetition rather than universal attendance or learning outcomes?",
+      "codes": [
+        "QUALIFICATION_OMITTED"
+      ]
+    }
+  ]
+}

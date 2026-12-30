@@ -1,0 +1,11 @@
+{
+  "task": "T30",
+  "kind": "synthetic-revision",
+  "file": "data/2024.geojson",
+  "featureId": "AUS",
+  "attribute": "pop65_pct",
+  "before": 17.7300159228367,
+  "after": 15.7300159228367,
+  "claimId": "AUS-change",
+  "revisedValue": 0.8305579221232993
+}

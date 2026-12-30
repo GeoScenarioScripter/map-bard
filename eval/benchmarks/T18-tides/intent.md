@@ -1,0 +1,1 @@
+Compare NOAA CO-OPS water-level gauge networks across California, Florida, Louisiana, Texas, Virginia and Washington. For each state, show gauge locations and report both the total number of gauges and how many carry historical high-tide flooding records. Does having more stations prove higher flood risk?

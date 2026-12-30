@@ -142,6 +142,102 @@ def calculate(task, data):
             high = max(annual[key]["precip_mm"] for annual in data.values())
             put(key + "-peak", high, "mm", "max", None, "precip_mm")
             put(key + "-change", b["precip_mm"] - a["precip_mm"], "mm", "change", key, "precip_mm")
+    elif task == "T14":
+        for key, row in data["counties"].items():
+            put(key + "-ratio", row["water_sqmi"] / row["land_sqmi"], "sq mi/sq mi", "ratio", key)
+    elif task == "T15":
+        pops = []
+        for key, row in data["cities"].items():
+            pops.append(row["population"])
+            put(key + "-pop", row["population"], "people", "value", key, "population")
+        put("middle", median(pops), "people", "median", None, "population")
+    elif task == "T16":
+        elevs = []
+        for key, row in data["stations"].items():
+            elevs.append(row["elevation_m"])
+            put(key + "-elev", row["elevation_m"], "m", "value", key, "elevation_m")
+        put("middle", median(elevs), "m", "median", None, "elevation_m")
+    elif task == "T17":
+        sched = [r for r in data["airports"].values() if r["scheduled"] == 1]
+        unsched = [r for r in data["airports"].values() if r["scheduled"] == 0]
+        put("scheduled-count", len(sched), "airports", "count")
+        put("unscheduled-count", len(unsched), "airports", "count")
+        put("scheduled-max", max(r["elevation_ft"] for r in sched), "ft", "max", None, "elevation_ft")
+        put("scheduled-median", median(r["elevation_ft"] for r in sched), "ft", "median", None, "elevation_ft")
+        put("unscheduled-max", max(r["elevation_ft"] for r in unsched), "ft", "max", None, "elevation_ft")
+        for key in ("SLLP", "SLCB", "SLVR"):
+            put(key + "-elev", data["airports"][key]["elevation_ft"], "ft", "value", key, "elevation_ft")
+    elif task == "T18":
+        for state in ("CA", "FL", "LA", "TX", "VA", "WA"):
+            group = [r for r in data["gauges"].values() if r["state"] == state]
+            put(state + "-total", len(group), "gauges", "count")
+            put(state + "-htf", sum(r["htf_historical"] == 1 for r in group), "gauges", "count")
+    elif task == "T19":
+        for key, a, b in paired(data, "2015", "2023"):
+            put(key + "-change", b["forest_pct"] - a["forest_pct"], "pp", "change", key, "forest_pct")
+    elif task == "T20":
+        for key, a, b in paired(data, "2015", "2023"):
+            pct = 100 * (Fraction(str(b["yield_kg_ha"])) / Fraction(str(a["yield_kg_ha"])) - 1)
+            put(key + "-percent", pct, "%", "percent-change", key, "yield_kg_ha")
+    elif task == "T21":
+        for key, a, b in paired(data, "2015", "2023"):
+            put(key + "-change", b["access_pct"] - a["access_pct"], "pp", "change", key, "access_pct")
+    elif task == "T22":
+        for key, a, b in paired(data, "2015", "2023"):
+            put(key + "-change", b["pm25_ugm3"] - a["pm25_ugm3"], "µg/m³", "change", key, "pm25_ugm3")
+    elif task == "T23":
+        vals = []
+        for key, row in data["2023"].items():
+            vals.append(row["density_km2"])
+            put(key + "-density", row["density_km2"], "people/km²", "value", key, "density_km2")
+        put("middle", median(vals), "people/km²", "median", None, "density_km2")
+    elif task == "T24":
+        for key, a, b in paired(data, "2016", "2024"):
+            put(key + "-change", b["protected_pct"] - a["protected_pct"], "pp", "change", key, "protected_pct")
+    elif task == "T25":
+        for key, a, b in paired(data, "2019", "2023"):
+            pct = 100 * (Fraction(str(b["passengers"])) / Fraction(str(a["passengers"])) - 1)
+            put(key + "-percent", pct, "%", "percent-change", key, "passengers")
+    elif task == "T26":
+        col = "internet_pct"
+        series = data["series"]
+        for code in ("BWA", "NAM", "ZAF"):
+            rows_c = [p for p in series.values() if p["code"] == code]
+            valid = sorted((date.fromisoformat(p["date"]), p[col]) for p in rows_c if p[col] is not None)
+            slopes = [Fraction(str(y2)) - Fraction(str(y1)) for (_, y1), (_, y2) in itertools.combinations(valid, 2)]
+            days = [(d2 - d1).days for (d1, _), (d2, _) in itertools.combinations(valid, 2)]
+            put(code + "-trend", median([s / d for s, d in zip(slopes, days, strict=True)]), "pp/day", "trend", code, col)
+            put(code + "-observed", len(valid), "years", "count", code, col)
+            if len(rows_c) - len(valid) > 0:
+                put(code + "-missing", len(rows_c) - len(valid), "years", "missing", code, col)
+            put(code + "-endpoint", valid[-1][1] - valid[0][1], "pp", "change", code, col)
+    elif task == "T27":
+        for key, a, b in paired(data, "2015", "2024"):
+            pct = 100 * (Fraction(str(b["gdp_pcap_usd"])) / Fraction(str(a["gdp_pcap_usd"])) - 1)
+            put(key + "-percent", pct, "%", "percent-change", key, "gdp_pcap_usd")
+    elif task == "T28":
+        vals = []
+        for key, row in data["2023"].items():
+            vals.append(row["gross_enrr_pct"])
+            put(key + "-enrr", row["gross_enrr_pct"], "%", "value", key, "gross_enrr_pct")
+        put("over-100", sum(v > 100 for v in vals), "countries", "count")
+        put("middle", median(vals), "%", "median", None, "gross_enrr_pct")
+    elif task == "T29":
+        col = "u5_mort_per_1k"
+        series = data["series"]
+        for code in ("AGO", "CMR", "COD"):
+            rows_c = [p for p in series.values() if p["code"] == code]
+            valid = sorted((date.fromisoformat(p["date"]), p[col]) for p in rows_c if p[col] is not None)
+            slopes = [(Fraction(str(y2)) - Fraction(str(y1))) / (d2 - d1).days
+                      for (d1, y1), (d2, y2) in itertools.combinations(valid, 2)]
+            put(code + "-trend", median(slopes), "per 1k/day", "trend", code, col)
+            put(code + "-endpoint", valid[-1][1] - valid[0][1], "per 1k", "change", code, col)
+    elif task == "T30":
+        for key, a, b in paired(data, "2015", "2024"):
+            put(key + "-change", b["pop65_pct"] - a["pop65_pct"], "pp", "change", key, "pop65_pct")
+    elif task == "T31":
+        for key, a, b in paired(data, "2019", "2023"):
+            put(key + "-change", b["remit_gdp_pct"] - a["remit_gdp_pct"], "pp", "change", key, "remit_gdp_pct")
     return results
 
 
@@ -183,6 +279,92 @@ def check_points(task, raw):
                 station=r["station"], month=year + "-07", precip_mm=float(r["P_MONTHLY_CALC"]))
         assert set(expected) == {"2022", "2023", "2024", "2025"}
         assert all(len(sites) == 3 for sites in expected.values())
+    elif task == "T14":
+        for r in rows(raw / "counties.csv"):
+            add("counties", "fips-" + r["geoid"], r["intptlong"], r["intptlat"],
+                county=r["name"], state=r["usps"],
+                land_sqmi=float(r["land_sqmi"]), water_sqmi=float(r["water_sqmi"]))
+    elif task == "T15":
+        for r in rows(raw / "cities.csv"):
+            add("cities", "gn-" + r["geonameid"], r["longitude"], r["latitude"],
+                city=r["name"], country_code=r["country_code"],
+                population=int(r["population"]), dem_m=int(r["dem_m"]))
+    elif task == "T16":
+        for r in rows(raw / "stations.csv"):
+            add("stations", r["station_id"], r["longitude"], r["latitude"],
+                station=r["name"], network=r["network"], elevation_m=float(r["elevation_m"]))
+    elif task == "T17":
+        for r in rows(raw / "airports.csv"):
+            assert r["scheduled_service"] in ("yes", "no")
+            add("airports", r["ident"], r["longitude_deg"], r["latitude_deg"],
+                ident=r["ident"], name=r["name"], airport_type=r["type"],
+                municipality=r["municipality"], scheduled=int(r["scheduled_service"] == "yes"),
+                elevation_ft=int(r["elevation_ft"]))
+    elif task == "T18":
+        for r in rows(raw / "gauges.csv"):
+            assert r["tidal"] in ("0", "1") and r["htf_historical"] in ("0", "1")
+            add("gauges", "coops-" + r["station_id"], r["lng"], r["lat"],
+                station_id=r["station_id"], name=r["name"], state=r["state"],
+                tidal=int(r["tidal"]), htf_historical=int(r["htf_historical"]))
+    elif task == "T25":
+        labels = {r["ADM0_A3"]: r for r in rows(raw / "labels.csv")}
+        for r in rows(raw / "values.csv"):
+            label = labels[r["code"]]
+            for year in ("2019", "2023"):
+                add(year, r["code"], label["LABEL_X"], label["LABEL_Y"],
+                    country=r["country"], year=int(year), passengers=float(r["v" + year]))
+
+    files = {f.stem: f for f in (raw.parent / "data").glob("*.geojson")}
+    assert files.keys() == expected.keys()
+    for file, path in files.items():
+        fc = json.loads(read(path))
+        assert fc["type"] == "FeatureCollection"
+        assert all(f["type"] == "Feature" for f in fc["features"])
+        assert {f["id"]: (f["geometry"], f["properties"]) for f in fc["features"]} == expected[file]
+
+
+def check_polygons(task, raw):
+    """Rebuild polygon GeoJSON files from raw/shapes.geojson and raw/values.csv."""
+    shapes_fc = json.loads(read(raw / "shapes.geojson"))
+    shapes = {f["id"]: f["geometry"] for f in shapes_fc["features"]}
+    expected = {}
+
+    def add(file, key, shape_id, **values):
+        feats = expected.setdefault(file, {})
+        assert key not in feats
+        feats[key] = (shapes[shape_id], values)
+
+    two_year = {
+        "T19": (("2015", "2023"), "forest_pct"),
+        "T20": (("2015", "2023"), "yield_kg_ha"),
+        "T21": (("2015", "2023"), "access_pct"),
+        "T22": (("2015", "2023"), "pm25_ugm3"),
+        "T24": (("2016", "2024"), "protected_pct"),
+        "T27": (("2015", "2024"), "gdp_pcap_usd"),
+        "T30": (("2015", "2024"), "pop65_pct"),
+        "T31": (("2019", "2023"), "remit_gdp_pct"),
+    }
+    if task in two_year:
+        years, attr = two_year[task]
+        for r in rows(raw / "values.csv"):
+            for year in years:
+                add(year, r["code"], r["code"], country=r["country"], year=int(year),
+                    **{attr: float(r["v" + year])})
+    elif task in {"T23", "T28"}:
+        attr = "density_km2" if task == "T23" else "gross_enrr_pct"
+        for r in rows(raw / "values.csv"):
+            add("2023", r["code"], r["code"], country=r["country"], year=2023,
+                **{attr: float(r[attr])})
+    elif task in {"T26", "T29"}:
+        attr = "internet_pct" if task == "T26" else "u5_mort_per_1k"
+        snaps = ("2015", "2022") if task == "T26" else ("2015", "2020")
+        for r in rows(raw / "values.csv"):
+            val = None if r[attr] == "" else float(r[attr])
+            add("series", f"{r['code']}-{r['year']}", r["code"], code=r["code"],
+                country=r["country"], date=r["date"], **{attr: val})
+            if r["year"] in snaps:
+                add(r["year"], r["code"], r["code"], code=r["code"],
+                    country=r["country"], year=int(r["year"]), **{attr: val})
 
     files = {f.stem: f for f in (raw.parent / "data").glob("*.geojson")}
     assert files.keys() == expected.keys()
@@ -223,8 +405,10 @@ def extracts(task, raw, data):
         lock, = rows(raw / "lock.csv")
         for key, value in data["lock"][lock["id"]].items():
             assert float(lock[key]) == value
-    elif task in {"T10", "T11", "T12", "T13"}:
+    elif task in {"T10", "T11", "T12", "T13", "T14", "T15", "T16", "T17", "T18", "T25"}:
         check_points(task, raw)
+    elif task in {"T19", "T20", "T21", "T22", "T23", "T24", "T26", "T27", "T28", "T29", "T30", "T31"}:
+        check_polygons(task, raw)
 
 
 def audit(folder, count):
@@ -257,8 +441,11 @@ def audit(folder, count):
             assert claim["airport"] == key.split("-")[0]
         if task == "T13" and claim["op"] == "max":
             assert claim["station"] == key.removesuffix("-peak")
+        if task == "T18":
+            assert claim["state"] == key.split("-")[0]
         if claim["op"] == "ratio":
-            assert (claim["numerator"], claim["denominator"]) == ("population", "land_km2")
+            expected_pair = ("water_sqmi", "land_sqmi") if task == "T14" else ("population", "land_km2")
+            assert (claim["numerator"], claim["denominator"]) == expected_pair
 
     edit = json.loads(read(folder / "mutations.json"))
     assert re.fullmatch(r"data/[\w.-]+\.geojson", edit["file"])
@@ -284,15 +471,20 @@ def main(argv=None):
     assert not any(p.is_symlink() or getattr(p, "is_junction", lambda: False)() for p in paths)
     tasks = sorted((p for p in ROOT.iterdir() if p.is_dir()),
                    key=lambda p: int(p.name.split("-")[0][1:]))
-    assert [p.name.split("-")[0] for p in tasks] == [f"T{i}" for i in range(1, 14)]
+    assert [p.name.split("-")[0] for p in tasks] == [f"T{i}" for i in range(1, 32)]
     assert json.loads(read(ROOT / "split.json")) == {
         "dev": ["T1", "T2", "T3"],
         "pilotCalibrated": ["T4", "T5", "T7", "T8"],
-        "unseen": ["T6", "T9", "T10", "T11", "T12", "T13"],
+        "unseen": ["T6", "T9", *[f"T{i}" for i in range(10, 32)]],
     }
     assert len({digest(p / "quality-brief.md") for p in tasks}) == 1
     changes = {task.name.split("-")[0]: audit(task, count)
-               for task, count in zip(tasks, (6, 90, 9, 4, 36, 6, 8, 12, 6, 10, 12, 6, 6), strict=True)}
+               for task, count in zip(
+                   tasks,
+                   (6, 90, 9, 4, 36, 6, 8, 12, 6, 10, 12, 6, 6,
+                    6, 10, 9, 8, 12, 6, 6, 6, 6, 7, 6, 6, 10, 6, 8, 6, 6, 6),
+                   strict=True,
+               )}
     lines = [f"{digest(p)}  {p.relative_to(ROOT).as_posix()}\n"
              for p in paths if p.is_file() and p != MANIFEST]
     manifest = "".join(lines).encode()

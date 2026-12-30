@@ -1,0 +1,11 @@
+{
+  "task": "T24",
+  "kind": "synthetic-revision",
+  "file": "data/2024.geojson",
+  "featureId": "BLZ",
+  "attribute": "protected_pct",
+  "before": 26.8,
+  "after": 18.8,
+  "claimId": "BLZ-change",
+  "revisedValue": -1.8000000000000007
+}

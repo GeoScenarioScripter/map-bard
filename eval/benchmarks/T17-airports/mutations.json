@@ -1,0 +1,11 @@
+{
+  "task": "T17",
+  "kind": "synthetic-revision",
+  "file": "data/airports.geojson",
+  "featureId": "SLPO",
+  "attribute": "elevation_ft",
+  "before": 12922,
+  "after": 12422,
+  "claimId": "unscheduled-max",
+  "revisedValue": 12422
+}

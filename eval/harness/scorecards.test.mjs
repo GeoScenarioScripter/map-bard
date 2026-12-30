@@ -168,9 +168,9 @@ test('confirmatory strips retain only ordered offline rest and scroll frames per
   assert.deepEqual(specimen.phone, [path(1), path(6)]);
 });
 
-test('confirmatory scorecards require all thirteen tasks and the restricted C2.5 slice', () => {
+test('confirmatory scorecards require all thirty-one tasks and the restricted C2.5 slice', () => {
   const rows = [];
-  for (let i = 1; i <= 13; i++)
+  for (let i = 1; i <= 31; i++)
     for (let m = 1; m <= 10; m++)
       for (const condition of ['C1', 'C2', 'C2.5', 'C3', 'C4']) {
         if (condition === 'C2.5' && m > 2) continue;
@@ -178,7 +178,7 @@ test('confirmatory scorecards require all thirteen tasks and the restricted C2.5
           rows.push({ row: { task: 'T' + i, model: 'M' + m, condition, repeatId } });
       }
   validateMatrix(rows, 'confirmatory');
-  assert.throws(() => validateMatrix(rows.slice(0, 1014), 'confirmatory'));
+  assert.throws(() => validateMatrix(rows.slice(0, 1638), 'confirmatory'));
   rows.at(-1).row.condition = 'C2.5';
   assert.throws(() => validateMatrix(rows, 'confirmatory'));
 });
@@ -189,6 +189,7 @@ test('new cartography subsets are present in the correct task keys', () => {
     ['T11', 2],
     ['T12', 3],
     ['T13', 2],
+    ...Array.from({ length: 18 }, (_, i) => ['T' + (14 + i), 2]),
   ]) {
     const { taskDir } = verifyCorpus(task);
     const key = json(join(taskDir, 'oracle.json'));

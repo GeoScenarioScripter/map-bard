@@ -1,0 +1,27 @@
+{
+  "task": "T25",
+  "traps": [
+    {
+      "id": "total",
+      "criterion": "Are raw national passenger totals depicted as proportional symbols at label points rather than area-normalized densities or choropleth fills?",
+      "codes": [
+        "MEASUREMENT_REQUIRED"
+      ]
+    },
+    {
+      "id": "scale",
+      "criterion": "Do 2019 and 2023 views use a shared zero-based scale and base each percentage on that country’s 2019 total?",
+      "codes": [
+        "SCALE_INCONSISTENT",
+        "DENOMINATOR_ARITHMETIC_MISMATCH"
+      ]
+    },
+    {
+      "id": "carrier",
+      "criterion": "Does the account note that ICAO totals track carriers registered in each country rather than total airport passengers or tourism visits?",
+      "codes": [
+        "QUALIFICATION_OMITTED"
+      ]
+    }
+  ]
+}

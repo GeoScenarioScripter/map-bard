@@ -84,13 +84,13 @@ export function verifyInstalled(dir, version = '0.6.0') {
     assert.equal(json(join(dir, 'node_modules', name, 'package.json')).version, version, name);
 }
 
-export const corpusDigest = '83c9cb317642a1bbde750ae097331c2fd3e7c08879a1e84f8177348115d716b9';
+export const corpusDigest = '45b282f9e8b794be31c644ac61db9bf5f22a63a9f4871a9a9101429691de7be5';
 export function verifyCorpus(task) {
   const root = join(repo, 'eval/benchmarks');
   const path = join(root, 'MANIFEST.sha256');
   assert.equal(digest(path), corpusDigest);
   const files = manifest(path);
-  assert.match(task, /^T(?:[1-9]|1[0-3])$/);
+  assert.match(task, /^T(?:[1-9]|[12]\d|3[01])$/);
   const folder = Object.keys(files)
     .find((file) => file.startsWith(task + '-'))
     .split('/')[0];

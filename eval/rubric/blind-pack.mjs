@@ -27,7 +27,7 @@ export function credits(phase) {
     .toString()
     .split(/\r?\n/)
     .filter((line) => line.endsWith('/data/CREDITS.md'));
-  if (records.length !== 13) throw Error('Incomplete credit set');
+  if (records.length !== 31) throw Error('Incomplete credit set');
   return records
     .filter((line) =>
       phase === 'pilot'
@@ -77,7 +77,7 @@ export function select(rows, phase, inspection = false) {
     } else if (!/^M(?:10|[1-9])$/.test(model)) throw Error('Invalid run or phase');
     if (
       row.phase !== phase ||
-      !/^T(?:[1-9]|1[0-3])$/.test(task) ||
+      !/^T(?:[1-9]|[12]\d|3[01])$/.test(task) ||
       (phase === 'calibration' && !/^T[123]$/.test(task)) ||
       typeof row.built !== 'boolean' ||
       (!row.built && coverage !== 0) ||
@@ -95,7 +95,7 @@ export function select(rows, phase, inspection = false) {
     runs.push(row);
     groups.set(id, runs);
   }
-  const size = { calibration: 18, confirmatory: 520, pilot: 25 }[phase];
+  const size = { calibration: 18, confirmatory: 1240, pilot: 25 }[phase];
   if (size && groups.size !== size) throw Error('Incomplete pack');
   return [...groups.values()].map((runs) => {
     if (runs.length !== (phase === 'confirmatory' ? 3 : 1)) throw Error('Incomplete repeats');

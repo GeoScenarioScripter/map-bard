@@ -1,0 +1,107 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "fips-26003",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -86.657119,
+          46.521736
+        ]
+      },
+      "properties": {
+        "county": "Alger County",
+        "state": "MI",
+        "land_sqmi": 915.034,
+        "water_sqmi": 4132.651
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "fips-26029",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -85.543684,
+          45.618554
+        ]
+      },
+      "properties": {
+        "county": "Charlevoix County",
+        "state": "MI",
+        "land_sqmi": 416.33,
+        "water_sqmi": 974.109
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "fips-26069",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -83.380141,
+          44.386912
+        ]
+      },
+      "properties": {
+        "county": "Iosco County",
+        "state": "MI",
+        "land_sqmi": 549.477,
+        "water_sqmi": 1340.587
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "fips-26083",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -88.351332,
+          47.367297
+        ]
+      },
+      "properties": {
+        "county": "Keweenaw County",
+        "state": "MI",
+        "land_sqmi": 540.112,
+        "water_sqmi": 5426.154
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "fips-26089",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -86.051574,
+          45.146182
+        ]
+      },
+      "properties": {
+        "county": "Leelanau County",
+        "state": "MI",
+        "land_sqmi": 347.2,
+        "water_sqmi": 2184.992
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "fips-26141",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -83.432283,
+          45.252397
+        ]
+      },
+      "properties": {
+        "county": "Presque Isle County",
+        "state": "MI",
+        "land_sqmi": 658.718,
+        "water_sqmi": 1914.034
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+ident,type,name,latitude_deg,longitude_deg,elevation_ft,municipality,scheduled_service
+SLAL,large_airport,Alcantarí International Airport,-19.246835,-65.149611,10184,Sucre,yes
+SLBJ,medium_airport,Bermejo Airport,-22.7733001709,-64.31289672850001,1249,Bermejo,no
+SLCB,large_airport,Jorge Wilsterman International Airport,-17.421105,-66.177102,8360,Cochabamba,yes
+SLCO,medium_airport,Capitán Aníbal Arab Airport,-11.039109,-68.782774,889,Cobija,yes
+SLET,medium_airport,El Trompillo Airport,-17.8115997314,-63.1715011597,1371,Santa Cruz,yes
+SLGM,medium_airport,Guayaramerín Airport,-10.88856,-65.380955,456,Guayaramerín,yes
+SLLP,large_airport,El Alto International Airport,-16.510272,-68.189416,13355,La Paz / El Alto,yes
+SLOR,large_airport,Juan Mendoza International Airport,-17.956151,-67.075829,12152,Oruro,yes
+SLPO,medium_airport,Capitan Nicolas Rojas Airport,-19.543331,-65.723734,12922,Potosí,no
+SLPS,medium_airport,Capitán Av. Salvador Ogaya G. airport,-18.975301,-57.820599,440,Puerto Suárez,yes
+SLRI,medium_airport,Capitán Av. Selin Zeitun Lopez Airport,-11.009355,-66.075468,462,Riberalta,yes
+SLSA,medium_airport,Santa Ana Del Yacuma Airport,-13.762200355500001,-65.4352035522,472,Santa Ana del Yacuma,no
+SLSU,medium_airport,Juana Azurduy de Padilla Air Force Base,-19.007099,-65.288696,9540,Sucre,no
+SLSV,medium_airport,San Ignacio de Velasco Airport,-16.401239,-61.0452,1477,San Ignacio de Velasco,no
+SLTJ,medium_airport,Capitan Oriel Lea Plaza Airport,-21.5557,-64.701302,6079,Tarija,yes
+SLTR,medium_airport,Teniente Av. Jorge Henrich Arauz Airport,-14.8187,-64.917999,509,Trinidad,yes
+SLUY,large_airport,Joya Andina International Airport,-20.441304,-66.857553,11136,Quijarro,yes
+SLVM,medium_airport,Teniente Coronel Rafael Pabón Airport,-21.255199432399998,-63.4056015015,1305,Villamontes,no
+SLVR,large_airport,Viru Viru International Airport,-17.6448,-63.135399,1224,Santa Cruz,yes
+SLYA,medium_airport,Yacuiba Airport,-21.960899353027344,-63.65169906616211,2112,Yacuíba,no

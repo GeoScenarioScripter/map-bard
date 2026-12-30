@@ -54,7 +54,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## What works today
 
-- [Wave 3.11](m3-eval/wave-3.11.md) adds optional blinded publication on 0.6.2 and verifies 175 primary diagnostic pairs. The six unseen task clusters, reader scenes, expert scroll strips and synthetic analysis are available locally. The ten-model matrix plans 1,638 runs and 546 first-repeat revisions. The [synthetic rehearsal](m3-eval/3.11C-analysis.md#ten-model-rehearsal) produced all 17 primary tests.
+- [Wave 3.11](m3-eval/wave-3.11.md) adds optional blinded publication on 0.6.2 and verifies 175 primary diagnostic pairs. The 24 unseen task clusters (`T6, T9, T10–T31`, 31 tasks / 379 manifested files / 341 claims), reader scenes, expert scroll strips and statistical scripts are available locally. The ten-model matrix plans 3,906 runs, 1,302 first-repeat revisions and 1,240 crossed expert specimens (87.5% paired-normal planning sensitivity at 0.8 SD, $\alpha = 0.05/4$). The prior 13-task [synthetic rehearsal](m3-eval/3.11C-analysis.md#ten-model-rehearsal) produced all 17 primary tests; the 31-task R container rerun awaits Docker Desktop startup.
 
 - [Wave 3.10](m3-eval/3.10A.md) verified neutral qualification on 0.6.1. The harness records the CLI HTTPS recovery notice, waits for child closure on cancellation and preserves neutral fixture bytes across Windows checkouts.
 
@@ -235,7 +235,7 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
 
 ## Known issues
 
-- [Model qualification](../eval/harness/MODELS.md#pricing-review-on-2026-12-29) remains at 0/10. The host lacks the five provider credentials and M8 needs a verified cache rate. Review [task-count sensitivity](m3-eval/3.11C-analysis.md#task-count-sensitivity) before freeze. P8 has no slot or authorization. The 144 Hz RTX 4070 check remains deferred.
+- [Model qualification](../eval/harness/MODELS.md#pricing-review-on-2026-12-29) remains at 0/10. The host lacks the five provider credentials and M8 needs a verified cache rate. Re-run the offline R rehearsal on the expanded 24-unseen (31-task) roster once Docker Desktop is running before freeze. P8 has no slot or authorization. The 144 Hz RTX 4070 check remains deferred.
 
 - [P7 halted](m3-eval/3.10A.md) after repeated WebSocket timeouts and Windows cleanup faults. There are no terminal publications, eligible lint results or blind review frames. Resolve connection delays before a separate cohort. Human blinding, live M1–M10 verification and final owner approval remain open. No protocol tag or Stage 4.
 
@@ -336,6 +336,8 @@ Code trial beyond M1. See the [roadmap](ROADMAP.md).
   beyond M1 on 2026-10-21. The direct CLI trial passed.
 
 ## Log
+
+- 2026-12-29 Completed the benchmark expansion from `out/m3/expansion/`, adding 18 unseen tasks (`T14`–`T31`: 5 independent non-WDI sources + 13 non-overlapping WDI indicators with 12 country-polygon tasks and 2 $N \ge 8$ trend tasks) to reach 24 unseen clusters (87.5% paired-normal planning sensitivity at 0.8 SD, $\alpha = 0.05/4$; 31 total tasks, 379 manifested files, 341 claims) and scaled audit, harness, outcome scorer, scorecards, blind pack, and R scripts to 3,906 runs / 1,302 revisions / 1,240 expert specimens. Passed `eval/audit.py --changes`, 6/6 `eval/audit_test.py`, 33/33 `eval/benchmarks.test.mjs`, 119/119 Node eval/reader tests, and ESLint; offline R container rehearsal awaits Docker Desktop startup. Next, re-run the 31-task R synthetic rehearsal in `mapbard-stats:w31`, verify M8 cache pricing, and qualify the ten slots before requesting P8.
 
 - 2026-12-29 Rehearsed the ten-model design, aligned median specimen selection, diagnosed EOR and tightened transport and pricing checks. Passed 119 Node evaluation tests on the host, 15 benchmark tests, five offline Docker arms, synthetic R including 50 EOR resamples and the task sensitivity check. Next, review task count, verify M8 pricing and qualify the ten slots before requesting P8.
 

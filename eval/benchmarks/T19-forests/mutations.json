@@ -1,0 +1,11 @@
+{
+  "task": "T19",
+  "kind": "synthetic-revision",
+  "file": "data/2023.geojson",
+  "featureId": "VNM",
+  "attribute": "forest_pct",
+  "before": 47.0439557284106,
+  "after": 42.0439557284106,
+  "claimId": "VNM-change",
+  "revisedValue": -2.8272083104810974
+}

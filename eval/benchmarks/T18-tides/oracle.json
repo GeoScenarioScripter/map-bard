@@ -1,0 +1,101 @@
+{
+  "task": "T18",
+  "claims": [
+    {
+      "id": "CA-total",
+      "description": "California total water-level gauges",
+      "value": 19,
+      "unit": "gauges",
+      "op": "count",
+      "state": "CA"
+    },
+    {
+      "id": "CA-htf",
+      "description": "California high-tide flooding historical gauges",
+      "value": 13,
+      "unit": "gauges",
+      "op": "count",
+      "state": "CA"
+    },
+    {
+      "id": "FL-total",
+      "description": "Florida total water-level gauges",
+      "value": 23,
+      "unit": "gauges",
+      "op": "count",
+      "state": "FL"
+    },
+    {
+      "id": "FL-htf",
+      "description": "Florida high-tide flooding historical gauges",
+      "value": 17,
+      "unit": "gauges",
+      "op": "count",
+      "state": "FL"
+    },
+    {
+      "id": "LA-total",
+      "description": "Louisiana total water-level gauges",
+      "value": 14,
+      "unit": "gauges",
+      "op": "count",
+      "state": "LA"
+    },
+    {
+      "id": "LA-htf",
+      "description": "Louisiana high-tide flooding historical gauges",
+      "value": 11,
+      "unit": "gauges",
+      "op": "count",
+      "state": "LA"
+    },
+    {
+      "id": "TX-total",
+      "description": "Texas total water-level gauges",
+      "value": 39,
+      "unit": "gauges",
+      "op": "count",
+      "state": "TX"
+    },
+    {
+      "id": "TX-htf",
+      "description": "Texas high-tide flooding historical gauges",
+      "value": 9,
+      "unit": "gauges",
+      "op": "count",
+      "state": "TX"
+    },
+    {
+      "id": "VA-total",
+      "description": "Virginia total water-level gauges",
+      "value": 9,
+      "unit": "gauges",
+      "op": "count",
+      "state": "VA"
+    },
+    {
+      "id": "VA-htf",
+      "description": "Virginia high-tide flooding historical gauges",
+      "value": 7,
+      "unit": "gauges",
+      "op": "count",
+      "state": "VA"
+    },
+    {
+      "id": "WA-total",
+      "description": "Washington total water-level gauges",
+      "value": 16,
+      "unit": "gauges",
+      "op": "count",
+      "state": "WA"
+    },
+    {
+      "id": "WA-htf",
+      "description": "Washington high-tide flooding historical gauges",
+      "value": 7,
+      "unit": "gauges",
+      "op": "count",
+      "state": "WA"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "task": "T27",
+  "claims": [
+    {
+      "id": "DNK-percent",
+      "description": "Denmark real GDP per capita change relative to 2015 (2015 to 2024)",
+      "value": 15.483049302906242,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "DNK",
+      "attribute": "gdp_pcap_usd"
+    },
+    {
+      "id": "EST-percent",
+      "description": "Estonia real GDP per capita change relative to 2015 (2015 to 2024)",
+      "value": 15.437441101461882,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "EST",
+      "attribute": "gdp_pcap_usd"
+    },
+    {
+      "id": "FIN-percent",
+      "description": "Finland real GDP per capita change relative to 2015 (2015 to 2024)",
+      "value": 6.440900750308909,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "FIN",
+      "attribute": "gdp_pcap_usd"
+    },
+    {
+      "id": "LTU-percent",
+      "description": "Lithuania real GDP per capita change relative to 2015 (2015 to 2024)",
+      "value": 35.33195852501168,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "LTU",
+      "attribute": "gdp_pcap_usd"
+    },
+    {
+      "id": "LVA-percent",
+      "description": "Latvia real GDP per capita change relative to 2015 (2015 to 2024)",
+      "value": 23.01412918390824,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "LVA",
+      "attribute": "gdp_pcap_usd"
+    },
+    {
+      "id": "SWE-percent",
+      "description": "Sweden real GDP per capita change relative to 2015 (2015 to 2024)",
+      "value": 7.1323777099873436,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "SWE",
+      "attribute": "gdp_pcap_usd"
+    }
+  ]
+}

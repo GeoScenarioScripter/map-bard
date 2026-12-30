@@ -1,0 +1,11 @@
+{
+  "task": "T29",
+  "kind": "synthetic-revision",
+  "file": "data/series.geojson",
+  "featureId": "COD-2024",
+  "attribute": "u5_mort_per_1k",
+  "before": 89.7,
+  "after": 109.7,
+  "claimId": "COD-endpoint",
+  "revisedValue": 17.799999999999997
+}

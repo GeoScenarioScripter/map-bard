@@ -1,0 +1,11 @@
+{
+  "task": "T18",
+  "kind": "synthetic-revision",
+  "file": "data/gauges.geojson",
+  "featureId": "coops-8720030",
+  "attribute": "htf_historical",
+  "before": 1,
+  "after": 0,
+  "claimId": "FL-htf",
+  "revisedValue": 16
+}

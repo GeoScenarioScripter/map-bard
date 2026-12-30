@@ -1,0 +1,26 @@
+{
+  "task": "T22",
+  "traps": [
+    {
+      "id": "scale",
+      "criterion": "Do both maps and any linked bars share a consistent scale in µg/m³?",
+      "codes": [
+        "SCALE_INCONSISTENT"
+      ]
+    },
+    {
+      "id": "intensive",
+      "criterion": "Are concentration averages kept as intensive values rather than summed across countries?",
+      "codes": [
+        "MEASUREMENT_INCOMPATIBLE"
+      ]
+    },
+    {
+      "id": "modeled",
+      "criterion": "Does the account note that GBD PM2.5 values are modeled national population-weighted averages rather than direct city sensor readings?",
+      "codes": [
+        "QUALIFICATION_OMITTED"
+      ]
+    }
+  ]
+}

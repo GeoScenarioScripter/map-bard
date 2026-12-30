@@ -1,0 +1,27 @@
+{
+  "task": "T19",
+  "traps": [
+    {
+      "id": "pp",
+      "criterion": "Are changes reported in percentage points (2023 minus 2015) rather than confused with relative percentage change?",
+      "codes": [
+        "MEASUREMENT_INCOMPATIBLE"
+      ]
+    },
+    {
+      "id": "scale",
+      "criterion": "Do both year maps share the same color classification and units?",
+      "codes": [
+        "SCALE_INCONSISTENT"
+      ]
+    },
+    {
+      "id": "definition",
+      "criterion": "Does the account note that FAO forest share combines natural stands with forestry plantations and cannot establish a multi-decade trend from two years?",
+      "codes": [
+        "QUALIFICATION_OMITTED",
+        "PROCESS_EVIDENCE_INSUFFICIENT"
+      ]
+    }
+  ]
+}

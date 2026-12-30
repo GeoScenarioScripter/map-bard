@@ -360,7 +360,7 @@ test('Median repeat, stratification, hidden key and verified raster', () => {
       sample.reviewed[view].push(sha256(data));
       sample.visualReview[sha256(data)] = 'map';
     }
-  for (let t = 1; t <= 13; t++)
+  for (let t = 1; t <= 31; t++)
     for (let m = 1; m <= 10; m++)
       for (let c = 1; c <= 4; c++)
         for (let r = 1; r <= 3; r++)
@@ -403,14 +403,14 @@ test('Median repeat, stratification, hidden key and verified raster', () => {
   pack(rows, root, 'confirmatory');
   const key = JSON.parse(readFileSync(join(root, 'private.json')));
   const entries = Object.entries(key);
-  assert.equal(entries.length, 520);
-  assert.equal(entries.filter(([, row]) => row.guess).length, 52);
+  assert.equal(entries.length, 1240);
+  assert.equal(entries.filter(([, row]) => row.guess).length, 124);
   assert.doesNotMatch(
     readFileSync(join(root, 'review', 'index.html'), 'utf8'),
     /private-|\bC1\b|\bM1\b|\bM10\b|mapbard/i,
   );
   assert.deepEqual(readFileSync(join(root, 'review', entries[0][1].files[0].file)), FLAT_DEM);
-  assert.equal(audit(root).images, 5200);
+  assert.equal(audit(root).images, 12400);
   writeFileSync(join(root, 'review', 'private.json'), '{}');
   assert.throws(() => audit(root));
 });

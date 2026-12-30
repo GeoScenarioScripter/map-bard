@@ -1,0 +1,27 @@
+{
+  "task": "T20",
+  "traps": [
+    {
+      "id": "intensive",
+      "criterion": "Is cereal yield treated as an intensive rate (kg/ha) rather than total harvest tonnage or summed across countries?",
+      "codes": [
+        "MEASUREMENT_INCOMPATIBLE"
+      ]
+    },
+    {
+      "id": "scale",
+      "criterion": "Do the 2015 and 2023 choropleth maps share a common scale and unit?",
+      "codes": [
+        "SCALE_INCONSISTENT"
+      ]
+    },
+    {
+      "id": "weather",
+      "criterion": "Does the account avoid claiming a long-term trend or single causal driver from two annual snapshots?",
+      "codes": [
+        "QUALIFICATION_OMITTED",
+        "PROCESS_EVIDENCE_INSUFFICIENT"
+      ]
+    }
+  ]
+}

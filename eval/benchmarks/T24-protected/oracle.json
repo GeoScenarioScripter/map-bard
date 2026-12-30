@@ -1,0 +1,59 @@
+{
+  "task": "T24",
+  "claims": [
+    {
+      "id": "BLZ-change",
+      "description": "Belize protected-area share change (2016 to 2024)",
+      "value": 6.199999999999999,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "BLZ",
+      "attribute": "protected_pct"
+    },
+    {
+      "id": "CRI-change",
+      "description": "Costa Rica protected-area share change (2016 to 2024)",
+      "value": 25.2,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "CRI",
+      "attribute": "protected_pct"
+    },
+    {
+      "id": "GTM-change",
+      "description": "Guatemala protected-area share change (2016 to 2024)",
+      "value": -5.5,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "GTM",
+      "attribute": "protected_pct"
+    },
+    {
+      "id": "HND-change",
+      "description": "Honduras protected-area share change (2016 to 2024)",
+      "value": -1.200000000000001,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "HND",
+      "attribute": "protected_pct"
+    },
+    {
+      "id": "NIC-change",
+      "description": "Nicaragua protected-area share change (2016 to 2024)",
+      "value": -5.4,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "NIC",
+      "attribute": "protected_pct"
+    },
+    {
+      "id": "PAN-change",
+      "description": "Panama protected-area share change (2016 to 2024)",
+      "value": 22,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "PAN",
+      "attribute": "protected_pct"
+    }
+  ]
+}

@@ -32,12 +32,12 @@ it('matches the frozen corpus exactly, including hidden files and attribution', 
   expect(lines.join('')).toBe(read('', 'MANIFEST.sha256'));
 });
 
-it('isolates pilot exposure and supplies one common brief for all thirteen intents', () => {
+it('isolates pilot exposure and supplies one common brief for all thirty-one intents', () => {
   const split = json('', 'split.json');
   expect(split).toEqual({
     dev: ['T1', 'T2', 'T3'],
     pilotCalibrated: ['T4', 'T5', 'T7', 'T8'],
-    unseen: ['T6', 'T9', 'T10', 'T11', 'T12', 'T13'],
+    unseen: ['T6', 'T9', ...Array.from({ length: 22 }, (_, i) => 'T' + (10 + i))],
   });
   expect(tasks.map((name) => name.split('-')[0])).toEqual(
     Object.values(split)

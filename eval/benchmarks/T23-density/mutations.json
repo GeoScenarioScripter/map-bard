@@ -1,0 +1,11 @@
+{
+  "task": "T23",
+  "kind": "synthetic-revision",
+  "file": "data/2023.geojson",
+  "featureId": "LBN",
+  "attribute": "density_km2",
+  "before": 564.368817204301,
+  "after": 464.368817204301,
+  "claimId": "LBN-density",
+  "revisedValue": 464.368817204301
+}

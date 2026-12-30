@@ -25,7 +25,7 @@ import { authorDocs, referencePolicy } from './references.mjs';
 
 export function plan(phase, slot, task, arm, repeat) {
   assert(['pilot', 'confirmatory'].includes(phase));
-  assert.match(task, /^T(?:[1-9]|1[0-3])$/);
+  assert.match(task, /^T(?:[1-9]|[12]\d|3[01])$/);
   assert(Object.hasOwn(modes, arm));
   if (phase === 'pilot') {
     assert.match(slot, /^P[1-7]$/);

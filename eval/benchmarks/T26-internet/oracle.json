@@ -1,0 +1,95 @@
+{
+  "task": "T26",
+  "claims": [
+    {
+      "id": "BWA-trend",
+      "description": "Botswana Theil–Sen internet-use slope (2015–2023)",
+      "value": 0.007402817960156257,
+      "unit": "pp/day",
+      "op": "trend",
+      "featureId": "BWA",
+      "attribute": "internet_pct"
+    },
+    {
+      "id": "BWA-observed",
+      "description": "Botswana observed annual internet-use years",
+      "value": 8,
+      "unit": "years",
+      "op": "count",
+      "featureId": "BWA",
+      "attribute": "internet_pct"
+    },
+    {
+      "id": "BWA-missing",
+      "description": "Botswana missing annual internet-use years",
+      "value": 1,
+      "unit": "years",
+      "op": "missing",
+      "featureId": "BWA",
+      "attribute": "internet_pct"
+    },
+    {
+      "id": "BWA-endpoint",
+      "description": "Botswana observed endpoint change in internet use",
+      "value": 19.006201169999997,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "BWA",
+      "attribute": "internet_pct"
+    },
+    {
+      "id": "NAM-trend",
+      "description": "Namibia Theil–Sen internet-use slope (2015–2023)",
+      "value": 0.014948661177238913,
+      "unit": "pp/day",
+      "op": "trend",
+      "featureId": "NAM",
+      "attribute": "internet_pct"
+    },
+    {
+      "id": "NAM-observed",
+      "description": "Namibia observed annual internet-use years",
+      "value": 9,
+      "unit": "years",
+      "op": "count",
+      "featureId": "NAM",
+      "attribute": "internet_pct"
+    },
+    {
+      "id": "NAM-endpoint",
+      "description": "Namibia observed endpoint change in internet use",
+      "value": 38.007598879999996,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "NAM",
+      "attribute": "internet_pct"
+    },
+    {
+      "id": "ZAF-trend",
+      "description": "South Africa Theil–Sen internet-use slope (2015–2023)",
+      "value": 0.01021640815275435,
+      "unit": "pp/day",
+      "op": "trend",
+      "featureId": "ZAF",
+      "attribute": "internet_pct"
+    },
+    {
+      "id": "ZAF-observed",
+      "description": "South Africa observed annual internet-use years",
+      "value": 9,
+      "unit": "years",
+      "op": "count",
+      "featureId": "ZAF",
+      "attribute": "internet_pct"
+    },
+    {
+      "id": "ZAF-endpoint",
+      "description": "South Africa observed endpoint change in internet use",
+      "value": 26.41759872,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "ZAF",
+      "attribute": "internet_pct"
+    }
+  ]
+}

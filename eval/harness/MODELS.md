@@ -11,7 +11,7 @@ Use [Qwen2.5 Coder 7B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-Coder
 786bab26212902096b83a302f2cc6b80e45ebde00129965084f0624902338d33).
 The pilot uses a smaller, disjoint model that fits the available memory.
 It tests the measurement pipeline. It cannot support effects or power estimates.
-T4, T5, T7 and T8 are pilot-calibrated. Keep T6, T9 and T10–T13 out of pilots. Keep all pilot trajectories outside v1.
+T4, T5, T7 and T8 are pilot-calibrated. Keep T6, T9 and T10–T31 out of pilots. Keep all pilot trajectories outside v1.
 
 Set MAPBARD_PILOT_FILE to the absolute GGUF path. Verify the digest in
 [models.json](models.json) before launch. Use a loopback-only server without tools.

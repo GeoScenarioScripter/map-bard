@@ -1,0 +1,11 @@
+{
+  "task": "T31",
+  "kind": "synthetic-revision",
+  "file": "data/2023.geojson",
+  "featureId": "MKD",
+  "attribute": "remit_gdp_pct",
+  "before": 11.6779559276851,
+  "after": 14.6779559276851,
+  "claimId": "MKD-change",
+  "revisedValue": 2.8598540104023
+}

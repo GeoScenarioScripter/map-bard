@@ -1,0 +1,11 @@
+{
+  "task": "T28",
+  "kind": "synthetic-revision",
+  "file": "data/2023.geojson",
+  "featureId": "RWA",
+  "attribute": "gross_enrr_pct",
+  "before": 153.94812,
+  "after": 138.94812,
+  "claimId": "RWA-enrr",
+  "revisedValue": 138.94812
+}

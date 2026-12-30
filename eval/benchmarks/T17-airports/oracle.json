@@ -1,0 +1,70 @@
+{
+  "task": "T17",
+  "claims": [
+    {
+      "id": "scheduled-count",
+      "description": "Bolivian large and medium airports with scheduled service",
+      "value": 13,
+      "unit": "airports",
+      "op": "count"
+    },
+    {
+      "id": "unscheduled-count",
+      "description": "Bolivian large and medium airports without scheduled service",
+      "value": 7,
+      "unit": "airports",
+      "op": "count"
+    },
+    {
+      "id": "scheduled-max",
+      "description": "Highest scheduled-service airport elevation in Bolivia",
+      "value": 13355,
+      "unit": "ft",
+      "op": "max",
+      "attribute": "elevation_ft"
+    },
+    {
+      "id": "scheduled-median",
+      "description": "Median elevation among scheduled-service airports in Bolivia",
+      "value": 1371,
+      "unit": "ft",
+      "op": "median",
+      "attribute": "elevation_ft"
+    },
+    {
+      "id": "unscheduled-max",
+      "description": "Highest unscheduled airport elevation in Bolivia",
+      "value": 12922,
+      "unit": "ft",
+      "op": "max",
+      "attribute": "elevation_ft"
+    },
+    {
+      "id": "SLLP-elev",
+      "description": "El Alto International Airport elevation",
+      "value": 13355,
+      "unit": "ft",
+      "op": "value",
+      "featureId": "SLLP",
+      "attribute": "elevation_ft"
+    },
+    {
+      "id": "SLCB-elev",
+      "description": "Jorge Wilsterman International Airport elevation",
+      "value": 8360,
+      "unit": "ft",
+      "op": "value",
+      "featureId": "SLCB",
+      "attribute": "elevation_ft"
+    },
+    {
+      "id": "SLVR-elev",
+      "description": "Viru Viru International Airport elevation",
+      "value": 1224,
+      "unit": "ft",
+      "op": "value",
+      "featureId": "SLVR",
+      "attribute": "elevation_ft"
+    }
+  ]
+}

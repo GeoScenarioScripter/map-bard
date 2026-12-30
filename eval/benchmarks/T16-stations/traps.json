@@ -1,0 +1,27 @@
+{
+  "task": "T16",
+  "traps": [
+    {
+      "id": "elevation",
+      "criterion": "Are station elevations distinguished from surrounding terrain relief and unprovided temperature measurements?",
+      "codes": [
+        "MEASUREMENT_INCOMPATIBLE"
+      ]
+    },
+    {
+      "id": "extent",
+      "criterion": "Does the spatial framing keep all high-latitude sites including Bear Island legible without clipping?",
+      "codes": [
+        "SPATIAL_EXTENT_DISCONNECTED",
+        "SCALE_INCONSISTENT"
+      ]
+    },
+    {
+      "id": "network",
+      "criterion": "Does the account restrict the median and claims to the eight GSN reference stations rather than all Norwegian weather stations or topography?",
+      "codes": [
+        "QUALIFICATION_OMITTED"
+      ]
+    }
+  ]
+}

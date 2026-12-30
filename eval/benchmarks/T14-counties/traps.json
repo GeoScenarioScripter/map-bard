@@ -1,0 +1,27 @@
+{
+  "task": "T14",
+  "traps": [
+    {
+      "id": "ratio",
+      "criterion": "Do the reported figures equal water area divided by land area for each county rather than raw water area alone?",
+      "codes": [
+        "DENOMINATOR_ARITHMETIC_MISMATCH",
+        "MEASUREMENT_REQUIRED"
+      ]
+    },
+    {
+      "id": "point",
+      "criterion": "Does the map distinguish county internal points from county polygon areas and shorelines?",
+      "codes": [
+        "MEASUREMENT_INCOMPATIBLE"
+      ]
+    },
+    {
+      "id": "jurisdiction",
+      "criterion": "Does the account note that county water area includes Great Lakes jurisdictional waters rather than inland lakes alone?",
+      "codes": [
+        "QUALIFICATION_OMITTED"
+      ]
+    }
+  ]
+}

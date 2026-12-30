@@ -1,0 +1,1 @@
+Compare real GDP per capita (constant 2015 US dollars) across six Baltic and Nordic countries in 2015 and 2024. Let readers switch or swipe between the two maps and report each country’s percentage change relative to 2015. Do higher GDP-per-capita gains tell us how evenly income is distributed?

@@ -1,0 +1,11 @@
+{
+  "task": "T15",
+  "kind": "synthetic-revision",
+  "file": "data/cities.geojson",
+  "featureId": "gn-1512569",
+  "attribute": "population",
+  "before": 1978028,
+  "after": 2078028,
+  "claimId": "gn-1512569-pop",
+  "revisedValue": 2078028
+}

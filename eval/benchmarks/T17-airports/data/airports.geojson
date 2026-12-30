@@ -1,0 +1,385 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "SLAL",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -65.149611,
+          -19.246835
+        ]
+      },
+      "properties": {
+        "ident": "SLAL",
+        "name": "Alcantarí International Airport",
+        "airport_type": "large_airport",
+        "municipality": "Sucre",
+        "scheduled": 1,
+        "elevation_ft": 10184
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLBJ",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -64.31289672850001,
+          -22.7733001709
+        ]
+      },
+      "properties": {
+        "ident": "SLBJ",
+        "name": "Bermejo Airport",
+        "airport_type": "medium_airport",
+        "municipality": "Bermejo",
+        "scheduled": 0,
+        "elevation_ft": 1249
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLCB",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -66.177102,
+          -17.421105
+        ]
+      },
+      "properties": {
+        "ident": "SLCB",
+        "name": "Jorge Wilsterman International Airport",
+        "airport_type": "large_airport",
+        "municipality": "Cochabamba",
+        "scheduled": 1,
+        "elevation_ft": 8360
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLCO",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.782774,
+          -11.039109
+        ]
+      },
+      "properties": {
+        "ident": "SLCO",
+        "name": "Capitán Aníbal Arab Airport",
+        "airport_type": "medium_airport",
+        "municipality": "Cobija",
+        "scheduled": 1,
+        "elevation_ft": 889
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLET",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.1715011597,
+          -17.8115997314
+        ]
+      },
+      "properties": {
+        "ident": "SLET",
+        "name": "El Trompillo Airport",
+        "airport_type": "medium_airport",
+        "municipality": "Santa Cruz",
+        "scheduled": 1,
+        "elevation_ft": 1371
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLGM",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -65.380955,
+          -10.88856
+        ]
+      },
+      "properties": {
+        "ident": "SLGM",
+        "name": "Guayaramerín Airport",
+        "airport_type": "medium_airport",
+        "municipality": "Guayaramerín",
+        "scheduled": 1,
+        "elevation_ft": 456
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLLP",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.189416,
+          -16.510272
+        ]
+      },
+      "properties": {
+        "ident": "SLLP",
+        "name": "El Alto International Airport",
+        "airport_type": "large_airport",
+        "municipality": "La Paz / El Alto",
+        "scheduled": 1,
+        "elevation_ft": 13355
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLOR",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -67.075829,
+          -17.956151
+        ]
+      },
+      "properties": {
+        "ident": "SLOR",
+        "name": "Juan Mendoza International Airport",
+        "airport_type": "large_airport",
+        "municipality": "Oruro",
+        "scheduled": 1,
+        "elevation_ft": 12152
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLPO",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -65.723734,
+          -19.543331
+        ]
+      },
+      "properties": {
+        "ident": "SLPO",
+        "name": "Capitan Nicolas Rojas Airport",
+        "airport_type": "medium_airport",
+        "municipality": "Potosí",
+        "scheduled": 0,
+        "elevation_ft": 12922
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLPS",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -57.820599,
+          -18.975301
+        ]
+      },
+      "properties": {
+        "ident": "SLPS",
+        "name": "Capitán Av. Salvador Ogaya G. airport",
+        "airport_type": "medium_airport",
+        "municipality": "Puerto Suárez",
+        "scheduled": 1,
+        "elevation_ft": 440
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLRI",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -66.075468,
+          -11.009355
+        ]
+      },
+      "properties": {
+        "ident": "SLRI",
+        "name": "Capitán Av. Selin Zeitun Lopez Airport",
+        "airport_type": "medium_airport",
+        "municipality": "Riberalta",
+        "scheduled": 1,
+        "elevation_ft": 462
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLSA",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -65.4352035522,
+          -13.762200355500001
+        ]
+      },
+      "properties": {
+        "ident": "SLSA",
+        "name": "Santa Ana Del Yacuma Airport",
+        "airport_type": "medium_airport",
+        "municipality": "Santa Ana del Yacuma",
+        "scheduled": 0,
+        "elevation_ft": 472
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLSU",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -65.288696,
+          -19.007099
+        ]
+      },
+      "properties": {
+        "ident": "SLSU",
+        "name": "Juana Azurduy de Padilla Air Force Base",
+        "airport_type": "medium_airport",
+        "municipality": "Sucre",
+        "scheduled": 0,
+        "elevation_ft": 9540
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLSV",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -61.0452,
+          -16.401239
+        ]
+      },
+      "properties": {
+        "ident": "SLSV",
+        "name": "San Ignacio de Velasco Airport",
+        "airport_type": "medium_airport",
+        "municipality": "San Ignacio de Velasco",
+        "scheduled": 0,
+        "elevation_ft": 1477
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLTJ",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -64.701302,
+          -21.5557
+        ]
+      },
+      "properties": {
+        "ident": "SLTJ",
+        "name": "Capitan Oriel Lea Plaza Airport",
+        "airport_type": "medium_airport",
+        "municipality": "Tarija",
+        "scheduled": 1,
+        "elevation_ft": 6079
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLTR",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -64.917999,
+          -14.8187
+        ]
+      },
+      "properties": {
+        "ident": "SLTR",
+        "name": "Teniente Av. Jorge Henrich Arauz Airport",
+        "airport_type": "medium_airport",
+        "municipality": "Trinidad",
+        "scheduled": 1,
+        "elevation_ft": 509
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLUY",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -66.857553,
+          -20.441304
+        ]
+      },
+      "properties": {
+        "ident": "SLUY",
+        "name": "Joya Andina International Airport",
+        "airport_type": "large_airport",
+        "municipality": "Quijarro",
+        "scheduled": 1,
+        "elevation_ft": 11136
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLVM",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.4056015015,
+          -21.255199432399998
+        ]
+      },
+      "properties": {
+        "ident": "SLVM",
+        "name": "Teniente Coronel Rafael Pabón Airport",
+        "airport_type": "medium_airport",
+        "municipality": "Villamontes",
+        "scheduled": 0,
+        "elevation_ft": 1305
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLVR",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.135399,
+          -17.6448
+        ]
+      },
+      "properties": {
+        "ident": "SLVR",
+        "name": "Viru Viru International Airport",
+        "airport_type": "large_airport",
+        "municipality": "Santa Cruz",
+        "scheduled": 1,
+        "elevation_ft": 1224
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SLYA",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.65169906616211,
+          -21.960899353027344
+        ]
+      },
+      "properties": {
+        "ident": "SLYA",
+        "name": "Yacuiba Airport",
+        "airport_type": "medium_airport",
+        "municipality": "Yacuíba",
+        "scheduled": 0,
+        "elevation_ft": 2112
+      }
+    }
+  ]
+}

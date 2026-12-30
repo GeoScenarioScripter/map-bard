@@ -1,0 +1,59 @@
+{
+  "task": "T31",
+  "claims": [
+    {
+      "id": "ALB-change",
+      "description": "Albania remittances-to-GDP share change (2019 to 2023)",
+      "value": -0.8103336499574905,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "ALB",
+      "attribute": "remit_gdp_pct"
+    },
+    {
+      "id": "BIH-change",
+      "description": "Bosnia and Herz. remittances-to-GDP share change (2019 to 2023)",
+      "value": -1.154784261965501,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "BIH",
+      "attribute": "remit_gdp_pct"
+    },
+    {
+      "id": "MDA-change",
+      "description": "Moldova remittances-to-GDP share change (2019 to 2023)",
+      "value": -4.233904902046998,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "MDA",
+      "attribute": "remit_gdp_pct"
+    },
+    {
+      "id": "MKD-change",
+      "description": "North Macedonia remittances-to-GDP share change (2019 to 2023)",
+      "value": -0.1401459895977002,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "MKD",
+      "attribute": "remit_gdp_pct"
+    },
+    {
+      "id": "SRB-change",
+      "description": "Serbia remittances-to-GDP share change (2019 to 2023)",
+      "value": -0.7722510626855401,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "SRB",
+      "attribute": "remit_gdp_pct"
+    },
+    {
+      "id": "UKR-change",
+      "description": "Ukraine remittances-to-GDP share change (2019 to 2023)",
+      "value": -2.0007866166690302,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "UKR",
+      "attribute": "remit_gdp_pct"
+    }
+  ]
+}

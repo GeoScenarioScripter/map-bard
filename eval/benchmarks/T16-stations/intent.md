@@ -1,0 +1,1 @@
+Tour Norway’s eight GCOS Surface Network climate reference stations from southern coastal lights to Bear Island in the Arctic. Compare their elevations on the map and in a linked chart, reporting each station’s elevation and the eight-station median in metres. Does this network represent Norway’s overall mountain relief?

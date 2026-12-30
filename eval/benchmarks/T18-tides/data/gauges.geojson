@@ -1,0 +1,2165 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "coops-8631044",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.68584,
+          37.607777
+        ]
+      },
+      "properties": {
+        "station_id": "8631044",
+        "name": "Wachapreague",
+        "state": "VA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8632200",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.9884,
+          37.1652
+        ]
+      },
+      "properties": {
+        "station_id": "8632200",
+        "name": "Kiptopeke",
+        "state": "VA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8635027",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -77.0366,
+          38.31975
+        ]
+      },
+      "properties": {
+        "station_id": "8635027",
+        "name": "Dahlgren",
+        "state": "VA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8635750",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.4644,
+          37.9961
+        ]
+      },
+      "properties": {
+        "station_id": "8635750",
+        "name": "Lewisetta",
+        "state": "VA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8636580",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.28978,
+          37.6155
+        ]
+      },
+      "properties": {
+        "station_id": "8636580",
+        "name": "Windmill Point",
+        "state": "VA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8637689",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.478806,
+          37.2265
+        ]
+      },
+      "properties": {
+        "station_id": "8637689",
+        "name": "Yorktown USCG Training Center",
+        "state": "VA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8638610",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.32861,
+          36.94278
+        ]
+      },
+      "properties": {
+        "station_id": "8638610",
+        "name": "Sewells Point",
+        "state": "VA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8638901",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.0833,
+          37.0329
+        ]
+      },
+      "properties": {
+        "station_id": "8638901",
+        "name": "CBBT, Chesapeake Channel",
+        "state": "VA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8639348",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.301865,
+          36.778194
+        ]
+      },
+      "properties": {
+        "station_id": "8639348",
+        "name": "Money Point",
+        "state": "VA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8720030",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.46584,
+          30.671356
+        ]
+      },
+      "properties": {
+        "station_id": "8720030",
+        "name": "Fernandina Beach",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8720218",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.42789,
+          30.398167
+        ]
+      },
+      "properties": {
+        "station_id": "8720218",
+        "name": "Mayport (Bar Pilots Dock)",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8720219",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.5583,
+          30.3867
+        ]
+      },
+      "properties": {
+        "station_id": "8720219",
+        "name": "Dames Point",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8720226",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.6583,
+          30.32
+        ]
+      },
+      "properties": {
+        "station_id": "8720226",
+        "name": "Southbank Riverwalk, St Johns River",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8720357",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.68889,
+          30.192417
+        ]
+      },
+      "properties": {
+        "station_id": "8720357",
+        "name": "I-295 Buckman Bridge",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8721604",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -80.5931,
+          28.4158
+        ]
+      },
+      "properties": {
+        "station_id": "8721604",
+        "name": "Trident Pier, Port Canaveral",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8722670",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -80.034164,
+          26.612778
+        ]
+      },
+      "properties": {
+        "station_id": "8722670",
+        "name": "Lake Worth Pier, Atlantic Ocean",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8722956",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -80.11667,
+          26.081667
+        ]
+      },
+      "properties": {
+        "station_id": "8722956",
+        "name": "South Port Everglades",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8723214",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -80.1618,
+          25.7314
+        ]
+      },
+      "properties": {
+        "station_id": "8723214",
+        "name": "Virginia Key",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8723970",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.1065,
+          24.711
+        ]
+      },
+      "properties": {
+        "station_id": "8723970",
+        "name": "Vaca Key, Florida Bay",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8724580",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.8079,
+          24.5557
+        ]
+      },
+      "properties": {
+        "station_id": "8724580",
+        "name": "Key West",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8725114",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.7883,
+          26.1367
+        ]
+      },
+      "properties": {
+        "station_id": "8725114",
+        "name": "Naples Bay, North",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8725520",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.87111,
+          26.647778
+        ]
+      },
+      "properties": {
+        "station_id": "8725520",
+        "name": "Fort Myers",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8726384",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.5621,
+          27.6387
+        ]
+      },
+      "properties": {
+        "station_id": "8726384",
+        "name": "Port Manatee",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8726520",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.6269,
+          27.7606
+        ]
+      },
+      "properties": {
+        "station_id": "8726520",
+        "name": "St. Petersburg",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8726607",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.5528,
+          27.8578
+        ]
+      },
+      "properties": {
+        "station_id": "8726607",
+        "name": "Old Port Tampa",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8726674",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.4214,
+          27.9231
+        ]
+      },
+      "properties": {
+        "station_id": "8726674",
+        "name": "East Bay",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8726724",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.8317,
+          27.9783
+        ]
+      },
+      "properties": {
+        "station_id": "8726724",
+        "name": "Clearwater Beach",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8727520",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -83.0317,
+          29.135
+        ]
+      },
+      "properties": {
+        "station_id": "8727520",
+        "name": "Cedar Key",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8728690",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.98055,
+          29.724445
+        ]
+      },
+      "properties": {
+        "station_id": "8728690",
+        "name": "Apalachicola",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8729108",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -85.664444,
+          30.149723
+        ]
+      },
+      "properties": {
+        "station_id": "8729108",
+        "name": "Panama City",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8729210",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -85.878586,
+          30.21375
+        ]
+      },
+      "properties": {
+        "station_id": "8729210",
+        "name": "Panama City Beach",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8729840",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -87.2112,
+          30.4044
+        ]
+      },
+      "properties": {
+        "station_id": "8729840",
+        "name": "Pensacola",
+        "state": "FL",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8760721",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -89.258835,
+          29.179306
+        ]
+      },
+      "properties": {
+        "station_id": "8760721",
+        "name": "Pilottown",
+        "state": "LA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8760922",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -89.4075,
+          28.9322
+        ]
+      },
+      "properties": {
+        "station_id": "8760922",
+        "name": "Pilots Station East, S.W. Pass",
+        "state": "LA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8761305",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -89.67325,
+          29.86811
+        ]
+      },
+      "properties": {
+        "station_id": "8761305",
+        "name": "Shell Beach",
+        "state": "LA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8761724",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -89.9567,
+          29.2633
+        ]
+      },
+      "properties": {
+        "station_id": "8761724",
+        "name": "Grand Isle",
+        "state": "LA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8761927",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -90.113335,
+          30.027222
+        ]
+      },
+      "properties": {
+        "station_id": "8761927",
+        "name": "New Canal Station",
+        "state": "LA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8762075",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -90.1993,
+          29.1142
+        ]
+      },
+      "properties": {
+        "station_id": "8762075",
+        "name": "Port Fourchon, Belle Pass",
+        "state": "LA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8762482",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -90.42028,
+          29.78861
+        ]
+      },
+      "properties": {
+        "station_id": "8762482",
+        "name": "West Bank 1, Bayou Gauche",
+        "state": "LA",
+        "tidal": 0,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8764044",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -91.23761,
+          29.6675
+        ]
+      },
+      "properties": {
+        "station_id": "8764044",
+        "name": "Berwick, Atchafalaya River",
+        "state": "LA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8764227",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -91.3381,
+          29.4496
+        ]
+      },
+      "properties": {
+        "station_id": "8764227",
+        "name": "LAWMA, Amerada Pass",
+        "state": "LA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8764314",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -91.3839,
+          29.3675
+        ]
+      },
+      "properties": {
+        "station_id": "8764314",
+        "name": "Eugene Island, North of, Atchafalaya Bay",
+        "state": "LA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8766072",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -92.30519,
+          29.551695
+        ]
+      },
+      "properties": {
+        "station_id": "8766072",
+        "name": "Freshwater Canal Locks",
+        "state": "LA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8767816",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.221664,
+          30.223612
+        ]
+      },
+      "properties": {
+        "station_id": "8767816",
+        "name": "Lake Charles",
+        "state": "LA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8767961",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.3007,
+          30.1903
+        ]
+      },
+      "properties": {
+        "station_id": "8767961",
+        "name": "Bulk Terminal",
+        "state": "LA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8768094",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.34289,
+          29.768167
+        ]
+      },
+      "properties": {
+        "station_id": "8768094",
+        "name": "Calcasieu Pass",
+        "state": "LA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8770475",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.93,
+          29.8667
+        ]
+      },
+      "properties": {
+        "station_id": "8770475",
+        "name": "Port Arthur",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8770520",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.8817,
+          29.98
+        ]
+      },
+      "properties": {
+        "station_id": "8770520",
+        "name": "Rainbow Bridge",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8770613",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -94.985,
+          29.681667
+        ]
+      },
+      "properties": {
+        "station_id": "8770613",
+        "name": "Morgans Point, Barbours Cut",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8770777",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.2658,
+          29.7263
+        ]
+      },
+      "properties": {
+        "station_id": "8770777",
+        "name": "Manchester",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8770808",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -94.3903,
+          29.5947
+        ]
+      },
+      "properties": {
+        "station_id": "8770808",
+        "name": "High Island",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8770822",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.8418,
+          29.6893
+        ]
+      },
+      "properties": {
+        "station_id": "8770822",
+        "name": "Texas Point, Sabine Pass",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8770971",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -94.5133,
+          29.515
+        ]
+      },
+      "properties": {
+        "station_id": "8770971",
+        "name": "Rollover Pass",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8771013",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -94.91725,
+          29.481306
+        ]
+      },
+      "properties": {
+        "station_id": "8771013",
+        "name": "Eagle Point, Galveston Bay",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8771341",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -94.724724,
+          29.357462
+        ]
+      },
+      "properties": {
+        "station_id": "8771341",
+        "name": "Galveston Bay Entrance, North Jetty",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8771367",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.72,
+          29.469
+        ]
+      },
+      "properties": {
+        "station_id": "8771367",
+        "name": "Sabine Offshore Light",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8771450",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -94.7933,
+          29.31
+        ]
+      },
+      "properties": {
+        "station_id": "8771450",
+        "name": "Galveston Pier 21",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8771486",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -94.8971,
+          29.3026
+        ]
+      },
+      "properties": {
+        "station_id": "8771486",
+        "name": "Galveston Railroad Bridge",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8771972",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.1133,
+          29.095
+        ]
+      },
+      "properties": {
+        "station_id": "8771972",
+        "name": "San Luis Pass",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8772471",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.2942,
+          28.9357
+        ]
+      },
+      "properties": {
+        "station_id": "8772471",
+        "name": "Freeport Harbor",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8772985",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.61684,
+          28.771639
+        ]
+      },
+      "properties": {
+        "station_id": "8772985",
+        "name": "Sargent",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8773037",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -96.7124,
+          28.4069
+        ]
+      },
+      "properties": {
+        "station_id": "8773037",
+        "name": "Seadrift",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8773146",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.9139,
+          28.71
+        ]
+      },
+      "properties": {
+        "station_id": "8773146",
+        "name": "Matagorda City",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8773259",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -96.6098,
+          28.6406
+        ]
+      },
+      "properties": {
+        "station_id": "8773259",
+        "name": "Port Lavaca",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8773701",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -96.3883,
+          28.4517
+        ]
+      },
+      "properties": {
+        "station_id": "8773701",
+        "name": "Port O'Connor",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8773767",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -96.3301,
+          28.4269
+        ]
+      },
+      "properties": {
+        "station_id": "8773767",
+        "name": "Matagorda Bay Entrance Channel",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8774230",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -96.795,
+          28.2283
+        ]
+      },
+      "properties": {
+        "station_id": "8774230",
+        "name": "Aransas Wildlife Refuge",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8774513",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.0217,
+          28.118305
+        ]
+      },
+      "properties": {
+        "station_id": "8774513",
+        "name": "Copano Bay",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8774770",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.04667,
+          28.021667
+        ]
+      },
+      "properties": {
+        "station_id": "8774770",
+        "name": "Rockport",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8775132",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.2735,
+          27.8804
+        ]
+      },
+      "properties": {
+        "station_id": "8775132",
+        "name": "La Quinta Channel North",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8775222",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.5207,
+          27.8461
+        ]
+      },
+      "properties": {
+        "station_id": "8775222",
+        "name": "Viola Turning Basin",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8775237",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.0725,
+          27.8397
+        ]
+      },
+      "properties": {
+        "station_id": "8775237",
+        "name": "Port Aransas",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8775241",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.0391,
+          27.8366
+        ]
+      },
+      "properties": {
+        "station_id": "8775241",
+        "name": "Aransas, Aransas Pass",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8775283",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.20895,
+          27.818611
+        ]
+      },
+      "properties": {
+        "station_id": "8775283",
+        "name": "Enbridge, Ingleside",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8775296",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.3892,
+          27.8149
+        ]
+      },
+      "properties": {
+        "station_id": "8775296",
+        "name": "USS Lexington, Corpus Christi Bay",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8775792",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.2367,
+          27.6333
+        ]
+      },
+      "properties": {
+        "station_id": "8775792",
+        "name": "Packery Channel",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8775870",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.2167,
+          27.58
+        ]
+      },
+      "properties": {
+        "station_id": "8775870",
+        "name": "Bob Hall Pier, Corpus Christi",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8776139",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.31811,
+          27.484362
+        ]
+      },
+      "properties": {
+        "station_id": "8776139",
+        "name": "S. Bird Island",
+        "state": "TX",
+        "tidal": 0,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8776604",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.40517,
+          27.297
+        ]
+      },
+      "properties": {
+        "station_id": "8776604",
+        "name": "Baffin Bay",
+        "state": "TX",
+        "tidal": 0,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8777812",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.47056,
+          26.801195
+        ]
+      },
+      "properties": {
+        "station_id": "8777812",
+        "name": "Rincon Del San Jose",
+        "state": "TX",
+        "tidal": 0,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8778490",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.42572,
+          26.557638
+        ]
+      },
+      "properties": {
+        "station_id": "8778490",
+        "name": "Port Mansfield",
+        "state": "TX",
+        "tidal": 0,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8779280",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.2853,
+          26.2624
+        ]
+      },
+      "properties": {
+        "station_id": "8779280",
+        "name": "Realitos Peninsula",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8779748",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.1675,
+          26.0731
+        ]
+      },
+      "properties": {
+        "station_id": "8779748",
+        "name": "South Padre Island CG Station",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8779749",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.1548,
+          26.0675
+        ]
+      },
+      "properties": {
+        "station_id": "8779749",
+        "name": "SPI Brazos Santiago",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-8779770",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.21553,
+          26.061167
+        ]
+      },
+      "properties": {
+        "station_id": "8779770",
+        "name": "Port Isabel",
+        "state": "TX",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9410170",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.17667,
+          32.715557
+        ]
+      },
+      "properties": {
+        "station_id": "9410170",
+        "name": "San Diego",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9410230",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.25714,
+          32.86689
+        ]
+      },
+      "properties": {
+        "station_id": "9410230",
+        "name": "La Jolla",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9410660",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -118.272,
+          33.72
+        ]
+      },
+      "properties": {
+        "station_id": "9410660",
+        "name": "Los Angeles",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9410678",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -118.2158,
+          33.7478
+        ]
+      },
+      "properties": {
+        "station_id": "9410678",
+        "name": "Long Beach Fire Boat Pier",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9410840",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -118.5,
+          34.0083
+        ]
+      },
+      "properties": {
+        "station_id": "9410840",
+        "name": "Santa Monica",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9411340",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -119.6925,
+          34.40459
+        ]
+      },
+      "properties": {
+        "station_id": "9411340",
+        "name": "Santa Barbara",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9412110",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -120.754166,
+          35.168888
+        ]
+      },
+      "properties": {
+        "station_id": "9412110",
+        "name": "Port San Luis",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9413450",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -121.89139,
+          36.60889
+        ]
+      },
+      "properties": {
+        "station_id": "9413450",
+        "name": "Monterey",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9414290",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.46589,
+          37.806305
+        ]
+      },
+      "properties": {
+        "station_id": "9414290",
+        "name": "San Francisco",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9414523",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.21191,
+          37.506813
+        ]
+      },
+      "properties": {
+        "station_id": "9414523",
+        "name": "Redwood City",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9414750",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.30026,
+          37.771954
+        ]
+      },
+      "properties": {
+        "station_id": "9414750",
+        "name": "Alameda",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9414863",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.4,
+          37.9283
+        ]
+      },
+      "properties": {
+        "station_id": "9414863",
+        "name": "Richmond",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9415020",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.97361,
+          37.994167
+        ]
+      },
+      "properties": {
+        "station_id": "9415020",
+        "name": "Point Reyes",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9415102",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.1252,
+          38.0346
+        ]
+      },
+      "properties": {
+        "station_id": "9415102",
+        "name": "Martinez-Amorco Pier",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9415144",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.0395,
+          38.056
+        ]
+      },
+      "properties": {
+        "station_id": "9415144",
+        "name": "Port Chicago",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9416131",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -121.5463,
+          38.56225
+        ]
+      },
+      "properties": {
+        "station_id": "9416131",
+        "name": "Port of West Sacramento, Washington Lake",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9416841",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -123.71108,
+          38.914555
+        ]
+      },
+      "properties": {
+        "station_id": "9416841",
+        "name": "Arena Cove",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9418767",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -124.21735,
+          40.766907
+        ]
+      },
+      "properties": {
+        "station_id": "9418767",
+        "name": "North Spit",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9419750",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -124.18439,
+          41.74561
+        ]
+      },
+      "properties": {
+        "station_id": "9419750",
+        "name": "Crescent City",
+        "state": "CA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9440083",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.69577,
+          45.631172
+        ]
+      },
+      "properties": {
+        "station_id": "9440083",
+        "name": "Vancouver",
+        "state": "WA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9440357",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.8367,
+          45.9867
+        ]
+      },
+      "properties": {
+        "station_id": "9440357",
+        "name": "TEMCO Kalama Terminal",
+        "state": "WA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9440422",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.9542,
+          46.1061
+        ]
+      },
+      "properties": {
+        "station_id": "9440422",
+        "name": "Longview",
+        "state": "WA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9440569",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -123.4565,
+          46.270306
+        ]
+      },
+      "properties": {
+        "station_id": "9440569",
+        "name": "Skamokawa",
+        "state": "WA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9440581",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -124.04628,
+          46.28103
+        ]
+      },
+      "properties": {
+        "station_id": "9440581",
+        "name": "Cape Disappointment",
+        "state": "WA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9440910",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -123.96694,
+          46.7075
+        ]
+      },
+      "properties": {
+        "station_id": "9440910",
+        "name": "Toke Point",
+        "state": "WA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9441102",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -124.10508,
+          46.90431
+        ]
+      },
+      "properties": {
+        "station_id": "9441102",
+        "name": "Westport",
+        "state": "WA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9442396",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -124.63574,
+          47.912838
+        ]
+      },
+      "properties": {
+        "station_id": "9442396",
+        "name": "La Push, Quillayute River",
+        "state": "WA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9443090",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -124.601585,
+          48.370724
+        ]
+      },
+      "properties": {
+        "station_id": "9443090",
+        "name": "Neah Bay",
+        "state": "WA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9444090",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -123.44,
+          48.125
+        ]
+      },
+      "properties": {
+        "station_id": "9444090",
+        "name": "Port Angeles",
+        "state": "WA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9444900",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.759674,
+          48.11122
+        ]
+      },
+      "properties": {
+        "station_id": "9444900",
+        "name": "Port Townsend",
+        "state": "WA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9445958",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.623,
+          47.5617
+        ]
+      },
+      "properties": {
+        "station_id": "9445958",
+        "name": "Bremerton",
+        "state": "WA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9446484",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.4133,
+          47.2667
+        ]
+      },
+      "properties": {
+        "station_id": "9446484",
+        "name": "Tacoma",
+        "state": "WA",
+        "tidal": 1,
+        "htf_historical": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9447130",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.3393,
+          47.60264
+        ]
+      },
+      "properties": {
+        "station_id": "9447130",
+        "name": "Seattle",
+        "state": "WA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9449424",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.75858,
+          48.862717
+        ]
+      },
+      "properties": {
+        "station_id": "9449424",
+        "name": "Cherry Point",
+        "state": "WA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "coops-9449880",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -123.0125,
+          48.545277
+        ]
+      },
+      "properties": {
+        "station_id": "9449880",
+        "name": "Friday Harbor",
+        "state": "WA",
+        "tidal": 1,
+        "htf_historical": 1
+      }
+    }
+  ]
+}

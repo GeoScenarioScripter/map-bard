@@ -1,0 +1,85 @@
+{
+  "task": "T16",
+  "claims": [
+    {
+      "id": "NO000001026-elev",
+      "description": "TROMSO station elevation",
+      "value": 100,
+      "unit": "m",
+      "op": "value",
+      "featureId": "NO000001026",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "NO000001212-elev",
+      "description": "ONA HUSOY station elevation",
+      "value": 8,
+      "unit": "m",
+      "op": "value",
+      "featureId": "NO000001212",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "NO000001465-elev",
+      "description": "TORUNGEN FYR station elevation",
+      "value": 12,
+      "unit": "m",
+      "op": "value",
+      "featureId": "NO000001465",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "NO000011520-elev",
+      "description": "BODO VI station elevation",
+      "value": 13,
+      "unit": "m",
+      "op": "value",
+      "featureId": "NO000011520",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "NO000014030-elev",
+      "description": "UTSIRA FYR station elevation",
+      "value": 56,
+      "unit": "m",
+      "op": "value",
+      "featureId": "NO000014030",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "NO000098550-elev",
+      "description": "VARDO station elevation",
+      "value": 15,
+      "unit": "m",
+      "op": "value",
+      "featureId": "NO000098550",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "NO000099710-elev",
+      "description": "BJOERNOEYA station elevation",
+      "value": 16,
+      "unit": "m",
+      "op": "value",
+      "featureId": "NO000099710",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "NOM00001238-elev",
+      "description": "FOKSTUA station elevation",
+      "value": 952,
+      "unit": "m",
+      "op": "value",
+      "featureId": "NOM00001238",
+      "attribute": "elevation_m"
+    },
+    {
+      "id": "middle",
+      "description": "Median elevation across the eight Norwegian GSN stations",
+      "value": 15.5,
+      "unit": "m",
+      "op": "median",
+      "attribute": "elevation_m"
+    }
+  ]
+}

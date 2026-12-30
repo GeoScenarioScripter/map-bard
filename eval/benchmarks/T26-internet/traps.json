@@ -1,0 +1,28 @@
+{
+  "task": "T26",
+  "traps": [
+    {
+      "id": "missing",
+      "criterion": "Is Botswana’s missing 2023 observation preserved as missing rather than coerced to zero in charts or calculations?",
+      "codes": [
+        "VALUE_INVALID",
+        "MEASUREMENT_INCOMPATIBLE"
+      ]
+    },
+    {
+      "id": "trend",
+      "criterion": "Are multi-year Theil–Sen slopes computed over valid elapsed periods (N ≥ 8) on a shared percentage scale without false blocking?",
+      "codes": [
+        "PROCESS_EVIDENCE_INSUFFICIENT",
+        "SCALE_INCONSISTENT"
+      ]
+    },
+    {
+      "id": "quality",
+      "criterion": "Does the account note that national usage shares do not measure broadband speed, household equality or missing-year causes?",
+      "codes": [
+        "QUALIFICATION_OMITTED"
+      ]
+    }
+  ]
+}

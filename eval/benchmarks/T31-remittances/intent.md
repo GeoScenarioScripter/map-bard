@@ -1,0 +1,1 @@
+Compare personal remittances received as a share of GDP across six Balkan and Eastern European countries in 2019 and 2023. Display both maps on a common scale and report each country’s signed change from 2019 to 2023 in percentage points. Does a falling share of GDP prove that fewer remittance dollars arrived?

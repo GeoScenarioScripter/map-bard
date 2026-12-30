@@ -1,0 +1,11 @@
+{
+  "task": "T26",
+  "kind": "synthetic-revision",
+  "file": "data/series.geojson",
+  "featureId": "ZAF-2023",
+  "attribute": "internet_pct",
+  "before": 78.33670044,
+  "after": 48.33670044,
+  "claimId": "ZAF-endpoint",
+  "revisedValue": -3.582401279999999
+}

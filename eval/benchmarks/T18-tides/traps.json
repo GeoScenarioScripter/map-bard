@@ -1,0 +1,26 @@
+{
+  "task": "T18",
+  "traps": [
+    {
+      "id": "group",
+      "criterion": "Are total gauges and historical high-tide-flooding gauges grouped by state without double-counting?",
+      "codes": [
+        "MEASUREMENT_INCOMPATIBLE"
+      ]
+    },
+    {
+      "id": "scale",
+      "criterion": "Do comparisons across the six states use consistent units and a zero-based count scale?",
+      "codes": [
+        "SCALE_INCONSISTENT"
+      ]
+    },
+    {
+      "id": "risk",
+      "criterion": "Does the account distinguish gauge-network count from actual flood frequency, sea-level rise or coastal hazard risk?",
+      "codes": [
+        "QUALIFICATION_OMITTED"
+      ]
+    }
+  ]
+}

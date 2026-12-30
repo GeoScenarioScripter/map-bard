@@ -1,0 +1,26 @@
+{
+  "task": "T21",
+  "traps": [
+    {
+      "id": "pp",
+      "criterion": "Are changes reported as percentage-point differences rather than relative percentage increases?",
+      "codes": [
+        "MEASUREMENT_INCOMPATIBLE"
+      ]
+    },
+    {
+      "id": "scale",
+      "criterion": "Do both maps use one shared color scale and percentage unit?",
+      "codes": [
+        "SCALE_INCONSISTENT"
+      ]
+    },
+    {
+      "id": "reliability",
+      "criterion": "Does the narrative note that national access shares omit grid reliability, outages and urban–rural gaps?",
+      "codes": [
+        "QUALIFICATION_OMITTED"
+      ]
+    }
+  ]
+}

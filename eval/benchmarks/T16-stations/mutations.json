@@ -1,0 +1,11 @@
+{
+  "task": "T16",
+  "kind": "synthetic-revision",
+  "file": "data/stations.geojson",
+  "featureId": "NOM00001238",
+  "attribute": "elevation_m",
+  "before": 952,
+  "after": 1052,
+  "claimId": "NOM00001238-elev",
+  "revisedValue": 1052
+}

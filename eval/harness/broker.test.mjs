@@ -83,7 +83,7 @@ test('verify the requested release and reject mixed installations without real t
 test('strict separation and exact cardinalities', () => {
   let pilot = 0,
     confirmed = 0;
-  for (let i = 1; i <= 13; i++)
+  for (let i = 1; i <= 31; i++)
     for (const arm of Object.keys(modes)) {
       const task = 'T' + i;
       if ([1, 4, 5, 7, 8].includes(i)) {
@@ -101,14 +101,14 @@ test('strict separation and exact cardinalities', () => {
         }
     }
   assert.equal(pilot, 25);
-  assert.equal(confirmed, 1638);
+  assert.equal(confirmed, 3906);
   assert.throws(() => plan('pilot', 'M1', 'T1', 'C1', '1'));
   assert.throws(() => plan('confirmatory', 'P1', 'T1', 'C1', '1'));
   assert.throws(() => plan('confirmatory', 'M1', 'T1', 'constructor', '1'));
 });
 
-test('only frozen task data and prompts staged, all thirteen single-field counterfactuals match', () => {
-  for (let i = 1; i <= 13; i++) {
+test('only frozen task data and prompts staged, all thirty-one single-field counterfactuals match', () => {
+  for (let i = 1; i <= 31; i++) {
     const task = 'T' + i;
     const work = join(tmp, task);
     const before = stage(task, work);

@@ -1,0 +1,1 @@
+Compare terrestrial and marine protected areas (% of total territorial area) across six Central American countries in 2016 and 2024. Let readers compare both years on the map and report each country’s signed change in percentage points. Does a larger designated share guarantee effective conservation enforcement on land?

@@ -1,0 +1,59 @@
+{
+  "task": "T19",
+  "claims": [
+    {
+      "id": "KHM-change",
+      "description": "Cambodia forest share change (2015 to 2023)",
+      "value": -10.7420122365737,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "KHM",
+      "attribute": "forest_pct"
+    },
+    {
+      "id": "LAO-change",
+      "description": "Laos forest share change (2015 to 2023)",
+      "value": -1.1381715771230958,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "LAO",
+      "attribute": "forest_pct"
+    },
+    {
+      "id": "MMR-change",
+      "description": "Myanmar forest share change (2015 to 2023)",
+      "value": -3.5222561364836054,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "MMR",
+      "attribute": "forest_pct"
+    },
+    {
+      "id": "MYS-change",
+      "description": "Malaysia forest share change (2015 to 2023)",
+      "value": -1.3985085983869041,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "MYS",
+      "attribute": "forest_pct"
+    },
+    {
+      "id": "THA-change",
+      "description": "Thailand forest share change (2015 to 2023)",
+      "value": -0.2671612284445004,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "THA",
+      "attribute": "forest_pct"
+    },
+    {
+      "id": "VNM-change",
+      "description": "Vietnam forest share change (2015 to 2023)",
+      "value": 2.1727916895189026,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "VNM",
+      "attribute": "forest_pct"
+    }
+  ]
+}

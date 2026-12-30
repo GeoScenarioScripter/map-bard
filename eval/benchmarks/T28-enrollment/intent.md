@@ -1,0 +1,1 @@
+Map 2023 gross primary school enrollment ratios across six East African countries alongside a linked chart. Report each country’s ratio in percent, how many countries exceed 100%, and the six-country median. Why can a gross enrollment ratio exceed 100%, and does that mean every primary-age child is enrolled?

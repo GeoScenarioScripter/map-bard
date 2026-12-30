@@ -18,7 +18,7 @@ task_split <- function() {
   s <- jsonlite::fromJSON("eval/benchmarks/split.json")
   ids <- unlist(s,use.names=FALSE)
   stopifnot(setequal(s$dev,paste0("T",1:3)),setequal(s$pilotCalibrated,c("T4","T5","T7","T8")),
-            length(s$unseen) %in% 6:8,all(c("T6","T9") %in% s$unseen),
+            length(s$unseen)==24L,setequal(s$unseen,c("T6","T9",paste0("T",10:31))),
             !anyDuplicated(ids),setequal(ids,paste0("T",seq_along(ids))))
   list(all=paste0("T",seq_along(ids)),unseen=s$unseen)
 }

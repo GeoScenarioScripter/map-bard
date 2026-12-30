@@ -1,0 +1,27 @@
+{
+  "task": "T27",
+  "traps": [
+    {
+      "id": "percapita",
+      "criterion": "Is real GDP per capita kept distinct from total GDP, nominal prices and PPP-adjusted income?",
+      "codes": [
+        "MEASUREMENT_INCOMPATIBLE"
+      ]
+    },
+    {
+      "id": "scale",
+      "criterion": "Do the 2015 and 2024 maps share one currency scale and base each percentage on 2015?",
+      "codes": [
+        "SCALE_INCONSISTENT",
+        "DENOMINATOR_ARITHMETIC_MISMATCH"
+      ]
+    },
+    {
+      "id": "inequality",
+      "criterion": "Does the narrative note that GDP per capita is a national mean that does not capture income distribution or household living costs?",
+      "codes": [
+        "QUALIFICATION_OMITTED"
+      ]
+    }
+  ]
+}

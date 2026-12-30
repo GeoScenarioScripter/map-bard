@@ -1,0 +1,74 @@
+{
+  "task": "T28",
+  "claims": [
+    {
+      "id": "ETH-enrr",
+      "description": "Ethiopia gross primary school enrollment ratio in 2023",
+      "value": 83.73197459,
+      "unit": "%",
+      "op": "value",
+      "featureId": "ETH",
+      "attribute": "gross_enrr_pct"
+    },
+    {
+      "id": "KEN-enrr",
+      "description": "Kenya gross primary school enrollment ratio in 2023",
+      "value": 98.24834758,
+      "unit": "%",
+      "op": "value",
+      "featureId": "KEN",
+      "attribute": "gross_enrr_pct"
+    },
+    {
+      "id": "MDG-enrr",
+      "description": "Madagascar gross primary school enrollment ratio in 2023",
+      "value": 130.5990396,
+      "unit": "%",
+      "op": "value",
+      "featureId": "MDG",
+      "attribute": "gross_enrr_pct"
+    },
+    {
+      "id": "MWI-enrr",
+      "description": "Malawi gross primary school enrollment ratio in 2023",
+      "value": 135.9744408,
+      "unit": "%",
+      "op": "value",
+      "featureId": "MWI",
+      "attribute": "gross_enrr_pct"
+    },
+    {
+      "id": "RWA-enrr",
+      "description": "Rwanda gross primary school enrollment ratio in 2023",
+      "value": 153.94812,
+      "unit": "%",
+      "op": "value",
+      "featureId": "RWA",
+      "attribute": "gross_enrr_pct"
+    },
+    {
+      "id": "TZA-enrr",
+      "description": "Tanzania gross primary school enrollment ratio in 2023",
+      "value": 95.64098041,
+      "unit": "%",
+      "op": "value",
+      "featureId": "TZA",
+      "attribute": "gross_enrr_pct"
+    },
+    {
+      "id": "over-100",
+      "description": "Countries in this selection with gross enrollment above 100%",
+      "value": 3,
+      "unit": "countries",
+      "op": "count"
+    },
+    {
+      "id": "middle",
+      "description": "Median 2023 gross primary enrollment ratio across the six countries",
+      "value": 114.42369359,
+      "unit": "%",
+      "op": "median",
+      "attribute": "gross_enrr_pct"
+    }
+  ]
+}

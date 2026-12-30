@@ -2,7 +2,7 @@
 # This deliberately ignores models, runs and raters as additional sample units.
 source("eval/analysis/design.R")
 current <- length(task_split()$unseen)
-sizes <- sort(unique(c(current,8L,12L,16L,20L,24L,32L)))
+sizes <- sort(unique(c(6L,8L,12L,16L,20L,current,32L)))
 grid <- expand.grid(tasks=sizes,shift_sd=c(0,.5,.8,1.2),family=c(3L,4L))
 grid$alpha <- .05/grid$family
 df <- grid$tasks-1

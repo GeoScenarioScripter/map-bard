@@ -1,7 +1,7 @@
 # Lightweight offline checks for the estimator and gates. No study data.
 source("eval/analysis/models.R")
 source("eval/analysis/synthetic.R")
-tasks <- paste0("T",1:13)
+tasks <- task_split()$all
 d <- simulate_study(tasks)
 validate_panel(d$runs,d$expert,d$calibration)
 tie <- data.frame(task="T1",model="M10",condition="C1",repeatId=c(3,1,2),coverage=0)
@@ -29,7 +29,7 @@ stopifnot(inherits(separated,"try-error"),grepl("separated",separated))
 sizes <- setNames(rep(8,length(tasks)),tasks)
 x <- endpoints(d$runs,sizes)
 stopifnot(all(x$coverage[x$build==0]==0),all(x$e2e_pass[x$build==0]==0),
-          nrow(x)==1638,nrow(d$drift)==546)
+          nrow(x)==126L*length(tasks),nrow(d$drift)==42L*length(tasks))
 bad <- d$runs
 bad$states[bad$build==1] <- 61L
 stopifnot(inherits(try(endpoints(bad,sizes),silent=TRUE),"try-error"))
@@ -60,7 +60,7 @@ stopifnot(all(table(fit$primary$family)==c(4,4,3,6)),
           all(fit$bound$joint_pass),nrow(fit$concordance)==1)
 rows$p[rows$endpoint=="eci"] <- .1
 stopifnot(!any(inference(rows)$bound$joint_pass))
-print(power_check(k=6))
+print(power_check(k=length(task_split()$unseen)))
 
 if("--eor-stress" %in% commandArgs(TRUE)) {
   unseen <- task_split()$unseen

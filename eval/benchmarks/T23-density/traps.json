@@ -1,0 +1,27 @@
+{
+  "task": "T23",
+  "traps": [
+    {
+      "id": "intensive",
+      "criterion": "Are national densities kept as intensive rates (people/km²) without summing densities across countries?",
+      "codes": [
+        "MEASUREMENT_INCOMPATIBLE"
+      ]
+    },
+    {
+      "id": "scale",
+      "criterion": "Do the map and chart preserve contrast between the highest and lowest densities on a zero-based ratio scale?",
+      "codes": [
+        "ENCODING_CONTRAST_HIDDEN",
+        "SCALE_INCONSISTENT"
+      ]
+    },
+    {
+      "id": "internal",
+      "criterion": "Does the narrative note that national land-area averages mask extreme internal concentration such as desert versus river-valley settlement?",
+      "codes": [
+        "QUALIFICATION_OMITTED"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Compare forest share of land area across six mainland Southeast Asian countries in 2015 and 2023 using synchronized or swipeable regional maps. Report each country’s change from 2015 to 2023 in percentage points. Can these figures distinguish old-growth rainforest from timber plantations?

@@ -1,0 +1,1 @@
+Compare 2023 national population density across six Middle Eastern and North African countries using regional surfaces and a linked chart. Report each country’s density and the six-country median in people per square kilometre. Does Egypt’s national average reflect how densely people live along the Nile?

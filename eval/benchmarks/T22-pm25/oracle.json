@@ -1,0 +1,59 @@
+{
+  "task": "T22",
+  "claims": [
+    {
+      "id": "BGD-change",
+      "description": "Bangladesh PM2.5 exposure change (2015 to 2023)",
+      "value": 3.735820024666097,
+      "unit": "µg/m³",
+      "op": "change",
+      "featureId": "BGD",
+      "attribute": "pm25_ugm3"
+    },
+    {
+      "id": "BTN-change",
+      "description": "Bhutan PM2.5 exposure change (2015 to 2023)",
+      "value": -2.185611096765598,
+      "unit": "µg/m³",
+      "op": "change",
+      "featureId": "BTN",
+      "attribute": "pm25_ugm3"
+    },
+    {
+      "id": "IND-change",
+      "description": "India PM2.5 exposure change (2015 to 2023)",
+      "value": 2.616630847707796,
+      "unit": "µg/m³",
+      "op": "change",
+      "featureId": "IND",
+      "attribute": "pm25_ugm3"
+    },
+    {
+      "id": "LKA-change",
+      "description": "Sri Lanka PM2.5 exposure change (2015 to 2023)",
+      "value": 0.0018635583501982467,
+      "unit": "µg/m³",
+      "op": "change",
+      "featureId": "LKA",
+      "attribute": "pm25_ugm3"
+    },
+    {
+      "id": "NPL-change",
+      "description": "Nepal PM2.5 exposure change (2015 to 2023)",
+      "value": 1.110991088102999,
+      "unit": "µg/m³",
+      "op": "change",
+      "featureId": "NPL",
+      "attribute": "pm25_ugm3"
+    },
+    {
+      "id": "PAK-change",
+      "description": "Pakistan PM2.5 exposure change (2015 to 2023)",
+      "value": 0.6741768690922996,
+      "unit": "µg/m³",
+      "op": "change",
+      "featureId": "PAK",
+      "attribute": "pm25_ugm3"
+    }
+  ]
+}

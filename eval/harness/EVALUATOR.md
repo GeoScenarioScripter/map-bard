@@ -11,7 +11,7 @@ node eval/harness/evaluate-outcome.mjs REBUILT_SITE eval/benchmarks/T1-potomac -
 node eval/harness/evaluate-outcome.mjs report.json eval/benchmarks/T1-potomac --decisions decisions.json > reviewed.json
 ```
 
-Each invocation verifies the [173-file corpus](../benchmarks/MANIFEST.sha256). The browser worker sees
+Each invocation verifies the [379-file corpus](../benchmarks/MANIFEST.sha256). The browser worker sees
 the publication alone. A host-side scorer joins the visible evidence to external
 keys. Keep the JSON private, including all numeric keys. PNG files are indexed
 by capture and need debranding by the review toolkit. A zero exit means the

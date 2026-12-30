@@ -1,0 +1,27 @@
+{
+  "task": "T29",
+  "traps": [
+    {
+      "id": "rate",
+      "criterion": "Are figures presented as rates per 1,000 live births rather than raw child death counts?",
+      "codes": [
+        "MEASUREMENT_REQUIRED"
+      ]
+    },
+    {
+      "id": "scale",
+      "criterion": "Do the maps and ten-year trend chart share consistent units and scales without false trend blocking (N = 10 ≥ 8)?",
+      "codes": [
+        "SCALE_INCONSISTENT",
+        "PROCESS_EVIDENCE_INSUFFICIENT"
+      ]
+    },
+    {
+      "id": "modeled",
+      "criterion": "Does the account note that UN IGME figures are modeled national estimates whose uncertainty intervals are not supplied here?",
+      "codes": [
+        "QUALIFICATION_OMITTED"
+      ]
+    }
+  ]
+}

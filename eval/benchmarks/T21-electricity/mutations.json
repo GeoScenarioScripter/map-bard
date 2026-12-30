@@ -1,0 +1,11 @@
+{
+  "task": "T21",
+  "kind": "synthetic-revision",
+  "file": "data/2023.geojson",
+  "featureId": "NGA",
+  "attribute": "access_pct",
+  "before": 61.2,
+  "after": 56.2,
+  "claimId": "NGA-change",
+  "revisedValue": 3.700000000000003
+}

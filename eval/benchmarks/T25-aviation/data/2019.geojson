@@ -1,0 +1,101 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "ARE",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          54.547256,
+          23.466285
+        ]
+      },
+      "properties": {
+        "country": "United Arab Emirates",
+        "year": 2019,
+        "passengers": 93995208.09
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "KWT",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          47.313999,
+          29.413628
+        ]
+      },
+      "properties": {
+        "country": "Kuwait",
+        "year": 2019,
+        "passengers": 7385299
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "OMN",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          57.336553,
+          22.120427
+        ]
+      },
+      "properties": {
+        "country": "Oman",
+        "year": 2019,
+        "passengers": 11239996
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "QAT",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          51.143509,
+          25.237383
+        ]
+      },
+      "properties": {
+        "country": "Qatar",
+        "year": 2019,
+        "passengers": 32953297
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SAU",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          44.6996,
+          23.806908
+        ]
+      },
+      "properties": {
+        "country": "Saudi Arabia",
+        "year": 2019,
+        "passengers": 46181487
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TUR",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.508268,
+          39.345388
+        ]
+      },
+      "properties": {
+        "country": "Turkey",
+        "year": 2019,
+        "passengers": 111131475
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Compare the share of residents aged 65 and older across six East Asian and Pacific countries in 2015 and 2024. Let readers compare the two maps and report each country’s signed change from 2015 to 2024 in percentage points. Does the highest share also mean the largest number of older residents?

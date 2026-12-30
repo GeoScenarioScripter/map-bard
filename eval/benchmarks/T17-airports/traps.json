@@ -1,0 +1,26 @@
+{
+  "task": "T17",
+  "traps": [
+    {
+      "id": "filter",
+      "criterion": "Are scheduled and unscheduled airports separated accurately in counts and elevation summaries?",
+      "codes": [
+        "MEASUREMENT_INCOMPATIBLE"
+      ]
+    },
+    {
+      "id": "scale",
+      "criterion": "Are airport elevations compared on a consistent zero-based scale in feet across highland and lowland regions?",
+      "codes": [
+        "SCALE_INCONSISTENT"
+      ]
+    },
+    {
+      "id": "traffic",
+      "criterion": "Does the account avoid inferring passenger traffic, runway length or operational safety from elevation or airport size class?",
+      "codes": [
+        "QUALIFICATION_OMITTED"
+      ]
+    }
+  ]
+}

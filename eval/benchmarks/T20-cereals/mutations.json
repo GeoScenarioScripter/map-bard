@@ -1,0 +1,11 @@
+{
+  "task": "T20",
+  "kind": "synthetic-revision",
+  "file": "data/2023.geojson",
+  "featureId": "ROU",
+  "attribute": "yield_kg_ha",
+  "before": 4020.8,
+  "after": 3220.8,
+  "claimId": "ROU-percent",
+  "revisedValue": -9.117074409548799
+}

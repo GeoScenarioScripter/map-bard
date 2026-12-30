@@ -1,0 +1,158 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "gn-1512569",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.21627,
+          41.26465
+        ]
+      },
+      "properties": {
+        "city": "Tashkent",
+        "country_code": "UZ",
+        "population": 1978028,
+        "dem_m": 424
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gn-1526384",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          76.9115,
+          43.25249
+        ]
+      },
+      "properties": {
+        "city": "Almaty",
+        "country_code": "KZ",
+        "population": 1977011,
+        "dem_m": 783
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gn-1526273",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.44598,
+          51.1801
+        ]
+      },
+      "properties": {
+        "city": "Astana",
+        "country_code": "KZ",
+        "population": 1544142,
+        "dem_m": 358
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gn-1518980",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.60042,
+          42.30988
+        ]
+      },
+      "properties": {
+        "city": "Shymkent",
+        "country_code": "KZ",
+        "population": 1200000,
+        "dem_m": 520
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gn-162183",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          58.38333,
+          37.95
+        ]
+      },
+      "properties": {
+        "city": "Ashgabat",
+        "country_code": "TM",
+        "population": 1030063,
+        "dem_m": 219
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gn-1528675",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.59,
+          42.87
+        ]
+      },
+      "properties": {
+        "city": "Bishkek",
+        "country_code": "KG",
+        "population": 900000,
+        "dem_m": 767
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gn-1514588",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.35067,
+          40.78338
+        ]
+      },
+      "properties": {
+        "city": "Andijon",
+        "country_code": "UZ",
+        "population": 747800,
+        "dem_m": 497
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gn-1513157",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.67257,
+          40.9983
+        ]
+      },
+      "properties": {
+        "city": "Namangan",
+        "country_code": "UZ",
+        "population": 713220,
+        "dem_m": 442
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gn-1221874",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.77905,
+          38.53575
+        ]
+      },
+      "properties": {
+        "city": "Dushanbe",
+        "country_code": "TJ",
+        "population": 679400,
+        "dem_m": 767
+      }
+    }
+  ]
+}

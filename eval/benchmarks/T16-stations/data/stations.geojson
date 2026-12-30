@@ -1,0 +1,133 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "NO000001026",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.9281,
+          69.6539
+        ]
+      },
+      "properties": {
+        "station": "TROMSO",
+        "network": "GSN",
+        "elevation_m": 100
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "NO000001212",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.5331,
+          62.8667
+        ]
+      },
+      "properties": {
+        "station": "ONA HUSOY",
+        "network": "GSN",
+        "elevation_m": 8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "NO000001465",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7917,
+          58.3831
+        ]
+      },
+      "properties": {
+        "station": "TORUNGEN FYR",
+        "network": "GSN",
+        "elevation_m": 12
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "NO000011520",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.367,
+          67.267
+        ]
+      },
+      "properties": {
+        "station": "BODO VI",
+        "network": "GSN",
+        "elevation_m": 13
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "NO000014030",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.883,
+          59.3
+        ]
+      },
+      "properties": {
+        "station": "UTSIRA FYR",
+        "network": "GSN",
+        "elevation_m": 56
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "NO000098550",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          31.1,
+          70.367
+        ]
+      },
+      "properties": {
+        "station": "VARDO",
+        "network": "GSN",
+        "elevation_m": 15
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "NO000099710",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.0167,
+          74.5167
+        ]
+      },
+      "properties": {
+        "station": "BJOERNOEYA",
+        "network": "GSN",
+        "elevation_m": 16
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "NOM00001238",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.2831,
+          62.1167
+        ]
+      },
+      "properties": {
+        "station": "FOKSTUA",
+        "network": "GSN",
+        "elevation_m": 952
+      }
+    }
+  ]
+}

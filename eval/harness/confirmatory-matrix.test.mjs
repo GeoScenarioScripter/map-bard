@@ -7,12 +7,12 @@ import { cellId, execute, matrix, offlineDrift } from './confirmatory-matrix.mjs
 import { save } from './inputs.mjs';
 import { generate } from './transport.mjs';
 
-test('the 13-task design includes the matched comparison and no pilot slots', async () => {
+test('the 31-task design includes the matched comparison and no pilot slots', async () => {
   const rows = matrix();
-  assert.equal(rows.length, 1638);
+  assert.equal(rows.length, 3906);
   assert.equal(new Set(rows.map(cellId)).size, rows.length);
-  assert.equal(rows.filter((r) => r.repeat === '1').length, 546);
-  assert.equal(rows.filter((r) => r.arm === 'C2.5').length, 78);
+  assert.equal(rows.filter((r) => r.repeat === '1').length, 1302);
+  assert.equal(rows.filter((r) => r.arm === 'C2.5').length, 186);
   assert(rows.every((r) => r.phase === 'confirmatory' && r.release === '0.6.2'));
   await assert.rejects(
     generate({

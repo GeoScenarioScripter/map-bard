@@ -1,0 +1,27 @@
+{
+  "task": "T31",
+  "traps": [
+    {
+      "id": "denominator",
+      "criterion": "Does the explanation note that the GDP denominator can shift the share even without a matching drop in dollar inflows?",
+      "codes": [
+        "DENOMINATOR_ARITHMETIC_MISMATCH"
+      ]
+    },
+    {
+      "id": "pp",
+      "criterion": "Are 2019–2023 changes reported in percentage points on a shared choropleth scale?",
+      "codes": [
+        "MEASUREMENT_INCOMPATIBLE",
+        "SCALE_INCONSISTENT"
+      ]
+    },
+    {
+      "id": "informal",
+      "criterion": "Does the account note that IMF/World Bank estimates cover formal balance-of-payments channels and exclude unrecorded informal transfers?",
+      "codes": [
+        "QUALIFICATION_OMITTED"
+      ]
+    }
+  ]
+}

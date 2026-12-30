@@ -17,7 +17,7 @@ export const cellId = ({ slot, task, arm, repeat }) => [slot, task, arm, repeat]
 export function matrix() {
   const cells = [];
   for (const repeat of ['1', '2', '3'])
-    for (let n = 1; n <= 13; n++)
+    for (let n = 1; n <= 31; n++)
       for (const slot of slots) {
         const arms = Object.keys(modes).filter(
           (a) => a !== 'C2.5' || slot === 'M1' || slot === 'M2',

@@ -1,0 +1,94 @@
+{
+  "task": "T15",
+  "claims": [
+    {
+      "id": "gn-1512569-pop",
+      "description": "Tashkent city population",
+      "value": 1978028,
+      "unit": "people",
+      "op": "value",
+      "featureId": "gn-1512569",
+      "attribute": "population"
+    },
+    {
+      "id": "gn-1526384-pop",
+      "description": "Almaty city population",
+      "value": 1977011,
+      "unit": "people",
+      "op": "value",
+      "featureId": "gn-1526384",
+      "attribute": "population"
+    },
+    {
+      "id": "gn-1526273-pop",
+      "description": "Astana city population",
+      "value": 1544142,
+      "unit": "people",
+      "op": "value",
+      "featureId": "gn-1526273",
+      "attribute": "population"
+    },
+    {
+      "id": "gn-1518980-pop",
+      "description": "Shymkent city population",
+      "value": 1200000,
+      "unit": "people",
+      "op": "value",
+      "featureId": "gn-1518980",
+      "attribute": "population"
+    },
+    {
+      "id": "gn-162183-pop",
+      "description": "Ashgabat city population",
+      "value": 1030063,
+      "unit": "people",
+      "op": "value",
+      "featureId": "gn-162183",
+      "attribute": "population"
+    },
+    {
+      "id": "gn-1528675-pop",
+      "description": "Bishkek city population",
+      "value": 900000,
+      "unit": "people",
+      "op": "value",
+      "featureId": "gn-1528675",
+      "attribute": "population"
+    },
+    {
+      "id": "gn-1514588-pop",
+      "description": "Andijon city population",
+      "value": 747800,
+      "unit": "people",
+      "op": "value",
+      "featureId": "gn-1514588",
+      "attribute": "population"
+    },
+    {
+      "id": "gn-1513157-pop",
+      "description": "Namangan city population",
+      "value": 713220,
+      "unit": "people",
+      "op": "value",
+      "featureId": "gn-1513157",
+      "attribute": "population"
+    },
+    {
+      "id": "gn-1221874-pop",
+      "description": "Dushanbe city population",
+      "value": 679400,
+      "unit": "people",
+      "op": "value",
+      "featureId": "gn-1221874",
+      "attribute": "population"
+    },
+    {
+      "id": "middle",
+      "description": "Median population across the nine Central Asian cities",
+      "value": 1030063,
+      "unit": "people",
+      "op": "median",
+      "attribute": "population"
+    }
+  ]
+}

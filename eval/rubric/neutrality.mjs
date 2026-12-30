@@ -24,7 +24,7 @@ export function audit(root) {
   const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
   assert.doesNotMatch(
     html,
-    /\b(?:M(?:10|[1-9])|P[1-7]|T(?:[1-9]|1[0-3])|C[1-4](?:\.5)?|mapbard|pilot|confirmatory|model|condition|coverage|raw|token|oracle|traps|private)\b/i,
+    /\b(?:M(?:10|[1-9])|P[1-7]|T(?:[1-9]|[12]\d|3[01])|C[1-4](?:\.5)?|mapbard|pilot|confirmatory|model|condition|coverage|raw|token|oracle|traps|private)\b/i,
   );
   const counts = {};
   for (const [id, row] of entries) {

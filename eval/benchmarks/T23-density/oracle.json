@@ -1,0 +1,67 @@
+{
+  "task": "T23",
+  "claims": [
+    {
+      "id": "DZA-density",
+      "description": "Algeria population density in 2023",
+      "value": 19.3825602290762,
+      "unit": "people/km²",
+      "op": "value",
+      "featureId": "DZA",
+      "attribute": "density_km2"
+    },
+    {
+      "id": "EGY-density",
+      "description": "Egypt population density in 2023",
+      "value": 115.059291777588,
+      "unit": "people/km²",
+      "op": "value",
+      "featureId": "EGY",
+      "attribute": "density_km2"
+    },
+    {
+      "id": "JOR-density",
+      "description": "Jordan population density in 2023",
+      "value": 128.828670856139,
+      "unit": "people/km²",
+      "op": "value",
+      "featureId": "JOR",
+      "attribute": "density_km2"
+    },
+    {
+      "id": "LBN-density",
+      "description": "Lebanon population density in 2023",
+      "value": 564.368817204301,
+      "unit": "people/km²",
+      "op": "value",
+      "featureId": "LBN",
+      "attribute": "density_km2"
+    },
+    {
+      "id": "MAR-density",
+      "description": "Morocco population density in 2023",
+      "value": 84.5003473000224,
+      "unit": "people/km²",
+      "op": "value",
+      "featureId": "MAR",
+      "attribute": "density_km2"
+    },
+    {
+      "id": "TUN-density",
+      "description": "Tunisia population density in 2023",
+      "value": 78.530065653965,
+      "unit": "people/km²",
+      "op": "value",
+      "featureId": "TUN",
+      "attribute": "density_km2"
+    },
+    {
+      "id": "middle",
+      "description": "Median 2023 population density across the six MENA countries",
+      "value": 99.7798195388052,
+      "unit": "people/km²",
+      "op": "median",
+      "attribute": "density_km2"
+    }
+  ]
+}

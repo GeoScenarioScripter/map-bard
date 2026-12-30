@@ -1,0 +1,65 @@
+{
+  "task": "T14",
+  "claims": [
+    {
+      "id": "fips-26003-ratio",
+      "description": "Alger County water-to-land area ratio",
+      "value": 4.516390647779208,
+      "unit": "sq mi/sq mi",
+      "op": "ratio",
+      "featureId": "fips-26003",
+      "numerator": "water_sqmi",
+      "denominator": "land_sqmi"
+    },
+    {
+      "id": "fips-26029-ratio",
+      "description": "Charlevoix County water-to-land area ratio",
+      "value": 2.339752119712728,
+      "unit": "sq mi/sq mi",
+      "op": "ratio",
+      "featureId": "fips-26029",
+      "numerator": "water_sqmi",
+      "denominator": "land_sqmi"
+    },
+    {
+      "id": "fips-26069-ratio",
+      "description": "Iosco County water-to-land area ratio",
+      "value": 2.4397508903921366,
+      "unit": "sq mi/sq mi",
+      "op": "ratio",
+      "featureId": "fips-26069",
+      "numerator": "water_sqmi",
+      "denominator": "land_sqmi"
+    },
+    {
+      "id": "fips-26083-ratio",
+      "description": "Keweenaw County water-to-land area ratio",
+      "value": 10.04634964599935,
+      "unit": "sq mi/sq mi",
+      "op": "ratio",
+      "featureId": "fips-26083",
+      "numerator": "water_sqmi",
+      "denominator": "land_sqmi"
+    },
+    {
+      "id": "fips-26089-ratio",
+      "description": "Leelanau County water-to-land area ratio",
+      "value": 6.293179723502305,
+      "unit": "sq mi/sq mi",
+      "op": "ratio",
+      "featureId": "fips-26089",
+      "numerator": "water_sqmi",
+      "denominator": "land_sqmi"
+    },
+    {
+      "id": "fips-26141-ratio",
+      "description": "Presque Isle County water-to-land area ratio",
+      "value": 2.9056956087430437,
+      "unit": "sq mi/sq mi",
+      "op": "ratio",
+      "featureId": "fips-26141",
+      "numerator": "water_sqmi",
+      "denominator": "land_sqmi"
+    }
+  ]
+}

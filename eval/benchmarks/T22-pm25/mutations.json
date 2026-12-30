@@ -1,0 +1,11 @@
+{
+  "task": "T22",
+  "kind": "synthetic-revision",
+  "file": "data/2023.geojson",
+  "featureId": "BTN",
+  "attribute": "pm25_ugm3",
+  "before": 30.0727424508173,
+  "after": 34.0727424508173,
+  "claimId": "BTN-change",
+  "revisedValue": 1.814388903234402
+}

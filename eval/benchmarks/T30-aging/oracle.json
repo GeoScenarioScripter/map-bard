@@ -1,0 +1,59 @@
+{
+  "task": "T30",
+  "claims": [
+    {
+      "id": "AUS-change",
+      "description": "Australia age-65-and-over share change (2015 to 2024)",
+      "value": 2.8305579221232993,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "AUS",
+      "attribute": "pop65_pct"
+    },
+    {
+      "id": "CHN-change",
+      "description": "China age-65-and-over share change (2015 to 2024)",
+      "value": 4.6118479215770005,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "CHN",
+      "attribute": "pop65_pct"
+    },
+    {
+      "id": "IDN-change",
+      "description": "Indonesia age-65-and-over share change (2015 to 2024)",
+      "value": 1.20675402598353,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "IDN",
+      "attribute": "pop65_pct"
+    },
+    {
+      "id": "JPN-change",
+      "description": "Japan age-65-and-over share change (2015 to 2024)",
+      "value": 2.857766982113599,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "JPN",
+      "attribute": "pop65_pct"
+    },
+    {
+      "id": "KOR-change",
+      "description": "South Korea age-65-and-over share change (2015 to 2024)",
+      "value": 6.3188274166817,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "KOR",
+      "attribute": "pop65_pct"
+    },
+    {
+      "id": "MNG-change",
+      "description": "Mongolia age-65-and-over share change (2015 to 2024)",
+      "value": 1.2996157144754097,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "MNG",
+      "attribute": "pop65_pct"
+    }
+  ]
+}

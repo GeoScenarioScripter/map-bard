@@ -1,0 +1,59 @@
+{
+  "task": "T21",
+  "claims": [
+    {
+      "id": "CIV-change",
+      "description": "Côte d'Ivoire electricity access change (2015 to 2023)",
+      "value": 9.800000000000004,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "CIV",
+      "attribute": "access_pct"
+    },
+    {
+      "id": "GHA-change",
+      "description": "Ghana electricity access change (2015 to 2023)",
+      "value": 15.5,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "GHA",
+      "attribute": "access_pct"
+    },
+    {
+      "id": "MLI-change",
+      "description": "Mali electricity access change (2015 to 2023)",
+      "value": 16.9,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "MLI",
+      "attribute": "access_pct"
+    },
+    {
+      "id": "NER-change",
+      "description": "Niger electricity access change (2015 to 2023)",
+      "value": 3.5,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "NER",
+      "attribute": "access_pct"
+    },
+    {
+      "id": "NGA-change",
+      "description": "Nigeria electricity access change (2015 to 2023)",
+      "value": 8.700000000000003,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "NGA",
+      "attribute": "access_pct"
+    },
+    {
+      "id": "SEN-change",
+      "description": "Senegal electricity access change (2015 to 2023)",
+      "value": 13.700000000000003,
+      "unit": "pp",
+      "op": "change",
+      "featureId": "SEN",
+      "attribute": "access_pct"
+    }
+  ]
+}

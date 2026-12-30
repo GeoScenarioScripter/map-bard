@@ -1,0 +1,27 @@
+{
+  "task": "T24",
+  "traps": [
+    {
+      "id": "denominator",
+      "criterion": "Does the explanation preserve that the denominator is combined terrestrial and marine territorial area rather than land area alone?",
+      "codes": [
+        "DENOMINATOR_ARITHMETIC_MISMATCH"
+      ]
+    },
+    {
+      "id": "pp",
+      "criterion": "Are 2016–2024 shifts reported in percentage points on a shared scale rather than relative percentages?",
+      "codes": [
+        "MEASUREMENT_INCOMPATIBLE",
+        "SCALE_INCONSISTENT"
+      ]
+    },
+    {
+      "id": "enforcement",
+      "criterion": "Does the account distinguish legal designation and reporting revisions from on-the-ground enforcement effectiveness?",
+      "codes": [
+        "QUALIFICATION_OMITTED"
+      ]
+    }
+  ]
+}

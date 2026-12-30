@@ -1,0 +1,1 @@
+Show how national electricity access (% of population) changed between 2015 and 2023 across six West African countries. Pair the two maps with a clear comparison and report each country’s change in percentage points. Do national access rates measure grid reliability or urban-versus-rural equity?

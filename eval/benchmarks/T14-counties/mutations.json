@@ -1,0 +1,11 @@
+{
+  "task": "T14",
+  "kind": "synthetic-revision",
+  "file": "data/counties.geojson",
+  "featureId": "fips-26083",
+  "attribute": "water_sqmi",
+  "before": 5426.154,
+  "after": 2426.154,
+  "claimId": "fips-26083-ratio",
+  "revisedValue": 4.491946114879877
+}

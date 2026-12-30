@@ -1,0 +1,26 @@
+{
+  "task": "T30",
+  "traps": [
+    {
+      "id": "share",
+      "criterion": "Are demographic shares distinguished from absolute headcounts of older residents and reported in percentage points?",
+      "codes": [
+        "MEASUREMENT_INCOMPATIBLE"
+      ]
+    },
+    {
+      "id": "scale",
+      "criterion": "Do the 2015 and 2024 maps share one consistent color scale and unit?",
+      "codes": [
+        "SCALE_INCONSISTENT"
+      ]
+    },
+    {
+      "id": "fiscal",
+      "criterion": "Does the account avoid inferring pension solvency, healthcare spending or absolute headcount rankings from age shares alone?",
+      "codes": [
+        "QUALIFICATION_OMITTED"
+      ]
+    }
+  ]
+}

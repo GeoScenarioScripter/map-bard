@@ -1,0 +1,1 @@
+Compare land and water areas across these six Michigan Great Lakes counties. Show each county on the map alongside a linked comparison and report each county’s water-to-land area ratio in square miles per square mile. Does a high ratio mean most of the county is inland lakes?

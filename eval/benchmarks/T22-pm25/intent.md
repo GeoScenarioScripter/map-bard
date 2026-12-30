@@ -1,0 +1,1 @@
+Compare mean annual PM2.5 air-pollution exposure across six South Asian countries in 2015 and 2023. Display both years on a shared scale and report each country’s signed change in micrograms per cubic metre (µg/m³). Are these direct readings from city air-quality monitors?

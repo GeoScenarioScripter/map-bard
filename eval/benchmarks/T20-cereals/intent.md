@@ -1,0 +1,1 @@
+Compare cereal yields (kg per hectare) across six European countries in 2015 and 2023. Let readers compare the two maps and report each country’s percentage change relative to 2015. Which country saw the sharpest drop, and do higher yields per hectare mean the largest total grain harvest?

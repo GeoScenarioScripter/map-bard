@@ -1,0 +1,1 @@
+Compare annual air-transport passengers carried by registered carriers in six Middle Eastern and neighbouring countries in 2019 and 2023. Map these national totals without distorting country areas and report each country’s percentage change relative to 2019. Do these counts measure total airport traffic or domestic tourism?

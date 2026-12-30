@@ -1,0 +1,11 @@
+{
+  "task": "T27",
+  "kind": "synthetic-revision",
+  "file": "data/2024.geojson",
+  "featureId": "FIN",
+  "attribute": "gdp_pcap_usd",
+  "before": 45301.6153007356,
+  "after": 40301.6153007356,
+  "claimId": "FIN-percent",
+  "revisedValue": -5.307124131773005
+}

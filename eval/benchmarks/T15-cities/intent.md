@@ -1,0 +1,1 @@
+Map these nine major Central Asian cities across five countries and compare their populations with a linked chart. Report each city’s population and the median across this nine-city selection in people. Do these figures measure full metropolitan areas or urban density?

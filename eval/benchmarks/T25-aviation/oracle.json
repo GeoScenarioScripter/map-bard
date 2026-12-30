@@ -1,0 +1,59 @@
+{
+  "task": "T25",
+  "claims": [
+    {
+      "id": "ARE-percent",
+      "description": "United Arab Emirates air passenger change relative to 2019 (2019 to 2023)",
+      "value": -3.1202815011503033,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "ARE",
+      "attribute": "passengers"
+    },
+    {
+      "id": "KWT-percent",
+      "description": "Kuwait air passenger change relative to 2019 (2019 to 2023)",
+      "value": 28.63250357229951,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "KWT",
+      "attribute": "passengers"
+    },
+    {
+      "id": "OMN-percent",
+      "description": "Oman air passenger change relative to 2019 (2019 to 2023)",
+      "value": -22.624305204379077,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "OMN",
+      "attribute": "passengers"
+    },
+    {
+      "id": "QAT-percent",
+      "description": "Qatar air passenger change relative to 2019 (2019 to 2023)",
+      "value": 14.4478756192438,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "QAT",
+      "attribute": "passengers"
+    },
+    {
+      "id": "SAU-percent",
+      "description": "Saudi Arabia air passenger change relative to 2019 (2019 to 2023)",
+      "value": 3.8944328492497435,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "SAU",
+      "attribute": "passengers"
+    },
+    {
+      "id": "TUR-percent",
+      "description": "Turkey air passenger change relative to 2019 (2019 to 2023)",
+      "value": 13.32544717866833,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "TUR",
+      "attribute": "passengers"
+    }
+  ]
+}

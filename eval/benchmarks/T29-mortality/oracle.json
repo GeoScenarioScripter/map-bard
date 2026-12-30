@@ -1,0 +1,59 @@
+{
+  "task": "T29",
+  "claims": [
+    {
+      "id": "AGO-trend",
+      "description": "Angola under-5 mortality Theil–Sen slope (2015–2024)",
+      "value": -0.0035592060232717336,
+      "unit": "per 1k/day",
+      "op": "trend",
+      "featureId": "AGO",
+      "attribute": "u5_mort_per_1k"
+    },
+    {
+      "id": "AGO-endpoint",
+      "description": "Angola under-5 mortality change from 2015 to 2024",
+      "value": -12.799999999999997,
+      "unit": "per 1k",
+      "op": "change",
+      "featureId": "AGO",
+      "attribute": "u5_mort_per_1k"
+    },
+    {
+      "id": "CMR-trend",
+      "description": "Cameroon under-5 mortality Theil–Sen slope (2015–2024)",
+      "value": -0.006844626967830253,
+      "unit": "per 1k/day",
+      "op": "trend",
+      "featureId": "CMR",
+      "attribute": "u5_mort_per_1k"
+    },
+    {
+      "id": "CMR-endpoint",
+      "description": "Cameroon under-5 mortality change from 2015 to 2024",
+      "value": -23.700000000000003,
+      "unit": "per 1k",
+      "op": "change",
+      "featureId": "CMR",
+      "attribute": "u5_mort_per_1k"
+    },
+    {
+      "id": "COD-trend",
+      "description": "Dem. Rep. Congo under-5 mortality Theil–Sen slope (2015–2024)",
+      "value": 0,
+      "unit": "per 1k/day",
+      "op": "trend",
+      "featureId": "COD",
+      "attribute": "u5_mort_per_1k"
+    },
+    {
+      "id": "COD-endpoint",
+      "description": "Dem. Rep. Congo under-5 mortality change from 2015 to 2024",
+      "value": -2.200000000000003,
+      "unit": "per 1k",
+      "op": "change",
+      "featureId": "COD",
+      "attribute": "u5_mort_per_1k"
+    }
+  ]
+}

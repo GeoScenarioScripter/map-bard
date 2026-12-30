@@ -18,7 +18,7 @@ const units = {
   km: /^(?:km|kilomet(?:er|re)s?)\b/i,
   'people/km²':
     /^(?:(?:people|persons|inhabitants)\s*)?(?:\/|per\s+)(?:km(?:²|\^?2)|sq\.?\s*km|square kilomet(?:er|re)s?)/i,
-  years: /^(?:years?|yrs?)\b/i,
+  years: /^(?:(?:missing|observed|valid|recorded)\s+)?(?:years?|yrs?)\b/i,
   kt: /^(?:kt|kts|knots?)\b/i,
   hPa: /^hpa\b/i,
   'mm w.e.': /^mm\s*(?:w\.?\s*e\.?|water equivalent)(?!\.?\s*(?:\/|per))/i,
@@ -26,7 +26,40 @@ const units = {
   'per 10k': /^(?:admissions?\s*)?(?:\/|per\s*)10(?:,?000|k)\b/i,
   degC: /^(?:°\s*c|℃|degc|degrees? celsius)\b/i,
   't/day': /^(?:t|tons?|tonnes?)\s*(?:\/|per\s*)(?:day|d)\b/i,
+  'sq mi/sq mi':
+    /^(?:(?:sq\.?\s*mi(?:les?)?|square miles?)\s*(?:\/|per\s*)(?:sq\.?\s*mi(?:les?)?|square miles?)|(?:x|times|to\s+1|ratio)\b)/i,
+  people: /^(?:people|residents|inhabitants|persons)\b/i,
+  airports: /^(?:(?:scheduled|unscheduled|commercial|large|medium)\s+)*airports?\b/i,
+  gauges:
+    /^(?:(?:total|coastal|water[- ]level|tidal|htf|historical|high[- ]tide[- ]flooding)\s+)*(?:gauges?|stations?)\b/i,
+  pp: /^(?:pp|percentage points?|pct\.?\s*pts?|%)(?!\s*(?:\/|per\s*))/i,
+  'pp/day': /^(?:pp|percentage points?|pct\.?\s*pts?|%)\s*(?:\/|per\s*)day\b/i,
+  'µg/m³': /^(?:µ|μ|u|micro)g(?:rams?)?\s*(?:\/|per\s*)(?:m(?:³|\^?3)|cubic met(?:er|re)s?)/i,
+  countries: /^countries\b/i,
+  'per 1k':
+    /^(?:deaths?\s*)?(?:\/|per\s*)1(?:,?000|k)(?:\s*live\s*births?)?(?!\s*(?:\/|per\s*)day)/i,
+  'per 1k/day':
+    /^(?:deaths?\s*)?(?:\/|per\s*)1(?:,?000|k)(?:\s*live\s*births?)?\s*(?:\/|per\s*)day\b/i,
 };
+const countryAliases = {
+  laos: ['lao pdr', 'lao'],
+  vietnam: ['viet nam'],
+  "côte d'ivoire": ["cote d'ivoire", 'ivory coast'],
+  'united arab emirates': ['uae', 'u.a.e.'],
+  turkey: ['türkiye', 'turkiye'],
+  'south korea': ['korea, rep', 'republic of korea'],
+  'bosnia and herz.': ['bosnia and herzegovina', 'bosnia'],
+  'north macedonia': ['macedonia'],
+  'dem. rep. congo': ['democratic republic of the congo', 'dr congo', 'drc', 'congo, dem. rep'],
+};
+function matchesCountry(name, line) {
+  const lower = name.toLowerCase();
+  const names = [lower, ...(countryAliases[lower] ?? [])];
+  return names.some((n) => {
+    const escaped = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(?<![\\p{L}\\p{N}])' + escaped + '(?![\\p{L}\\p{N}])', 'iu').test(line);
+  });
+}
 const regionAliases = {
   wien: ['vienna'],
   niederösterreich: ['lower austria'],
@@ -117,6 +150,81 @@ function identifies(task, c, line) {
               line,
             ))
       );
+    case 'T14':
+      return line.includes(desc.split(' County')[0].toLowerCase());
+    case 'T15':
+      return c.op === 'median'
+        ? /\bmedian\b/.test(line)
+        : line.includes(desc.split(' city')[0].toLowerCase());
+    case 'T16':
+      return c.op === 'median'
+        ? /\bmedian\b/.test(line)
+        : line.includes(desc.split(' station')[0].toLowerCase());
+    case 'T17': {
+      const unsched = /unscheduled|without scheduled|non-scheduled/.test(line);
+      if (c.id === 'scheduled-count') return /\bscheduled\b/.test(line) && !unsched;
+      if (c.id === 'unscheduled-count') return unsched;
+      if (c.id === 'scheduled-max')
+        return /\bscheduled\b/.test(line) && !unsched && /highest|max(?:imum)?|peak/.test(line);
+      if (c.id === 'scheduled-median')
+        return /\bscheduled\b/.test(line) && !unsched && /\bmedian\b/.test(line);
+      if (c.id === 'unscheduled-max') return unsched && /highest|max(?:imum)?|peak/.test(line);
+      if (c.id === 'SLLP-elev') return /el alto|\bsllp\b/.test(line);
+      if (c.id === 'SLCB-elev') return /wilsterman|cochabamba|\bslcb\b/.test(line);
+      if (c.id === 'SLVR-elev') return /viru viru|\bslvr\b/.test(line);
+      return false;
+    }
+    case 'T18': {
+      const stateName = desc.split(/ total| high-tide/)[0].toLowerCase();
+      const hasState =
+        line.includes(stateName) || new RegExp('\\b' + c.state.toLowerCase() + '\\b').test(line);
+      const isHtf = /high[- ]tide|\bhtf\b|flood/.test(line);
+      return hasState && (c.id.endsWith('-htf') ? isHtf : !isHtf);
+    }
+    case 'T19':
+    case 'T20':
+    case 'T21':
+    case 'T22':
+    case 'T24':
+    case 'T25':
+    case 'T27':
+    case 'T30':
+    case 'T31': {
+      const country = desc.split(
+        / forest| cereal| electricity| pm2\.5| protected| air passenger| real gdp| age-65| remittances/i,
+      )[0];
+      return matchesCountry(country, line);
+    }
+    case 'T23':
+      return c.op === 'median'
+        ? /\bmedian\b/.test(line)
+        : matchesCountry(desc.split(' population density')[0], line);
+    case 'T26': {
+      const country = desc.split(/ theil| observed| missing/i)[0];
+      if (!matchesCountry(country, line)) return false;
+      if (c.op === 'trend') return /slope|trend|theil/.test(line);
+      if (c.op === 'count') return /observed|valid|recorded|with data/.test(line);
+      if (c.op === 'missing') return /missing|gap|without/.test(line);
+      return (
+        !/slope|trend|theil/.test(line) &&
+        /endpoint|change|difference|delta|rose|fell|grew|drop|increase|decrease|[+−–-]\d/.test(line)
+      );
+    }
+    case 'T28':
+      if (c.id === 'over-100') return /(?:above|over|exceed(?:ing|s)?)\s*100\s*%/.test(line);
+      if (c.op === 'median') return /\bmedian\b/.test(line);
+      return matchesCountry(desc.split(' gross primary')[0], line);
+    case 'T29': {
+      const country = desc.split(' under-5')[0];
+      if (!matchesCountry(country, line)) return false;
+      if (c.op === 'trend') return /slope|trend|theil/.test(line);
+      return (
+        !/slope|trend|theil/.test(line) &&
+        /endpoint|change|difference|delta|rose|fell|drop|decline|increase|decrease|[+−–-]\d/.test(
+          line,
+        )
+      );
+    }
     default:
       throw Error('Unknown task');
   }
@@ -155,7 +263,7 @@ function candidates(task, c, text) {
       /(?:fell|drop(?:ped)?|decline[ds]?|decrease[ds]?|down|lower|loss|lost)(?: by| of)?(?: about)?\s*:?$/.test(
         before,
       ) ||
-      /^(?:%|ft(?:³|\^?3)\/s|°\s*c|℃|degc|t\/day|tonnes?\/day|per\s*10(?:,?000|k)|mm\s*w\.?\s*e\.?)\s*(?:less|lower|drop|decline|decrease)/i.test(
+      /^(?:%|pp|percentage points?|µg\/m³|ug\/m3|ft(?:³|\^?3)\/s|°\s*c|℃|degc|t\/day|tonnes?\/day|per\s*10(?:,?000|k)|per\s*1(?:,?000|k)|mm\s*w\.?\s*e\.?)\s*(?:less|lower|drop|decline|decrease)/i.test(
         after,
       );
     if (
@@ -197,6 +305,24 @@ const cues = {
   T11: /runway|surface|clos|airport|traffic|safety/i,
   T12: /production|aquaculture|farm|wild|stock|scale|2023/i,
   T13: /station|zero|missing|trend|statewide|scale|July/i,
+  T14: /water|land|ratio|great lakes|jurisdiction|inland|point|boundary/i,
+  T15: /population|metropolitan|density|census|geonames|scale|median/i,
+  T16: /station|elevation|gsn|coastal|island|relief|terrain|temperature/i,
+  T17: /scheduled|unscheduled|elevation|altiplano|traffic|runway|feet|scale/i,
+  T18: /gauge|station|high[- ]tide|flood|risk|density|state|network/i,
+  T19: /forest|plantation|primary|percentage point|pp|scale|trend/i,
+  T20: /yield|kg\/ha|harvest|tonnage|intensive|weather|scale|2015/i,
+  T21: /electricity|access|percentage point|reliability|outage|rural|urban|scale/i,
+  T22: /pm2\.5|µg|modeled|satellite|monitor|sensor|population[- ]weighted|scale/i,
+  T23: /density|nile|desert|internal|intensive|sum|scale/i,
+  T24: /protected|marine|terrestrial|territorial|enforcement|percentage point|scale/i,
+  T25: /passenger|carrier|registered|airport|tourism|choropleth|symbol|label|scale/i,
+  T26: /internet|missing|zero|null|2023|slope|trend|theil|speed|broadband/i,
+  T27: /gdp|per capita|constant 2015|ppp|nominal|inequality|distribution|scale/i,
+  T28: /gross|net|100\s*%|over[- ]age|repeat|enrollment|completion|scale/i,
+  T29: /mortality|live births|rate|count|modeled|igme|uncertainty|slope|trend/i,
+  T30: /65|share|headcount|count|pension|fiscal|percentage point|scale/i,
+  T31: /remittance|gdp|denominator|informal|percentage point|scale/i,
 };
 
 export function scoreOutcome({ captures, oracle, traps, changes, decisions = [] }) {

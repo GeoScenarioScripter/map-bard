@@ -1,0 +1,59 @@
+{
+  "task": "T20",
+  "claims": [
+    {
+      "id": "DEU-percent",
+      "description": "Germany cereal yield change relative to 2015 (2015 to 2023)",
+      "value": -6.541918962895783,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "DEU",
+      "attribute": "yield_kg_ha"
+    },
+    {
+      "id": "ESP-percent",
+      "description": "Spain cereal yield change relative to 2015 (2015 to 2023)",
+      "value": -32.444266288427734,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "ESP",
+      "attribute": "yield_kg_ha"
+    },
+    {
+      "id": "FRA-percent",
+      "description": "France cereal yield change relative to 2015 (2015 to 2023)",
+      "value": -4.169685791449838,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "FRA",
+      "attribute": "yield_kg_ha"
+    },
+    {
+      "id": "ITA-percent",
+      "description": "Italy cereal yield change relative to 2015 (2015 to 2023)",
+      "value": -6.345562918810858,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "ITA",
+      "attribute": "yield_kg_ha"
+    },
+    {
+      "id": "POL-percent",
+      "description": "Poland cereal yield change relative to 2015 (2015 to 2023)",
+      "value": 31.302644991684094,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "POL",
+      "attribute": "yield_kg_ha"
+    },
+    {
+      "id": "ROU-percent",
+      "description": "Romania cereal yield change relative to 2015 (2015 to 2023)",
+      "value": 13.456925985496207,
+      "unit": "%",
+      "op": "percent-change",
+      "featureId": "ROU",
+      "attribute": "yield_kg_ha"
+    }
+  ]
+}

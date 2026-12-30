@@ -1,0 +1,11 @@
+{
+  "task": "T25",
+  "kind": "synthetic-revision",
+  "file": "data/2023.geojson",
+  "featureId": "SAU",
+  "attribute": "passengers",
+  "before": 47979994,
+  "after": 42979994,
+  "claimId": "SAU-percent",
+  "revisedValue": -6.932416446443138
+}

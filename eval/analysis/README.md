@@ -91,7 +91,22 @@ Rscript eval/analysis/analyze.R /private/complete-inputs /private/candidate-outp
 
 Only the final command consumes real observations. Use it only after protocol freeze, dataset checks and human study gates. Archive the exact Git revision and runtime image digest. A nonzero exit leaves diagnostic artifacts. Do not publish them as completed analyses. Synthetic mode prefixes every chart and data file, skips full resampling and exercises table generation against the 0.6.2 validator report. Hardware is never simulated.
 
-The optional EOR check reruns the synthetic unseen-task fit with 50 whole-task resamples and 46,656 wild weights. The sensitivity script prints a planning grid for independent paired-normal task differences, using the first Holm threshold for families of three and four tests. It estimates neither mixed-model power nor the effect of MapBard. See the [rehearsal results](../../docs/m3-eval/3.11C-analysis.md#ten-model-rehearsal).
+The optional EOR check includes the lightweight checks and reruns the synthetic unseen-task fit with 50 whole-task resamples and 46,656 wild weights. The sensitivity script prints a planning grid for independent paired-normal task differences, using the first Holm threshold for families of three and four tests. It estimates neither mixed-model power nor the effect of MapBard.
+
+To reproduce the [31-task rehearsal](../../docs/m3-eval/3.11C-analysis.md#31-task-rehearsal) with the same local image, run the following from the repository root in a POSIX shell. Use a fresh output directory.
+
+```sh
+mkdir -p out
+mkdir out/stats-31 &&
+docker run --rm --pull=never --network none \
+  -v "$PWD/eval:/work/eval:ro" -v "$PWD/out/stats-31:/results" -w /work \
+  sha256:aa606d04b89dfacdd59f42b60337832416c4be34f379eb348046e47311a805e9 \
+  sh -ec 'Rscript eval/analysis/sensitivity.R > /results/SYNTHETIC-sensitivity.csv
+          Rscript eval/analysis/check.R --eor-stress
+          Rscript eval/analysis/analyze.R --synthetic /results/analysis'
+```
+
+Inspect `SYNTHETIC-fit-diagnostics.csv` for withheld fits and `SYNTHETIC-primary-holm.csv` for missing primary tests even after a successful exit. Synthetic mode reports calibration and full-panel agreement without enforcing the real-study thresholds.
 
 CSV files are UTF-8 with headers. Input phases are `confirmatory` except for `calibration.csv`. Ensure private review keys, measured hardware records and the analysis roster match audited run identities. Keep pilot responses separate.
 

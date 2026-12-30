@@ -1,6 +1,6 @@
 # Wave 3.11 · Product `0.6.2` Hardening, Statistical Redesign, Unseen Tasks & Pre-`P8` Gate
 
-**2026-12-29 update.** The [ten cloud candidates](../../eval/harness/MODELS.md) and [24-unseen (31-task) corpus](3.11B.md) supersede the December 27 roster below. The expanded confirmatory design covers 3,906 authoring attempts, 1,302 offline revisions, 1,240 expert specimens and 124 guesses per rater (87.5% planning sensitivity at 0.8 SD, $\alpha = 0.05/4$). All five offline arms passed on 0.6.2. Live verification remains at 0/10. Confirm the M8 implicit cache rate and re-run the offline R synthetic rehearsal on the 31-task corpus before freeze. P8 remains on hold.
+**2026-12-30 update.** The [ten cloud candidates](../../eval/harness/MODELS.md) and [24-unseen (31-task) corpus](3.11B.md) supersede the December 27 roster below. The expanded confirmatory design covers 3,906 authoring attempts, 1,302 offline revisions, 1,240 expert specimens and 124 guesses per rater (87.5% planning sensitivity at 0.8 SD, $\alpha = 0.05/4$). All five offline arms passed on 0.6.2. The [31-task offline R rehearsal](3.11C-analysis.md#31-task-rehearsal) produced 17 estimable primary tests. Live verification remains at 0/10 and the M8 implicit cache rate still needs confirmation before freeze. P8 remains on hold.
 
 Planned 2026-12-27 after the full product, scientific, statistical, and harness audit following [Wave 3.10](3.10A.md).
 
